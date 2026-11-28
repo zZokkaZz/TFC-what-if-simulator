@@ -170,3 +170,13 @@ Vì sao K2 lời hơn:
 2. **Purchasing:** làm tương tự cho 5 NCC. Swenska, Tampa và AIL phải chọn NCC mới trong supplier market trước.
 3. Nhập toàn bộ ô SC và Ops theo 8.1, kết hợp với bảng mục 5 cho các ô không đổi.
 4. Mở web simulator và kiểm ROI. Nhãn CI phải hiện "bảng CI game"; nếu đã nhập CI game thật thì hiện "số game".
+
+### 8.4 Cập nhật: CI 3 NCC Orange (Arancia, Medina, Esferico)
+
+Đội đã đo CI 3 NCC Orange (tab `R2_Pur_negotiate`). CI niêm yết: Arancia 1,070, Esferico 1,0515, Medina 1,030, đều cao hơn Miami 1,004. Lead time ngắn hơn hẳn: 10–15 ngày đi Truck, so với Miami 30 ngày.
+
+Đã đưa phép đổi NCC Orange vào bước quét. Phương án tốt nhất là **Medina (Tank, payment 8)**, nhưng chỉ thêm **+0,02 điểm ROI** (8,83% so với 8,81%). Đổi lại phải chịu thêm rủi ro:
+- Quality Middle cho nước cam chính, game có thể hủy hàng không đạt vị.
+- Reliability chỉ là ước lượng.
+
+**Kết luận: giữ Miami, K2 không đổi.**

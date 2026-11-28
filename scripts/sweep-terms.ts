@@ -11,6 +11,7 @@ import type { Round1Data } from '../src/data/round1Types';
 import type { Inputs } from '../src/model/types';
 import { simulate } from '../src/model/simulate';
 import { apply, report, R1 } from './eval';
+import { defaultTerms } from '../src/model/purchasing';
 
 const d = data as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
@@ -58,6 +59,12 @@ for (const c of C) {
   else moves.push([`${c} NCC quality High`, (i) => setTerm(i, c, { quality: 'High' })]);
   for (const v of [1.5, 2, 2.5, 3, 3.5]) moves.push([`SS NL ${c}=${v}`, (i) => { i.sc.components[c].safetyStockWeeks = v; }]);
   for (const v of [0.5, 1, 2, 3, 4]) moves.push([`lot NL ${c}=${v}`, (i) => { i.sc.components[c].lotSizeWeeks = v; }]);
+}
+// Đổi NCC (điều kiện niêm yết), kèm biến thể trade unit + payment 8 (chỉ NCC có trong bảng CI game)
+for (const c of C) for (const m of d.purchasing.market.filter((x) => x.component === c)) {
+  if (!(r1.ciTables?.purchasing ?? []).some((x) => x.supplier === m.supplier && x.field === 'base')) continue;
+  moves.push([`NCC ${c} → ${m.supplier}`, (i) => { i.purchasing.suppliers[c] = m.supplier; i.purchasing.terms[c] = defaultTerms(d, c, m.supplier); }]);
+  for (const tu of ['Tank', 'IBC', 'Pallet', 'FTL']) moves.push([`NCC ${c} → ${m.supplier} (${tu}, payment 8)`, (i) => { i.purchasing.suppliers[c] = m.supplier; i.purchasing.terms[c] = { ...defaultTerms(d, c, m.supplier), tradeUnit: tu, paymentTermWeeks: 8 }; }]);
 }
 for (const s of S) {
   for (const v of [1.5, 2, 2.5, 3, 3.5]) moves.push([`SS TP ${s}=${v}`, (i) => { i.sc.products[s].safetyStockWeeks = v; }]);

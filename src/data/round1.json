@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/TFC_Round1.xlsx",
-  "generatedAt": "2026-11-28T17:27:17.339Z",
+  "generatedAt": "2026-11-28T17:35:26.918Z",
   "sheets": [
    "R1_Ops_decisions",
    "Trang tính1",
@@ -2720,6 +2720,382 @@
     "value": 0.96,
     "ci": 1.0488,
     "leadTimeDays": 4
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "base",
+    "value": "",
+    "ci": 1.07,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0715,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.067,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.062,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.054,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.068,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0664,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.064,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0682,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0687,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0721,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0751,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 1.055,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 1.067,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.07,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "base",
+    "value": "",
+    "ci": 1.0515,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.05,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.047,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.0435,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.0355,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.0495,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0479,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.0455,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0497,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0502,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0536,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0566,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.0365,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.0485,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.0545,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.0515,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "base",
+    "value": "",
+    "ci": 1.03,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0345,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.033,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.038,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.022,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.027,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0246,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.021,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0282,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0287,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0321,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0351,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.015,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.027,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.033,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.03,
+    "leadTimeDays": 30
    }
   ]
  }
