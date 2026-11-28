@@ -10,6 +10,7 @@
 //   - payment term NCC → phải trả ≈ purchase value/tuần × số tuần (→ Investment: Payment terms);
 //   - NCC mới: reliability thực tế = cam kết − chênh lệch TB R0; rejection = mức R0 của nguyên liệu đó.
 //   Contract index sau đàm phán: game chỉ hiện sau Calculate → đội nhập ô "CI game hiển thị".
+import { purCiFromTable, purLeadTimeFromTable } from './ciLookup';
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
 import { ROUND } from './rules';
@@ -96,13 +97,15 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
   const spec = specOf(data, c, supplier);
   const modes = spec?.transportModes ?? [listed.transport];
   const transport = modes.includes(t.transport) ? t.transport : defaultTerms(data, c, supplier).transport;
-  const leadTimeDays = spec?.leadTimeDays[transport] ?? listed.leadTimeDays;
+  const leadTimeDays = spec?.leadTimeDays[transport] ?? purLeadTimeFromTable(supplier, transport) ?? listed.leadTimeDays;
   const basePrice = spec?.basePrice ?? data.components.find((x) => x.key === c)!.basePrice;
 
   const negotiated = termsNegotiated(data, c, supplier, { ...t, transport });
   const ciGame = t.ciGame;
-  const contractIndex = ciGame ?? listed.contractIndex;
-  const ciBasis: PurBasis = ciGame !== null ? 'game' : isR0 && !negotiated ? 'sheet' : 'estimate';
+  // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > CI hợp đồng/niêm yết
+  const ciTable = ciGame === null ? purCiFromTable(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier)) : null;
+  const contractIndex = ciGame ?? ciTable ?? listed.contractIndex;
+  const ciBasis: PurBasis = ciGame !== null ? 'game' : ciTable !== null && (negotiated || !isR0) ? 'table' : isR0 && !negotiated ? 'sheet' : 'estimate';
 
   const r0 = isR0 ? r0ResultOf(data, c) : null;
   let reliability: number, reliabilityBasis: PurBasis;
@@ -126,7 +129,7 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
     tradeUnit: t.tradeUnit as SupplierTerms['tradeUnit'], quality: t.quality as SupplierTerms['quality'],
     deliveryWindow: t.deliveryWindow, paymentTermWeeks: t.paymentTermWeeks, agreedReliability: t.agreedReliability,
     supplierR0: k.supplier, isR0Supplier: isR0, spec, basePrice,
-    ciBasis, ciStale: negotiated && ciGame === null,
+    ciBasis, ciStale: negotiated && ciGame === null && ciTable === null,
     reliability, reliabilityBasis, rejection, rejectionBasis,
   };
 }

@@ -6,6 +6,7 @@ import type { Inputs, SalesCiBasis, SalesCiSteps, SalesCustomerResult, SalesCust
 import { adherenceSlSlope } from './supplyChain';
 import { COEFFS } from './assumptions';
 import { ROUND } from './rules';
+import { salesCiFromTable } from './ciLookup';
 
 export const SKUS: SkuKey[] = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
 
@@ -282,8 +283,10 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
     const steps = ciSteps(data, t, t0);
     const termsChanged = CI_STEP_KEYS.some((x) => steps[x] !== 0) || t.tradeUnit !== t0.tradeUnit || t.orderDeadline !== t0.orderDeadline
       || normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon);
-    const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : termsChanged ? 'estimate' : 'sheet';
-    const ci = t.ciGame !== null ? t.ciGame : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + CI_COEF[x] * steps[x], 0));
+    // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > R0 × (1 + hệ số COEFFS × bậc)
+    const ciTable = t.ciGame === null && termsChanged ? salesCiFromTable(k.customer, t, t0, k.contractIndex) : null;
+    const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
+    const ci = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + CI_COEF[x] * steps[x], 0));
     const ciRatio = k.contractIndex > 0 ? ci / k.contractIndex : 1;
     // Promotion → lượng bán (giá bán từng cặp khách × SKU, tab 6)
     const rows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
@@ -294,7 +297,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
     const scale = (v0 > 0 ? v1 / v0 : 1) * ciRatio;
     const same = Math.abs(scale - 1) < 1e-12;
     const contracted = same ? contractedR0 : contractedR0 * scale;
-    return { k, r, t, t0, steps, ciBasis, ci, ciStale: termsChanged && t.ciGame === null, contractedR0, contracted, penaltyR0Scaled: same ? penaltyR0 : penaltyR0 * scale, penaltyR0, shortfallR0, demandR0, demand };
+    return { k, r, t, t0, steps, ciBasis, ci, ciStale: termsChanged && t.ciGame === null && ciTable === null, contractedR0, contracted, penaltyR0Scaled: same ? penaltyR0 : penaltyR0 * scale, penaltyR0, shortfallR0, demandR0, demand };
   });
   const avgRate = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : 0;
 

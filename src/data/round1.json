@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/TFC_Round1.xlsx",
-  "generatedAt": "2026-11-27T06:47:56.608Z",
+  "generatedAt": "2026-11-28T17:35:26.918Z",
   "sheets": [
    "R1_Ops_decisions",
    "Trang tính1",
@@ -39,7 +39,14 @@
    "R1_SC_decisions",
    "R1_SC_decisionlog",
    "R1_SC_infocenter",
-   "README_SUPPLYCHAIN"
+   "README_SUPPLYCHAIN",
+   "R2_SC_khac",
+   "R2_Pur_khac",
+   "R2_thu",
+   "R2_Ops_khac",
+   "R2_Sales_khac",
+   "R2_Sales_negotiate",
+   "R2_Pur_negotiate"
   ]
  },
  "finance": {
@@ -1203,5 +1210,1893 @@
   "Rejection components (%)": 0.021099999999999997,
   "Raw material costs (%)": 0.3245,
   "Delivery reliability suppliers (%)": 0.9629000000000001
+ },
+ "ciTables": {
+  "sales": [
+   {
+    "customer": "Food & Groceries",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0045
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "paymentTermWeeks",
+    "value": 3,
+    "ci": 1.0065
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "paymentTermWeeks",
+    "value": 5,
+    "ci": 1.0103
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0121
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0121
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 0.9,
+    "ci": 0.8685
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 1.0245
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 1.0365
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 1.0445
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 1.0525
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "serviceLevel",
+    "value": 1,
+    "ci": 1.0645
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.7,
+    "ci": 0.977
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.76,
+    "ci": 1.0148
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.78,
+    "ci": 1.0274
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.8,
+    "ci": 1.04
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.85,
+    "ci": 1.0715
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "orderDeadline",
+    "value": "12.00",
+    "ci": 0.9965
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "orderDeadline",
+    "value": "14.00",
+    "ci": 1.0005
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "orderDeadline",
+    "value": "17.00",
+    "ci": 1.0045
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "tradeUnit",
+    "value": "Box (outer box)",
+    "ci": 1.0091
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "tradeUnit",
+    "value": "Pallet",
+    "ci": 1.0079
+   },
+   {
+    "customer": "LAND Market",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 0.9575
+   },
+   {
+    "customer": "LAND Market",
+    "field": "paymentTermWeeks",
+    "value": 3,
+    "ci": 0.9595
+   },
+   {
+    "customer": "LAND Market",
+    "field": "paymentTermWeeks",
+    "value": 5,
+    "ci": 0.9633
+   },
+   {
+    "customer": "LAND Market",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 0.9651
+   },
+   {
+    "customer": "LAND Market",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 0.9651
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 0.9,
+    "ci": 0.8915
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 0.9695
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 0.9755
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 1,
+    "ci": 0.9895
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.7,
+    "ci": 0.9335
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.76,
+    "ci": 0.9671
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.8,
+    "ci": 0.9895
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.85,
+    "ci": 1.0175
+   },
+   {
+    "customer": "LAND Market",
+    "field": "orderDeadline",
+    "value": "12.00",
+    "ci": 0.9565
+   },
+   {
+    "customer": "LAND Market",
+    "field": "orderDeadline",
+    "value": "14.00",
+    "ci": 0.959
+   },
+   {
+    "customer": "LAND Market",
+    "field": "orderDeadline",
+    "value": "20.00",
+    "ci": 0.964
+   },
+   {
+    "customer": "LAND Market",
+    "field": "tradeUnit",
+    "value": "Box (outer box)",
+    "ci": 0.9627
+   },
+   {
+    "customer": "LAND Market",
+    "field": "tradeUnit",
+    "value": "Pallet",
+    "ci": 0.9603
+   },
+   {
+    "customer": "Dominick's",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0127
+   },
+   {
+    "customer": "Dominick's",
+    "field": "paymentTermWeeks",
+    "value": 3,
+    "ci": 1.0147
+   },
+   {
+    "customer": "Dominick's",
+    "field": "paymentTermWeeks",
+    "value": 5,
+    "ci": 1.0185
+   },
+   {
+    "customer": "Dominick's",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0203
+   },
+   {
+    "customer": "Dominick's",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0203
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 0.9,
+    "ci": 0.9554
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 1.0237
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 1.0289
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 1,
+    "ci": 1.0412
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.7,
+    "ci": 1.0027
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.76,
+    "ci": 1.0195
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.8,
+    "ci": 1.0307
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.85,
+    "ci": 1.0447
+   },
+   {
+    "customer": "Dominick's",
+    "field": "orderDeadline",
+    "value": "14.00",
+    "ci": 1.0217
+   },
+   {
+    "customer": "Dominick's",
+    "field": "orderDeadline",
+    "value": "17.00",
+    "ci": 1.0267
+   },
+   {
+    "customer": "Dominick's",
+    "field": "orderDeadline",
+    "value": "20.00",
+    "ci": 1.0317
+   },
+   {
+    "customer": "Dominick's",
+    "field": "tradeUnit",
+    "value": "Box (outer box)",
+    "ci": 1.0259
+   },
+   {
+    "customer": "Dominick's",
+    "field": "tradeUnit",
+    "value": "Pallet layer",
+    "ci": 1.0213
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.77,
+    "ci": 1.0211
+   },
+   {
+    "customer": "Food & Groceries",
+    "field": "shelfLife",
+    "value": 0.79,
+    "ci": 1.0337
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 0.9795
+   },
+   {
+    "customer": "LAND Market",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 0.9835
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.77,
+    "ci": 0.9727
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.78,
+    "ci": 0.9783
+   },
+   {
+    "customer": "LAND Market",
+    "field": "shelfLife",
+    "value": 0.79,
+    "ci": 0.9839
+   },
+   {
+    "customer": "LAND Market",
+    "field": "orderDeadline",
+    "value": "17.00",
+    "ci": 0.9615
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 1.0324
+   },
+   {
+    "customer": "Dominick's",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 1.0359
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.77,
+    "ci": 1.0223
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.78,
+    "ci": 1.0251
+   },
+   {
+    "customer": "Dominick's",
+    "field": "shelfLife",
+    "value": 0.79,
+    "ci": 1.0279
+   },
+   {
+    "customer": "Dominick's",
+    "field": "orderDeadline",
+    "value": "12.00",
+    "ci": 1.0167
+   }
+  ],
+  "purchasing": [
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "base",
+    "value": "",
+    "ci": 0.988,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "tradeUnit",
+    "value": "FTL",
+    "ci": 0.985,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 0.986,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.984,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 0.994,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 0.992,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 0.9904,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 0.9856,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 0.9862,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 0.9908,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 0.9948,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "agreedReliability",
+    "value": 0.85,
+    "ci": 0.973,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "agreedReliability",
+    "value": 0.88,
+    "ci": 0.985,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "agreedReliability",
+    "value": 0.92,
+    "ci": 0.991,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 0.994,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Swenska Cartons",
+    "field": "agreedReliability",
+    "value": 0.95,
+    "ci": 1.003,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "base",
+    "value": "",
+    "ci": 0.9587,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 0.9612,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 0.9537,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "quality",
+    "value": "High",
+    "ci": 0.9667,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.9507,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 0.9887,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 0.9787,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 0.9707,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 0.9582,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "paymentTermWeeks",
+    "value": 4,
+    "ci": 0.96,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 0.9621,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 0.9651,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "agreedReliability",
+    "value": 0.88,
+    "ci": 0.9437,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 0.9557,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Tampa Fruits",
+    "field": "agreedReliability",
+    "value": 0.95,
+    "ci": 0.9617,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "base",
+    "value": "",
+    "ci": 1.023,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.02,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.014,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.031,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.015,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 1.024,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0222,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.021,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0206,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0212,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0258,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0298,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.008,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.02,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "AIL Vitamins",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.026,
+    "leadTimeDays": 20
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "base",
+    "value": "",
+    "ci": 1.02,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "tradeUnit",
+    "value": "Pallet layer",
+    "ci": 1.028,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "tradeUnit",
+    "value": "Pallet",
+    "ci": 1.024,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.022,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.018,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 1.023,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0176,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.014,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0176,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0182,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0228,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0268,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 1.005,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 1.017,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Philyp Jones Plastics",
+    "field": "agreedReliability",
+    "value": 0.99,
+    "ci": 1.021,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "base",
+    "value": "",
+    "ci": 1.004,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.01,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.008,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 0.996,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.988,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 1.009,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 0.994,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0022,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0027,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0061,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0091,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 0.989,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Miami Oranges",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 1.001,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "base",
+    "value": "",
+    "ci": 0.994,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "tradeUnit",
+    "value": "FTL",
+    "ci": 0.991,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 0.992,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.99,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 0.992,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 0.9904,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 0.988,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 0.9916,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 0.9922,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 0.9968,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0008,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "agreedReliability",
+    "value": 0.9,
+    "ci": 0.979,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 0.991,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Pack",
+    "supplier": "Mono Packaging Materials",
+    "field": "agreedReliability",
+    "value": 0.97,
+    "ci": 0.997,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "base",
+    "value": "",
+    "ci": 1.058,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0593,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.0555,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.05,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.042,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 1.06,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0564,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.054,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0562,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0567,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0601,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0631,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.043,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.055,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.061,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "NO8DO Mango",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.058,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "base",
+    "value": "",
+    "ci": 1.0205,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0218,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.018,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.0285,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.0125,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "deliveryWindow",
+    "value": "4 hours",
+    "ci": 1.0241,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.0221,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.0181,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0166,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0171,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "paymentTermWeeks",
+    "value": 4,
+    "ci": 1.0184,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0235,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "agreedReliability",
+    "value": 0.9,
+    "ci": 1.0055,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 1.0175,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "agreedReliability",
+    "value": 0.97,
+    "ci": 1.0235,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Mango",
+    "supplier": "Dalima Mango",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.0205,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "base",
+    "value": "",
+    "ci": 1.0518,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0548,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.0458,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.0438,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.0358,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.0508,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.05,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.0488,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0466,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0472,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "paymentTermWeeks",
+    "value": 4,
+    "ci": 1.049,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0558,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 1.0368,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "SYI",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 1.0488,
+    "leadTimeDays": 4
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "base",
+    "value": "",
+    "ci": 1.07,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0715,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.067,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.062,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.054,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.068,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0664,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.064,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0682,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0687,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0721,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0751,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 1.055,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 1.067,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Orange",
+    "supplier": "Arancia d'Espana",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.07,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "base",
+    "value": "",
+    "ci": 1.0515,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.05,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "tradeUnit",
+    "value": "Tank",
+    "ci": 1.047,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.0435,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.0355,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.0495,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0479,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.0455,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0497,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0502,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0536,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0566,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.0365,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.0485,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.0545,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Esferico y Naranjado",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.0515,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "base",
+    "value": "",
+    "ci": 1.03,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "tradeUnit",
+    "value": "Drum",
+    "ci": 1.0345,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.033,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.038,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.022,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "1 day",
+    "ci": 1.027,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0246,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 1.021,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 1,
+    "ci": 1.0282,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 2,
+    "ci": 1.0287,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 6,
+    "ci": 1.0321,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "paymentTermWeeks",
+    "value": 8,
+    "ci": 1.0351,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 1.015,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1.027,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.033,
+    "leadTimeDays": 15
+   },
+   {
+    "component": "Orange",
+    "supplier": "Medina Portogal",
+    "field": "transport",
+    "value": "Boat",
+    "ci": 1.03,
+    "leadTimeDays": 30
+   }
+  ]
  }
 }

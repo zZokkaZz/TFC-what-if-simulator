@@ -493,3 +493,11 @@ Nguồn: `data/TFC_Round1.xlsx` (tab R1_*), đọc bằng `scripts/build-data-r1
 - **Cấu trúc đổi** (thay giả định cũ bị R1 bác bỏ): plan adherence tính cả changeover; tồn TP thực ∝ plan adherence; obsolete ∝ plan adherence; phải thu theo contracted; cỡ đơn NL = lot + phần cộng thêm cố định; SL khách/order lines co giãn theo mức thiếu; tồn định giá theo giá mua mới; phí Tank theo phần xe; reliability NCC mới theo trung vị chênh lệch; SMED/speed/training vào Indirect.
 - **Vẫn là ước lượng**: mọi hệ số trên chỉ có 1–2 điểm dữ liệu (R0, R1). Đặc biệt `salesBonusRate` chỉ biết trong khoảng vượt 0,9–2,4 điểm; `rmLotDispersionExp` khớp 1 lần đổi lot (PET + Orange 4 → 2).
 - **Người dùng chốt giữ** 30 pallet/FTL theo sheet (R1 suy ra ≈ 27; lệch phí FTL PET ~€12,8k). Hỏng máy theo chất lượng bao bì: giữ nguyên (muốn khớp R1 phải trái Info Center).
+
+## 25. CI từ bảng Negotiate game Round 2 (28/11/2026)
+
+- Nguồn: tab `R2_Sales_negotiate`, `R2_Pur_negotiate` (đội bấm Negotiate → Calculate, mỗi lần đổi 1 ô) → `src/data/round1.json` (`ciTables`) → `src/model/ciLookup.ts`.
+- **Đã kiểm chứng:** CI tổ hợp = gốc + Σ Δ từng ô, lệch ≤ 0,0002 (`tests/ci-table.test.ts`). Ô số nội suy tuyến tính giữa các mức đã đo, không ngoại suy; ô chưa đo hoặc khóa (SL type, promotion, horizon) → giữ cách cũ (COEFFS = 0, nhãn ước lượng).
+- Dòng bất thường bị bỏ: agreed reliability 100% → CI 3,02 (lỗi hiển thị game).
+- Nhãn mới trên web: "bảng CI game" (basis `table`).
+- Vẫn chưa có chi phí trong model: order deadline muộn (giờ kho TP), delivery window rộng, quality nước ép thấp → không dùng khi quét.

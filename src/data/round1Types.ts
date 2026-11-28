@@ -35,6 +35,11 @@ export interface Round1Data {
   products: Record<SkuKey, { demandPerWeek: number; slPieces: number; slOrderLines: number; stockWeeks: number; stockValue: number; obsoletes: number; obsoleteValuePerWeek: number; batches: number; startupLossPerBatch: number; rejects: number; planAdherence: number }>;
   suppliers: Record<ComponentKey, { supplier: string; reliability: number; rejection: number; deliveries: number; purchaseValue: number; transportCosts: number; amountPurchased: number; pricePaid: number; orderSize: number }>;
   customers: Record<string, { attainedContractIndex: number; slPieces: number; slOrderLines: number; slOrders: number; revenue: number; palletsPerWeek: number; distributionCost: number }>;
+  /** Bảng CI game Round 2 (Negotiate → Calculate, mỗi lần đổi 1 ô; tab R2_Sales_negotiate / R2_Pur_negotiate). Có thể trống. */
+  ciTables?: {
+    sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'shelfLife' | 'orderDeadline' | 'tradeUnit'; value: number | string; ci: number }[];
+    purchasing: { component: ComponentKey; supplier: string; field: 'base' | 'tradeUnit' | 'quality' | 'deliveryWindow' | 'paymentTermWeeks' | 'agreedReliability' | 'transport'; value: number | string; ci: number; leadTimeDays: number | null }[];
+  };
   /** KPI dashboard Round 1 (giá trị % đã chia 100) */
   kpi: Record<string, number>;
 }

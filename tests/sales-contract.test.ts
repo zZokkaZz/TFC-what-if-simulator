@@ -14,6 +14,9 @@ import { makeSanitizer } from '../src/sync/sanitize';
 import { SALES_CUSTOMERS, SALES_LIMITS, SALES_TEXT, SALES_TEXT_MAX, validateDept } from '../src/sync/limits';
 import { SyncController } from '../src/sync/controller';
 import { MemoryHub, MockBackend } from '../src/sync/mockBackend';
+import { setCiTablesEnabled } from '../src/model/ciLookup';
+// Test nhánh KHÔNG có bảng CI game (CI = R0 × hệ số COEFFS). Nhánh có bảng R2: tests/ci-table.test.ts
+setCiTablesEnabled(false);
 
 const d = data as unknown as Round0Data;
 const base = baselineInputs(d);
