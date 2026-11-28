@@ -10,7 +10,7 @@
 //   - payment term NCC → phải trả ≈ purchase value/tuần × số tuần (→ Investment: Payment terms);
 //   - NCC mới: reliability thực tế = cam kết − chênh lệch TB R0; rejection = mức R0 của nguyên liệu đó.
 //   Contract index sau đàm phán: game chỉ hiện sau Calculate → đội nhập ô "CI game hiển thị".
-import { purCiFromTable, purLeadTimeFromTable } from './ciLookup';
+import { palletsPerFtlR1, purCiFromTable, purLeadTimeFromTable } from './ciLookup';
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
 import { ROUND } from './rules';
@@ -151,7 +151,8 @@ export function transportModel(data: Round0Data, sup: ActiveSupplier, flow: Comp
   let unitCost: number;
   if (comp.unitsPerPallet) {
     const pallets = perDelivery / comp.unitsPerPallet;
-    if (tu.includes('ftl') && data.palletsPerFtl) unitCost = Math.ceil(pallets / data.palletsPerFtl - 1e-9) * full;
+    const perFtl = ftlPallets(data, sup.component);
+    if (tu.includes('ftl') && perFtl) unitCost = Math.ceil(pallets / perFtl - 1e-9) * full;
     else unitCost = Math.ceil(pallets - 1e-9) * small;
   } else {
     const lu = comp.liquidUnits!;
@@ -169,7 +170,7 @@ const ratio = (x: number, b: number) => (Math.abs(b) > 1e-12 ? x / b : 1);
  * Kết quả Purchasing, NEO vào số R0 (tab 4): không đổi gì → mọi số = đúng sheet.
  *  - lượng mua = lượng mua R0 × (lượng mua mô hình ÷ baseline)
  *  - tiền hàng = (Purchase value R0 − phí vận chuyển R0) × tỷ lệ lượng × (giá cơ bản × CI ÷ giá × CI của R0)
- *  - phí vận chuyển = phí R0 × (mô hình ÷ mô hình baseline)  [ước lượng]
+ *  - phí vận chuyển = NCC R0: phí R0 × (mô hình ÷ mô hình baseline); NCC mới: tính thẳng theo bảng giá NCC  [ước lượng]
  */
 export function simulatePurchasing(
   data: Round0Data,
@@ -185,7 +186,10 @@ export function simulatePurchasing(
     const kPrice = ratio(s.basePrice * s.contractIndex, sb.basePrice * sb.contractIndex);
     const goodsR0 = r0.purchaseValue - r0.transportCost;
     const goodsValue = goodsR0 * kQty * kPrice;
-    const transportCost = r0.transportCost * ratio(transportModel(data, s, f), transportModel(data, sb, fb));
+    // NCC R0: neo phí R0 × (mô hình ÷ baseline). NCC MỚI: tính thẳng theo bảng giá NCC (phí/chuyến + phí/đơn vị hoặc/xe) × số chuyến,
+    // quy theo lượng mua đã neo — neo vào phí của NCC cũ làm lệch (R1: Philyp neo theo Trio thiếu €7,6k; tính thẳng ≈ €93,7k vs game €94.074)
+    const qtyAdj = fb.purchasedPerWeek > 0 ? (r0.purchasedInRound ?? fb.purchasedPerWeek * ROUND.weeks) / (fb.purchasedPerWeek * ROUND.weeks) : 1;
+    const transportCost = s.isR0Supplier ? r0.transportCost * ratio(transportModel(data, s, f), transportModel(data, sb, fb)) : transportModel(data, s, f) * qtyAdj;
     const purchaseValue = goodsValue + transportCost;
     const amountPurchased = (r0.purchasedInRound ?? fb.purchasedPerWeek * ROUND.weeks) * kQty;
     return {
@@ -240,4 +244,16 @@ export function simulatePurchasing(
       avgContractIndex: components.reduce((s, x) => s + x.contractIndex, 0) / components.length,
     },
   };
+}
+
+/** Pallet / xe FTL: PET dùng số suy ra từ phí vận chuyển thật R1 (người dùng chốt 28/11); nguyên liệu khác = số sheet (tab 3). */
+export function ftlPallets(data: Round0Data, c: ComponentKey): number | null {
+  if (c === 'PET') {
+    const spec = data.purchasing.specs.find((x) => x.component === 'PET' && x.supplier === 'Philyp Jones Plastics');
+    const first = (r?: Record<string, number>) => (r ? Object.values(r)[0] : undefined);
+    const comp = data.components.find((x) => x.key === 'PET');
+    const v = palletsPerFtlR1('PET', first(spec?.costPerShipment), first(spec?.costPerFull), comp?.unitsPerPallet ?? undefined);
+    if (v) return v;
+  }
+  return data.palletsPerFtl;
 }

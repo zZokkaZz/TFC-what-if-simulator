@@ -94,6 +94,15 @@ export const COEFFS = {
     usedIn: 'src/model/ops.ts (tồn & giờ công kho NL theo ngày)',
     verifyWith: 'Overflow kho NL ở round đổi lot size NL khác (vd tăng lot size, hoặc đổi nhiều NL cùng lúc).',
   },
+  deliveryWindowSpread: {
+    value: 1,
+    label: 'Delivery window → độ lệch ngày giao (× σ của phân phối đều ±window)',
+    unit: 'lần',
+    source: 'Ước lượng (28/11): thư game "Delivery window": window 1 tuần thì NCC được giao sớm hoặc trễ tới 1 tuần → lệch ngày ~ Đều[−W, W], σ = W/√3, cộng (bình phương) vào độ lệch lead time do reliability → cần safety stock NL nhiều hơn. Game KHÔNG cho độ lớn; CI theo window lấy từ bảng Negotiate R2. R0/R1 dùng window 4 hours / 1 day (σ nhỏ) và nằm trong baseline nên R0 vẫn đúng từng ô.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/supplyChain.ts (componentRisk — availability NL)',
+    verifyWith: 'Availability / hết hàng NL ở round có NCC dùng window 2 days hoặc 1 week.',
+  },
   maintenanceDisruptionWeight: {
     value: 1,
     label: 'Giờ bảo trì có kế hoạch (PM) tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',

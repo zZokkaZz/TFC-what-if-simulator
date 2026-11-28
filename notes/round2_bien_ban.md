@@ -180,3 +180,81 @@ Vì sao K2 lời hơn:
 - Reliability chỉ là ước lượng.
 
 **Kết luận: giữ Miami, K2 không đổi.**
+
+---
+
+## 9. Phương án M1: ROI CAO NHẤT (28/11, người dùng yêu cầu "cao nhất, không cần an toàn")
+
+### 9.1 Model sửa trước khi tối ưu (để con số không ảo)
+
+| Sửa | Vì sao | Kiểm chứng R1 |
+|---|---|---|
+| **Sản xuất bù hàng hủy**: sản lượng × (1 + obsolete mới − obsolete R0) | Luật game: hàng hết hạn → hủy và sản xuất lại. Bản quét đầu ra 11,72% nhờ đẩy shelf life 85%, obsolete 18,5% mà không phải sản xuất bù, tức lợi ảo | Lượng mua NL khớp game ≤ 0,7% (Pack 3.555.484 so với 3.556.340) |
+| **PET: 27 pallet/xe FTL**, suy ra từ phí vận chuyển thật R1. Nguyên liệu khác giữ 30 (người dùng chốt) | Cỡ đơn và số chuyến khớp độc lập | PET 10,3 chuyến (game 10,3); cỡ đơn 524.551 (game 527.683); overflow kho NL 5,5% (game 5,8%) |
+| **NCC mới: phí vận chuyển tính thẳng theo bảng giá NCC**, không neo vào NCC cũ | Neo theo Trio làm Philyp thiếu €7,6k | Philyp €93.706 (game €94.074); 4/5 NCC lệch < 2% |
+| **Delivery window → độ lệch ngày giao** (`COEFFS.deliveryWindowSpread`, ước lượng) | Có CI theo window (bảng R2) thì cũng phải có cái giá: window rộng → cần nhiều safety stock hơn | Chưa kiểm được (R0/R1 chỉ dùng 4 giờ / 1 ngày) |
+| `scrapObsoleteElasticity` 0,7 | R1 | Costs of scrap €37.197 (game €37.242) |
+
+**Backtest R1 sau khi sửa: ROI 5,19% so với game 5,04%**, sát nhất từ trước tới nay (bản trước 5,36%). 427/427 test xanh.
+
+Quét `scripts/maxroi.ts`: 506 nước đi, leo đồi kết hợp xáo trộn ngẫu nhiên, 3 điểm xuất phát (seed 7 / 21 / 99), 10 lần xáo trộn mỗi điểm. Kết quả 10,58 / 10,69 / **10,71%**. Bỏ mọi ràng buộc an toàn của đội. Chỉ giữ 2 điều kiện: CI phải có trong bảng game, và không đổi các ô bị khóa (promotion, horizon, SL type).
+
+### 9.2 Bộ quyết định M1 (model ROI 10,71%; patch: `notes/round2_M1_patch.json`)
+
+| Phòng | Ô | R1 | **M1** |
+|---|---|---|---|
+| Sales | F&G | SL 95, shelf 75, 20.00, Pallet layer, pay 4 | **SL 96**, shelf 75, 20.00, **Pallet, pay 2** → CI **1,0199** |
+| | LAND | SL 95, 75, 17.00, Pallet layer, 4 | **SL 96**, 75, **20.00, Pallet, pay 2** → CI **0,9668** |
+| | Dominick's | SL 95, 75, 12.00, Pallet, 4 | **SL 97**, 75, **20.00, Pallet layer, pay 2** → CI **1,0448** |
+| | Shortage rule | Customer priority F&G > LAND > Dom | giữ |
+| Purchasing | Pack: Mono | Pallet, High, 4 hours, pay 4, rel 95% | **FTL, 1 week, pay 8, rel 90%** → CI **0,9768** |
+| | PET: Philyp | FTL, Middle, 1 day, pay 4, rel 98% | FTL, Middle, **2 days, pay 8, rel 93%** → CI **1,0094** |
+| | Orange | Miami (Tank, High, 1 day, 4, 98%) | **Medina Portogal**: Tank, **Truck**, Middle, **2 days, pay 8, rel 91%** → CI **1,0147** |
+| | Mango | NO8DO | **Tampa Fruits**: IBC, Boat, Middle, 1 week, **pay 8, rel 91%** → CI **0,9621** |
+| | Vitamin C: SYI | IBC, High, 4 hours, pay 6, rel 98% | IBC, High, **1 week, pay 8, rel 93%** → CI **1,0378** |
+| Supply Chain | NL SS / lot (tuần) | Pack 3/4, PET 2/2, Orange 2/2, Mango 2/4, VitC 4/4 | **Pack 3/3, PET 1,5/0,25, Orange 2/0,5, Mango 2/3, VitC 2/4** |
+| | TP interval / SS | 10 / 3, 3, 2,5, 2,5, 3, 2,5 | **Orange 1L 7/2,5; C-power 1L 15/2,5; Mango 1L 10/2; Orange PET 7/2; C-power PET 15/2,5; Mango PET 10/2,5**; frozen 3 |
+| Operations | Kho NL / FTE / intake | 800 / 3 / 5 | **500 / 2 / 1 ngày** |
+| | Máy trộn | Fruitmix MQ | **MegaChurn 20** |
+| | Dây chuyền | Swiss Fill 2, 2 ca, PM A little, training, SMED, speed No | giữ; **Increase speed Yes** |
+| | Kho TP / FTE | 1.350 / 3 | **1.100** / 3 |
+
+Kết quả model: SL F&G / LAND / Dom 96,00 / 96,32 / 97,43% (hứa 96 / 96 / 97); adherence 91,6%; obsolete 4,6%; tồn €234k; điểm cả 4 phòng đều tốt hơn R1.
+
+### 9.3 Lợi ROI đến từ đâu (bỏ từng cụm ra khỏi M1)
+
+| Bỏ cụm này | ROI | Mất |
+|---|---|---|
+| Intake 1 → 5 ngày | 9,01% | −1,70 |
+| Orange Medina → Miami | 9,46% | −1,25 |
+| SL hứa → 95% | 9,77% | −0,94 |
+| Increase speed | 10,09% | −0,62 |
+| Deadline → R1 | 10,38% | −0,33 |
+| Payment term khách → 4 | 10,41% | −0,30 |
+| Reliability NCC → R1 | 10,43% | −0,28 |
+| Payment term NCC → R1 | 10,46% | −0,25 |
+| Máy trộn → Fruitmix MQ | 10,48% | −0,23 |
+| Window NCC → R1 | 10,61% | −0,10 |
+| Trade unit khách → R1 | 10,63% | −0,08 |
+
+Các cụm này **gắn chặt với nhau**. Intake 1 ngày và Orange Medina (Truck 15 ngày) rút ngắn lead time NL, nhờ đó SL đủ để hứa 96/96/97% và lấy CI cao. Bỏ một cụm thì SL tụt dưới mức hứa và bị phạt.
+
+### 9.4 Cái giá của "cao nhất" (biết trước, không phải để chặn)
+
+- **Không còn biên SL.** F&G giao 96,00% đúng bằng mức hứa. Nếu game giao thấp hơn model: trượt 0,5 điểm → 9,19%; 1 điểm → 7,86%; 1,5 điểm → 6,53%.
+- **Dựa vào ước lượng:**
+  - Tác dụng của intake 1 ngày lên availability (cộng vào lead time).
+  - Reliability của NCC khi hạ cam kết (cam kết − 2,7 điểm, hoặc R1 thật − mức hạ).
+  - Độ lệch ngày giao theo window.
+- **Chưa có chi phí trong model:**
+  - Chi phí đổi máy trộn (model = €0).
+  - Deadline muộn (giờ kho TP).
+  - Orange quality Middle (game hủy thành phẩm không đạt vị).
+- **Bản `full` (cho hạ quality nước ép xuống Poor) ra 11,26%** (+0,55), nhưng phần thêm nằm hoàn toàn ở chỗ model không có số. Hạ quality Orange 1 bậc chỉ bớt ~0,8% CI (~€3k trên ~€370k tiền cam). Chỉ cần game hủy hơn ~0,3% thành phẩm vì sai vị là đã lỗ. Không khuyến nghị.
+
+### 9.5 Nhập game
+
+1. Từng khách / NCC: nhập đúng tổ hợp, bấm Calculate, so CI với bảng 9.2. **Lệch > 0,001 thì dừng.** Khớp thì bấm Deal.
+2. Đổi NCC: Orange → Medina, Mango → Tampa (chọn trong supplier market).
+3. Nhập SC + Ops theo 9.2 (máy trộn MegaChurn 20, intake 1 ngày).
+4. Mở web simulator để kiểm ROI: dán patch hoặc đồng bộ nhóm.

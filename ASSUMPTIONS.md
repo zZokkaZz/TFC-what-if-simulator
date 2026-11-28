@@ -508,3 +508,12 @@ Nguồn: `data/TFC_Round1.xlsx` (tab R1_*), đọc bằng `scripts/build-data-r1
 - 5 hệ số CI Sales (trade unit, deadline, SL, shelf life, payment term): **không còn quyết định số** khi mức đổi nằm trong bảng CI game R2 (CI lấy từ bảng, đã kiểm chứng). Chỉ dùng khi mức đổi ngoài bảng.
 - 3 hệ số CI Sales (SL type, promotion, horizon): ô bị khóa trong Negotiate R2 → không đo được.
 - Còn chưa xác minh và vì sao (cần round có biến cố đó): `penaltyShortfallExponent` (cần round bị thiếu SL — K2 cố ý tránh), `capacitySlopeB/C` (cần round đổi số ca / adherence lớn), `outOfRangeFactor` (chỉ là cờ hiển thị, không đổi số).
+
+## 27. Sửa model trước khi tìm ROI cao nhất (28/11/2026)
+
+- **Sản xuất bù hàng hủy** (luật "hàng hết hạn → hủy + sản xuất lại", trước đây "CHƯA MÔ HÌNH"): sản lượng từng SKU × (1 + obsolete mới − obsolete R0), 1 vòng điểm bất động trong `simulate.ts`. Baseline không đổi. R1: lượng mua NL khớp game ≤ 0,7%.
+- **PET: số pallet/xe FTL suy ra từ phí vận chuyển thật R1 (≈ 27,0)**, chỉ cho PET (người dùng chốt 28/11); nguyên liệu khác giữ số sheet 30. Kiểm chứng độc lập: số chuyến 10,3 = game, cỡ đơn lệch 0,6%.
+- **NCC mới: phí vận chuyển tính thẳng theo bảng giá NCC** (không neo vào phí NCC R0). R1: Philyp €93.706 vs game €94.074.
+- **Delivery window** → độ lệch ngày giao σ = window/√3 × `COEFFS.deliveryWindowSpread` (ước lượng, chưa xác minh) cộng vào độ lệch lead time → availability NL.
+- Quality nước ép thấp: vẫn KHÔNG có chi phí (game không cho số hủy theo vị) → tối ưu mặc định không hạ quality nước ép.
+- Backtest R1 sau các sửa: ROI 5,19% vs game 5,04%.

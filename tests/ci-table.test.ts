@@ -67,3 +67,19 @@ describe('Purchasing: CI tổ hợp (a) "dễ dãi nhất" = gốc + Σ từng �
     expect(purCiFromTable('PET', 'Philyp Jones Plastics', { ...listed, tradeUnit: 'FTL', deliveryWindow: '1 week', agreedReliability: 0.93, paymentTermWeeks: 1 }, listed)).toBeCloseTo(0.9966, 3);
   });
 });
+
+describe('Bẫy dữ liệu: reliability 100% → CI ≈ 3,0 (PET, Miami, SYI, Arancia) KHÔNG được dùng', () => {
+  it.each([['PET', 'Philyp Jones Plastics'], ['Orange', 'Miami Oranges'], ['Vitamin C', 'SYI'], ['Orange', "Arancia d'Espana"]])('%s %s: reliability 100% → null (không nội suy tới điểm lỗi)', (c, s) => {
+    const listed = defaultTerms(d, c as never, s);
+    expect(purCiFromTable(c as never, s, { ...listed, agreedReliability: 1 } as never, listed)).toBeNull();
+  });
+});
+
+describe('FTL: chỉ PET dùng số pallet/xe suy ra từ phí vận chuyển thật R1 (người dùng chốt 28/11)', () => {
+  it('PET ≈ 27 pallet/xe; Pack giữ số sheet 30', async () => {
+    const { ftlPallets } = await import('../src/model/purchasing');
+    expect(ftlPallets(d, 'PET')!).toBeGreaterThan(26.5);
+    expect(ftlPallets(d, 'PET')!).toBeLessThan(27.5);
+    expect(ftlPallets(d, 'Pack')).toBe(d.palletsPerFtl);
+  });
+});

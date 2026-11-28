@@ -87,6 +87,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 28/11/2026 (tối) — Người dùng yêu cầu ROI cao nhất, bỏ an toàn. Sửa model: sản xuất bù hàng hủy; PET 27 pallet/FTL (suy ra R1, người dùng chốt chỉ PET); phí vận chuyển NCC mới tính thẳng; delivery window → lệch ngày giao (ước lượng). Backtest R1 5,19% vs 5,04%. `scripts/maxroi.ts` → phương án M1 model 10,71% (biên bản mục 9, patch `notes/round2_M1_patch.json`). 429/429.
+
 - 28/11/2026 — Đội upload bảng CI Negotiate R2 (Sales + Purchasing). CI game cộng dồn tuyến tính (lệch ≤ 0,0002) → model tính CI từ bảng (`ciLookup.ts`, basis 'table'). Quét điều khoản + SC/Ops (`scripts/sweep-terms.ts`) → phương án K2 ROI model 8,81% (K2-an toàn không đổi deadline 8,49%; K1 6,94%). Biên bản mục 8. 425/425.
 - 27/11/2026 — Thương lượng 4 agent phòng ban + chủ tọa → K1 (6,94%), `notes/round2_bien_ban.md`, `scripts/eval.ts`, `scripts/sweep.ts`.
 

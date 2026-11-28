@@ -96,3 +96,18 @@ export function purLeadTimeFromTable(supplier: string, transport: string): numbe
   const p = tables().purchasing.find((x) => x.supplier === supplier && x.field === 'transport' && String(x.value).toLowerCase() === transport.toLowerCase());
   return p?.leadTimeDays ?? null;
 }
+
+/**
+ * Số pallet / 1 xe FTL suy ra từ phí vận chuyển THẬT Round 1 — CHỈ cho nguyên liệu R1 đi FTL (PET, Philyp Jones).
+ * Người dùng chốt 28/11: chỉ áp cho dòng FTL của PET; nguyên liệu khác giữ số sheet (30).
+ * Cách suy: số xe/chuyến = (phí vận chuyển ÷ số chuyến − phí mỗi chuyến) ÷ giá 1 xe; pallet/chuyến = cỡ đơn ÷ đv/pallet.
+ * R1: (94.074 ÷ 10,3 − 100) ÷ 500 ≈ 18,07 xe cho 488,6 pallet → ≈ 27,0 pallet/xe.
+ */
+export function palletsPerFtlR1(component: ComponentKey, specCostPerShipment: number | undefined, specCostPerFull: number | undefined, unitsPerPallet: number | undefined): number | null {
+  const d = r1.decisions.purchasing[component];
+  const s = r1.suppliers[component];
+  if (!d || !s || !/ftl/i.test(d.tradeUnit) || !specCostPerShipment || !specCostPerFull || !unitsPerPallet || s.deliveries <= 0) return null;
+  const trucks = (s.transportCosts / s.deliveries - specCostPerShipment) / specCostPerFull;
+  const pallets = s.orderSize / unitsPerPallet;
+  return trucks > 0 ? pallets / trucks : null;
+}

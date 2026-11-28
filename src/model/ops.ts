@@ -65,7 +65,7 @@ interface Core {
 }
 
 /** `baseShort`: tỷ lệ thiếu NL của baseline (bỏ trống khi đang tính chính baseline → availability = số R0). */
-function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>): Core {
+function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>): Core {
   const o = inputs.ops;
   const line = data.ops.lines.find((l) => l.name === o.bottlingLine) ?? data.ops.lines[0];
   const lineR0 = data.ops.lines.find((l) => l.name === data.ops.decisions.bottlingLine)!;
@@ -80,7 +80,8 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const production: SkuProduction[] = SKUS.map((sku) => {
     const p = prodOf(sku);
     const P = Math.max(1, Math.round(inputs.sc.products[sku].productionIntervalDays));
-    const prodUnits = demand[sku] * cal.prodFactor;
+    // prodMult: sản xuất bù hàng hủy (obsolete khác R0) — tính ở simulate.ts sau vòng SC đầu
+    const prodUnits = demand[sku] * cal.prodFactor * (prodMult?.[sku] ?? 1);
     const prodLiters = prodUnits * p.litersPerUnit;
     const batchesPerWeek = ROUND.daysPerWeek / P;
     const batchLiters = prodLiters / batchesPerWeek;
@@ -363,11 +364,11 @@ function baselineCore(data: Round0Data, cal: Calibration, est: Est) {
   return b;
 }
 
-export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est): OpsResults {
+export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>): OpsResults {
   const o = inputs.ops;
   const base = baselineCore(data, cal, est);
   const baseShort = Object.fromEntries(COMPONENTS.map((c) => [c, base.core.risk[c].shortRate])) as Record<ComponentKey, number>;
-  const core = opsCore(inputs, data, cal, est, baseShort);
+  const core = opsCore(inputs, data, cal, est, baseShort, prodMult);
   const daily = stockDaily(inputs, data, cal, est, core, base.core);
 
   const intakeShape = Math.pow(data.ops.decisions.intakeDays / Math.max(1, o.intakeDays), est.intakeSmoothingExp);
