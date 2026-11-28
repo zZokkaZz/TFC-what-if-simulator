@@ -201,6 +201,59 @@ for (const tab of ['R1_Ops_dashboard', 'R1_SC_dashboard', 'R1_Sales_dashboard', 
   }
 }
 
+// ---------- Bảng CI game Round 2 (tab R2_Sales_negotiate, R2_Pur_negotiate) — chỉ lấy dòng đổi ĐÚNG 1 ô ----------
+const hasTab = (n: string) => wb.SheetNames.some((s) => s.normalize('NFC').toLowerCase() === n.toLowerCase());
+const ciTables: NonNullable<Round1Data['ciTables']> = { sales: [], purchasing: [] };
+if (hasTab('R2_Sales_negotiate')) {
+  const deadline = (v: string) => (v.match(/(\d{1,2})[.:]00/) ?? [])[1] ? `${(v.match(/(\d{1,2})[.:]00/) as RegExpMatchArray)[1].padStart(2, '0')}.00` : null;
+  const tu = (v: string) => (/box/i.test(v) ? 'Box (outer box)' : /layer/i.test(v) ? 'Pallet layer' : /pallet/i.test(v) ? 'Pallet' : null);
+  const add = (customer: string, field: NonNullable<Round1Data['ciTables']>['sales'][number]['field'], value: number | string | null, ci: number | null) => {
+    if (value === null || ci === null || !CUSTOMERS.includes(customer)) return;
+    if (!ciTables.sales.some((x) => x.customer === customer && x.field === field && x.value === value)) ciTables.sales.push({ customer, field, value, ci });
+  };
+  for (const r of sheet('R2_Sales_negotiate')) {
+    const cust = str(r[0]).replace(/\s*\(CI gốc.*$/, '');
+    const a = str(r[1]);
+    // Khối đầu: Khách | Mục | Gốc | Thử | CI | Δ
+    if (/^(Payment term|Service level \(%\)|Shelf life|Order deadline|Trade unit)/.test(a)) {
+      const ci = parseVN(r[4]); const v = str(r[3]);
+      if (/^Payment/.test(a)) add(cust, 'paymentTermWeeks', parseVN(v), ci);
+      else if (/^Service/.test(a)) add(cust, 'serviceLevel', (parseVN(v) ?? NaN) / 100, ci);
+      else if (/^Shelf/.test(a)) add(cust, 'shelfLife', (parseVN(v) ?? NaN) / 100, ci);
+      else if (/^Order/.test(a)) add(cust, 'orderDeadline', deadline(v), ci);
+      else add(cust, 'tradeUnit', tu(v), ci);
+      continue;
+    }
+    // Khối A: Khách | "A1: SL 96" | CI | Δ  (chỉ dòng A — đổi đúng 1 ô)
+    const m = a.match(/^A\d:\s*(.+)$/);
+    if (!m) continue;
+    const t = m[1], ci = parseVN(r[2]);
+    let mm: RegExpMatchArray | null;
+    if ((mm = t.match(/^SL\s*([\d.,]+)/))) add(cust, 'serviceLevel', (parseVN(mm[1]) ?? NaN) / 100, ci);
+    else if ((mm = t.match(/^shelf life\s*([\d.,]+)/i))) add(cust, 'shelfLife', (parseVN(mm[1]) ?? NaN) / 100, ci);
+    else if ((mm = t.match(/^payment term\s*([\d.,]+)/i))) add(cust, 'paymentTermWeeks', parseVN(mm[1]), ci);
+    else if (/^deadline/i.test(t)) add(cust, 'orderDeadline', deadline(t), ci);
+    else if (/^trade unit/i.test(t)) add(cust, 'tradeUnit', tu(t.replace(/^trade unit/i, '')), ci);
+  }
+}
+if (hasTab('R2_Pur_negotiate')) {
+  for (const r of sheet('R2_Pur_negotiate')) {
+    const comp = str(r[0]); if (!/^(Pack|PET|Orange|Mango|Vitamin C)$/.test(comp)) continue;
+    const supplier = str(r[1]), t = str(r[2]), ci = parseVN(r[3]), lt = parseVN(r[5]);
+    if (ci === null || ci > 2) continue; // bỏ dòng bất thường (vd reliability 100% → CI 3,02)
+    let field: NonNullable<Round1Data['ciTables']>['purchasing'][number]['field'] | null = null, value: number | string | null = null, mm: RegExpMatchArray | null;
+    if (/^không đổi/i.test(t)) { field = 'base'; value = ''; }
+    else if ((mm = t.match(/^Trade unit (.+)$/))) { field = 'tradeUnit'; value = mm[1].trim(); }
+    else if ((mm = t.match(/^Quality (High|Middle|Poor)$/))) { field = 'quality'; value = mm[1]; }
+    else if ((mm = t.match(/^Delivery window (.+)$/))) { field = 'deliveryWindow'; value = mm[1].trim(); }
+    else if ((mm = t.match(/^Payment term ([\d.,]+)$/))) { field = 'paymentTermWeeks'; value = parseVN(mm[1]); }
+    else if ((mm = t.match(/^Agreed reliability ([\d.,]+)$/))) { field = 'agreedReliability'; value = (parseVN(mm[1]) ?? NaN) / 100; }
+    else if ((mm = t.match(/^Transport (Truck|Boat)/))) { field = 'transport'; value = mm[1]; }
+    if (!field || value === null) continue;
+    ciTables.purchasing.push({ component: compOf(comp), supplier, field, value, ci, leadTimeDays: lt });
+  }
+}
+
 const out: Round1Data = {
   meta: { source: 'data/TFC_Round1.xlsx', generatedAt: new Date().toISOString(), sheets: wb.SheetNames },
   finance: { rows, roi: roiRow.r1, realizedRevenue, contracted, penaltyBonus, operatingProfit: rows[opIdx].r1, investment: rows[opIdx + 1].r1, paymentTerms: { r1: payRow.r1, r0: payRow.r0 }, stock: byLabel(/^Stock$/).r1 },
@@ -224,10 +277,11 @@ const out: Round1Data = {
     rm: whOf(/^Raw materials warehouse$/i), fg: whOf(/^Finished goods warehouse$/i), tankDaysPerWeek: num(tankRow[wh.c(/tank-days/)], 'tank-days'),
     dailyHours: { rm: dayVals.map((r) => num(r[1], 'giờ NL')), fg: dayVals.map((r) => num(r[2], 'giờ TP')) },
   },
-  components, products, suppliers, customers, kpi,
+  components, products, suppliers, customers, kpi, ciTables,
 };
 for (const [k, v] of [['NL', Object.keys(components).length], ['SKU', Object.keys(products).length], ['NCC', Object.keys(suppliers).length], ['khách', Object.keys(customers).length]] as const) {
   if (v !== (k === 'SKU' ? 6 : k === 'khách' ? 3 : 5)) fail(`đọc được ${v} ${k}`);
 }
 writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+console.log(`  Bảng CI R2: Sales ${ciTables.sales.length} dòng, Purchasing ${ciTables.purchasing.length} dòng`);
 console.log(`✔ Đã ghi ${OUT} · ROI R1 = ${(out.finance.roi * 100).toFixed(2)}% · OP ${out.finance.operatingProfit} · Investment ${out.finance.investment}`);

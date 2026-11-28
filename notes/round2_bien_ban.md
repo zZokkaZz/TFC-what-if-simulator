@@ -106,3 +106,67 @@ Model cho bộ này: **ROI 6,94%** (R1 model 5,36%). SL F&G / LAND / Dom 96,49 /
    - KHÔNG đổi shelf life (tuổi tồn sẽ vượt), KHÔNG đổi SL type sang Orders, KHÔNG hứa SL > 95% cho F&G và LAND.
 3. **Supply Chain:** kiểm tra game có nhận safety stock 2,5 và lot 0,5 tuần không. Ô cho phép 0–8 / 0–26 tuần, R1 đã nhập được 2,5.
 4. **Cả nhóm:** chụp bản chung trên web (snapshot "R2 – K1"), rồi bấm Calculate một lần.
+
+---
+
+## 8. Cập nhật 28/11: có bảng CI game → phương án K2 (thay K1)
+
+Đội đã bấm Negotiate → Calculate trong game cho từng điều khoản. Bảng nằm ở tab `R2_Sales_negotiate` (Sales) và `R2_Pur_negotiate` (Purchasing), trong `data/TFC_Round1.xlsx`.
+
+**Phát hiện then chốt:** CI của game **cộng dồn tuyến tính**. CI của một tổ hợp bằng CI gốc cộng tổng thay đổi của từng ô, lệch ≤ 0,0002. Đã kiểm 7 tổ hợp Sales và 6 tổ hợp Purchasing, có test `tests/ci-table.test.ts`.
+
+Model giờ tính CI trực tiếp từ bảng này (`src/model/ciLookup.ts`), không còn để hệ số = 0. Ô số được nội suy giữa các mức đã đo, không ngoại suy; ô nào chưa đo thì giữ cách cũ và gắn nhãn ước lượng.
+
+Quét lại bằng `scripts/sweep-terms.ts`. Điều kiện:
+- SL F&G ≥ mức hứa + 1,0 điểm; LAND và Dominick's ≥ mức hứa + 0,8 điểm.
+- Không nới delivery window, không hạ quality nước ép (model chưa có chi phí cho 2 việc này).
+- Không hạ agreed reliability của NCC (vừa an toàn hơn, vừa ra ROI cao hơn).
+- CI phải có trong bảng game.
+- Giữ mức không nhường của SC: Pack SS ≥ 2, Vitamin C SS ≥ 3.
+
+| | K1 | **K2** | K2-an toàn (không đổi deadline) |
+|---|---|---|---|
+| ROI model | 6,94% | **8,81%** | 8,49% |
+| Trượt SL 0 / 0,5 / 1,0 / 1,5 điểm (CI giữ nguyên) | 6,94 / 6,94 / 6,94 / 6,70 | 8,81 / 8,81 / 8,64 / 7,11 | 8,49 / 8,49 / 8,32 / 6,80 |
+| CI F&G / LAND / Dominick's | 1,0085 / 0,9615 / 1,0166 | **1,0185 / 0,9720 / 1,0525** | 1,0185 / 0,9695 / 1,0374 |
+| SL F&G / LAND / Dom (hứa) | 96,49 / 96,75 / 97,84 (95/95/95) | 96,01 / 96,25 / 97,87 (95/95/**97**) | như K2 |
+| Điểm phòng: Purchasing CI / Ops / Sales doanh thu / SC tồn | 0,9987 / 29,79% / 2.646.709 / 262.169 | 1,0026 / 28,81% / 2.691.446 / 253.682 | |
+
+K2 có ROI cao hơn K1 khoảng 1,9 điểm ở mọi mức trượt ≤ 1 điểm. Khi trượt 1,5 điểm, K2 vẫn hơn K1 (7,11 so với 6,70).
+
+### 8.1 Bộ quyết định K2: phần đổi so với K1
+
+| Phòng | Ô | K1 | **K2** | CI game (bảng) |
+|---|---|---|---|---|
+| Sales F&G | Shelf life / payment term / trade unit | 75% / 4 / Pallet layer | **77% / 3 / Pallet** | 1,0185 |
+| Sales LAND | Shelf life / payment / trade unit / deadline | 75% / 4 / Pallet layer / 17.00 | **77% / 3 / Pallet / 20.00** | 0,9720 |
+| Sales Dominick's | SL hứa / shelf / payment / trade unit / deadline | 95% / 75% / 4 / Pallet / 12.00 | **97% / 77% / 3 / Pallet layer / 20.00** | 1,0525 |
+| Purchasing Pack (Swenska) | Trade unit / payment term | Pallet / 4 | **FTL / 8** (window 1 week, reliability 90% như niêm yết) | 0,9918 |
+| Purchasing PET (Philyp) | Payment term | 4 | **8** (giữ FTL, Middle, 1 day, 98%) | 1,0268 |
+| Purchasing Orange (Miami) | Payment term | 4 | **8** (giữ Tank, High, 1 day, 98%) | 1,0091 |
+| Purchasing Mango (Tampa) | Payment term | 2 | **8** (giữ IBC, Middle, 1 week, 93%) | 0,9651 |
+| Purchasing Vitamin C (AIL) | | niêm yết | giữ niêm yết (Drum, Middle, 1 day, 4, 96%) | 1,0200 |
+| SC NL | Pack SS / Mango lot | 2,5 / 2 | **2 / 4** (Orange 2,5/0,5; PET 2/0,5; Vitamin C 4/4 giữ) | |
+| SC TP | Orange 1L / C-power 1L / Mango 1L (interval, SS) | 7, 3 / 10, 2,5 / 7, 2,5 | **7, 2,5 / 13, 2 / 7, 2** (3 SKU PET: 10, 2,5) | |
+| Ops | Kho TP | 1.200 | **1.100** (3 FTE); kho NL 650 / 2 FTE, speed bật như K1 | |
+
+Vì sao K2 lời hơn:
+- **Shelf life 75 → 77% cho cả 3 khách:** CI +1,3% F&G, +1,1% LAND, +0,6% Dom. Đổi lại phải giảm SS và đổi interval thành phẩm để tuổi tồn ≤ 4,6 tuần (cho phép = 20 × (1 − 0,77)). Việc này cũng làm giảm tồn kho.
+- **Dominick's hứa SL 97%:** CI +1,23%. Dominick's đang giao 97,9%, đủ biên 0,87 điểm.
+- **Deadline 20.00 cho LAND và Dominick's:** CI +0,25% và +1,51%. **Chi phí CHƯA mô hình.** Info Center cảnh báo deadline quá muộn thì kho TP không kịp xử lý. F&G đã dùng 20.00 từ R1 mà vẫn giao 95,9%, nên khả năng chịu được là có, nhưng chưa chắc. Nếu đội không muốn rủi ro thì dùng **K2-an toàn, 8,49%**.
+- **Payment term:** khách 4 → 3 tuần (CI −0,2% nhưng tiền khách nợ giảm nhiều hơn). NCC 4 → 8 tuần (CI tăng 0,5–0,6% nhưng tiền nợ NCC tăng nhiều hơn). Model đã tính cả hai chiều.
+- **Swenska FTL:** CI −0,3%, phí vận chuyển giảm.
+
+### 8.2 Rủi ro riêng của K2 (thêm vào mục 6)
+
+- **Biên SL F&G chỉ 1,01 điểm, đúng bằng mức sàn.** Nếu game giao thấp hơn model trên 1 điểm thì bị phạt (trượt 1,5 điểm: ROI còn 7,11%).
+- **Tuổi tồn sát trần:** C-power 1L 4,6 trên mức cho phép 4,6 tuần (interval 13 ngày). Shelf life 77% làm mức cho phép giảm từ 5,0 xuống 4,6 tuần, game có thể hủy hàng nhiều hơn model tính.
+- **Deadline muộn:** chi phí chưa có trong model (xem trên).
+- **CI bảng đo trên hợp đồng đang có (R1/R2).** Nếu game tính CI phụ thuộc lẫn nhau giữa khách hay NCC thì có thể lệch. Các tổ hợp đã thử thì lệch ≤ 0,0002.
+
+### 8.3 Việc làm trong game cho K2
+
+1. **Sales:** với từng khách, nhập đúng tổ hợp ở 8.1 → Calculate. **CI hiện ra phải ≈ số trong bảng ở cột "CI game (bảng)"**. Lệch quá 0,001 thì dừng lại, báo để tính lại. Đúng thì bấm Deal.
+2. **Purchasing:** làm tương tự cho 5 NCC. Swenska, Tampa và AIL phải chọn NCC mới trong supplier market trước.
+3. Nhập toàn bộ ô SC và Ops theo 8.1, kết hợp với bảng mục 5 cho các ô không đổi.
+4. Mở web simulator và kiểm ROI. Nhãn CI phải hiện "bảng CI game"; nếu đã nhập CI game thật thì hiện "số game".

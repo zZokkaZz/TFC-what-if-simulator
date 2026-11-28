@@ -282,7 +282,8 @@ export interface SalesCiSteps {
 }
 
 /** Nguồn của contract index khách: sheet (= R0, chưa đổi điều khoản), game (đội nhập), estimate (R0 × hệ số COEFFS). */
-export type SalesCiBasis = 'sheet' | 'game' | 'estimate';
+/** table = tính từ bảng CI game R2 (Negotiate → Calculate từng ô, cộng dồn) */
+export type SalesCiBasis = 'sheet' | 'game' | 'table' | 'estimate';
 
 export interface SalesCustomerResult {
   customer: string;
@@ -352,7 +353,7 @@ export interface SalesResults {
 }
 
 /** Nguồn của một số Purchasing: sheet (= R0), game (đội nhập), estimate (ước lượng), scaled (R0 × tỷ lệ mô hình). */
-export type PurBasis = 'sheet' | 'game' | 'estimate' | 'scaled';
+export type PurBasis = 'sheet' | 'game' | 'table' | 'estimate' | 'scaled';
 
 export interface PurchasingComponentResult {
   key: ComponentKey;

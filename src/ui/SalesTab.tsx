@@ -145,7 +145,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
               {S.customers.map((x) => (
                 <tr>
                   <td>{x.customer}{x.outOfRange && <> <span class="badge badge-oor" title={`Mức thiếu SL ${num(x.shortfall * 100, 1)} điểm > ${COEFFS.outOfRangeFactor.value.toLocaleString('vi-VN')} × mức thiếu R0 (${num(x.shortfallR0 * 100, 1)} điểm): penalty ngoại suy xa điểm R0 duy nhất, kém tin cậy`}>ngoài vùng dữ liệu R0</span></>}{x.capped && <div class="warn-text small-text">penalty đã chặn = contracted (doanh thu 0)</div>}</td>
-                  <td>{Math.abs(x.contractIndex - x.contractIndexR0) < 1e-12 ? num(x.contractIndexR0, 4) : <><b>{num(x.contractIndex, 4)}</b> {x.ciBasis === 'game' ? <span class="badge badge-game">số game</span> : <Badge basis="estimate" />}<div class="m-r0">R0 {num(x.contractIndexR0, 4)}</div></>}{x.ciStale && Math.abs(x.contractIndex - x.contractIndexR0) < 1e-12 && <div class="warn-text small-text">chưa nhập CI game</div>}</td>
+                  <td>{Math.abs(x.contractIndex - x.contractIndexR0) < 1e-12 ? num(x.contractIndexR0, 4) : <><b>{num(x.contractIndex, 4)}</b> {x.ciBasis === 'game' ? <span class="badge badge-game">số game</span> : x.ciBasis === 'table' ? <span class="badge badge-game" title="Bảng CI game R2: Negotiate → Calculate từng ô, cộng dồn">bảng CI game</span> : <Badge basis="estimate" />}<div class="m-r0">R0 {num(x.contractIndexR0, 4)}</div></>}{x.ciStale && Math.abs(x.contractIndex - x.contractIndexR0) < 1e-12 && <div class="warn-text small-text">chưa nhập CI game</div>}</td>
                   <td>{x.tradeUnit === x.tradeUnitR0 ? x.tradeUnit : <><b>{x.tradeUnit}</b><div class="m-r0">R0 {x.tradeUnitR0}</div></>}</td>
                   <td>{x.orderDeadline === x.orderDeadlineR0 ? x.orderDeadline : <><b>{x.orderDeadline}</b><div class="m-r0">R0 {x.orderDeadlineR0}</div></>}</td>
                   <td>{x.serviceLevelType}</td>
@@ -153,7 +153,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
                   <td><Cell v={x.slOrderLines} r0={x.slOrderLinesR0} f={(v) => pct(v)} /></td>
                   <td><Cell v={x.slPieces} r0={x.slPiecesR0} f={(v) => pct(v)} /></td>
                   <td><Cell v={x.shortfall} r0={x.shortfallR0} f={(v) => `${num(v * 100, 1)} điểm`} /></td>
-                  <td>{Math.abs(x.contracted - x.contractedR0) < 1e-9 ? num(x.contractedR0) : <><b>{num(x.contracted)}</b> {x.ciBasis === 'game' ? <span class="badge badge-game" title="Contracted R0 × CI game ÷ CI R0">số game</span> : <Badge basis="estimate" />}<div class="m-r0">R0 {num(x.contractedR0)}</div></>}</td>
+                  <td>{Math.abs(x.contracted - x.contractedR0) < 1e-9 ? num(x.contractedR0) : <><b>{num(x.contracted)}</b> {x.ciBasis === 'game' || x.ciBasis === 'table' ? <span class="badge badge-game" title="Contracted R0 × CI ÷ CI R0 (CI game hoặc bảng CI game R2)">{x.ciBasis === 'game' ? 'số game' : 'bảng CI game'}</span> : <Badge basis="estimate" />}<div class="m-r0">R0 {num(x.contractedR0)}</div></>}</td>
                   <td><Cell v={x.penalty} r0={x.penaltyR0} f={(v) => num(v)} /></td>
                   <td><Cell v={x.revenue} r0={x.revenueR0} f={(v) => num(v)} /></td>
                   <td><Cell v={x.attainedCi} r0={x.attainedCiR0} f={(v) => num(v, 3)} /></td>

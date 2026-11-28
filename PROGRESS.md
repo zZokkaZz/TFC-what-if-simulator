@@ -87,6 +87,9 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 28/11/2026 — Đội upload bảng CI Negotiate R2 (Sales + Purchasing). CI game cộng dồn tuyến tính (lệch ≤ 0,0002) → model tính CI từ bảng (`ciLookup.ts`, basis 'table'). Quét điều khoản + SC/Ops (`scripts/sweep-terms.ts`) → phương án K2 ROI model 8,81% (K2-an toàn không đổi deadline 8,49%; K1 6,94%). Biên bản mục 8. 425/425.
+- 27/11/2026 — Thương lượng 4 agent phòng ban + chủ tọa → K1 (6,94%), `notes/round2_bien_ban.md`, `scripts/eval.ts`, `scripts/sweep.ts`.
+
 - 27/11/2026 — Upload lại `TFC Round Trial 1.xlsx` (thêm tab R2_SC_khac, R2_Pur_khac, R2_Ops_khac, R2_Sales_khac, R2_thu; tab R1_* không đổi) → đè `data/TFC_Round1.xlsx`. Round 2 chỉ mới tab chọn KPI (không ảnh hưởng ROI); mọi quyết định/NCC/máy giống R0. 408/408.
 
 - 27/11/2026 — Có `data/TFC_Round1.xlsx`. Backtest đầy đủ (`ROUND1_BACKTEST.md`), rồi theo yêu cầu người dùng hiệu chỉnh model theo R1: 12 sửa (thưởng SL, SL theo mức thiếu, adherence gồm changeover, tồn TP & obsolete ∝ adherence, AR theo contracted, cỡ đơn NL cộng thêm, dao động kho NL mũ 0,5, định giá tồn theo giá mới, phí Tank, reliability NCC mới theo trung vị, SMED/training vào Indirect). Backtest R1: ROI 5,12% (đoán NCC) / 5,36% (số NCC thật) vs game 5,04% (trước: 4,29%). R0 vẫn −7,68%. Test cũ kiểm hành vi bị R1 bác bỏ đã đổi kỳ vọng (ghi chú trong từng test). Người dùng chốt giữ 30 pallet/FTL (R1 suy ra ≈ 27 → model thấp phí FTL PET ~€12,8k). PR #14 đã merge.

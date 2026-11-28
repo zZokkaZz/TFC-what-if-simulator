@@ -31,6 +31,7 @@ const COMP_LABEL: Record<ComponentKey, string> = { Pack: 'Pack 1L', PET: 'PET', 
 function PBadge({ basis }: { basis: PurBasis }) {
   if (basis === 'sheet') return null;
   if (basis === 'game') return <span class="badge badge-game" title="Số đội nhập từ game">số game</span>;
+  if (basis === 'table') return <span class="badge badge-game" title="Bảng CI game R2: Negotiate → Calculate từng ô, cộng dồn">bảng CI game</span>;
   return <Badge basis="estimate" />;
 }
 
@@ -99,7 +100,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
                   placeholder={`trống = ${pct(blank.rejection)}`} hint={blank.rejectionBasis === 'sheet' ? 'Trống: số R0 tab 4' : 'Trống: ước lượng'}
                   onChange={(v) => setTerms(k, { rejectionActual: v })} />
               </div>
-              {(pc.ciStale || (!pc.isR0Supplier && pc.ciBasis !== 'game')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
+              {(pc.ciStale || (!pc.isR0Supplier && pc.ciBasis !== 'game' && pc.ciBasis !== 'table')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
             </fieldset>
           );
         })}
