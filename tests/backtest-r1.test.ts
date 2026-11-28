@@ -98,6 +98,18 @@ describe('Hệ số "đã xác minh" bằng R1 suy ra đúng từ file', () => {
     expect(rmse(v)).toBeLessThan(rmse(v - 1));
     expect(rmse(v)).toBeLessThan(rmse(v + 1));
   });
+  it('scrapObsoleteElasticity: giá trị hiện tại cho Costs of scrap sát game hơn mũ 1 (cũ) và mũ 0,5', () => {
+    const err = (v: number) => {
+      const old = COEFFS.scrapObsoleteElasticity.value;
+      COEFFS.scrapObsoleteElasticity.value = v;
+      const x = simulate(round1Inputs(d, r1), d);
+      COEFFS.scrapObsoleteElasticity.value = old;
+      return Math.abs(x.finance.rows.find((y) => /^Costs of scrap$/.test(y.label))!.value - g(/^Costs of scrap$/));
+    };
+    const v = COEFFS.scrapObsoleteElasticity.value;
+    expect(err(v)).toBeLessThan(err(1));
+    expect(err(v)).toBeLessThan(err(0.5));
+  });
   it('rmLotDispersionExp: giá trị hiện tại cho overflow kho NL sát game hơn mũ 1 (cũ) và mũ 0', () => {
     const ovf = (v: number) => {
       const old = COEFFS.rmLotDispersionExp.value;

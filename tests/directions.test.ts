@@ -38,12 +38,13 @@ describe('Hướng tác động Ops', () => {
   });
   it('PM Extensive → breakdown −50% nhưng mất 3 giờ/tuần', () => {
     const r = run((i) => { i.ops.preventiveMaintenance = 'Extensive'; });
-    expect(r.ops.line.breakdown).toBeCloseTo(b.ops.line.breakdown * 0.5, 6);
+    // Hỏng tính trên giờ chạy; từ 28/11 sản lượng đổi theo obsolete (sản xuất bù hàng hủy) → so tỷ lệ hỏng/giờ chạy
+    expect(r.opsRaw.line.breakdown / r.opsRaw.line.run).toBeCloseTo((b.opsRaw.line.breakdown / b.opsRaw.line.run) * 0.5, 9);
     expect(r.ops.line.maintenance).toBe(3);
   });
   it('Training → breakdown −40%', () => {
     const r = run((i) => { i.ops.breakdownTraining = true; });
-    expect(r.ops.line.breakdown).toBeCloseTo(b.ops.line.breakdown * 0.6, 6);
+    expect(r.opsRaw.line.breakdown / r.opsRaw.line.run).toBeCloseTo((b.opsRaw.line.breakdown / b.opsRaw.line.run) * 0.6, 9);
   });
   it('RM inspection PET → thêm giờ kho NL, giảm hỏng máy', () => {
     const r = run((i) => { i.ops.rmInspection.PET = true; });

@@ -43,7 +43,8 @@ describe('KPI dashboard', () => {
     const k2 = buildKpis(d, r, b);
     expect(k2.find((x) => x.id === 'ops-adh')!.scenario!).toBeGreaterThan(0.787);
     expect(k2.find((x) => x.id === 'ops-fg')!.scenario!).toBeGreaterThan(0.707);
-    expect(k2.find((x) => x.id === 'pur-rej')!.scenario).toBe(get('pur-rej').scenario);
+    // rejection TB gia quyền theo purchase value: chỉ nhích do lượng mua đổi (sản xuất bù hàng hủy), không quá 0,01 điểm
+    expect(k2.find((x) => x.id === 'pur-rej')!.scenario!).toBeCloseTo(get('pur-rej').scenario!, 4);
     const s = roleScores(d, r, b).find((x) => x.dept === 'Operations')!;
     expect(s.scenario).not.toBeCloseTo(s.r0, 6);
   });

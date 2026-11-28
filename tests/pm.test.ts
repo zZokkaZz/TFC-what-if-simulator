@@ -23,9 +23,10 @@ describe('PM: giờ bảo trì có trừ vào công suất dây chuyền', () =>
     const n = sim('None').opsRaw.line, r = sim(pm).opsRaw.line;
     expect(r.maintenance).toBe(BOTTLING.pm[pm].hoursPerWeek);
     expect(r.needHours).toBeCloseTo(r.run + r.changeover + r.breakdown + r.maintenance, 9);
-    expect(r.breakdown).toBeCloseTo(n.breakdown * (1 - BOTTLING.pm[pm].breakdownReduction), 9);
-    // giờ tải thay đổi = giờ bảo trì thêm − giờ hỏng bớt
-    expect(r.needHours - n.needHours).toBeCloseTo(r.maintenance - (n.breakdown - r.breakdown), 9);
+    // tỷ lệ hỏng/giờ chạy (sản lượng đổi nhẹ theo obsolete — sản xuất bù hàng hủy, 28/11)
+    expect(r.breakdown / r.run).toBeCloseTo((n.breakdown / n.run) * (1 - BOTTLING.pm[pm].breakdownReduction), 9);
+    // giờ tải thay đổi = Δrun + Δchangeover + giờ bảo trì thêm − giờ hỏng bớt
+    expect(r.needHours - n.needHours).toBeCloseTo((r.run - n.run) + (r.changeover - n.changeover) + r.maintenance - (n.breakdown - r.breakdown), 9);
   });
   it('lời giờ ròng gần bằng nhau: Minimal ≈ 2,2 giờ/tuần, Extensive ≈ 2,4 giờ/tuần → overtime và chi phí thời vụ chênh rất ít', () => {
     const n = sim('None'), m = sim('Minimal'), e = sim('Extensive');

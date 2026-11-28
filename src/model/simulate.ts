@@ -10,7 +10,7 @@ import { simulateSales, unitCostBySku } from './sales';
 import { baselineInputs } from './baseline';
 import { anchorOps } from './anchor';
 import { activeSupplier, COMPONENTS, simulatePurchasing, type ActiveSupplier } from './purchasing';
-import type { ComponentKey } from '../data/types';
+import type { ComponentKey, SkuKey } from '../data/types';
 
 export { baselineInputs } from './baseline';
 
@@ -47,11 +47,19 @@ function basePurchasing(data: Round0Data, est: Est) {
 
 export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Results {
   const cal = getCalibration(data);
-  const opsRaw = simulateOps(inputs, data, cal, est);
   const base = baseOps(data, est);
+  let opsRaw = simulateOps(inputs, data, cal, est);
+  let scQty = simulateSupplyChain(inputs, data, opsRaw, base);
+  // Sản xuất bù hàng hủy (luật: hàng hết hạn → hủy + sản xuất lại). Obsolete (% nhu cầu) khác R0 → sản lượng × (1 + Δobsolete);
+  // R0 đã nằm trong hệ số sản lượng/nhu cầu (prodFactor). Một vòng lặp điểm bất động; baseline: Δ = 0 → không đổi.
+  const prodMult: Partial<Record<SkuKey, number>> = {};
+  for (const p of scQty.products) prodMult[p.sku] = Math.max(0.5, 1 + (p.obsoleteEst - p.obsoleteR0));
+  if (Object.values(prodMult).some((m) => Math.abs((m ?? 1) - 1) > 1e-9)) {
+    opsRaw = simulateOps(inputs, data, cal, est, prodMult);
+    scQty = simulateSupplyChain(inputs, data, opsRaw, base);
+  }
   // Số hiển thị neo vào số đề bài: R0 + (mô hình − mô hình baseline)
   const ops = anchorOps(opsRaw, base, data);
-  const scQty = simulateSupplyChain(inputs, data, opsRaw, base);
   // M3 Sales: service level TP → penalty → realized revenue
   const sales = simulateSales(data, scQty, inputs);
   const rev = sales.realizedRevenue;

@@ -53,7 +53,8 @@ describe('Giá NL → purchase value', () => {
     const { r } = run((i) => swap(i, 'PET', 'Plantin PET'));
     const p = pick(r, 'PET'), pb = pick(b, 'PET');
     expect(p.contractIndex).toBe(d.purchasing.market.find((m) => m.supplier === 'Plantin PET')!.contractIndex);
-    expect(p.goodsValue).toBeCloseTo(pb.goodsValue * (0.988 / 0.962), 6);
+    // tiền hàng = R0 × tỷ lệ lượng × tỷ lệ giá (lượng đổi nhẹ do sản xuất bù hàng hủy theo obsolete)
+    expect(p.goodsValue / p.amountPurchased).toBeCloseTo((pb.goodsValue / pb.amountPurchased) * (0.988 / 0.962), 9);
     expect(p.ciBasis).toBe('estimate');
     expect(r.finance.rows.some((x) => /Plantin PET \(PET\) — thay Trio PET PLC/.test(x.label))).toBe(true);
   });
@@ -99,10 +100,10 @@ describe('Quality bao bì → hỏng dây chuyền (ước lượng); quality n�
     expect(r.finance.roi).toBeCloseTo(b.finance.roi, 12);
     expect(crossWarnings(d, base, i, r, b).some((w) => w.id === 'pur-juice-Orange')).toBe(true);
   });
-  it('delivery window rộng hơn: có cảnh báo, KHÔNG đổi số nào', () => {
+  // Từ 28/11: window rộng → lệch ngày giao ↑ → availability NL ↓ (COEFFS.deliveryWindowSpread, ước lượng)
+  it('delivery window rộng hơn: có cảnh báo, availability NL giảm (ước lượng)', () => {
     const { i, r } = run((x) => terms(x, 'Pack', { deliveryWindow: '1 week' }));
-    expect(r.finance.roi).toBeCloseTo(b.finance.roi, 12);
-    expect(r.sc.components.find((x) => x.key === 'Pack')!.availability).toBeCloseTo(b.sc.components.find((x) => x.key === 'Pack')!.availability, 12);
+    expect(r.sc.components.find((x) => x.key === 'Pack')!.availability).toBeLessThan(b.sc.components.find((x) => x.key === 'Pack')!.availability);
     const w = crossWarnings(d, base, i, r, b).find((x) => x.id === 'pur-window-Pack')!;
     expect(w.severity).toBe('warn');
     expect(w.detail).toMatch(/CHƯA đưa vào số/);

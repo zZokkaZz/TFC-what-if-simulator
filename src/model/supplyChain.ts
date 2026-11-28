@@ -5,7 +5,7 @@ import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
 import type { Inputs, ComponentFlow, SkuProduction, OpsResults, ScResults, SheetCell } from './types';
 import { baselineInputs as baselineInputsSc } from './baseline';
 import type { Calibration } from './calibration';
-import { activeSupplier, COMPONENTS } from './purchasing';
+import { activeSupplier, COMPONENTS, ftlPallets } from './purchasing';
 import type { Est } from './assumptions';
 import { COEFFS } from './assumptions';
 import { ROUND } from './rules';
@@ -43,7 +43,7 @@ export function tradeUnitSize(data: Round0Data, c: ComponentKey, tradeUnit: stri
     return null;
   }
   if (!comp.unitsPerPallet) return null;
-  if (t.includes('ftl')) return data.palletsPerFtl ? data.palletsPerFtl * comp.unitsPerPallet : null;
+  if (t.includes('ftl')) { const n = ftlPallets(data, c); return n ? n * comp.unitsPerPallet : null; }
   if (t.includes('layer')) return comp.unitsPerLayer ?? null;
   if (t.includes('pallet')) return comp.unitsPerPallet;
   return null;
@@ -134,6 +134,15 @@ export function zOf(p: number): number {
   return (lo + hi) / 2;
 }
 
+/** Delivery window → tuần (5 ngày làm việc / tuần): 4 hours ≈ 0,1 ngày; 1 day; 2 days; 1 week = 5 ngày. */
+export function windowWeeks(w: string): number {
+  const t = (w ?? '').toLowerCase();
+  if (t.includes('hour')) return (Number((t.match(/\d+/) ?? ['4'])[0]) / 8) / ROUND.daysPerWeek;
+  if (t.includes('week')) return Number((t.match(/\d+/) ?? ['1'])[0]);
+  if (t.includes('day')) return Number((t.match(/\d+/) ?? ['1'])[0]) / ROUND.daysPerWeek;
+  return 0;
+}
+
 export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration, production: SkuProduction[], flows: ComponentFlow[], sup: Record<ComponentKey, ActiveSupplier>): Record<ComponentKey, ComponentRisk> {
   const out = {} as Record<ComponentKey, ComponentRisk>;
   for (const f of flows) {
@@ -150,7 +159,10 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
     }, 0));
     const leadTimeWeeks = s.leadTimeDays / 7 + inputs.ops.intakeDays / ROUND.daysPerWeek;
     const d = f.usagePerWeek;
-    const sigmaLT = (1 - reliability) * leadTimeWeeks; // độ lệch giao hàng (tuần) — ước lượng
+    // Delivery window: NCC được giao sớm/trễ trong ±window (thư game "Delivery window") → lệch ngày ~ Đều[−W, W], σ = W/√3 × hệ số (COEFFS, ước lượng)
+    const wWeeks = windowWeeks(s.deliveryWindow);
+    const sigmaWindow = (wWeeks / Math.sqrt(3)) * COEFFS.deliveryWindowSpread.value;
+    const sigmaLT = Math.sqrt(((1 - reliability) * leadTimeWeeks) ** 2 + sigmaWindow ** 2); // độ lệch giao hàng (tuần) — ước lượng
     const sigmaProtection = Math.sqrt(leadTimeWeeks * sigmaWeek * sigmaWeek + d * d * sigmaLT * sigmaLT);
     const ssUnits = inputs.sc.components[c].safetyStockWeeks * d;
     const z = sigmaProtection > 0 ? ssUnits / sigmaProtection : 10;
