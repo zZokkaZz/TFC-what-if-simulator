@@ -60,12 +60,12 @@ export const COEFFS = {
     verifyWith: 'Như phương án B.',
   },
   scrapObsoleteElasticity: {
-    value: 1,
+    value: 0.7,
     label: 'C2 — Costs of scrap theo giá trị obsolete (mũ co giãn)',
-    source: 'Giả định (C2, 25/11): Costs of scrap = số R0 tab 2 (€40.203) × (giá trị obsolete/tuần mới ÷ R0)^mũ. R0: obsolete 4.421 €/tuần × 26 = 114.946 € ≠ scrap 40.203 € → quan hệ chính xác chưa rõ (có thể tính theo giá vốn hoặc gồm rejects).',
-    status: 'chưa xác minh',
+    source: 'Hiệu chỉnh R1 (28/11), thay giá trị 1: Costs of scrap = số R0 tab 2 (€40.203) × (giá trị obsolete/tuần mới ÷ R0)^mũ. Backtest R1 (game €37.242): mũ 1 → €35.979; 0,7 → €37.197; 0,5 → €38.032. Game-với-game (R1 ÷ R0: scrap 0,926, obsolete/tuần 0,848) cho mũ ≈ 0,47 — scrap còn gồm phần không theo obsolete (rejects…). tests/backtest-r1.test.ts kiểm lại.',
+    status: 'đã xác minh',
     usedIn: 'src/model/finance.ts (Costs of scrap)',
-    verifyWith: 'Costs of scrap và obsolete value các vòng trial có đổi safety stock TP / production interval.',
+    verifyWith: 'Costs of scrap ở round obsolete thay đổi nhiều (vd đổi shelf life khách, interval).',
   },
   obsoleteAgeSpreadScale: {
     value: 4,
@@ -109,7 +109,7 @@ export const COEFFS = {
     unit: '× CI R0 mỗi bậc',
     source: 'Info Center (tab 6 F61): trade unit nhỏ → contract index cao — chỉ cho HƯỚNG, không cho độ lớn; game không công bố công thức (tab 6 B70). R0 chỉ có 1 tổ hợp mỗi khách, CI 3 khách khác nhau còn do value for money, thị phần, SKU → không tách được phần do trade unit. Đặt 0 = KHÔNG tự cộng CI khi đổi trade unit (chỉ có chi phí soạn hàng); doanh thu chỉ đổi khi đội nhập "CI game hiển thị".',
     status: 'chưa xác minh',
-    usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
+    usedIn: 'src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)',
     verifyWith: 'CI game hiển thị sau đàm phán khi chỉ đổi trade unit của 1 khách (vòng trial): hệ số = CI mới ÷ CI R0 − 1 trên mỗi bậc.',
   },
   salesCiPerStepOrderDeadline: {
@@ -118,7 +118,7 @@ export const COEFFS = {
     unit: '× CI R0 mỗi bậc',
     source: 'Info Center (tab 6 F60): deadline muộn → contract index cao — chỉ cho HƯỚNG, không cho độ lớn; game không công bố công thức (tab 6 B70). Đặt 0 = KHÔNG tự cộng CI khi đổi deadline; doanh thu chỉ đổi khi đội nhập "CI game hiển thị".',
     status: 'chưa xác minh',
-    usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
+    usedIn: 'src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)',
     verifyWith: 'CI game hiển thị sau đàm phán khi chỉ đổi order deadline của 1 khách (vòng trial).',
   },
   salesCiPerPointServiceLevel: {
@@ -127,7 +127,7 @@ export const COEFFS = {
     unit: '× CI R0 mỗi điểm %',
     source: 'Info Center (tab 6 F58): hứa cao → contract index cao — chỉ cho HƯỚNG; game không công bố công thức (tab 6 B70). Người dùng chốt (25/11): hệ số CI của các ô hợp đồng Sales = 0, web ghi "chưa tính phần giá", đội nhập "CI game hiển thị".',
     status: 'chưa xác minh',
-    usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
+    usedIn: 'src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)',
     verifyWith: 'CI game hiển thị khi chỉ đổi SL hứa của 1 khách (vòng trial).',
   },
   salesCiPerStepSlType: {
@@ -137,7 +137,7 @@ export const COEFFS = {
     source: 'Info Center (tab 6 F57) chỉ nói Units dễ đạt nhất, Orders khó nhất — KHÔNG nói CI đổi thế nào; hướng "khó hơn → CI cao hơn" là giả định. Người dùng chốt hệ số CI Sales = 0.',
     status: 'chưa xác minh',
     usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
-    verifyWith: 'CI game hiển thị khi chỉ đổi SL type của 1 khách.',
+    verifyWith: 'Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi',
   },
   salesCiPerPointShelfLife: {
     value: 0,
@@ -145,7 +145,7 @@ export const COEFFS = {
     unit: '× CI R0 mỗi điểm %',
     source: 'Info Center (tab 6 F59): shelf life cao → contract index cao — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.',
     status: 'chưa xác minh',
-    usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
+    usedIn: 'src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)',
     verifyWith: 'CI game hiển thị khi chỉ đổi shelf life của 1 khách.',
   },
   salesCiPerWeekPaymentTerm: {
@@ -154,7 +154,7 @@ export const COEFFS = {
     unit: '× CI R0 mỗi tuần',
     source: 'Info Center (tab 6 F62): payment term dài → contract index cao — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.',
     status: 'chưa xác minh',
-    usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
+    usedIn: 'src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)',
     verifyWith: 'CI game hiển thị khi chỉ đổi payment term của 1 khách.',
   },
   salesCiPerStepPromotion: {
@@ -164,7 +164,7 @@ export const COEFFS = {
     source: 'Info Center (tab 6 F63): promotion tăng → contract index giảm (TFC gánh một phần giảm giá) — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.',
     status: 'chưa xác minh',
     usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
-    verifyWith: 'CI game hiển thị khi chỉ đổi promotional pressure của 1 khách.',
+    verifyWith: 'Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi',
   },
   salesCiPerStepPromotionHorizon: {
     value: 0,
@@ -173,7 +173,7 @@ export const COEFFS = {
     source: 'Info Center (tab 6 F64): "khách thích Short" — hướng "ngắn hơn → CI cao hơn" là suy diễn từ câu này, không có độ lớn. Người dùng chốt hệ số CI Sales = 0.',
     status: 'chưa xác minh',
     usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
-    verifyWith: 'CI game hiển thị khi chỉ đổi promotion horizon của 1 khách.',
+    verifyWith: 'Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi',
   },
 } satisfies Record<string, Coeff>;
 

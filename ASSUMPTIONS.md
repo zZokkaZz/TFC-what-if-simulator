@@ -501,3 +501,10 @@ Nguồn: `data/TFC_Round1.xlsx` (tab R1_*), đọc bằng `scripts/build-data-r1
 - Dòng bất thường bị bỏ: agreed reliability 100% → CI 3,02 (lỗi hiển thị game).
 - Nhãn mới trên web: "bảng CI game" (basis `table`).
 - Vẫn chưa có chi phí trong model: order deadline muộn (giờ kho TP), delivery window rộng, quality nước ép thấp → không dùng khi quét.
+
+## 26. Rà lại hệ số chưa xác minh (28/11/2026)
+
+- `scrapObsoleteElasticity` 1 → **0,7** (đã xác minh R1: Costs of scrap backtest €37.197 so với game €37.242).
+- 5 hệ số CI Sales (trade unit, deadline, SL, shelf life, payment term): **không còn quyết định số** khi mức đổi nằm trong bảng CI game R2 (CI lấy từ bảng, đã kiểm chứng). Chỉ dùng khi mức đổi ngoài bảng.
+- 3 hệ số CI Sales (SL type, promotion, horizon): ô bị khóa trong Negotiate R2 → không đo được.
+- Còn chưa xác minh và vì sao (cần round có biến cố đó): `penaltyShortfallExponent` (cần round bị thiếu SL — K2 cố ý tránh), `capacitySlopeB/C` (cần round đổi số ca / adherence lớn), `outOfRangeFactor` (chỉ là cờ hiển thị, không đổi số).
