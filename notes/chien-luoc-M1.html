@@ -1,0 +1,275 @@
+<title>Chiến lược M1 Team 48</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Bố cục: một cột đọc dài, mỗi phòng một khối "phiếu quyết định"; số liệu dùng font mono; màu theo 4 phòng ban */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#1c2421; --muted:#5d6a64; --line:#dde3df;
+  --accent:#0f7a5c; --accent-soft:#e3f2ec;
+  --pur:#7a4fb5; --sc:#1f6fb2; --ops:#c25b12; --sales:#b0306a;
+  --up:#13804f; --down:#c0392b; --warn:#a86b00; --warn-soft:#fff4dc;
+  --display:"Be Vietnam Pro",system-ui,sans-serif; --body:"Be Vietnam Pro",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --fg:#e6ece9; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#4cc79b; --accent-soft:#183329;
+  --pur:#b18ae6; --sc:#69aee8; --ops:#f0954f; --sales:#e9719f;
+  --up:#4cc98a; --down:#f07a6b; --warn:#e3b04f; --warn-soft:#2e2715; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --fg:#e6ece9; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#4cc79b; --accent-soft:#183329;
+  --pur:#b18ae6; --sc:#69aee8; --ops:#f0954f; --sales:#e9719f;
+  --up:#4cc98a; --down:#f07a6b; --warn:#e3b04f; --warn-soft:#2e2715; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.45rem;font-weight:700;margin-top:56px;padding-top:18px;border-top:2px solid var(--fg)}
+h3{font-size:1.1rem;font-weight:700;margin-top:28px}
+p,li{max-width:68ch}
+p{margin:12px 0}
+.lead{font-size:1.08rem;color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num,td.n,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;background:var(--surface)}
+.toc a:hover,.toc a:focus-visible{border-color:var(--accent);outline:none}
+.note{background:var(--warn-soft);border-left:3px solid var(--warn);padding:12px 16px;margin:18px 0;font-size:.93rem}
+.key{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+td.n{text-align:right;white-space:nowrap}
+.up{color:var(--up)} .down{color:var(--down)}
+.dept{border:1px solid var(--line);background:var(--surface);margin:22px 0;padding:0 18px 6px}
+.dept>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff}
+.t-pur{background:var(--pur)} .t-sc{background:var(--sc)} .t-ops{background:var(--ops)} .t-sales{background:var(--sales)}
+:root[data-theme="dark"] .tag{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag{color:#111}}
+.dept h3{margin-top:0;font-size:1.15rem}
+.dec{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.dec:last-child{border-bottom:0}
+.dec>*{min-width:0}
+.dec dt{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:3px}
+.dec dd{margin:0}
+.chain{font-family:var(--mono);font-size:.82rem;background:var(--bg);padding:8px 10px;border-radius:4px;overflow-x:auto;white-space:nowrap}
+@media (max-width:560px){.dec{grid-template-columns:1fr}.dec dt{padding-top:6px}}
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps>li{counter-increment:s;position:relative;padding:14px 0 14px 52px;border-bottom:1px solid var(--line);max-width:none}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:14px;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);font-family:var(--mono);font-weight:600;display:grid;place-items:center}
+.steps b{font-family:var(--display)}
+.chart{background:var(--surface);border:1px solid var(--line);padding:12px;margin:16px 0;overflow-x:auto}
+.chart svg{display:block;min-width:560px;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+a{color:var(--accent)}
+footer{margin-top:60px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+<style>.mermaid{background:var(--surface);border:1px solid var(--line);padding:12px;overflow-x:auto;font-size:.85rem}</style>
+<div class="wrap">
+<p class="eyebrow">VSCC 2027 · Team 48 · Round 2 · Phương án M1</p>
+<h1>Chiến lược M1: từng phòng làm gì, vì sao, và ghép lại thành ROI 10,7%</h1>
+<p class="lead">Đọc từ dưới lên. Phần 1–4 đi từng phòng: mỗi quyết định sửa cái gì, tốn gì, lời gì. Phần 5 nối 4 phòng thành một chuỗi. Phần 6 nhìn tổng thể trên P&amp;L. Phần 7 nói rõ chỗ nào mong manh.</p>
+<nav class="toc" aria-label="Mục lục">
+  <a href="#y-tuong">0. Ý tưởng chính</a><a href="#sales">1. Sales</a><a href="#purchasing">2. Purchasing</a><a href="#supply-chain">3. Supply Chain</a><a href="#operations">4. Operations</a><a href="#chuoi">5. Chuỗi liên kết</a><a href="#tong-the">6. Tổng thể P&amp;L</a><a href="#rui-ro">7. Mong manh ở đâu</a>
+</nav>
+
+<div class="note"><b>Nguồn số.</b> Mọi số ở đây là số <b>model</b>. Model đã hiệu chỉnh theo R0 và R1, chạy lại R1 ra 5,19% so với game 5,04%. CI lấy từ bảng Negotiate đội đo trong game (cộng dồn, đã kiểm). So sánh với "R1": đó là bộ quyết định Round 1 chạy bằng cùng model. Phần "mất bao nhiêu nếu bỏ" tính bằng cách đưa đúng một cụm về R1, giữ nguyên các cụm khác.</div>
+
+<h2 id="y-tuong">0. Ý tưởng chính trong 4 câu</h2>
+<div class="key">
+<p><b>1. Bán đắt hơn bằng cách hứa nhiều hơn.</b> Game tăng contract index (CI) rất mạnh khi mình hứa service level (SL) cao: F&amp;G +1,6% giá cho mỗi điểm. Vượt mức hứa thì chỉ được thưởng 0,675%.</p>
+<p><b>2. Muốn giữ lời hứa thì nguyên liệu phải về nhanh.</b> M1 rút ngắn lead time: Orange đổi sang Medina đi xe tải (15 ngày thay 30), kho NL nhận hàng trong 1 ngày thay 5, đơn PET và Orange nhỏ mà dày.</p>
+<p><b>3. Nguyên liệu về nhanh thì không cần ôm tồn.</b> Lot size nhỏ, kho NL thu từ 800 xuống 500 chỗ, kho TP từ 1.350 xuống 1.100, tồn giảm €58k.</p>
+<p><b>4. Dùng tiền của người khác.</b> Khách trả sau 2 tuần (thay 4), mình trả NCC sau 8 tuần (thay 4–6). Investment giảm €346k. Đây là mẫu số của ROI.</p>
+</div>
+
+<div class="tbl"><table>
+<thead><tr><th>Chỉ số (model)</th><th class="n">R1</th><th class="n">M1</th><th class="n">Đổi</th></tr></thead>
+<tbody>
+<tr><td><b>ROI</b></td><td class="n">5,19%</td><td class="n"><b>10,71%</b></td><td class="n up">+5,52 điểm</td></tr>
+<tr><td>Doanh thu</td><td class="n">2.646.709</td><td class="n">2.684.490</td><td class="n up">+37.781</td></tr>
+<tr><td>Purchase value (mua NL)</td><td class="n">858.273</td><td class="n">823.920</td><td class="n up">−34.353</td></tr>
+<tr><td>Production costs</td><td class="n">451.153</td><td class="n">419.310</td><td class="n up">−31.843</td></tr>
+<tr><td>Indirect cost</td><td class="n">1.130.935</td><td class="n">1.052.089</td><td class="n up">−78.846</td></tr>
+<tr><td><b>Operating profit</b></td><td class="n">206.348</td><td class="n"><b>389.172</b></td><td class="n up">+182.824</td></tr>
+<tr><td><b>Investment</b></td><td class="n">3.974.904</td><td class="n"><b>3.633.867</b></td><td class="n up">−341.037</td></tr>
+<tr><td>SL order lines F&amp;G / LAND / Dom</td><td class="n">96,0 / 96,3 / 97,3%</td><td class="n">96,0 / 96,3 / 97,4%</td><td class="n">hứa 96 / 96 / 97</td></tr>
+</tbody></table></div>
+
+<h2 id="sales">1. Sales: bán đắt hơn</h2>
+<p>Sales là nơi lấy tiền về. Nguyên tắc: mỗi điều khoản đổi thì CI đổi theo bảng game đã đo, và mỗi thay đổi đều có cái giá ở phòng khác.</p>
+
+<section class="dept" aria-labelledby="s1"><header><span class="tag t-sales">Sales</span><h3 id="s1">Hứa service level cao hơn</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>F&amp;G <b>95 → 96%</b>, LAND <b>95 → 96%</b>, Dominick's <b>95 → 97%</b> (đo theo order lines).</dd>
+<dt>Lời</dt><dd>CI tăng: F&amp;G +0,016, LAND +0,008, Dom +0,0123 (bảng Negotiate). Hứa 1 điểm F&amp;G thêm ~€20.700 doanh thu hợp đồng (1,6% × €1,30 triệu).</dd>
+<dt>Cái giá</dt><dd>Phải giao đủ. Thiếu 1 điểm thì bị phạt nặng: F&amp;G ~€67k mỗi điểm. Vì vậy cả phòng SC, Ops, Purchasing phải xoay quanh việc đẩy SL lên đúng 96 / 96 / 97 (mục 5).</dd>
+<dt>Nếu bỏ</dt><dd>F&amp;G về 95: −0,57 điểm ROI; LAND về 95: −0,14; Dom về 95: −0,23.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="s2"><header><span class="tag t-sales">Sales</span><h3 id="s2">Khách trả tiền nhanh hơn: payment term 4 → 2 tuần (cả 3 khách)</h3></header>
+<dl class="dec">
+<dt>Lời</dt><dd>Tiền khách nợ (phải thu) giảm một nửa, khoảng €200k. Investment giảm tương ứng.</dd>
+<dt>Cái giá</dt><dd>Khách thích trả chậm nên CI giảm 0,004 mỗi khách, tức doanh thu giảm khoảng €10k.</dd>
+<dt>Vì sao vẫn lời</dt><dd>Ở ROI ~10%, bớt €200k Investment có giá trị hơn mất €10k lợi nhuận. Nếu bỏ: −0,30 điểm ROI.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="s3"><header><span class="tag t-sales">Sales</span><h3 id="s3">Deadline 20.00 cho LAND và Dominick's; trade unit</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>Deadline: LAND 17.00 → 20.00 (CI +0,0025), Dominick's 12.00 → 20.00 (CI +0,0151). Trade unit: F&amp;G và LAND Pallet layer → <b>Pallet</b>; Dominick's Pallet → <b>Pallet layer</b>.</dd>
+<dt>Vì sao</dt><dd>Deadline muộn là điều khoản khách thích, CI tăng. F&amp;G đã dùng 20.00 từ R1 mà vẫn giao 95,9%. Trade unit: Pallet cho F&amp;G/LAND bớt giờ soạn hàng kho TP (CI giảm rất nhẹ 0,0006–0,0012). Pallet layer cho Dominick's lấy CI +0,0047.</dd>
+<dt>Nếu bỏ</dt><dd>Deadline Dom về 12.00: −0,29; LAND về 17.00: −0,05; trade unit về R1: −0,08.</dd>
+<dt>Lưu ý</dt><dd>Model chưa tính giờ kho TP khi deadline muộn (game không cho số).</dd>
+</dl></section>
+
+<p>Giữ nguyên: shelf life 75% (lên 77–80% thì hàng hết hạn nhiều, phải sản xuất bù, không lời), promotion Middle/Short (game khóa), shortage rule ưu tiên F&amp;G &gt; LAND &gt; Dominick's.</p>
+
+<h2 id="purchasing">2. Purchasing: mua rẻ hơn, nhận nhanh hơn, trả chậm hơn</h2>
+
+<section class="dept" aria-labelledby="p1"><header><span class="tag t-pur">Purchasing</span><h3 id="p1">Orange: Miami → Medina Portogal, đi xe tải</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>Medina, Tank, <b>Truck</b> (lead time 15 ngày; Miami 30 ngày đi tàu), quality Middle, window 2 days, payment 8, reliability 91% → CI <b>1,0147</b>.</dd>
+<dt>Vì sao</dt><dd>Orange là NL đắt nhất và nằm trong cả 6 SKU. Lead time 30 ngày của Miami là nút thắt khiến không dám hứa SL cao. Medina gần hơn một nửa.</dd>
+<dt>Kết quả</dt><dd>Phí vận chuyển Orange €35.366 → €24.964. Purchase value Orange €407k → €390k. Availability Orange 99,3 → 99,7%.</dd>
+<dt>Nếu bỏ</dt><dd>Về Miami: <b>−1,25 điểm</b>. Đây là quyết định Purchasing đáng giá nhất.</dd>
+<dt>Rủi ro</dt><dd>Quality Middle cho nước cam: game có thể hủy thành phẩm không đạt vị, model chưa có số. Reliability 88,3% là ước lượng.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="p2"><header><span class="tag t-pur">Purchasing</span><h3 id="p2">Mango: NO8DO → Tampa Fruits</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>Tampa, IBC, Boat, Middle, window 1 week, payment 8, reliability 91% → CI <b>0,9621</b> (NO8DO 1,058).</dd>
+<dt>Vì sao</dt><dd>Rẻ hơn ~10%. Mango chỉ dùng cho 2 SKU nên lead time dài hơn (25 ngày) ít ảnh hưởng.</dd>
+<dt>Kết quả</dt><dd>Purchase value Mango €80k → €73k. Nếu bỏ: −0,20.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="p3"><header><span class="tag t-pur">Purchasing</span><h3 id="p3">Giữ Mono, Philyp, SYI nhưng đàm phán lại điều khoản</h3></header>
+<dl class="dec">
+<dt>Pack (Mono)</dt><dd>Pallet → <b>FTL</b>, window 4 hours → <b>1 week</b>, payment 4 → <b>8</b>, reliability 95 → <b>90%</b>. CI 0,994 → <b>0,9768</b>. Nếu bỏ: −0,12.</dd>
+<dt>PET (Philyp)</dt><dd>Window 1 day → <b>2 days</b>, payment 4 → <b>8</b>, reliability 98 → <b>93%</b>. CI 1,020 → <b>1,0094</b>. Nếu bỏ: −0,16.</dd>
+<dt>Vitamin C (SYI)</dt><dd>Window → <b>1 week</b>, payment 6 → <b>8</b>, reliability 98 → <b>93%</b>. CI 1,0518 → <b>1,0378</b>. Gần như không đổi ROI vì Vitamin C rẻ.</dd>
+<dt>Logic chung</dt><dd>
+<ul>
+<li><b>Hạ reliability cam kết</b> là cách giảm CI mạnh nhất: −5 điểm thì CI −0,015.</li>
+<li><b>Nới window</b> cũng làm CI giảm.</li>
+<li>Cả hai đều làm hàng về kém đúng hẹn hơn. SC bù lại bằng safety stock, và nhờ lead time đã ngắn nên bù rẻ.</li>
+<li><b>Payment 8 tuần</b> làm CI tăng ~0,5–0,7%, nhưng tiền mình nợ NCC tăng gấp đôi (~€146k), nên Investment giảm.</li>
+</ul></dd>
+</dl></section>
+
+<h2 id="supply-chain">3. Supply Chain: đơn nhỏ, về dày, tồn vừa đủ</h2>
+
+<section class="dept" aria-labelledby="c1"><header><span class="tag t-sc">Supply Chain</span><h3 id="c1">Nguyên liệu: lot size nhỏ cho NL cồng kềnh</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>SS / lot (tuần):
+<ul>
+<li>PET <b>1,5 / 0,25</b> (R1: 2 / 2)</li>
+<li>Orange 2 / <b>0,5</b> (R1: 2 / 2)</li>
+<li>Pack 3 / <b>3</b> (R1: 3 / 4)</li>
+<li>Mango 2 / <b>3</b> (R1: 2 / 4)</li>
+<li>Vitamin C <b>2</b> / 4 (R1: 4 / 4)</li>
+</ul></dd>
+<dt>Vì sao</dt><dd>
+<ul>
+<li>PET chiếm nhiều chỗ nhất trong kho NL. Lot 0,25 tuần nghĩa là gần như mỗi tuần nhận 2 xe FTL: 36 chuyến/round thay vì 10. Mỗi lần ít hàng nên kho NL trung bình chỉ còn 384 pallet (R1: 658).</li>
+<li>Philyp ở Hà Lan, lead time 5 ngày, nên giao dày không rủi ro.</li>
+<li>Vitamin C SYI chỉ 4 ngày, SS 2 tuần là đủ.</li>
+</ul></dd>
+<dt>Cái giá</dt><dd>Nhiều chuyến thì phí đặt hàng tăng. FTL tính theo xe nên phí vận chuyển PET gần như không đổi.</dd>
+<dt>Nếu bỏ</dt><dd>PET lot về 2 tuần: <b>−1,65</b> (kho NL 500 chỗ tràn). Toàn bộ SS/lot NL về R1: −2,44.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="c2"><header><span class="tag t-sc">Supply Chain</span><h3 id="c2">Thành phẩm: SKU chạy nhanh sản xuất dày, C-power sản xuất thưa</h3></header>
+<dl class="dec">
+<dt>Quyết định</dt><dd>Interval (ngày) / SS (tuần):
+<ul>
+<li>Orange 1L <b>7 / 2,5</b></li>
+<li>Orange PET <b>7 / 2</b></li>
+<li>Mango 1L 10 / <b>2</b></li>
+<li>Mango PET 10 / 2,5</li>
+<li>C-power 1L <b>15 / 2,5</b></li>
+<li>C-power PET <b>15 / 2,5</b></li>
+</ul></dd>
+<dt>Vì sao</dt><dd>
+<ul>
+<li>Orange 1L và Orange PET bán nhiều nhất. Sản xuất mỗi 7 ngày thì hàng tươi, ít hết hạn, cần ít SS hơn.</li>
+<li>C-power bán ít (11–18 nghìn/tuần). Sản xuất 10 ngày một lần thì mỗi mẻ quá nhỏ, tốn changeover. Lên 15 ngày thì mẻ đủ lớn cho máy trộn MegaChurn (tối thiểu 15.000 L).</li>
+</ul></dd>
+<dt>Kết quả</dt><dd>Obsolete 7,4 → 6,1%, Costs of scrap €37k → €28k, tồn TP giảm, kho TP xuống 931 pallet trung bình.</dd>
+<dt>Lưu ý</dt><dd>C-power có tuổi tồn 5,5 tuần, vượt mức "còn 75% hạn dùng" (5 tuần). Model đã tính phần hàng hủy và sản xuất bù, mà vẫn lời. Nếu C-power về 10 ngày: −1,22.</dd>
+</dl></section>
+
+<h2 id="operations">4. Operations: nhận hàng nhanh, máy trộn lớn, kho gọn</h2>
+
+<section class="dept" aria-labelledby="o1"><header><span class="tag t-ops">Operations</span><h3 id="o1">Intake time 5 → 1 ngày</h3></header>
+<dl class="dec">
+<dt>Lời</dt><dd>Hàng về là cấp cho sản xuất ngay, cắt bớt gần 1 tuần lead time cho mọi NL. Availability NL ↑ → plan adherence ↑ → SL ↑. Nhờ đó giữ được lời hứa 96/96/97%.</dd>
+<dt>Cái giá</dt><dd>Phải xử lý hàng trong ngày nên ngày hàng về dồn cần thời vụ: thời vụ kho NL €13k → €24k.</dd>
+<dt>Nếu bỏ</dt><dd>Về 5 ngày: <b>−1,70 điểm</b>, đòn bẩy lớn nhất của M1. Không bỏ được vì SL tụt dưới mức hứa.</dd>
+<dt>Lưu ý</dt><dd>Tác dụng của intake lên lead time là ước lượng của model.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="o2"><header><span class="tag t-ops">Operations</span><h3 id="o2">Máy trộn Fruitmix MQ → MegaChurn 20; Increase speed</h3></header>
+<dl class="dec">
+<dt>MegaChurn 20</dt><dd>Mẻ 15.000–20.000 L (Fruitmix 8.000–12.000 L). Số mẻ trộn 17,5 → 10,2/tuần, giờ máy trộn giảm. Đầu tư +€62.500 (Investment). Nếu bỏ: −0,23. Model chưa tính phí chuyển đổi máy.</dd>
+<dt>Increase speed</dt><dd>€15.000/round, dây chuyền +10% lít/giờ. Tăng ca 3,7 → 1,2 giờ/tuần, adherence 90,2 → 91,6%. Nếu bỏ: −0,62. Giữ PM A little, training, SMED, 2 ca, Swiss Fill 2.</dd>
+</dl></section>
+
+<section class="dept" aria-labelledby="o3"><header><span class="tag t-ops">Operations</span><h3 id="o3">Kho: NL 800 → 500 chỗ (2 FTE), TP 1.350 → 1.100 chỗ (3 FTE)</h3></header>
+<dl class="dec">
+<dt>Vì sao</dt><dd>Lot nhỏ của SC làm kho NL chỉ cần trung bình 384 pallet, kho TP 931. Mỗi chỗ €100/round, mỗi FTE €20.000/round.</dd>
+<dt>Kết quả</dt><dd>Phí chỗ −€55k, lương FTE kho NL −€20k. Overflow NL €14k → €4k. Thời vụ kho TP €15k → €11k.</dd>
+<dt>Nếu bỏ</dt><dd>Kho NL về 800/3: −0,87. Kho TP về 1.350: −0,46.</dd>
+</dl></section>
+
+<h2 id="chuoi">5. Bốn phòng nối với nhau thế nào</h2>
+<pre class="mermaid">
+flowchart LR
+  A["Sales hứa SL 96/96/97%<br/>CI ↑ ~+1,6% F&amp;G"] --> B["Cần giao đủ<br/>SL phải ≥ mức hứa"]
+  B --> C["Purchasing: Orange Medina đi Truck<br/>lead time 30 → 15 ngày"]
+  B --> D["Ops: intake 5 → 1 ngày<br/>Increase speed"]
+  C --> E["SC: lot NL nhỏ, giao dày<br/>SS vừa đủ"]
+  D --> E
+  E --> F["Ops: kho NL 500, kho TP 1.100<br/>tồn −€58k"]
+  G["Purchasing: hạ reliability, nới window<br/>CI NCC ↓"] --> E
+  H["Sales trả 2 tuần, NCC trả 8 tuần"] --> I["Investment −€346k"]
+  F --> I
+  A --> J["Doanh thu +€38k"]
+  J --> K["ROI 10,7%"]
+  I --> K
+</pre>
+<p>Điểm mấu chốt: các quyết định <b>khóa vào nhau</b>.</p>
+<ul>
+<li>Sales chỉ hứa được 96/97% vì Purchasing và Ops rút ngắn lead time.</li>
+<li>SC chỉ dám lot nhỏ và SS thấp vì lead time đã ngắn.</li>
+<li>Ops chỉ thu kho được vì SC giữ tồn thấp.</li>
+</ul>
+<p>Bỏ một mắt xích thì SL tụt dưới mức hứa và bị phạt. Đó là lý do bỏ riêng intake mất tới 1,70 điểm.</p>
+
+<h2 id="tong-the">6. Tổng thể: ROI từ 5,2% lên 10,7% bằng cả tử số lẫn mẫu số</h2>
+<div class="tbl"><table>
+<thead><tr><th>Phần của ROI</th><th class="n">Đổi (€)</th><th>Đến từ đâu</th></tr></thead>
+<tbody>
+<tr><td>Doanh thu</td><td class="n up">+37.781</td><td>CI khách tăng (SL hứa, deadline, trade unit) trừ CI giảm do payment 2 tuần</td></tr>
+<tr><td>Mua NL</td><td class="n up">−34.353</td><td>Mango Tampa rẻ hơn; CI NCC giảm (reliability, window); Orange phí vận chuyển thấp hơn</td></tr>
+<tr><td>Sản xuất</td><td class="n up">−31.843</td><td>Ít tăng ca (speed), ít hàng hủy phải sản xuất bù</td></tr>
+<tr><td>Gián tiếp</td><td class="n up">−78.846</td><td>Kho nhỏ hơn (chỗ, FTE), ít overflow, ít scrap; trừ đi thời vụ kho NL và phí speed</td></tr>
+<tr><td><b>Operating profit</b></td><td class="n up"><b>+182.824</b></td><td>206k → 389k</td></tr>
+<tr><td>Payment terms (Investment)</td><td class="n up">−345.728</td><td>Khách trả 2 tuần, NCC trả 8 tuần: 380k → 34k</td></tr>
+<tr><td>Stock (Investment)</td><td class="n up">−57.809</td><td>Lot nhỏ, SS vừa đủ, ít hàng hết hạn</td></tr>
+<tr><td>Machines (Investment)</td><td class="n down">+62.500</td><td>MegaChurn 20</td></tr>
+<tr><td><b>Investment</b></td><td class="n up"><b>−341.037</b></td><td>3,97 triệu → 3,63 triệu</td></tr>
+</tbody></table></div>
+<p>Khoảng 2/3 mức tăng ROI đến từ lợi nhuận, 1/3 từ giảm Investment.</p>
+
+<h2 id="rui-ro">7. Mong manh ở đâu (biết trước để đội quyết)</h2>
+<ul>
+<li><b>Không còn biên SL.</b> F&amp;G giao 96,00% đúng bằng mức hứa. Game giao thấp hơn model 0,5 / 1 / 1,5 điểm thì ROI còn 9,19 / 7,86 / 6,53%. K2 (8,6%) còn biên SL khoảng 0,8 điểm ở F&amp;G.</li>
+<li><b>Dựa trên ước lượng:</b> tác dụng intake 1 ngày; reliability NCC khi hạ cam kết; độ lệch ngày giao theo window; tuổi tồn C-power vượt trần.</li>
+<li><b>Model chưa có số:</b> chi phí đổi máy trộn; giờ kho TP khi deadline muộn; Orange quality Middle (hủy vì sai vị).</li>
+<li><b>Khi nhập game:</b> mỗi khách và NCC bấm Calculate, CI phải khớp bảng (lệch &gt; 0,001 thì dừng). Trên web nhập thêm reliability/rejection thực tế PET 91,4 / 3,8 và SYI 93,2 / 0 thì mới ra 10,71%.</li>
+</ul>
+<footer>Model: TFC What-if Simulator. Tìm kiếm: <span class="mono">scripts/maxroi.ts</span> (506 nước đi, 3 điểm xuất phát). Bảng điền: <span class="mono">notes/round2_bang_dien.md</span>. Patch: <span class="mono">notes/round2_M1_patch.json</span>.</footer>
+</div>
