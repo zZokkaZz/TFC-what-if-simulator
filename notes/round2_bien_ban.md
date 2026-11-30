@@ -315,3 +315,37 @@ ROI **10,61%** (web để trống số thực tế: 10,44%); OP €385.674; Inve
 - Tác dụng của intake 1 ngày; reliability NCC khi hạ cam kết (ước lượng); phí đổi máy trộn = 0 trong model; deadline 20.00 chưa có giờ kho TP; Orange quality Middle.
 - **Obsolete C-power cao:** C-power 1L khoảng 10%, C-power PET khoảng 8% (interval 15 ngày, tuổi tồn tối đa 5,5 tuần, vượt mức cho phép 5,0). Mentor khuyên tổng obsolete 3–4%. Chưa đổi, chờ người dùng quyết.
 - Model lệch nhỏ ở Vitamin C: model đặt 2 IBC/lần, game R1 trung bình 1,13 IBC (phần cộng thêm hiệu chỉnh từ Drum R0). Tiền rất nhỏ, chưa sửa.
+
+---
+
+## 11. Bản CHỐT CUỐI 30/11 (tối): "M1-MQ" — máy trộn khóa Fruitmix MQ
+
+**Phát hiện trong game:** tab Operations → mixing ở Round 2 chỉ có **Fruitmix MQ** (không chọn được MegaChurn 20). Intake và bottling chỉnh được (người dùng xác nhận). Purchasing đã Deal 5 hợp đồng theo mục 10 (ảnh game: Tampa CI 0,9621 / 91% / 1 week; SYI CI 1,0408 / 93% / 4 hours).
+
+### 11.1 Tính lại
+
+- Mục 10 + Fruitmix MQ: **10,38%** (−0,23). MQ không nghẽn: dùng 51% công suất, mẻ TB 10.653 L, không mẻ nào dưới mẻ tối thiểu 8.000 L.
+- Tối ưu lại với máy trộn khóa (script tạm, giống `scripts/maxroi.ts` nhưng bỏ nước đi đổi máy trộn): bản ROI tối đa 11,11% nhưng không bền (hệ số window ×2 còn 9,03%; F&G không còn biên SL; PET quality Poor). Bản tối ưu theo **ROI thấp nhất giữa hệ số window ×1 và ×2** cho B = 10,55%.
+- Đổi Purchasing của B (Pack 2 days, PET High 4 hours, AIL thay SYI, Tampa 88%) chỉ đáng ±0,02 điểm → **giữ nguyên 5 hợp đồng đã Deal**. Tối ưu lại SC + Ops với Purchasing và máy trộn khóa → bản chốt.
+
+### 11.2 Đổi so với mục 10 (chỉ 5 ô)
+
+| Phòng | Ô | Mục 10 | **Chốt cuối** |
+|---|---|---|---|
+| Operations | Máy trộn | MegaChurn 20 | **Fruitmix MQ** (giữ như R1) |
+| Supply Chain | Pack safety stock | 3 | **2,5** |
+| | Mango safety stock | 2 | **2,5** |
+| | Vitamin C safety stock | 2 | **1** |
+| | C-power 1L interval / safety stock | 15 / 2,5 | **13 / 2** |
+
+Sales, Purchasing, phần Ops còn lại, các ô SC khác (kể cả PET lot 0,3): giữ như mục 10.
+
+### 11.3 Kết quả model (ROI có nhập số thực tế NCC / để trống)
+
+| Hệ số window | ×0 | ×1 | ×1,5 | ×2 | PET không có phần cộng thêm |
+|---|---|---|---|---|---|
+| Mục 10 + MQ | 10,38 / 10,21 | 10,38 / 10,21 | 10,39 / 10,22 | 9,96 / 9,78 | 10,51 |
+| **Chốt cuối** | 10,54 / 10,37 | **10,54 / 10,37** | 10,54 / 10,37 | 10,55 / 10,38 | 10,66 |
+
+- Biên SL F&G / LAND / Dom: 0,27 / 0,52 / 0,85 điểm. Obsolete 5,3% (C-power 1L giảm 10% → 5% nhờ interval 13 ngày). Adherence 91,9%. OP €376.192; Investment €3.569.743.
+- Rủi ro còn lại như mục 10.5 (intake 1 ngày, reliability NCC ước lượng, deadline 20.00, Orange quality Middle). Phí đổi máy trộn: không còn (giữ MQ).

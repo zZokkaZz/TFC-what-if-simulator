@@ -25,17 +25,18 @@
 | K1 | 6,94% | An toàn, chưa dùng CI khách | biên bản mục 5 |
 | K2 | 8,6% | Dùng bảng CI game, còn biên SL ~0,8 điểm | `notes/round2_K2_patch.json`, bảng điền |
 | M1 gốc | 10,71% (web để trống số thực tế: 10,29%) | Window NCC rộng, PET lot 0,25, KHÔNG còn biên SL | biên bản mục 9 |
-| **M1 CHỐT (30/11)** | **10,61%** (web để trống: 10,44%) | M1 + window hẹp (Pack 4 hours, PET 1 day, Orange 4 hours, Vitamin C 4 hours; Mango 1 week) + **PET lot 0,3** | `notes/round2_M1_patch.json`, `notes/round2_bang_dien.md`, biên bản **mục 10** |
+| M1 window hẹp (30/11) | 10,61% (web trống 10,44%) | Dùng MegaChurn 20 → **game R2 không cho đổi máy trộn**, bỏ | biên bản mục 10 |
+| **M1-MQ CHỐT CUỐI (30/11 tối)** | **10,54%** (web để trống: 10,37%; hệ số window ×2: 10,55%) | Như mục 10 nhưng máy trộn **Fruitmix MQ**; SC: Pack SS 2,5, Mango SS 2,5, Vitamin C SS 1, C-power 1L 13 / 2. Purchasing = 5 hợp đồng đã Deal | `notes/round2_M1_patch.json`, `notes/round2_bang_dien.md`, biên bản **mục 11** |
 
-- **Người dùng đã chốt M1 window hẹp + PET lot 0,3** ("ROI cao và sát game nhất"). Patch và bảng điền đã sửa; `notes/chien-luoc-M1.html` có khung cập nhật ở đầu trang.
+- **Chốt cuối = M1-MQ (biên bản mục 11).** Game R2 chỉ có máy trộn Fruitmix MQ; Purchasing đã Deal theo mục 10 nên giữ nguyên. Lịch sử: người dùng chốt M1 window hẹp + PET lot 0,3 ("ROI cao và sát game nhất"). Patch và bảng điền đã sửa; `notes/chien-luoc-M1.html` có khung cập nhật ở đầu trang.
   - Vì sao: nếu hệ số window thật gấp đôi giả định, bản chốt vẫn 10,20% (M1 gốc 7,48%). Biên SL F&G / LAND / Dom: 0,31 / 0,58 / 0,80 điểm.
   - CI bản chốt: Pack 0,9828, PET 1,0118, **Orange 1,0201** (bản HANDOFF trước ghi nhầm 1,0171, đó là CI của 1 day), Vitamin C 1,0408, Mango 0,9621.
   - PET lot 0,3: bằng hoặc hơn 0,25 và 0,5 ở cả 4 giả định (biên bản 10.3). Lot size bị trade unit làm tròn lên bội số (luật game, model đã có): 1 xe FTL PET ≈ 0,15 tuần; 1 xe FTL Pack ≈ 4,05 tuần.
-- **Trên web, để M1 chốt ra đúng 10,61%** phải nhập ở tab Purchasing:
+- **Trên web, để M1-MQ ra đúng 10,54%** phải nhập ở tab Purchasing:
   - PET: reliability thực tế 91,4%, rejection thực tế 3,8%.
   - SYI: reliability thực tế 93,2%, rejection thực tế 0%.
   - Hai ô này chỉ có trên web, không có trong game (giải thích ở PROGRESS).
-- **Còn chờ người dùng:** obsolete C-power cao (~8–10%, interval 15 ngày, tuổi tồn 5,5 > 5,0 tuần); mentor khuyên tổng 3–4%. Chưa đổi.
+- Obsolete: người dùng chọn không tối ưu riêng; bản chốt cuối tự giảm C-power 1L còn ~5% (tổng 5,3%).
 - **Sau khi game chạy Round 2:**
   1. Trích dữ liệu R2 bằng `notes/prompts_trich_xuat_R1.md` (đổi R1 → R2).
   2. Upload, viết `build-data-r2` (hoặc mở rộng `build-data-r1.ts`), viết `tests/backtest-r2.test.ts`, hiệu chỉnh lại như đã làm với R1 (`ROUND1_BACKTEST.md` mục 9).
