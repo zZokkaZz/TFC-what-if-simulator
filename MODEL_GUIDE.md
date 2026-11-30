@@ -1,5 +1,7 @@
 # MODEL_GUIDE — Simulator chạy thế nào (đọc sau PROGRESS.md)
 
+> Bổ sung 30/11: luồng tính mới nhất và quy tắc an toàn khi sửa nằm ở `HANDOFF.md` mục 3–4 (sản xuất bù hàng hủy, CI từ bảng game `ciLookup.ts`, phí vận chuyển NCC mới tính thẳng, PET 27 pallet/FTL, delivery window). Công cụ thử kịch bản: `scripts/eval.ts`, `plan-table.ts`, `maxroi.ts`, `sweep-terms.ts`.
+
 > Mục đích: phiên Claude mới hiểu ngay model, luồng dữ liệu giữa 4 phòng, file nào làm gì, sửa ở đâu. Không lặp lại luật game (xem `CLAUDE.md` mục 6) hay giả định (xem `ASSUMPTIONS.md`).
 
 ## 1. Nguyên tắc nền
