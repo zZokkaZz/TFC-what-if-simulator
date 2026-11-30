@@ -1,9 +1,10 @@
 # PROGRESS — Dự án đang ở đâu (đọc sau CLAUDE.md)
 
-> Cập nhật: 26/11/2026 (đã thi Round 1: ROI thật 5,04%, hạng 14). **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
+> Cập nhật: 30/11/2026. **Đọc `HANDOFF.md` trước file này** (trạng thái Round 2, phương án K2 / M1, quy tắc không phá model). Đã thi Round 1: ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
 
 ## 0. Đọc theo thứ tự này trước khi làm bất cứ gì
 
+0. `HANDOFF.md` — đọc đầu tiên.
 1. `CLAUDE.md` — brief, **mục 0 LUẬT SỐ 1: KHÔNG BỊA SỐ**, luật game, kiến trúc.
 2. `PROGRESS.md` (file này) — trạng thái, quyết định đã chốt, việc làm tay.
 3. `MODEL_GUIDE.md` — model chạy thế nào, các phòng nối với nhau ở đâu trong code, test nào kiểm gì.
@@ -86,6 +87,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 30/11/2026 — Viết `HANDOFF.md` (bàn giao phiên). Phân tích độ nhạy M1: rủi ro lớn nhất là hệ số delivery window (chưa kiểm), biên SL = 0, tác dụng intake; đề xuất "M1 window hẹp" (10,44% web; chịu được hệ số window gấp đôi: 10,02%) — CHỜ người dùng chốt. Web M1: nhập reliability/rejection thực tế PET 91,4/3,8, SYI 93,2/0 → 10,71%.
 
 - 28/11/2026 (tối) — Người dùng yêu cầu ROI cao nhất, bỏ an toàn. Sửa model: sản xuất bù hàng hủy; PET 27 pallet/FTL (suy ra R1, người dùng chốt chỉ PET); phí vận chuyển NCC mới tính thẳng; delivery window → lệch ngày giao (ước lượng). Backtest R1 5,19% vs 5,04%. `scripts/maxroi.ts` → phương án M1 model 10,71% (biên bản mục 9, patch `notes/round2_M1_patch.json`). 429/429.
 
