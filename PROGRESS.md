@@ -88,6 +88,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 30/11/2026 (3) — Game R2 chỉ cho máy trộn **Fruitmix MQ** (người dùng chụp màn mixing). Tối ưu lại với máy trộn khóa (tối đa / bền theo hệ số window ×1 và ×2); đổi Purchasing không đáng (±0,02) nên giữ 5 hợp đồng đã Deal. **Chốt cuối M1-MQ: 10,54%** (web trống 10,37%; ×2: 10,55%), chỉ đổi máy trộn + 4 ô SC. Patch, bảng điền, biên bản mục 11, HANDOFF. Không sửa model. 432/432.
+
 - 30/11/2026 (2) — Người dùng chốt **M1 window hẹp + PET lot 0,3** (model 10,61%; web để trống số thực tế 10,44%; hệ số window ×2 vẫn 10,20%). Kiểm các ý mentor bằng dữ liệu: lot size bị trade unit làm tròn lên (luật game + R1 PET 18,07 xe FTL; model khớp) nhưng PET 1 xe ≈ 0,15 tuần nên lot nhỏ không thành 4 tuần (đó là Pack: 1 xe ≈ 4,05 tuần); PET lot 0,3 trội hơn 0,25 / 0,5 ở 4 giả định. Sửa patch, bảng điền, biên bản mục 10, khung cập nhật trang M1, HANDOFF (CI Orange 4 hours = 1,0201, không phải 1,0171). Không sửa model. 432/432.
 
 - 30/11/2026 — Viết `HANDOFF.md` (bàn giao phiên). Phân tích độ nhạy M1: rủi ro lớn nhất là hệ số delivery window (chưa kiểm), biên SL = 0, tác dụng intake; đề xuất "M1 window hẹp" (10,44% web; chịu được hệ số window gấp đôi: 10,02%) — CHỜ người dùng chốt. Web M1: nhập reliability/rejection thực tế PET 91,4/3,8, SYI 93,2/0 → 10,71%.

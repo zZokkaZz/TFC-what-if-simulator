@@ -3,7 +3,8 @@
 > Tạo bằng `npx tsx scripts/plan-table.ts K2=notes/round2_K2_patch.json M1=notes/round2_M1_patch.json`, model ngày 28/11 (sau các sửa ở biên bản mục 9.1).
 > **In đậm** = khác R1. Số "CI phải thấy khi Calculate" lấy từ bảng CI game R2 (cộng dồn). Bấm Calculate mà CI lệch > 0,001 thì DỪNG, chưa Deal.
 > Model mới tính K2 ra 8,6% (biên bản mục 8 ghi 8,81% theo model cũ). AIL đúng là 1,0230 (niêm yết); 1,0200 ghi ở mục 8.1 là số cũ.
-> **30/11: cột M1 = bản CHỐT "M1 window hẹp + PET lot 0,3"** (biên bản mục 10). So với M1 cũ: window Pack 4 hours, PET 1 day, Orange 4 hours, Vitamin C 4 hours (Mango giữ 1 week); PET lot 0,25 → 0,3. Bản M1 cũ (10,71%) vẫn ghi ở biên bản mục 9.2.
+> 30/11 (bản trước, đã thay): "M1 window hẹp + PET lot 0,3" (biên bản mục 10). So với M1 cũ: window Pack 4 hours, PET 1 day, Orange 4 hours, Vitamin C 4 hours (Mango giữ 1 week); PET lot 0,25 → 0,3. Bản M1 cũ (10,71%) vẫn ghi ở biên bản mục 9.2.
+> **30/11 (tối): cột M1 = bản CHỐT CUỐI "M1-MQ"** (biên bản mục 11). Game R2 chỉ cho máy trộn **Fruitmix MQ**. Purchasing giữ đúng 5 hợp đồng đã Deal; so với bản trước chỉ đổi máy trộn và 4 ô Supply Chain (Pack SS 2,5; Mango SS 2,5; Vitamin C SS 1; C-power 1L interval 13 / SS 2).
 
 | Phòng | Ô | R1 | K2 | M1 |
 |---|---|---|---|---|
@@ -54,21 +55,21 @@
 | Purchasing | Vitamin C: Quality / delivery window | High / 4 hours | **Middle / 1 day** | High / 4 hours |
 | Purchasing | Vitamin C: Payment term / agreed reliability | 6 / 98% | **4 / 96%** | **8 / 93%** |
 | Purchasing | Vitamin C: → CI phải thấy khi Calculate | 1,0518 | **1,0230** | **1,0408** |
-| Supply Chain | NL Pack: safety stock / lot size (tuần) | 3 / 4 | **2 / 2** | **3 / 3** |
+| Supply Chain | NL Pack: safety stock / lot size (tuần) | 3 / 4 | **2 / 2** | **2,5 / 3** |
 | Supply Chain | NL PET: safety stock / lot size (tuần) | 2 / 2 | **2 / 0,5** | **1,5 / 0,3** |
 | Supply Chain | NL Orange: safety stock / lot size (tuần) | 2 / 2 | **2,5 / 0,5** | **2 / 0,5** |
-| Supply Chain | NL Mango: safety stock / lot size (tuần) | 2 / 4 | **2,5 / 4** | **2 / 3** |
-| Supply Chain | NL Vitamin C: safety stock / lot size (tuần) | 4 / 4 | 4 / 4 | **2 / 4** |
+| Supply Chain | NL Mango: safety stock / lot size (tuần) | 2 / 4 | **2,5 / 4** | **2,5 / 3** |
+| Supply Chain | NL Vitamin C: safety stock / lot size (tuần) | 4 / 4 | 4 / 4 | **1 / 4** |
 | Supply Chain | Frozen period (tuần) | 3 | 3 | 3 |
 | Supply Chain | TP Orange 1L: interval (ngày) / safety stock (tuần) | 10 / 3 | **7 / 2,5** | **7 / 2,5** |
-| Supply Chain | TP C-power 1L: interval (ngày) / safety stock (tuần) | 10 / 3 | **13 / 2** | **15 / 2,5** |
+| Supply Chain | TP C-power 1L: interval (ngày) / safety stock (tuần) | 10 / 3 | **13 / 2** | **13 / 2** |
 | Supply Chain | TP Mango 1L: interval (ngày) / safety stock (tuần) | 10 / 2,5 | **7 / 2** | **10 / 2** |
 | Supply Chain | TP Orange PET: interval (ngày) / safety stock (tuần) | 10 / 2,5 | 10 / 2,5 | **7 / 2** |
 | Supply Chain | TP C-power PET: interval (ngày) / safety stock (tuần) | 10 / 3 | **10 / 2,5** | **15 / 2,5** |
 | Supply Chain | TP Mango PET: interval (ngày) / safety stock (tuần) | 10 / 2,5 | 10 / 2,5 | 10 / 2,5 |
 | Operations | RM inspection | tắt cả 5 | tắt cả 5 | tắt cả 5 |
 | Operations | Kho NL: pallet locations / FTE / intake (ngày) | 800 / 3 / 5 | **650 / 2 / 5** | **500 / 2 / 1** |
-| Operations | Máy trộn | Fruitmix MQ | Fruitmix MQ | **MegaChurn 20** |
+| Operations | Máy trộn | Fruitmix MQ | Fruitmix MQ | Fruitmix MQ |
 | Operations | Preventive maintenance / training | A little / Yes | A little / Yes | A little / Yes |
 | Operations | Dây chuyền / số ca | Swiss Fill 2 / 2 | Swiss Fill 2 / 2 | Swiss Fill 2 / 2 |
 | Operations | SMED / Increase speed | Yes / No | **Yes / Yes** | **Yes / Yes** |
@@ -76,11 +77,11 @@
 
 | Kết quả model | R1 | K2 | M1 |
 |---|---|---|---|
-| ROI | 5,2% | 8,6% | 10,6% |
-| SL order lines F&G / LAND / Dom (%) | 96 / 96,3 / 97,3 | 95,8 / 96,1 / 97,8 | 96,3 / 96,6 / 97,8 |
+| ROI | 5,2% | 8,6% | 10,5% |
+| SL order lines F&G / LAND / Dom (%) | 96 / 96,3 / 97,3 | 95,8 / 96,1 / 97,8 | 96,3 / 96,5 / 97,9 |
 | Phạt (−) / thưởng (+) 3 khách (€) | 8.761 / 4.272 / 4.713 | 8.848 / 4.318 / 4.880 | 8.860 / 4.295 / 4.844 |
-| Plan adherence / obsolete (%) | 90,2 / 7,4 | 91 / 7 | 91,9 / 6,1 |
-| Doanh thu / OP / Investment (€) | 2.646.709 / 206.348 / 3.974.904 | 2.691.446 / 321.438 / 3.721.573 | 2.684.490 / 385.674 / 3.634.261 |
+| Plan adherence / obsolete (%) | 90,2 / 7,4 | 91 / 7 | 91,9 / 5,3 |
+| Doanh thu / OP / Investment (€) | 2.646.709 / 206.348 / 3.974.904 | 2.691.446 / 321.438 / 3.721.573 | 2.684.490 / 376.192 / 3.569.743 |
 
 ## Thứ tự nhập (từng phòng tự nhập phần mình, 1 người đọc bảng để đối chiếu)
 
@@ -94,8 +95,8 @@
 3. **Supply Chain:** nhập safety stock / lot size NL, interval / safety stock TP. Frozen period giữ 3.
    - M1: PET lot **0,3** (không phải 0,25). Ô lot size phải hiện đúng 0,3 sau khi nhập; nếu game tự đổi số thì báo lại.
    - Lot size bị trade unit làm vượt (luật game): PET FTL 1 xe ≈ 0,15 tuần nên lot 0,3 vẫn là vài xe/lần; Pack FTL 1 xe ≈ 4 tuần nên lot 3 thực tế là ~4 tuần. Model đã tính việc này.
-4. **Operations:** nhập kho NL (chỗ, FTE, intake), máy trộn, Increase speed, kho TP.
+4. **Operations:** nhập kho NL (chỗ, FTE, intake), Increase speed, kho TP. Máy trộn giữ **Fruitmix MQ** (R2 không đổi được).
 5. **Cả nhóm:**
    - Nhập đúng bộ đã chọn vào web simulator (bản chung), xem ROI có khớp bảng kết quả ở trên không.
-   - Web: M1 ra **10,61%** khi đã nhập ở tab Purchasing reliability thực tế PET 91,4% / SYI 93,2% và rejection thực tế PET 3,8% / SYI 0%; để trống các ô này thì **10,44%**.
+   - Web: M1 ra **10,54%** khi đã nhập ở tab Purchasing reliability thực tế PET 91,4% / SYI 93,2% và rejection thực tế PET 3,8% / SYI 0%; để trống các ô này thì **10,37%**.
    - Chụp snapshot "R2 – K2" hoặc "R2 – M1".
