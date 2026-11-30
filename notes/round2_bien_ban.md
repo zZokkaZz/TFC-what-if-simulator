@@ -258,3 +258,60 @@ Các cụm này **gắn chặt với nhau**. Intake 1 ngày và Orange Medina (T
 2. Đổi NCC: Orange → Medina, Mango → Tampa (chọn trong supplier market).
 3. Nhập SC + Ops theo 9.2 (máy trộn MegaChurn 20, intake 1 ngày).
 4. Mở web simulator để kiểm ROI: dán patch hoặc đồng bộ nhóm.
+
+---
+
+## 10. Bản CHỐT 30/11: M1 window hẹp + PET lot 0,3 (người dùng chốt "ROI cao và sát game nhất")
+
+Patch: `notes/round2_M1_patch.json` (đã sửa). Bảng điền: `notes/round2_bang_dien.md` (cột M1). Bộ M1 gốc ở mục 9.2 vẫn giữ để tham khảo.
+
+### 10.1 Đổi so với M1 mục 9.2
+
+| Ô | M1 gốc | **Chốt** | CI bảng game |
+|---|---|---|---|
+| Pack (Mono) window | 1 week | **4 hours** | 0,9768 → **0,9828** |
+| PET (Philyp) window | 2 days | **1 day** | 1,0094 → **1,0118** |
+| Orange (Medina) window | 2 days | **4 hours** | 1,0147 → **1,0201** (= CI niêm yết Medina; HANDOFF cũ ghi nhầm 1,0171 — đó là CI của 1 day) |
+| Vitamin C (SYI) window | 1 week | **4 hours** | 1,0378 → **1,0408** |
+| Mango (Tampa) window | 1 week | 1 week (giữ: 4 hours đắt, CI 0,9887) | 0,9621 |
+| SC: PET lot size | 0,25 | **0,3** | |
+
+Mọi CI ở trên đều đã đo trong game (4 hours / 1 day ở đây là điều kiện gốc của hợp đồng R1 hoặc niêm yết), không có ô ước lượng.
+
+### 10.2 Vì sao chọn bản này (số model, `scripts/eval.ts`)
+
+| Hệ số window (`COEFFS.deliveryWindowSpread`, chưa xác minh) | M1 gốc (có số thực tế / để trống) | **Chốt** (có / trống) |
+|---|---|---|
+| ×0 (window không ảnh hưởng) | 10,69 / 10,52% | 10,61 / 10,44% |
+| ×1 (đang dùng) | 10,71 / 10,29% | **10,61 / 10,44%** |
+| ×1,5 | 8,43 / 8,26% | 10,62 / 10,45% |
+| ×2 | 7,48 / 7,30% | 10,20 / 10,02% |
+| ×3 | 2,52 / 2,30% | 7,76 / 7,59% |
+
+- Biên SL (×1): F&G 96,31 / LAND 96,58 / Dom 97,80 so với hứa 96 / 96 / 97, tức là biên 0,31 / 0,58 / 0,80 điểm (M1 gốc: 0,00 / 0,32 / 0,43).
+- Đổi khoảng 0,1 điểm lấy việc không sụp nếu game làm lệch ngày giao mạnh hơn giả định. Biên SL bằng window hẹp rẻ hơn bằng SL hứa số lẻ: F&G hứa 95,7 cho biên 0,3 điểm nhưng mất 0,17 điểm ROI.
+
+### 10.3 PET lot size 0,3 (kiểm sau buổi mentor 30/11)
+
+- **Luật game:** "Lot size NL tính bằng tuần và có thể bị trade unit làm vượt"; trade unit = đơn vị đặt nhỏ nhất, đặt theo bội số. Số R1 xác nhận: cỡ đơn PET trung bình 527.683 = 18,07 xe FTL (27 pallet × 1.080). Model R1: 18,00 xe, 2,62 tuần, khớp game.
+- 1 xe FTL PET = 29.160 chai ≈ **0,15 tuần** nhu cầu, nên lot 0,25 hay 0,3 vẫn là khoảng 5 xe/lần, không bị đẩy lên 4 tuần. (Mentor nói "làm tròn lên khoảng 4 tuần": đúng với **Pack**, vì 1 xe FTL Pack = 518.400 ≈ 4,05 tuần, nên Pack lot 3 thực tế là 4,05 tuần. Model đã tính.)
+- Rủi ro thật: model cộng vào mỗi đơn một phần cố định (PET ≈ 0,42 tuần, hiệu chỉnh R0, kiểm ở lot 4 và lot 2). Ở lot < 1 chưa kiểm được. So 4 trường hợp (phần cộng thêm có / không × window ×1 / ×2):
+
+| PET lot | có, ×1 | có, ×2 | không, ×1 | không, ×2 |
+|---|---|---|---|---|
+| 0,25 | 10,61 | 10,20 | 10,66 | 10,09 |
+| **0,3** | **10,61** | **10,20** | **10,73** | **10,25** |
+| 0,5 | 10,38 | 10,00 | 10,69 | 10,25 |
+| 1 | 9,98 | 9,61 | 10,25 | 9,88 |
+
+  → 0,3 bằng hoặc hơn cả 0,25 lẫn 0,5 ở cả 4 trường hợp. Ngoài ra 0,3 chỉ có 1 chữ số thập phân, ít rủi ro nhập sai hơn 0,25. Khi nhập phải kiểm ô hiện đúng 0,3.
+
+### 10.4 Kết quả model bản chốt (×1, có số thực tế NCC)
+
+ROI **10,61%** (web để trống số thực tế: 10,44%); OP €385.674; Investment €3.634.261; doanh thu €2.684.490; adherence 91,9%; availability NL ≥ 99,6%; không có cảnh báo đỏ.
+
+### 10.5 Rủi ro còn lại (không đổi so với M1 gốc)
+
+- Tác dụng của intake 1 ngày; reliability NCC khi hạ cam kết (ước lượng); phí đổi máy trộn = 0 trong model; deadline 20.00 chưa có giờ kho TP; Orange quality Middle.
+- **Obsolete C-power cao:** C-power 1L khoảng 10%, C-power PET khoảng 8% (interval 15 ngày, tuổi tồn tối đa 5,5 tuần, vượt mức cho phép 5,0). Mentor khuyên tổng obsolete 3–4%. Chưa đổi, chờ người dùng quyết.
+- Model lệch nhỏ ở Vitamin C: model đặt 2 IBC/lần, game R1 trung bình 1,13 IBC (phần cộng thêm hiệu chỉnh từ Drum R0). Tiền rất nhỏ, chưa sửa.

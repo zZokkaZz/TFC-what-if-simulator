@@ -517,3 +517,12 @@ Nguồn: `data/TFC_Round1.xlsx` (tab R1_*), đọc bằng `scripts/build-data-r1
 - **Delivery window** → độ lệch ngày giao σ = window/√3 × `COEFFS.deliveryWindowSpread` (ước lượng, chưa xác minh) cộng vào độ lệch lead time → availability NL.
 - Quality nước ép thấp: vẫn KHÔNG có chi phí (game không cho số hủy theo vị) → tối ưu mặc định không hạ quality nước ép.
 - Backtest R1 sau các sửa: ROI 5,19% vs game 5,04%.
+
+## 28. Lot size NL × trade unit; bản chốt M1 (30/11/2026)
+
+- **Luật game (sheet, tab luật):** "Lot size NL tính bằng tuần và có thể bị trade unit làm vượt"; trade unit = đơn vị đặt nhỏ nhất, đặt theo bội số. Model đã có từ trước (`supplyChain.ts componentFlows`: cỡ đơn ≥ 1 trade unit; đổi trade unit khác R0 thì làm tròn lên bội số).
+- **Kiểm bằng R1:** PET (FTL, lot 2): game 527.683 chai/đơn = 18,07 xe × 27 pallet × 1.080; model 18,00 xe, 2,62 tuần = game. Pack (Pallet, lot 4): 4,69 so với 4,73 tuần; Mango 4,92 so với 4,85 tuần.
+- **Độ lớn 1 trade unit:** PET 1 FTL ≈ 0,15 tuần nhu cầu; Pack 1 FTL = 518.400 ≈ 4,05 tuần (Pack FTL lot 3 → thực tế 4,05 tuần); Orange Tank 30.000 L ≈ 0,88 tuần; Vitamin C IBC ≈ 5,3 tuần.
+- **Chưa xác minh:** phần cộng thêm cố định của cỡ đơn (`cal.orderOffsetWeeks`, PET ≈ 0,42 tuần) chỉ kiểm ở lot 4 và 2. Ở lot < 1 tuần chưa có dữ liệu. Bản chốt dùng PET lot 0,3 vì trội ở cả hai giả định (có / không phần cộng thêm), xem biên bản mục 10.3. Kiểm bằng R2: cỡ đơn và số lần giao PET.
+- **Lệch nhỏ đã biết, chưa sửa:** Vitamin C IBC: model 2 IBC/đơn, game R1 trung bình 1,13 IBC (phần cộng thêm hiệu chỉnh từ Drum R0 đẩy qua 1 IBC). Ảnh hưởng tiền rất nhỏ.
+- **Ý mentor chưa mô hình:** CO2 (round sau), promotion Heavy (ô khóa ở R2), chạy nhiều lần lấy trung bình (model tính giá trị kỳ vọng, không ngẫu nhiên).
