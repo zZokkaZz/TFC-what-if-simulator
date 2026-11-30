@@ -18,27 +18,29 @@
 ## 2. Đang ở đâu (30/11/2026)
 
 - **Round 1 đã nộp:** game ROI 5,04% (hạng 14). Model chạy lại R1: **5,19%** (`tests/backtest-r1.test.ts`).
-- **Round 2 chưa nộp.** Có 3 phương án (số model):
+- **Round 2 chưa nộp.** Các phương án (số model):
 
 | Phương án | ROI model | Đặc điểm | Ở đâu |
 |---|---|---|---|
 | K1 | 6,94% | An toàn, chưa dùng CI khách | biên bản mục 5 |
 | K2 | 8,6% | Dùng bảng CI game, còn biên SL ~0,8 điểm | `notes/round2_K2_patch.json`, bảng điền |
-| **M1** | **10,71%** (web để trống reliability thực tế: 10,29%) | ROI cao nhất, KHÔNG còn biên SL | `notes/round2_M1_patch.json`, `notes/chien-luoc-M1.html` |
+| M1 gốc | 10,71% (web để trống số thực tế: 10,29%) | Window NCC rộng, PET lot 0,25, KHÔNG còn biên SL | biên bản mục 9 |
+| **M1 CHỐT (30/11)** | **10,61%** (web để trống: 10,44%) | M1 + window hẹp (Pack 4 hours, PET 1 day, Orange 4 hours, Vitamin C 4 hours; Mango 1 week) + **PET lot 0,3** | `notes/round2_M1_patch.json`, `notes/round2_bang_dien.md`, biên bản **mục 10** |
 
-- **Việc dở, chờ người dùng chốt:** đề xuất "**M1 window hẹp**": Pack 4 hours, PET 1 day, Orange 4 hours, Vitamin C 4 hours, Mango giữ 1 week.
-  - Kết quả: 10,44% (thiết lập web). Nếu hệ số window thật gấp đôi giả định: 10,02%, so với 7,30% của M1 window rộng.
-  - CI mới: Pack 0,9828, PET 1,0118, Orange 1,0171, Vitamin C 1,0408.
-  - Chưa ghi vào patch hay bảng điền. Người dùng đồng ý thì sửa `notes/round2_M1_patch.json`, chạy lại `scripts/plan-table.ts`, cập nhật bảng điền.
-- **Trên web, để M1 ra đúng 10,71%** phải nhập ở tab Purchasing:
+- **Người dùng đã chốt M1 window hẹp + PET lot 0,3** ("ROI cao và sát game nhất"). Patch và bảng điền đã sửa; `notes/chien-luoc-M1.html` có khung cập nhật ở đầu trang.
+  - Vì sao: nếu hệ số window thật gấp đôi giả định, bản chốt vẫn 10,20% (M1 gốc 7,48%). Biên SL F&G / LAND / Dom: 0,31 / 0,58 / 0,80 điểm.
+  - CI bản chốt: Pack 0,9828, PET 1,0118, **Orange 1,0201** (bản HANDOFF trước ghi nhầm 1,0171, đó là CI của 1 day), Vitamin C 1,0408, Mango 0,9621.
+  - PET lot 0,3: bằng hoặc hơn 0,25 và 0,5 ở cả 4 giả định (biên bản 10.3). Lot size bị trade unit làm tròn lên bội số (luật game, model đã có): 1 xe FTL PET ≈ 0,15 tuần; 1 xe FTL Pack ≈ 4,05 tuần.
+- **Trên web, để M1 chốt ra đúng 10,61%** phải nhập ở tab Purchasing:
   - PET: reliability thực tế 91,4%, rejection thực tế 3,8%.
   - SYI: reliability thực tế 93,2%, rejection thực tế 0%.
   - Hai ô này chỉ có trên web, không có trong game (giải thích ở PROGRESS).
+- **Còn chờ người dùng:** obsolete C-power cao (~8–10%, interval 15 ngày, tuổi tồn 5,5 > 5,0 tuần); mentor khuyên tổng 3–4%. Chưa đổi.
 - **Sau khi game chạy Round 2:**
   1. Trích dữ liệu R2 bằng `notes/prompts_trich_xuat_R1.md` (đổi R1 → R2).
   2. Upload, viết `build-data-r2` (hoặc mở rộng `build-data-r1.ts`), viết `tests/backtest-r2.test.ts`, hiệu chỉnh lại như đã làm với R1 (`ROUND1_BACKTEST.md` mục 9).
-  3. Hệ số cần kiểm bằng R2: `deliveryWindowSpread`, tác dụng của intake, `capacitySlopeB/C`, thưởng SL khi vượt ít, giờ kho TP khi deadline muộn.
-- **PR:** #20 (bảng điền, trang M1, `plan-table.ts`) có thể chưa merge. Kiểm bằng `git fetch` và `git log origin/main`.
+  3. Hệ số cần kiểm bằng R2: `deliveryWindowSpread`, tác dụng của intake, phần cộng thêm cỡ đơn NL ở lot < 1 tuần (PET lot 0,3: so cỡ đơn / số lần giao PET của game), `capacitySlopeB/C`, thưởng SL khi vượt ít, giờ kho TP khi deadline muộn.
+- **PR:** #20 đã merge. Bản chốt M1 (30/11) nằm ở PR nháp nhánh `claude/stoic-lovelace-fw9x17`. Kiểm bằng `git fetch` và `git log origin/main`.
 
 ## 3. Logic model trong 1 trang (đọc kỹ trước khi sửa)
 
