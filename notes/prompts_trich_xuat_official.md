@@ -1,6 +1,8 @@
 # Prompt trích dữ liệu VÒNG CHÍNH THỨC (01/12/2026)
 
-5 prompt: **P0** = toàn bộ Round 0 (1 tài khoản) · **P1–P4** = quyết định Round 1 của từng phòng (mỗi người mở tài khoản của mình).
+7 prompt: **P0** = toàn bộ Round 0 (1 tài khoản) · **P1–P4** = quyết định Round 1 của từng phòng (mỗi người mở tài khoản của mình, CHỈ ĐỌC) · **P1b, P3b** = đo bảng CI bằng Negotiate → Calculate (Purchasing, Sales; không Deal, không Terminate).
+
+Thứ tự: P0 → P1–P4 → P1b, P3b. Có bảng CI thì web mới tính được CI cho mọi điều khoản mới.
 
 ## Cách dùng
 
@@ -203,4 +205,89 @@ PHÒNG: SUPPLY CHAIN. Tiền tố tab: R1_SC_.
 3. Thêm `tests/official-fidelity.test.ts`: không đổi quyết định → mọi số = đúng sheet chính thức.
 4. Báo người dùng: chỗ nào khớp, hệ số trial nào cần kiểm lại, mục mới nào chưa mô hình. **Hỏi trước** khi đổi web sang dữ liệu chính thức.
 
-Bảng CI khi đàm phán (Negotiate → Calculate từng ô, như `R2_Sales_negotiate` / `R2_Pur_negotiate` của trial) KHÔNG nằm trong 5 prompt này vì phải bấm Calculate. Nếu đội muốn làm bảng CI, Claude Code sẽ viết prompt riêng.
+---
+
+## P1b, P3b — Đo bảng CI bằng Negotiate → Calculate (KHÔNG Deal)
+
+**Vì sao cần:** contract index (CI) chỉ hiện ra sau khi bấm Calculate trong cửa sổ Negotiate. Model không tự đoán CI: nó tra bảng CI do đội đo (`src/model/ciLookup.ts`). Trial đã chứng minh CI **cộng dồn tuyến tính** (CI tổ hợp = CI gốc + tổng Δ từng ô, lệch ≤ 0,0002), nên chỉ cần đo **từng ô một** và vài tổ hợp để kiểm.
+
+**An toàn (bài học trial):**
+- **Calculate trong cửa sổ Negotiate chỉ tính CI**, không đổi hợp đồng. Hợp đồng chỉ đổi khi bấm **Deal**.
+- **KHÔNG BAO GIỜ bấm Terminate**, vì có phí hủy.
+- Trial: các ô SL type, promotional pressure, promotion horizon bị khóa → ghi "khóa", không cố.
+- Cuối phiên phải đọc lại trang agreements để xác nhận hợp đồng không đổi.
+
+**Ai chạy:** P1b trên tài khoản Purchasing (chạy sau P1), P3b trên tài khoản Sales (chạy sau P3). Ghi vào cùng Sheet "TFC Official R1". Model: **Opus 5.5, effort High**. Phiên dài (trial: 130 + 241 dòng) → dùng tab TIEN_DO, đứt phiên thì "TIẾP TỤC từ tab TIEN_DO".
+
+**Cột của bảng giữ đúng như trial** để script đọc dùng lại được.
+
+### P3b — Bảng CI Sales (tab `R1_Sales_negotiate`)
+
+```text
+Bạn là người nhập liệu cực kỳ cẩn thận, vòng thi CHÍNH THỨC. Tài khoản đã đăng nhập là VP Sales. Nhiệm vụ: đo contract index (CI) của từng điều khoản hợp đồng khách bằng nút Negotiate → Calculate, KHÔNG nhận hợp đồng. Ghi vào Google Sheet: <DÁN LINK "TFC Official R1">, tab R1_Sales_negotiate (chỉ tạo tab này + TIEN_DO_SALES_CI, không đụng tab khác).
+
+LUẬT BẮT BUỘC
+1. ĐƯỢC bấm: Negotiate, Calculate, Cancel / đóng cửa sổ. KHÔNG BAO GIỜ bấm: Deal, Terminate, Save, Submit. Terminate có phí hủy. Nếu không chắc một nút làm gì → không bấm, hỏi tôi.
+2. Thanh "Round" chọn 1 (round đang chơi).
+3. TRƯỚC KHI BẮT ĐẦU: chép hợp đồng hiện tại của từng khách (CI, SL type, SL, shelf life, order deadline, trade unit, payment term, promotional pressure, promotion horizon) vào đầu tab, dòng "HỢP ĐỒNG HIỆN TẠI TRƯỚC KHI BẮT ĐẦU". Đây là GỐC.
+4. Mỗi lần đo: Negotiate → đổi ĐÚNG 1 ô so với gốc (các ô khác giữ gốc) → Calculate → chép CI hiện ra → Cancel. Lần sau Negotiate lại từ gốc. Nếu cửa sổ giữ giá trị lần trước thì đặt lại các ô khác về gốc trước khi đổi ô mới.
+5. Chép CI NGUYÊN VĂN đủ 4 chữ số (1.0245). Có popup / cảnh báo / thông báo khi Calculate → chép nguyên văn vào cột Ghi chú.
+6. Ô bị khóa (xám, không chọn được) → ghi 1 dòng "khóa" kèm mô tả, không cố mở.
+7. Nhãn bắt đầu bằng "=", "+", "-" phải gõ thêm ' ở đầu (trial bị #ERROR! vì chuyện này). Chênh CI dương ghi dạng số, không gõ dấu + ở đầu.
+8. Cập nhật TIEN_DO_SALES_CI sau mỗi khách / mỗi ô. Đứt phiên → phiên sau đọc tab này làm tiếp.
+
+CỘT (dòng 2): Khách | Mục đổi (mỗi lần 1 mục) | Giá trị gốc | Thử | CI sau Calculate | Chênh CI so với CI gốc (tuyệt đối) | Ghi chú
+
+ĐO GÌ (với TỪNG khách; nếu khoảng cho phép khác bên dưới thì theo đúng game):
+- Payment term (tuần): MỌI giá trị nguyên trong khoảng cho phép (vd 1, 2, 3, … 8), trừ giá trị gốc.
+- Service level (%): gốc −5, −2, −1, +1, +2, +3, +4, và mức tối đa cho phép.
+- Shelf life (%): gốc −10, −5, −2, +2, +5, +10, và mức tối đa cho phép.
+- Order deadline: MỌI lựa chọn trong dropdown.
+- Trade unit: MỌI lựa chọn.
+- Service level type, promotional pressure, promotion horizon: MỌI lựa chọn (nếu khóa thì ghi "khóa").
+- Ô mới của vòng chính thức (nếu có): MỌI lựa chọn.
+
+KIỂM TRA CỘNG DỒN (sau khi đo xong từng ô, với 1 khách lớn nhất): đo 3 tổ hợp, mỗi tổ hợp đổi 2–3 ô cùng lúc (vd SL +1 & payment term +2; shelf life +2 & deadline muộn nhất & trade unit nhỏ nhất). Ghi CI thực tế và cột Ghi chú: "tổng từng mục = … (lệch …)".
+
+KẾT THÚC
+- Đọc lại trang agreements + ord.mgmt: chép dòng "ĐÃ KIỂM TRA: không đổi" kèm hợp đồng từng khách. Nếu bất kỳ ô nào KHÁC gốc → báo tôi ngay, không tự sửa.
+- Báo lại: số dòng đã đo, ô bị khóa, kết quả 3 tổ hợp kiểm tra cộng dồn.
+```
+
+### P1b — Bảng CI Purchasing (tab `R1_Pur_negotiate`)
+
+```text
+Bạn là người nhập liệu cực kỳ cẩn thận, vòng thi CHÍNH THỨC. Tài khoản đã đăng nhập là VP Purchasing. Nhiệm vụ: đo contract index (CI) của NCC bằng nút Negotiate → Calculate, KHÔNG nhận hợp đồng. Ghi vào Google Sheet: <DÁN LINK "TFC Official R1">, tab R1_Pur_negotiate (chỉ tạo tab này + TIEN_DO_PUR_CI, không đụng tab khác).
+
+LUẬT BẮT BUỘC
+1. ĐƯỢC bấm: Negotiate, Calculate, Cancel / đóng cửa sổ, chọn xem NCC trong supplier market. KHÔNG BAO GIỜ bấm: Deal, Terminate, Save, Submit. Terminate có phí hủy. Không chắc → không bấm, hỏi tôi.
+2. Thanh "Round" chọn 1.
+3. TRƯỚC KHI BẮT ĐẦU: chép hợp đồng hiện tại của từng nguyên liệu, dòng bắt đầu bằng "HIỆN TẠI:" (NCC, CI, quality, trade unit, delivery window, payment term, agreed reliability, transport, country, free capacity, certification, lead time).
+4. Mỗi lần đo: Negotiate với NCC → đổi ĐÚNG 1 ô so với điều kiện niêm yết của NCC đó → Calculate → chép CI và lead time hiện ra → Cancel.
+5. CI NGUYÊN VĂN 4 chữ số. Popup / cảnh báo → chép nguyên văn vào Ghi chú. Ô khóa → "khóa". CI bất thường (vd > 2) → vẫn chép, ghi "bất thường" (trial: reliability 100% ra CI 3.02 là lỗi game).
+6. Nhãn bắt đầu bằng "=", "+", "-" phải gõ thêm ' ở đầu. ΔCI dương ghi dạng số.
+7. Cập nhật TIEN_DO_PUR_CI sau mỗi NCC.
+
+CỘT (dòng 2): Nguyên liệu | NCC | Tổ hợp (MỌI ô đã đổi so với điều kiện niêm yết) | CI sau Calculate | ΔCI so với niêm yết | Lead time hiển thị | Ghi chú
+
+ĐO NCC NÀO (theo thứ tự ưu tiên, làm hết mức 1 rồi mới sang mức 2):
+- Mức 1: NCC đang dùng của từng nguyên liệu.
+- Mức 2: với mỗi nguyên liệu, 2 NCC khác có CI niêm yết thấp nhất HOẶC lead time ngắn nhất / chất lượng High.
+- Mức 3: các NCC còn lại (chỉ cần dòng niêm yết + payment term + agreed reliability).
+Mỗi NCC: 1 dòng "niêm yết" (Calculate không đổi gì) trước.
+
+ĐO Ô NÀO (với mỗi NCC):
+- Quality: MỌI lựa chọn.
+- Trade unit: MỌI lựa chọn.
+- Delivery window: MỌI lựa chọn.
+- Transport (nếu chọn được Truck / Boat): MỌI lựa chọn, ghi cả lead time.
+- Payment term: MỌI giá trị nguyên trong khoảng cho phép.
+- Agreed reliability: niêm yết −5, −2, +2, và mức tối đa trừ 100%.
+- Start payment term và ô mới của vòng chính thức (VMI, supplier development, CO2… nếu nằm trong Negotiate): MỌI lựa chọn.
+
+KIỂM TRA CỘNG DỒN: với NCC đang dùng của 2 nguyên liệu, đo 3 tổ hợp đổi 2–3 ô cùng lúc. Ghi CI thực tế và "tổng từng mục = … (lệch …)".
+
+KẾT THÚC
+- Đọc lại trang agreements: dòng "ĐÃ KIỂM TRA: không đổi" kèm hợp đồng hiện tại từng nguyên liệu. Ô nào KHÁC lúc đầu → báo tôi ngay.
+- Báo lại: số dòng, NCC đã đo theo mức, ô khóa, CI bất thường, kết quả kiểm tra cộng dồn.
+```
