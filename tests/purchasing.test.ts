@@ -144,9 +144,10 @@ describe('Phí vận chuyển & phí đơn hàng theo lot size / trade unit (ư�
 describe('Payment term NCC → Investment (ước lượng)', () => {
   it('payment term dài hơn → phải trả ↑ → Investment: Payment terms ↓ → Investment ↓', () => {
     const { r } = run((i) => terms(i, 'Orange', { paymentTermWeeks: 8 }));
-    // Mục 4 (review 26/11): Miami "When ordering" → nợ thực = payment term − lead time (không âm)
+    // Mục 4 (review 26/11), sửa 01/12 theo KPI DPO của game (R1 3,38 / R2 29,09 ngày): Miami "When ordering" →
+    // nợ thực = payment term − lead time tính theo ngày làm việc (÷ 5), ĐƯỢC ÂM (Miami 4 tuần, 30 ngày → −2 tuần)
     const lt = pick(b, 'Orange').leadTimeDays, sup = pick(b, 'Orange').supplier;
-    expect(effectivePayWeeks(d, 'Orange', sup, 4, lt)).toBe(Math.max(0, 4 - lt / 7));
+    expect(effectivePayWeeks(d, 'Orange', sup, 4, lt)).toBe(4 - lt / 5);
     expect(finRow(r, /^Payment terms$/)).toBeCloseTo(finRow(b, /^Payment terms$/) - (pick(b, 'Orange').purchaseValue / 26) * (effectivePayWeeks(d, 'Orange', sup, 8, lt) - effectivePayWeeks(d, 'Orange', sup, 4, lt)), 6);
     expect(r.finance.investment).toBeLessThan(b.finance.investment);
   });

@@ -33,9 +33,10 @@ describe('M4: mọi dòng P&L (tab 2) có nguồn và lý do', () => {
     }
     for (const m of LINE_BASIS) expect(d.finance.lines.some((l) => m.re.test(l.label)) || b.finance.rows.some((r) => r.isNew && m.re.test(r.label.replace(/ \(dòng mới\)$/, ''))), String(m.re)).toBe(true);
   });
-  it('dòng giữ R0 đúng như người dùng chốt: Energy, Water, Other, Interest, Contracted suppliers, Outbound order lines/orders, Fixed', () => {
+  // 01/12: Interest KHÔNG còn giữ R0 — game tính 7,5% × Payment terms (R0 27.419/365.589, R1 28.658/382.112, R2 1.290/17.204)
+  it('dòng giữ R0 đúng như người dùng chốt: Energy, Water, Other, Contracted suppliers, Outbound order lines/orders, Fixed', () => {
     const kept = b.finance.rows.filter((r) => r.basis === 'r0').map((r) => r.label).sort();
-    expect(kept).toEqual(['Contracted suppliers', 'Energy', 'Fixed', 'Interest', 'Other', 'Outbound order lines', 'Outbound orders', 'Water'].sort());
+    expect(kept).toEqual(['Contracted suppliers', 'Energy', 'Fixed', 'Other', 'Outbound order lines', 'Outbound orders', 'Water'].sort());
     for (const l of d.finance.lines) expect(lineBasis(l.group, l.label), l.label).not.toBeNull();
   });
   it.each(SCENARIOS)('%s: dòng giữ R0 luôn = đúng số tab 2', (_n, f) => {

@@ -1,26 +1,40 @@
 /**
- * Đánh giá nhanh kịch bản Round 2 bằng simulator (dùng cho thương lượng giữa các phòng).
- * Gốc = bộ quyết định Round 1 đã nộp (round1Inputs, số NCC thật của game).
+ * Đánh giá nhanh kịch bản bằng simulator (dùng cho thương lượng giữa các phòng).
+ * Gốc = bộ quyết định round gần nhất đã nộp, với số NCC thật của game: mặc định Round 2 (round2Inputs);
+ * BASE_ROUND=1 → gốc Round 1 (để dựng lại các bảng R2 cũ: K2, M1 trong notes/).
  * Chạy: npx tsx scripts/eval.ts '[{"name":"A","patch":{...}}, ...]'   (hoặc đường dẫn file .json)
  * patch = phần ghi đè lên Inputs (merge sâu). Đổi NCC mà không ghi "terms" → điều kiện mặc định của NCC mới.
+ * Số NCC tự điền (như đội nhập ô "số game" trên web) khi patch không ghi:
+ *  - đổi điều khoản NCC / khách mà không ghi ciGame → bỏ CI game cũ (model dùng bảng CI game / ước lượng);
+ *  - cùng NCC, đổi agreed reliability → reliability thực tế = số gốc + Δ (hạ → × COEFFS.reliabilityCutFactor);
+ *  - đổi sang NCC đã từng dùng ở R1/R2 → reliability / rejection thực tế theo quan sát gần nhất (src/model/supplierHistory.ts).
  * In: ROI, ROI thận trọng, OP, Investment, điểm 4 phòng (luật tab luật), KPI chính, cảnh báo chéo phòng.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import data from '../src/data/round0.json';
 import r1j from '../src/data/round1.json';
-import type { Round0Data } from '../src/data/types';
+import r2j from '../src/data/round2.json';
+import type { ComponentKey, Round0Data } from '../src/data/types';
 import type { Round1Data } from '../src/data/round1Types';
-import type { Inputs, Results } from '../src/model/types';
+import type { Round2Data } from '../src/data/round2Types';
+import type { Inputs, PurchasingTerms, Results } from '../src/model/types';
 import { simulate, baselineInputs } from '../src/model/simulate';
 import { round1Inputs } from '../src/model/round1';
-import { defaultTerms } from '../src/model/purchasing';
+import { round2Inputs } from '../src/model/round2';
+import { defaultTerms, reliabilityShift } from '../src/model/purchasing';
+import { expectedReliability, latestSupplierObservation } from '../src/model/supplierHistory';
 import { roleScores, buildKpis } from '../src/model/kpi';
 import { crossWarnings } from '../src/model/warnings';
 
 const d = data as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
+const r2 = r2j as unknown as Round2Data;
 export const R1 = round1Inputs(d, r1);
-const baseRes = simulate(R1, d);
+export const R2 = round2Inputs(d, r2);
+export const BASE_ROUND = process.env.BASE_ROUND === '1' ? 1 : 2;
+/** Bộ quyết định gốc (round gần nhất, số NCC thật). */
+export const BASE = BASE_ROUND === 1 ? R1 : R2;
+const baseRes = simulate(BASE, d);
 const r0Res = simulate(baselineInputs(d), d); // KPI / điểm phòng neo theo R0 (số sheet) như trên web
 
 function merge(a: any, b: any): any {
@@ -29,11 +43,37 @@ function merge(a: any, b: any): any {
   for (const k of Object.keys(b)) o[k] = merge(a?.[k], b[k]);
   return o;
 }
+const PUR_KEYS = ['transport', 'tradeUnit', 'quality', 'deliveryWindow', 'paymentTermWeeks', 'agreedReliability'] as const;
+const SALES_KEYS = ['serviceLevelType', 'serviceLevel', 'shelfLife', 'orderDeadline', 'tradeUnit', 'paymentTermWeeks', 'promotionalPressure', 'promotionHorizon'] as const;
+/** Điều kiện mặc định của NCC + số thực tế theo lịch sử (nếu đã dùng ở R1/R2, quan sát ≤ round gốc). */
+export function termsFor(c: ComponentKey, supplier: string): PurchasingTerms {
+  const t = defaultTerms(d, c, supplier);
+  const obs = latestSupplierObservation(c, supplier, BASE_ROUND);
+  if (obs) { t.reliabilityActual = expectedReliability(obs, t.agreedReliability); t.rejectionActual = obs.quality === t.quality ? obs.rejection : null; }
+  return t;
+}
+/** Sau khi đổi điều khoản của NCC `c` (so với `prev`): bỏ CI game cũ, dịch reliability thực tế theo Δ cam kết. */
+export function retune(t: PurchasingTerms, prev: PurchasingTerms, explicit: Record<string, unknown> = {}) {
+  if (!('ciGame' in explicit) && PUR_KEYS.some((k) => String(t[k]) !== String(prev[k]))) t.ciGame = null;
+  if (!('reliabilityActual' in explicit) && t.reliabilityActual !== null && Math.abs(t.agreedReliability - prev.agreedReliability) > 1e-9)
+    t.reliabilityActual = Math.min(1, Math.max(0, (prev.reliabilityActual ?? t.reliabilityActual) + reliabilityShift(t.agreedReliability - prev.agreedReliability)));
+  if (!('rejectionActual' in explicit) && t.quality !== prev.quality) t.rejectionActual = null;
+}
 export function apply(patch: any): Inputs {
-  const i: Inputs = merge(structuredClone(R1), patch);
-  for (const c of Object.keys(patch?.purchasing?.suppliers ?? {})) {
-    if (!patch?.purchasing?.terms?.[c]) (i.purchasing.terms as any)[c] = defaultTerms(d, c as any, (i.purchasing.suppliers as any)[c]);
-    else (i.purchasing.terms as any)[c] = { ...defaultTerms(d, c as any, (i.purchasing.suppliers as any)[c]), ...patch.purchasing.terms[c] };
+  const i: Inputs = merge(structuredClone(BASE), patch);
+  for (const c of Object.keys(i.purchasing.terms) as ComponentKey[]) {
+    const pt = patch?.purchasing?.terms?.[c] ?? {};
+    const sup = i.purchasing.suppliers[c];
+    if (sup !== BASE.purchasing.suppliers[c]) {
+      const fresh = termsFor(c, sup);
+      const t = { ...fresh, ...pt };
+      retune(t, fresh, pt);
+      i.purchasing.terms[c] = t;
+    } else if (patch?.purchasing?.terms?.[c]) retune(i.purchasing.terms[c], BASE.purchasing.terms[c], pt);
+  }
+  for (const [name, pc] of Object.entries<any>(patch?.sales?.customers ?? {})) {
+    const t = i.sales.customers[name], t0 = BASE.sales.customers[name];
+    if (t && t0 && !('ciGame' in pc) && SALES_KEYS.some((k) => String((t as any)[k]) !== String((t0 as any)[k]))) t.ciGame = null;
   }
   return i;
 }
@@ -46,12 +86,12 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
     const v = s.scenario, v0 = rs0[j].scenario;
     const f = s.unit === 'eur' ? eur : s.unit === 'pct' ? pct : (x: number) => x.toFixed(4);
     const better = s.good === 'up' ? v > v0 + 1e-9 : v < v0 - 1e-9, worse = s.good === 'up' ? v < v0 - 1e-9 : v > v0 + 1e-9;
-    return `${s.dept} ${f(v)} (${better ? 'tốt hơn' : worse ? 'XẤU HƠN' : '='} R1)`;
+    return `${s.dept} ${f(v)} (${better ? 'tốt hơn' : worse ? 'XẤU HƠN' : '='} gốc)`;
   }).join(' | ');
-  const w = crossWarnings(d, R1, i, r, baseRes).filter((x: any) => x.severity === 'high' || x.level === 'red' || x.level === 'high').map((x: any) => x.title);
+  const w = crossWarnings(d, BASE, i, r, baseRes).filter((x: any) => x.severity === 'high' || x.level === 'red' || x.level === 'high').map((x: any) => x.title);
   return [
     `=== ${name}`,
-    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}) | ΔROI vs R1-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
+    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}) | ΔROI vs gốc R${BASE_ROUND}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
     `Điểm phòng: ${scores}`,
     `SL khách (order lines): ${r.sales.customers.map((c) => `${c.customer} ${pct(c.slOrderLines)} (hứa ${pct(c.promised)}, ${c.penalty >= 0 ? 'thưởng' : 'phạt'} ${eur(c.penalty)})`).join('; ')}`,
     `Adherence ${pct(k('Production plan adherence'))} | Obsolete ${pct(k('Obsolete products (%)'))} | Cube NL ${pct(k('Cube utilization raw materials warehouse'))} TP ${pct(k('Cube utilization finished goods warehouse'))} | Availability NL ${pct(k('Availability components (%)'))} | Tăng ca ${r.ops.line.overtime.toFixed(1)} h/tuần | Overflow NL ${eur(r.ops.rm.overflowCost)} TP ${eur(r.ops.fg.overflowCost)} | Thời vụ kho NL ${eur(r.ops.rm.flexCost)} TP ${eur(r.ops.fg.flexCost)}`,
@@ -62,6 +102,6 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
 if (process.argv[1]?.endsWith("eval.ts") && process.argv[2]) {
   const arg = process.argv[2];
   const list = JSON.parse(existsSync(arg) ? readFileSync(arg, 'utf8') : arg);
-  console.log(report('GỐC = quyết định Round 1 (model)', R1, baseRes));
+  console.log(report(`GỐC = quyết định Round ${BASE_ROUND} (model, số NCC thật)`, BASE, baseRes));
   for (const s of Array.isArray(list) ? list : [list]) console.log(report(s.name ?? 'kịch bản', apply(s.patch ?? s)));
 }

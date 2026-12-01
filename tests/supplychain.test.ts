@@ -46,15 +46,20 @@ describe('SC → Ops / Finance / cảnh báo', () => {
     expect(r.sc.stockValue.components).toBeGreaterThan(b.sc.stockValue.components);
     expect(fin(r, /^Interest on components/)).toBeGreaterThan(fin(b, /^Interest on components/));
   });
-  it('giảm lot size NL → kho NL bớt tràn, nhưng nhiều chu kỳ hơn → availability Vitamin C ↓; có cảnh báo kèm dòng ROI', () => {
+  // Sửa 01/12: kỳ vọng cũ "nhiều chu kỳ → availability ↓" là suy luận của model, game cho chiều ngược lại: giao dày thì chuyến sau bù
+  // chuyến trễ (R0 → R1 Orange cùng NCC Miami, lot 4 → 2: 99,29% → 99,64%; R2 Orange lot 0,5, reliability 87,5% vẫn 99,93%)
+  // → mức trễ hiệu dụng chặn ở chu kỳ giao (COEFFS.reliabilityDelaySpread, supplyChain.ts).
+  it('giảm lot size NL → kho NL bớt tràn; giao dày hơn bù chuyến trễ → availability Vitamin C ↑ (vẫn thấp, còn cảnh báo); có cảnh báo kèm dòng ROI', () => {
     const { i, r } = run((x) => allComp(x, { lotSizeWeeks: 2 }));
     expect(r.ops.rm.overflowCost).toBeLessThan(b.ops.rm.overflowCost);
-    expect(r.sc.components.find((x) => x.key === 'Vitamin C')!.availability).toBeLessThan(0.843);
+    const av = r.sc.components.find((x) => x.key === 'Vitamin C')!.availability;
+    expect(av).toBeGreaterThan(0.843);
+    expect(av).toBeLessThan(0.95);
     const w = crossWarnings(d, base, i, r, b);
     const rm = w.find((x) => x.id === 'sc-rm')!;
     expect(rm.to).toContain('Ops');
     expect(rm.roi.find((x) => /Overflow raw/.test(x.label))!.delta).toBeLessThan(0);
-    expect(w.some((x) => x.id === 'avail-Vitamin C')).toBe(true);
+    expect(w.some((x) => x.id === 'avail-low-Vitamin C')).toBe(true);
   });
   it('production interval 10 → 5 → changeover ×2, overtime ↑, cảnh báo dây chuyền; đỉnh kho TP ↓', () => {
     const { i, r } = run((x) => allProd(x, { productionIntervalDays: 5 }));

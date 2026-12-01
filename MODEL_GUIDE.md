@@ -1,5 +1,7 @@
 # MODEL_GUIDE — Simulator chạy thế nào (đọc sau PROGRESS.md)
 
+> Bổ sung 01/12: hiệu chỉnh theo Round 2 (`ROUND2_BACKTEST.md`): Interest ∝ Payment terms; phải trả NCC theo ngày làm việc (được âm); mũ phạt 1,25; reliability NCC khi hạ cam kết (×2) và → availability (σ trễ chặn theo chu kỳ giao); độ dốc thiếu NL → SL × 0,65; thiếu SL khách theo thiếu SKU mũ 1,4. Dữ liệu R2: `src/data/round2.json`, lịch sử −2…2: `src/data/history.json`; quyết định R2: `src/model/round2.ts`; lịch sử NCC cho lập phương án: `src/model/supplierHistory.ts`.
+
 > Bổ sung 30/11: luồng tính mới nhất và quy tắc an toàn khi sửa nằm ở `HANDOFF.md` mục 3–4 (sản xuất bù hàng hủy, CI từ bảng game `ciLookup.ts`, phí vận chuyển NCC mới tính thẳng, PET 27 pallet/FTL, delivery window). Công cụ thử kịch bản: `scripts/eval.ts`, `plan-table.ts`, `maxroi.ts`, `sweep-terms.ts`.
 
 > Mục đích: phiên Claude mới hiểu ngay model, luồng dữ liệu giữa 4 phòng, file nào làm gì, sửa ở đâu. Không lặp lại luật game (xem `CLAUDE.md` mục 6) hay giả định (xem `ASSUMPTIONS.md`).

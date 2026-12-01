@@ -10,7 +10,10 @@ import { defaultTerms } from './purchasing';
 const PM_OF: Record<string, PM> = { none: 'None', 'a little': 'Minimal', minimal: 'Minimal', extensive: 'Extensive' };
 const hour = (s: string) => Number((s.match(/\d{1,2}/) ?? ['NaN'])[0]);
 
-export function round1Inputs(data: Round0Data, r1: Round1Data, opts: { gameSupplierActuals: boolean } = { gameSupplierActuals: true }): Inputs {
+/** Dữ liệu một round đủ để dựng lại bộ quyết định (R1 và R2 cùng cấu trúc phần này). */
+export type RoundDecisionData = Pick<Round1Data, 'decisions'> & { suppliers: Record<ComponentKey, { reliability: number; rejection: number }> };
+
+export function round1Inputs(data: Round0Data, r1: RoundDecisionData, opts: { gameSupplierActuals: boolean } = { gameSupplierActuals: true }): Inputs {
   const i = structuredClone(baselineInputs(data));
   const o = r1.decisions.ops;
   const pm = PM_OF[o.preventiveMaintenance.toLowerCase()];

@@ -92,10 +92,12 @@ describe('3. Trade unit NL: cỡ đơn ≥ 1 trade unit, làm tròn bội số k
 });
 
 describe('4. Phải trả NCC theo start payment term (ước lượng)', () => {
-  it('"When ordering": nợ thực = payment term − lead time (không âm); "At delivery": = payment term', () => {
+  // Sửa 01/12: game tính lead time theo NGÀY LÀM VIỆC và cho âm — KPI "Days payable outstanding" R1 = 3,38 ngày chỉ khớp khi
+  // Miami = 4 × 5 − 30 = −10 ngày (tests/backtest-r2.test.ts tính lại DPO R1, R2 từ file)
+  it('"When ordering": nợ thực = payment term − lead time (ngày làm việc, được âm); "At delivery": = payment term', () => {
     const miami = d.purchasing.contracts.find((c) => c.component === 'Orange')!.supplier;
     expect(specOf(d, 'Orange', miami)!.startPaymentTerm).toMatch(/order/i);
-    expect(effectivePayWeeks(d, 'Orange', miami, 4, 30)).toBe(Math.max(0, 4 - 30 / 7));
+    expect(effectivePayWeeks(d, 'Orange', miami, 4, 30)).toBe(4 - 30 / 5);
     const atDel = d.purchasing.specs.find((s) => s.component === 'Orange' && /delivery/i.test(s.startPaymentTerm))!;
     expect(effectivePayWeeks(d, 'Orange', atDel.supplier, 4, 50)).toBe(4);
   });

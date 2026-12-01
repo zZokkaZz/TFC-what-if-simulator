@@ -1,12 +1,12 @@
-/** In bảng điền game đầy đủ (mọi ô, theo phòng) cho các patch so với R1. Chạy: npx tsx scripts/plan-table.ts TÊN=file.json ... */
+/** In bảng điền game đầy đủ (mọi ô, theo phòng) cho các patch so với round gốc (BASE_ROUND, mặc định R2). Chạy: npx tsx scripts/plan-table.ts TÊN=file.json ... */
 import { readFileSync } from 'node:fs';
 import data from '../src/data/round0.json';
 import type { Inputs } from '../src/model/types';
 import { simulate } from '../src/model/simulate';
-import { apply, R1 } from './eval';
+import { apply, BASE, BASE_ROUND } from './eval';
 const d = data as any;
 const plans = process.argv.slice(2).map((a) => { const [n, f] = a.split('='); return { n, i: apply(JSON.parse(readFileSync(f, 'utf8'))) as Inputs }; });
-const all = [{ n: 'R1', i: R1 }, ...plans];
+const all = [{ n: `R${BASE_ROUND}`, i: BASE }, ...plans];
 const res = all.map((p) => simulate(p.i, d));
 const pct = (x: number) => `${Math.round(x * 1000) / 10}`.replace('.', ',');
 const num = (x: number) => `${x}`.replace('.', ',');

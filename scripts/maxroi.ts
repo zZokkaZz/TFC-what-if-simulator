@@ -4,7 +4,8 @@
  * Delivery window: đã mô hình (lệch ngày giao, COEFFS.deliveryWindowSpread — ước lượng).
  * Chế độ `full`: cho phép hạ quality nước ép (game hủy thành phẩm không đạt vị — KHÔNG có số → lợi có thể ảo).
  * Tìm kiếm: leo đồi + xáo trộn ngẫu nhiên nhiều lần (iterated local search), nhiều điểm xuất phát.
- * Chạy: npx tsx scripts/maxroi.ts [full] [restarts=N] [seed=S]
+ * Gốc = round gần nhất (scripts/eval.ts BASE, mặc định R2). Ô game khóa ở round tới: lock=mixer,line.
+ * Chạy: npx tsx scripts/maxroi.ts [full] [restarts=N] [seed=S] [lock=mixer]
  */
 import data from '../src/data/round0.json';
 import r1j from '../src/data/round1.json';
@@ -12,12 +13,13 @@ import type { Round0Data, ComponentKey, SkuKey } from '../src/data/types';
 import type { Round1Data } from '../src/data/round1Types';
 import type { Inputs } from '../src/model/types';
 import { simulate } from '../src/model/simulate';
-import { apply, report, R1 } from './eval';
-import { defaultTerms } from '../src/model/purchasing';
+import { apply, report, BASE as R1, BASE_ROUND, retune, termsFor } from './eval';
+
 
 const d = data as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
 const FULL = process.argv.includes('full');
+const LOCK = (process.argv.find((a) => a.startsWith('lock=')) ?? 'lock=').slice(5).split(',').filter(Boolean); // vd lock=mixer,line,suppliers
 const RESTARTS = Number((process.argv.find((a) => a.startsWith('restarts=')) ?? 'restarts=12').split('=')[1]);
 let seed = Number((process.argv.find((a) => a.startsWith('seed=')) ?? 'seed=7').split('=')[1]);
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -33,10 +35,9 @@ function score(i: Inputs): number {
   return r.finance.roi;
 }
 function setTerm(i: Inputs, c: ComponentKey, patch: Record<string, unknown>) {
-  const t = i.purchasing.terms[c];
-  const shift = typeof patch.agreedReliability === 'number' ? (patch.agreedReliability as number) - t.agreedReliability : 0;
-  Object.assign(t, patch, { ciGame: null });
-  if (t.reliabilityActual !== null) t.reliabilityActual = Math.min(1, Math.max(0, t.reliabilityActual + shift));
+  const t = i.purchasing.terms[c], prev = { ...t };
+  Object.assign(t, patch);
+  retune(t, prev, {}); // bỏ CI game cũ; hạ cam kết → reliability thực tế giảm × COEFFS.reliabilityCutFactor (eval.ts)
 }
 type Move = [string, (i: Inputs) => void];
 const moves: Move[] = [];
@@ -50,12 +51,12 @@ for (const cu of CUST) {
 }
 for (const c of C) {
   for (const m of d.purchasing.market.filter((x) => x.component === c && inTable(x.supplier))) {
-    add(`NCC ${c} → ${m.supplier}`, (i) => { i.purchasing.suppliers[c] = m.supplier; i.purchasing.terms[c] = defaultTerms(d, c, m.supplier); });
-    for (const tu of ['Tank', 'IBC', 'Drum', 'Pallet', 'FTL']) add(`NCC ${c} → ${m.supplier} (${tu}, pay 8)`, (i) => { i.purchasing.suppliers[c] = m.supplier; i.purchasing.terms[c] = { ...defaultTerms(d, c, m.supplier), tradeUnit: tu, paymentTermWeeks: 8 }; });
+    add(`NCC ${c} → ${m.supplier}`, (i) => { i.purchasing.suppliers[c] = m.supplier; i.purchasing.terms[c] = termsFor(c, m.supplier); });
+    for (const tu of ['Tank', 'IBC', 'Drum', 'Pallet', 'FTL']) add(`NCC ${c} → ${m.supplier} (${tu}, pay 8)`, (i) => { i.purchasing.suppliers[c] = m.supplier; { const f = termsFor(c, m.supplier); const t = { ...f, tradeUnit: tu, paymentTermWeeks: 8 }; retune(t, f, {}); i.purchasing.terms[c] = t; } });
   }
   for (const v of [1, 2, 4, 6, 8]) add(`${c} NCC payment ${v}`, (i) => setTerm(i, c, { paymentTermWeeks: v }));
   for (const dv of [-0.05, -0.03, -0.02, 0.02]) add(`${c} NCC reliability ${dv > 0 ? '+' : ''}${Math.round(dv * 100)}`, (i) => {
-    const base = r1.decisions.purchasing[c]?.supplier === i.purchasing.suppliers[c] ? r1.decisions.purchasing[c].agreedReliability : defaultTerms(d, c, i.purchasing.suppliers[c]).agreedReliability;
+    const base = R1.purchasing.suppliers[c] === i.purchasing.suppliers[c] ? R1.purchasing.terms[c].agreedReliability : termsFor(c, i.purchasing.suppliers[c]).agreedReliability;
     setTerm(i, c, { agreedReliability: Math.round((base + dv) * 100) / 100 });
   });
   for (const v of ['Pallet layer', 'Pallet', 'FTL', 'Drum', 'IBC', 'Tank']) add(`${c} NCC trade unit ${v}`, (i) => setTerm(i, c, { tradeUnit: v }));
@@ -83,8 +84,8 @@ add('training off', (i) => { i.ops.breakdownTraining = false; }); add('training 
 for (const v of ['None', 'Minimal', 'Extensive'] as const) add(`PM ${v}`, (i) => { i.ops.preventiveMaintenance = v; });
 for (const v of [1, 2, 3, 4]) add(`ca ${v}`, (i) => { i.ops.shifts = v; });
 for (const c of C) add(`inspection ${c}`, (i) => { i.ops.rmInspection[c] = !i.ops.rmInspection[c]; });
-for (const m of d.ops.mixers) add(`máy trộn ${m.name}`, (i) => { i.ops.mixer = m.name; });
-for (const l of d.ops.lines) add(`dây chuyền ${l.name}`, (i) => { i.ops.bottlingLine = l.name; });
+if (!LOCK.includes('mixer')) for (const m of d.ops.mixers) add(`máy trộn ${m.name}`, (i) => { i.ops.mixer = m.name; });
+if (!LOCK.includes('line')) for (const l of d.ops.lines) add(`dây chuyền ${l.name}`, (i) => { i.ops.bottlingLine = l.name; });
 for (const v of [1, 2, 3, 4, 5, 6]) add(`frozen ${v}`, (i) => { i.sc.frozenPeriodWeeks = v; });
 
 function climb(start: Inputs, best: number): { cur: Inputs; best: number } {
@@ -136,7 +137,13 @@ void evals; void origScore;
 console.log(`Số nước đi: ${moves.length}; chế độ: ${FULL ? 'FULL (cho hạ quality nước ép)' : 'giữ quality nước ép'}`);
 console.log(report('ROI CAO NHẤT TÌM ĐƯỢC', gCur));
 const diff = (a: any, b: any): any => { if (typeof b !== 'object' || b === null || Array.isArray(b)) return JSON.stringify(a) === JSON.stringify(b) ? undefined : b; const o: any = {}; for (const k of Object.keys(b)) { const v = diff(a?.[k], b[k]); if (v !== undefined) o[k] = v; } return Object.keys(o).length ? o : undefined; };
-console.log('PATCH=' + JSON.stringify(diff(R1, gCur)));
+// Patch đầy đủ điều khoản NCC cho mọi NL đổi NCC / đổi điều khoản (diff bỏ ô trùng gốc → nạp lại sẽ lấy mặc định NCC mới)
+{
+  const pp: any = diff(R1, gCur) ?? {};
+  for (const c of C) if (gCur.purchasing.suppliers[c] !== R1.purchasing.suppliers[c] || pp.purchasing?.terms?.[c]) ((pp.purchasing ??= {}).terms ??= {})[c] = structuredClone(gCur.purchasing.terms[c]);
+  console.log(`PATCH (so với gốc R${BASE_ROUND})=` + JSON.stringify(pp));
+  console.log('Kiểm nạp lại patch: ROI ' + (simulate(apply(pp), d).finance.roi * 100).toFixed(2) + '%');
+}
 const r = simulate(gCur, d);
 console.log('CI khách:', r.sales.customers.map((c) => `${c.customer} ${c.contractIndex.toFixed(4)} SLhứa ${(c.promised * 100).toFixed(0)} SL ${(c.slMeasured * 100).toFixed(2)}`).join('; '));
 console.log('NCC:', r.purchasing.components.map((c) => `${c.key} ${c.supplier} CI ${c.contractIndex.toFixed(4)} rel ${(c.reliability * 100).toFixed(1)}`).join('; '));

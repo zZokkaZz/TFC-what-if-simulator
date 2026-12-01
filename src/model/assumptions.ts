@@ -34,12 +34,12 @@ export const COEFFS = {
     verifyWith: 'Penalty và SL order lines từng khách ở các vòng trial: nếu quan hệ penalty–mức thiếu vẫn tuyến tính ở mức thiếu lớn hơn thì nới mốc.',
   },
   penaltyShortfallExponent: {
-    value: 1,
+    value: 1.25,
     label: 'Số mũ penalty theo mức thiếu SL (1 = tuyến tính)',
-    source: 'Giả định khi làm M3 Sales: penalty = penalty R0 × (mức thiếu mới ÷ mức thiếu R0)^mũ. R0 3 khách cho tỷ lệ penalty/điểm thiếu khác nhau (5,12% / 2,53% / 1,88%) nên không ước lượng được mũ chung.',
-    status: 'chưa xác minh',
+    source: 'Hiệu chỉnh R2 (01/12): penalty = penalty R0 × (mức thiếu mới ÷ mức thiếu R0)^mũ. Tỷ lệ phạt = 1 − attained CI ÷ CI (game, khớp Finance). F&G: R0 thiếu 3,83 điểm → 19,48%, R2 thiếu 0,58 → 1,73% ⇒ mũ 1,28; LAND: 2,95 → 7,32%, 0,44 → 0,68% ⇒ mũ 1,25. Bảng Analysis round −2 (CI giả định = R0) cho cùng kết quả: F&G 1,27, LAND 1,22. Dominick\'s KHÔNG khớp (R2 thiếu 2,35 điểm mà phạt 2,89% < R0 3,37% ở 1,81 điểm) → mũ 1,25 phạt Dominick\'s cao hơn game ~€12,7k ở R2; ghi ROUND2_BACKTEST.md. Mũ cũ 1 (tuyến tính) phạt quá tay khi thiếu ít (F&G R2: 2,95% thay vì 1,73%).',
+    status: 'đã xác minh',
     usedIn: 'src/model/sales.ts (penalty)',
-    verifyWith: 'Ít nhất 2 điểm (SL, penalty) cho cùng một khách từ các vòng trial → ước lượng mũ.',
+    verifyWith: 'Round có khách thiếu SL ở mức khác (≥ 1,5 điểm khi hứa > 95%); kiểm lại Dominick\'s.',
   },
   capacitySlopeB: {
     value: 0.5,
@@ -102,6 +102,45 @@ export const COEFFS = {
     status: 'chưa xác minh',
     usedIn: 'src/model/supplyChain.ts (componentRisk — availability NL)',
     verifyWith: 'Availability / hết hàng NL ở round có NCC dùng window 2 days hoặc 1 week.',
+  },
+  reliabilityDelaySpread: {
+    value: 2.5,
+    label: 'Reliability NCC → độ lệch ngày giao: σ = hệ số × (1 − reliability) × min(lead time, chu kỳ giao)',
+    unit: 'lần',
+    source: 'Hiệu chỉnh R2 (01/12), cùng lúc thêm "chặn theo chu kỳ giao" (giao dày thì chuyến sau bù chuyến trễ). R2 game (reliability thực tế → availability): Mono 79,1% → Pack 99,05% (model 99,14%); Tampa 76,2% + window 1 week → Mango 94,15% (model 94,88%); Medina 87,5%, 22,5 chuyến → Orange 99,93% (model 99,58%); PET, Vitamin C 100%. Hệ số 1 (cũ) cho Mango 99,6% dù đã biết reliability 76,2%. R0 vẫn đúng từng ô (neo baseline), R1 không đổi (≤ 0,02 điểm).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/supplyChain.ts (componentRisk — availability NL)',
+    verifyWith: 'Availability NL ở round có NCC reliability thấp và lot / số chuyến khác R2.',
+  },
+
+  materialSlScale: {
+    value: 0.65,
+    label: 'Thiếu NL → SL thành phẩm: hệ số nhân lên độ dốc hồi quy R0 (SL pieces theo plan adherence phần NL)',
+    unit: 'lần',
+    source: 'Hiệu chỉnh R1 + R2 (01/12): độ dốc hồi quy 6 SKU R0 (≈ 0,97) phóng đại phần SL lấy lại khi hết thiếu NL. Tồn thành phẩm (SS 2–3 tuần) đệm được thiếu NL ngắn. Sai số SL order lines 6 SKU (RMSE): hệ số 1 → R1 1,57 / R2 2,83 điểm; 0,65 → R1 0,89 / R2 1,33 (cùng k = 2,5, mũ khách 1,4). C-power R1: model 94,0 / 94,0 vs game 95,7 / 94,4; Mango R2: 95,5 / 95,3 vs 95,2 / 94,4.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/supplyChain.ts (SL TP dự kiến)',
+    verifyWith: 'SKU bị thiếu NL ở mức khác (vd availability 97–99%).',
+  },
+
+  customerShortageExp: {
+    value: 1.4,
+    label: 'Mức thiếu SL của khách theo mức thiếu SL SKU (gia quyền nhu cầu khách): mũ của tỷ số so với R0',
+    unit: 'mũ',
+    source: 'Hiệu chỉnh R1 + R2 (01/12) từ bảng Analysis của game (Customer, Product): thiếu khách ÷ thiếu SKU gia quyền = 1,45 / 1,23 / 1,53 (R0) nhưng 1,27 / 0,97 / 1,07 (R1), 1,12 / 1,09 / 1,26 (R2) → tỷ lệ thuận neo R0 phóng đại thiếu khách. Thiếu khách = thiếu R0 × (thiếu SKU mới ÷ R0)^mũ; mũ từng điểm: F&G 1,21 / 1,66, LAND 1,38 / 1,26, Dom R1 1,63 (Dom R2 = 5,2 bất thường: Dom ưu tiên cuối khi thiếu Mango) → trung bình 1,43, lấy 1,4.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/sales.ts (SL khách → penalty)',
+    verifyWith: 'Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick\'s khi có thiếu NL (ưu tiên cuối).',
+  },
+
+  reliabilityCutFactor: {
+    value: 2,
+    label: 'Hạ agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC giảm bao nhiêu điểm',
+    unit: 'điểm / điểm',
+    source: 'Hiệu chỉnh R2 (01/12): cùng NCC, R1 → R2 hạ cam kết 5 điểm: Philyp 96,36 → 86,62 (1,95×), SYI 98,22 → 88,10 (2,02×), Mono 92,44 → 79,13 (2,66×); NCC mới so với niêm yết: Medina 1,16×, Tampa ~7× (Tampa vốn kém tin cậy theo mô tả game). Lấy trung vị ≈ 2 (trước đây giả định 1×). Nâng cam kết: giữ 1× (chưa có dữ liệu).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/purchasing.ts (reliability NCC khi đổi cam kết)',
+    verifyWith: 'Round có NCC nâng cam kết, hoặc hạ cam kết ở mức khác 5 điểm.',
   },
   maintenanceDisruptionWeight: {
     value: 1,

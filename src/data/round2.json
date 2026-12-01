@@ -1,0 +1,1569 @@
+{
+ "meta": {
+  "source": "data/TFC_Round2.xlsx",
+  "generatedAt": "2026-12-01T09:05:57.150Z",
+  "sheets": [
+   "README",
+   "TIEN_DO",
+   "R2_Finance",
+   "R2_Finance_khac",
+   "R2_MyCompany",
+   "R2_Ranking",
+   "R2_Pur_dashboard",
+   "R2_Pur_supplier",
+   "R2_Pur_component",
+   "R2_Pur_analysis",
+   "R2_Pur_decisions",
+   "R2_Pur_decisionlog",
+   "R2_Ops_dashboard",
+   "R2_Ops_warehousing",
+   "R2_Ops_warehousing_daily",
+   "R2_Ops_mixing_bottling",
+   "R2_Ops_analysis",
+   "R2_Ops_decisions",
+   "R2_Ops_decisionlog",
+   "R2_Sales_dashboard",
+   "R2_Sales_customer",
+   "R2_Sales_product",
+   "R2_Sales_customer_product",
+   "R2_Sales_product_customer",
+   "R2_Sales_analysis",
+   "R2_Sales_decisions",
+   "R2_Sales_decisionlog",
+   "R2_SC_dashboard",
+   "R2_SC_component",
+   "R2_SC_product",
+   "R2_SC_daily",
+   "R2_SC_analysis",
+   "R2_SC_decisions",
+   "R2_SC_decisionlog",
+   "R2_KPI_chon",
+   "R2_Inbox",
+   "R2_moi",
+   "GHI_CHU_i",
+   "R2_DOICHIEU"
+  ]
+ },
+ "finance": {
+  "rows": [
+   {
+    "label": "ROI",
+    "r2": 0.0917,
+    "r1": 0.0504,
+    "level": 1
+   },
+   {
+    "label": "Realized revenue",
+    "r2": 2618562,
+    "r1": 2646940,
+    "level": 1
+   },
+   {
+    "label": "Contracted sales revenue",
+    "r2": 2666285,
+    "r1": 2628963,
+    "level": 2
+   },
+   {
+    "label": "Food & Groceries",
+    "r2": 1312583,
+    "r1": 1297902,
+    "level": 3
+   },
+   {
+    "label": "LAND Market",
+    "r2": 636293,
+    "r1": 632821,
+    "level": 3
+   },
+   {
+    "label": "Dominick's",
+    "r2": 717409,
+    "r1": 698240,
+    "level": 3
+   },
+   {
+    "label": "Bonus or penalties",
+    "r2": -47723,
+    "r1": 17977,
+    "level": 2
+   },
+   {
+    "label": "Service level",
+    "r2": -47723,
+    "r1": 17977,
+    "level": 3
+   },
+   {
+    "label": "Food & Groceries",
+    "r2": -22669,
+    "r1": 9200,
+    "level": 4
+   },
+   {
+    "label": "LAND Market",
+    "r2": -4317,
+    "r1": 4075,
+    "level": 4
+   },
+   {
+    "label": "Dominick's",
+    "r2": -20737,
+    "r1": 4702,
+    "level": 4
+   },
+   {
+    "label": "Gross margin",
+    "r2": 1349592,
+    "r1": 1335030,
+    "level": 1
+   },
+   {
+    "label": "Cost of goods sold",
+    "r2": 1268970,
+    "r1": 1311910,
+    "level": 2
+   },
+   {
+    "label": "Purchase value",
+    "r2": 839777,
+    "r1": 858846,
+    "level": 3
+   },
+   {
+    "label": "Mono Packaging Materials",
+    "r2": 106351,
+    "r1": 110598,
+    "level": 4
+   },
+   {
+    "label": "Philyp Jones Plastics",
+    "r2": 257270,
+    "r1": 260842,
+    "level": 4
+   },
+   {
+    "label": "Medina Portogal",
+    "r2": 399728,
+    "r1": 0,
+    "level": 4
+   },
+   {
+    "label": "Miami Oranges",
+    "r2": 0,
+    "r1": 405783,
+    "level": 4
+   },
+   {
+    "label": "Tampa Fruits",
+    "r2": 75081,
+    "r1": 0,
+    "level": 4
+   },
+   {
+    "label": "NO8DO Mango",
+    "r2": 0,
+    "r1": 80263,
+    "level": 4
+   },
+   {
+    "label": "SYI",
+    "r2": 1346,
+    "r1": 1360,
+    "level": 4
+   },
+   {
+    "label": "Production costs",
+    "r2": 429194,
+    "r1": 453064,
+    "level": 3
+   },
+   {
+    "label": "Bottling lines fixed costs",
+    "r2": 49000,
+    "r1": 49000,
+    "level": 4
+   },
+   {
+    "label": "Permanent employees",
+    "r2": 200000,
+    "r1": 200000,
+    "level": 4
+   },
+   {
+    "label": "Flexible manpower",
+    "r2": 6271,
+    "r1": 28704,
+    "level": 4
+   },
+   {
+    "label": "Mixer fixed costs",
+    "r2": 31250,
+    "r1": 31250,
+    "level": 4
+   },
+   {
+    "label": "Mixer variable costs",
+    "r2": 142673,
+    "r1": 144110,
+    "level": 4
+   },
+   {
+    "label": "Indirect cost",
+    "r2": 1024865,
+    "r1": 1134836,
+    "level": 1
+   },
+   {
+    "label": "Overhead costs",
+    "r2": 321575,
+    "r1": 323574,
+    "level": 2
+   },
+   {
+    "label": "Energy",
+    "r2": 145777,
+    "r1": 150178,
+    "level": 3
+   },
+   {
+    "label": "Water",
+    "r2": 28060,
+    "r1": 26777,
+    "level": 3
+   },
+   {
+    "label": "Other",
+    "r2": 147739,
+    "r1": 146619,
+    "level": 3
+   },
+   {
+    "label": "Stock costs",
+    "r2": 230473,
+    "r1": 313643,
+    "level": 2
+   },
+   {
+    "label": "Interest on stock value",
+    "r2": 16503,
+    "r1": 21510,
+    "level": 3
+   },
+   {
+    "label": "Interest components",
+    "r2": 5984,
+    "r1": 9179,
+    "level": 4
+   },
+   {
+    "label": "Interest products",
+    "r2": 10519,
+    "r1": 12330,
+    "level": 4
+   },
+   {
+    "label": "Space",
+    "r2": 189749,
+    "r1": 254891,
+    "level": 3
+   },
+   {
+    "label": "Pallet locations raw materials warehouse",
+    "r2": 50000,
+    "r1": 80000,
+    "level": 4
+   },
+   {
+    "label": "Overflow raw materials warehouse",
+    "r2": 4537,
+    "r1": 15694,
+    "level": 4
+   },
+   {
+    "label": "Outsourcing tank yard",
+    "r2": 16903,
+    "r1": 21228,
+    "level": 4
+   },
+   {
+    "label": "Pallet locations finished goods warehouse",
+    "r2": 110000,
+    "r1": 135000,
+    "level": 4
+   },
+   {
+    "label": "Overflow finished goods warehouse",
+    "r2": 8309,
+    "r1": 2970,
+    "level": 4
+   },
+   {
+    "label": "Risk",
+    "r2": 24220,
+    "r1": 37242,
+    "level": 3
+   },
+   {
+    "label": "Costs of scrap",
+    "r2": 24220,
+    "r1": 37242,
+    "level": 4
+   },
+   {
+    "label": "Handling costs",
+    "r2": 139189,
+    "r1": 152645,
+    "level": 2
+   },
+   {
+    "label": "Inbound handling",
+    "r2": 64820,
+    "r1": 77809,
+    "level": 3
+   },
+   {
+    "label": "Inbound permanent employees",
+    "r2": 40000,
+    "r1": 60000,
+    "level": 4
+   },
+   {
+    "label": "Inbound flexible manpower",
+    "r2": 24820,
+    "r1": 17809,
+    "level": 4
+   },
+   {
+    "label": "Outbound handling",
+    "r2": 74369,
+    "r1": 74836,
+    "level": 3
+   },
+   {
+    "label": "Outbound permanent employees",
+    "r2": 60000,
+    "r1": 60000,
+    "level": 4
+   },
+   {
+    "label": "Outbound flexible manpower",
+    "r2": 14369,
+    "r1": 14836,
+    "level": 4
+   },
+   {
+    "label": "Administration costs",
+    "r2": 112316,
+    "r1": 110201,
+    "level": 2
+   },
+   {
+    "label": "Inbound",
+    "r2": 104239,
+    "r1": 102108,
+    "level": 3
+   },
+   {
+    "label": "Inbound order lines",
+    "r2": 706,
+    "r1": 351,
+    "level": 4
+   },
+   {
+    "label": "Inbound orders",
+    "r2": 3532,
+    "r1": 1757,
+    "level": 4
+   },
+   {
+    "label": "Contracted suppliers",
+    "r2": 100000,
+    "r1": 100000,
+    "level": 4
+   },
+   {
+    "label": "Outbound",
+    "r2": 8078,
+    "r1": 8093,
+    "level": 3
+   },
+   {
+    "label": "Outbound order lines",
+    "r2": 922,
+    "r1": 927,
+    "level": 4
+   },
+   {
+    "label": "Outbound orders",
+    "r2": 7156,
+    "r1": 7167,
+    "level": 4
+   },
+   {
+    "label": "Distribution costs",
+    "r2": 191021,
+    "r1": 192114,
+    "level": 2
+   },
+   {
+    "label": "Project costs",
+    "r2": 29000,
+    "r1": 14000,
+    "level": 2
+   },
+   {
+    "label": "Solve breakdowns training",
+    "r2": 4000,
+    "r1": 4000,
+    "level": 3
+   },
+   {
+    "label": "SMED",
+    "r2": 10000,
+    "r1": 10000,
+    "level": 3
+   },
+   {
+    "label": "Increase speed",
+    "r2": 15000,
+    "r1": 0,
+    "level": 3
+   },
+   {
+    "label": "Interest",
+    "r2": 1290,
+    "r1": 28658,
+    "level": 2
+   },
+   {
+    "label": "Operating profit",
+    "r2": 324727,
+    "r1": 200194,
+    "level": 1
+   },
+   {
+    "label": "Investment",
+    "r2": 3539750,
+    "r1": 3971406,
+    "level": 1
+   },
+   {
+    "label": "Fixed",
+    "r2": 2500000,
+    "r1": 2500000,
+    "level": 2
+   },
+   {
+    "label": "Stock",
+    "r2": 220046,
+    "r1": 286794,
+    "level": 2
+   },
+   {
+    "label": "Machines",
+    "r2": 802500,
+    "r1": 802500,
+    "level": 2
+   },
+   {
+    "label": "Payment terms",
+    "r2": 17204,
+    "r1": 382112,
+    "level": 2
+   }
+  ],
+  "roi": 0.0917,
+  "realizedRevenue": 2618562,
+  "contracted": {
+   "Food & Groceries": 1312583,
+   "LAND Market": 636293,
+   "Dominick's": 717409
+  },
+  "penaltyBonus": {
+   "Food & Groceries": -22669,
+   "LAND Market": -4317,
+   "Dominick's": -20737
+  },
+  "operatingProfit": 324727,
+  "investment": 3539750,
+  "paymentTerms": {
+   "r2": 17204,
+   "r1": 382112
+  },
+  "stock": 220046,
+  "interest": {
+   "r2": 1290,
+   "r1": 28658
+  }
+ },
+ "decisions": {
+  "ops": {
+   "rmPalletLocations": 500,
+   "rmFte": 2,
+   "intakeDays": 1,
+   "preventiveMaintenance": "A little",
+   "breakdownTraining": true,
+   "bottlingLine": "Swiss Fill 2",
+   "shifts": 2,
+   "smed": true,
+   "increaseSpeed": true,
+   "fgPalletLocations": 1100,
+   "fgFte": 3,
+   "rmInspection": {
+    "Mono Packaging Materials": false,
+    "Philyp Jones Plastics": false,
+    "SYI": false,
+    "Tampa Fruits": false,
+    "Medina Portogal": false
+   },
+   "mixer": "Fruitmix MQ"
+  },
+  "sc": {
+   "components": {
+    "Pack": {
+     "safetyStockWeeks": 2.5,
+     "lotSizeWeeks": 3
+    },
+    "PET": {
+     "safetyStockWeeks": 1.5,
+     "lotSizeWeeks": 0.3
+    },
+    "Orange": {
+     "safetyStockWeeks": 2,
+     "lotSizeWeeks": 0.5
+    },
+    "Mango": {
+     "safetyStockWeeks": 2.5,
+     "lotSizeWeeks": 3
+    },
+    "Vitamin C": {
+     "safetyStockWeeks": 1,
+     "lotSizeWeeks": 4
+    }
+   },
+   "frozenPeriodWeeks": 3,
+   "products": {
+    "Orange 1L": {
+     "productionIntervalDays": 7,
+     "safetyStockWeeks": 2.5
+    },
+    "C-power 1L": {
+     "productionIntervalDays": 13,
+     "safetyStockWeeks": 2
+    },
+    "Mango 1L": {
+     "productionIntervalDays": 10,
+     "safetyStockWeeks": 2
+    },
+    "Orange PET": {
+     "productionIntervalDays": 7,
+     "safetyStockWeeks": 2
+    },
+    "C-power PET": {
+     "productionIntervalDays": 15,
+     "safetyStockWeeks": 2.5
+    },
+    "Mango PET": {
+     "productionIntervalDays": 10,
+     "safetyStockWeeks": 2.5
+    }
+   }
+  },
+  "purchasing": {
+   "Pack": {
+    "supplier": "Mono Packaging Materials",
+    "contractIndex": 0.9828,
+    "quality": "High",
+    "leadTimeDays": 15,
+    "certified": false,
+    "transport": "Truck",
+    "freeCapacity": 0.18,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "FTL",
+    "agreedReliability": 0.9,
+    "deliveryWindow": "4 hours"
+   },
+   "PET": {
+    "supplier": "Philyp Jones Plastics",
+    "contractIndex": 1.0118,
+    "quality": "Middle",
+    "leadTimeDays": 5,
+    "certified": true,
+    "transport": "Truck",
+    "freeCapacity": 0.05,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "FTL",
+    "agreedReliability": 0.93,
+    "deliveryWindow": "1 day"
+   },
+   "Orange": {
+    "supplier": "Medina Portogal",
+    "contractIndex": 1.0201,
+    "quality": "Middle",
+    "leadTimeDays": 15,
+    "certified": true,
+    "transport": "Truck",
+    "freeCapacity": 0.2,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "Tank",
+    "agreedReliability": 0.91,
+    "deliveryWindow": "4 hours"
+   },
+   "Mango": {
+    "supplier": "Tampa Fruits",
+    "contractIndex": 0.9621,
+    "quality": "Middle",
+    "leadTimeDays": 25,
+    "certified": false,
+    "transport": "Boat",
+    "freeCapacity": 0.02,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.91,
+    "deliveryWindow": "1 week"
+   },
+   "Vitamin C": {
+    "supplier": "SYI",
+    "contractIndex": 1.0408,
+    "quality": "High",
+    "leadTimeDays": 4,
+    "certified": false,
+    "transport": "Truck",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.93,
+    "deliveryWindow": "4 hours"
+   }
+  },
+  "sales": {
+   "customers": {
+    "Food & Groceries": {
+     "contractIndex": 1.0199,
+     "serviceLevelType": "Order lines",
+     "serviceLevel": 0.96,
+     "shelfLife": 0.75,
+     "orderDeadline": "20.00 pm",
+     "tradeUnit": "Pallet",
+     "paymentTermWeeks": 2,
+     "promotionalPressure": "Middle",
+     "promotionHorizon": "Short"
+    },
+    "LAND Market": {
+     "contractIndex": 0.9668,
+     "serviceLevelType": "Order lines",
+     "serviceLevel": 0.96,
+     "shelfLife": 0.75,
+     "orderDeadline": "20.00 pm",
+     "tradeUnit": "Pallet",
+     "paymentTermWeeks": 2,
+     "promotionalPressure": "Middle",
+     "promotionHorizon": "Short"
+    },
+    "Dominick's": {
+     "contractIndex": 1.0445,
+     "serviceLevelType": "Order lines",
+     "serviceLevel": 0.97,
+     "shelfLife": 0.75,
+     "orderDeadline": "20.00 pm",
+     "tradeUnit": "Pallet layer",
+     "paymentTermWeeks": 2,
+     "promotionalPressure": "Middle",
+     "promotionHorizon": "Short"
+    }
+   },
+   "shortageRule": "Customer priority",
+   "customerPriority": [
+    "Food & Groceries",
+    "LAND Market",
+    "Dominick's"
+   ]
+  }
+ },
+ "line": {
+  "name": "Swiss Fill 2",
+  "run": 54.9,
+  "changeover": 9.9,
+  "breakdown": 4.3,
+  "unused": 11.9,
+  "overtime": 0.9,
+  "startupLossEur": 8599,
+  "planAdherence": 0.911
+ },
+ "mixer": {
+  "cleaningShare": 0.155,
+  "avgLotL": 10903
+ },
+ "warehouse": {
+  "rm": {
+   "capacity": 500,
+   "usage": 376,
+   "utilization": 0.751,
+   "overflow": 0.031,
+   "orderLinesPerWeek": 2.6,
+   "palletsPerWeek": 201.8,
+   "hoursPerWeek": 64,
+   "flexFte": 0.6
+  },
+  "fg": {
+   "capacity": 1100,
+   "usage": 956,
+   "utilization": 0.87,
+   "overflow": 0.022,
+   "orderLinesPerWeek": 17.7,
+   "palletsPerWeek": 332.5,
+   "hoursPerWeek": 103,
+   "flexFte": 0.3
+  },
+  "tankDaysPerWeek": 16,
+  "dailyHours": {
+   "rm": [
+    4,
+    26,
+    4.4,
+    31.2,
+    4.2,
+    4.6,
+    4,
+    4,
+    5.5,
+    26.4,
+    4,
+    25.7,
+    4,
+    4,
+    31.9,
+    4,
+    8.6,
+    26,
+    4.5,
+    4,
+    4,
+    19,
+    4,
+    4.7,
+    8.8,
+    17,
+    13.9,
+    20,
+    4,
+    5.5,
+    4,
+    4,
+    9.2,
+    4,
+    53,
+    9.8,
+    17.3,
+    4,
+    4,
+    4.7,
+    4,
+    4,
+    33.1,
+    4,
+    28.9,
+    4,
+    20,
+    4.6,
+    4,
+    15,
+    23,
+    4,
+    19.4,
+    7.5,
+    30.7,
+    4,
+    23,
+    4.9,
+    7.1,
+    4,
+    10.4,
+    18.8,
+    9.6,
+    17.2,
+    14,
+    4,
+    21.8,
+    24.1,
+    4,
+    4.4,
+    4,
+    33.3,
+    4,
+    23.1,
+    27.5,
+    13.9,
+    4,
+    7.8,
+    5.3,
+    32,
+    4,
+    27.4,
+    4,
+    7,
+    38.7,
+    4,
+    13.5,
+    4,
+    21.1,
+    9.7,
+    36.7,
+    7.2,
+    4,
+    28.8,
+    26,
+    4.5,
+    4.1,
+    5,
+    33.6,
+    4,
+    4,
+    4,
+    4,
+    26.6,
+    9.9,
+    4,
+    10.2,
+    4,
+    15.8,
+    14.5,
+    4,
+    8.8,
+    55.6,
+    4,
+    4.5,
+    4,
+    5.1,
+    4,
+    23,
+    4.2,
+    11.4,
+    4,
+    4,
+    38.3,
+    4.6,
+    4,
+    4,
+    6.2,
+    9.9,
+    15
+   ],
+   "fg": [
+    26.3331,
+    7.3665,
+    14.7831,
+    33.0497,
+    27.7498,
+    15.7665,
+    15.4331,
+    11.0164,
+    24.5664,
+    28.6997,
+    13.1831,
+    21.5331,
+    23.9497,
+    8.2832,
+    15.0499,
+    23.8164,
+    29.5997,
+    26.0831,
+    25.1164,
+    27.3664,
+    14.5165,
+    20.5665,
+    26.6831,
+    26.4831,
+    37.6331,
+    27.3331,
+    19.9164,
+    17.4998,
+    11.2332,
+    32.7497,
+    29.9163,
+    10.3164,
+    12.9331,
+    11.6998,
+    26.8998,
+    40.1497,
+    26.1997,
+    13.5331,
+    11.6664,
+    19.3164,
+    15.8498,
+    9.4331,
+    19.3997,
+    16.3165,
+    17.4999,
+    21.5164,
+    12.7663,
+    18.1497,
+    17.5998,
+    14.5165,
+    11.6999,
+    9.4998,
+    18.533,
+    29.8997,
+    30.0664,
+    15.7998,
+    9.4998,
+    21.2498,
+    20.8498,
+    12.3997,
+    21.833,
+    24.1164,
+    17.5331,
+    29.9331,
+    29.6664,
+    16.683,
+    17.7998,
+    32.8164,
+    31.6663,
+    14.5331,
+    18.4497,
+    23.5331,
+    19.2165,
+    10.5498,
+    19.8331,
+    25.6831,
+    12.8998,
+    9.0665,
+    17.5332,
+    16.8998,
+    18.5663,
+    33.6163,
+    21.5832,
+    16.0165,
+    20.6831,
+    15.7331,
+    11.6498,
+    7.5665,
+    10.8664,
+    22.3164,
+    31.5164,
+    31.3164,
+    22.5164,
+    40.2497,
+    37.0498,
+    12.2998,
+    14.3331,
+    17.5165,
+    26.4498,
+    26.0997,
+    20.3664,
+    13.0665,
+    15.6165,
+    30.283,
+    35.133,
+    22.3498,
+    12.5665,
+    22.3165,
+    40.2331,
+    42.5664,
+    23.7164,
+    10.4498,
+    17.7664,
+    17.5164,
+    13.1998,
+    12.5331,
+    9.9997,
+    12.683,
+    12.9664,
+    16.8497,
+    20.3331,
+    12.7499,
+    7.4332,
+    21.4498,
+    28.4831,
+    17.3164,
+    10.8164,
+    8.2998,
+    14.2665,
+    21.5831
+   ]
+  }
+ },
+ "components": {
+  "Pack": {
+   "reliability": 0.791,
+   "stockUnits": 566792,
+   "stockWeeks": 4.4,
+   "stockValue": 17426,
+   "demandPerWeek": 127703,
+   "availability": 0.991,
+   "amountPurchased": 3459085,
+   "orderSize": 565081,
+   "obsoletes": 0,
+   "economicWeeks": 8.4
+  },
+  "PET": {
+   "reliability": 0.866,
+   "stockUnits": 355772,
+   "stockWeeks": 1.8,
+   "stockValue": 17092,
+   "demandPerWeek": 197898,
+   "availability": 1,
+   "amountPurchased": 5355002,
+   "orderSize": 173480,
+   "obsoletes": 0,
+   "economicWeeks": 3.3
+  },
+  "Orange": {
+   "reliability": 0.875,
+   "stockUnits": 80236,
+   "stockWeeks": 2.3,
+   "stockValue": 35230,
+   "demandPerWeek": 34168,
+   "availability": 0.999,
+   "amountPurchased": 910377,
+   "orderSize": 40438,
+   "obsoletes": 0,
+   "economicWeeks": 5.9
+  },
+  "Mango": {
+   "reliability": 0.762,
+   "stockUnits": 10659,
+   "stockWeeks": 3.5,
+   "stockValue": 9824,
+   "demandPerWeek": 3060,
+   "availability": 0.942,
+   "amountPurchased": 81464,
+   "orderSize": 11949,
+   "obsoletes": 0,
+   "economicWeeks": 10.1
+  },
+  "Vitamin C": {
+   "reliability": 0.881,
+   "stockUnits": 791,
+   "stockWeeks": 4.2,
+   "stockValue": 218,
+   "demandPerWeek": 186,
+   "availability": 1,
+   "amountPurchased": 4874,
+   "orderSize": 1128,
+   "obsoletes": 0,
+   "economicWeeks": 5.5
+  }
+ },
+ "products": {
+  "Orange 1L": {
+   "demandPerWeek": 67395,
+   "slPieces": 0.973,
+   "slOrderLines": 0.97,
+   "stockWeeks": 3.1,
+   "stockValue": 44962,
+   "obsoletes": 0.045,
+   "obsoleteValuePerWeek": 661,
+   "batches": 18.6,
+   "startupLossPerBatch": 1377,
+   "rejects": 1565,
+   "planAdherence": 0.932
+  },
+  "C-power 1L": {
+   "demandPerWeek": 11361,
+   "slPieces": 0.942,
+   "slOrderLines": 0.933,
+   "stockWeeks": 2.7,
+   "stockValue": 7363,
+   "obsoletes": 0.062,
+   "obsoleteValuePerWeek": 166,
+   "batches": 10,
+   "startupLossPerBatch": 805,
+   "rejects": 1040,
+   "planAdherence": 0.932
+  },
+  "Mango 1L": {
+   "demandPerWeek": 42162,
+   "slPieces": 0.958,
+   "slOrderLines": 0.952,
+   "stockWeeks": 2.7,
+   "stockValue": 28132,
+   "obsoletes": 0.035,
+   "obsoleteValuePerWeek": 358,
+   "batches": 13,
+   "startupLossPerBatch": 1081,
+   "rejects": 2599,
+   "planAdherence": 0.856
+  },
+  "Orange PET": {
+   "demandPerWeek": 118084,
+   "slPieces": 0.969,
+   "slOrderLines": 0.966,
+   "stockWeeks": 2.7,
+   "stockValue": 34006,
+   "obsoletes": 0.013,
+   "obsoleteValuePerWeek": 161,
+   "batches": 18.6,
+   "startupLossPerBatch": 2265,
+   "rejects": 1993,
+   "planAdherence": 0.938
+  },
+  "C-power PET": {
+   "demandPerWeek": 17741,
+   "slPieces": 0.937,
+   "slOrderLines": 0.938,
+   "stockWeeks": 3.2,
+   "stockValue": 7130,
+   "obsoletes": 0.124,
+   "obsoleteValuePerWeek": 281,
+   "batches": 8.7,
+   "startupLossPerBatch": 1256,
+   "rejects": 1675,
+   "planAdherence": 0.938
+  },
+  "Mango PET": {
+   "demandPerWeek": 51040,
+   "slPieces": 0.95,
+   "slOrderLines": 0.944,
+   "stockWeeks": 3,
+   "stockValue": 18663,
+   "obsoletes": 0.057,
+   "obsoleteValuePerWeek": 360,
+   "batches": 13,
+   "startupLossPerBatch": 1816,
+   "rejects": 4278,
+   "planAdherence": 0.862
+  }
+ },
+ "suppliers": {
+  "Pack": {
+   "supplier": "Mono Packaging Materials",
+   "reliability": 0.791,
+   "rejection": 0.038,
+   "deliveries": 6.1,
+   "orderLines": 6.1,
+   "purchaseValue": 106351,
+   "transportCosts": 4363,
+   "amountPurchased": 3459085,
+   "pricePaid": 0.0307,
+   "orderSize": 565081
+  },
+  "PET": {
+   "supplier": "Philyp Jones Plastics",
+   "reliability": 0.866,
+   "rejection": 0.04,
+   "deliveries": 30.9,
+   "orderLines": 30.9,
+   "purchaseValue": 257270,
+   "transportCosts": 94725,
+   "amountPurchased": 5355002,
+   "pricePaid": 0.048,
+   "orderSize": 173480
+  },
+  "Orange": {
+   "supplier": "Medina Portogal",
+   "reliability": 0.875,
+   "rejection": 0.026,
+   "deliveries": 22.5,
+   "orderLines": 22.5,
+   "purchaseValue": 399728,
+   "transportCosts": 28258,
+   "amountPurchased": 910377,
+   "pricePaid": 0.4391,
+   "orderSize": 40438
+  },
+  "Mango": {
+   "supplier": "Tampa Fruits",
+   "reliability": 0.762,
+   "rejection": 0.021,
+   "deliveries": 6.8,
+   "orderLines": 6.8,
+   "purchaseValue": 75081,
+   "transportCosts": 4542,
+   "amountPurchased": 81464,
+   "pricePaid": 0.9216,
+   "orderSize": 11949
+  },
+  "Vitamin C": {
+   "supplier": "SYI",
+   "reliability": 0.881,
+   "rejection": 0.006,
+   "deliveries": 4.3,
+   "orderLines": 4.3,
+   "purchaseValue": 1346,
+   "transportCosts": 585,
+   "amountPurchased": 4874,
+   "pricePaid": 0.2762,
+   "orderSize": 1128
+  }
+ },
+ "customers": {
+  "Food & Groceries": {
+   "attainedContractIndex": 1.002,
+   "slPieces": 0.961,
+   "slOrderLines": 0.954,
+   "slOrders": 0.923,
+   "revenue": 1289914,
+   "palletsPerWeek": 167.1,
+   "distributionCost": 93544,
+   "attainedShelfLife": 0.866,
+   "daysInWarehouse": 13.6
+  },
+  "LAND Market": {
+   "attainedContractIndex": 0.96,
+   "slPieces": 0.963,
+   "slOrderLines": 0.956,
+   "slOrders": 0.929,
+   "revenue": 631976,
+   "palletsPerWeek": 87,
+   "distributionCost": 51715,
+   "attainedShelfLife": 0.862,
+   "daysInWarehouse": 13.9
+  },
+  "Dominick's": {
+   "attainedContractIndex": 1.014,
+   "slPieces": 0.963,
+   "slOrderLines": 0.947,
+   "slOrders": 0.931,
+   "revenue": 696672,
+   "palletsPerWeek": 78.4,
+   "distributionCost": 45762,
+   "attainedShelfLife": 0.87,
+   "daysInWarehouse": 12.8
+  }
+ },
+ "kpi": {
+  "ROI (%)": 0.0917,
+  "Obsolete products (%)": 0.0418,
+  "Tanks overflow (%)": 0,
+  "Source cycle time (weeks)": 8.4,
+  "Availability components (%)": 0.9933,
+  "Stock components (weeks)": 2.54,
+  "Stock products (weeks)": 2.88,
+  "Shelf life customer (%)": 0.8661,
+  "Service level outbound order lines": 0.9531000000000001,
+  "Days sales outstanding": 10,
+  "Utilization rate tank yard": 0,
+  "Make cycle time (weeks)": 6,
+  "Days payable outstanding": 29.09,
+  "Gross margin (customer)": 1349591.54,
+  "Cube utilization raw materials warehouse": 0.751,
+  "Cube utilization finished goods warehouse": 0.87,
+  "Production plan adherence": 0.911
+ },
+ "kpiHistory": {
+  "ROI (%)": {
+   "team": [
+    -6.67,
+    -7.68,
+    -7.68,
+    5.04,
+    9.17
+   ],
+   "bandLow": [
+    -6.67,
+    -7.68,
+    -7.68,
+    -15.67,
+    -11.41
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    8.01,
+    11.81
+   ]
+  },
+  "Obsolete products (%)": {
+   "team": [
+    9.14,
+    8.14,
+    8.14,
+    7.44,
+    4.18
+   ],
+   "bandLow": [
+    0,
+    0,
+    0,
+    37.35,
+    26.64
+   ],
+   "bandHigh": [
+    9.14,
+    8.14,
+    8.14,
+    0.72,
+    1.06
+   ]
+  },
+  "Tanks overflow (%)": {
+   "team": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "bandLow": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Source cycle time (weeks)": {
+   "team": [
+    17.2,
+    17.2,
+    17.2,
+    8.2,
+    8.4
+   ],
+   "bandLow": [
+    null,
+    null,
+    null,
+    20.8,
+    29.5
+   ],
+   "bandHigh": [
+    17.2,
+    17.2,
+    17.2,
+    8.2,
+    7.7
+   ]
+  },
+  "Availability components (%)": {
+   "team": [
+    99.51,
+    99.41,
+    99.41,
+    99.8,
+    99.33
+   ],
+   "bandLow": [
+    99.51,
+    99.41,
+    99.41,
+    98.26,
+    98.45
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    100,
+    100
+   ]
+  },
+  "Stock components (weeks)": {
+   "team": [
+    4.5,
+    4.36,
+    4.36,
+    3.77,
+    2.54
+   ],
+   "bandLow": [
+    null,
+    null,
+    null,
+    5.9554,
+    6.654
+   ],
+   "bandHigh": [
+    4.4998,
+    4.3613,
+    4.3613,
+    2.6633,
+    2.4856
+   ]
+  },
+  "Stock products (weeks)": {
+   "team": [
+    3.27,
+    3.18,
+    3.18,
+    3.26,
+    2.88
+   ],
+   "bandLow": [
+    null,
+    null,
+    null,
+    4.3442,
+    4.5181
+   ],
+   "bandHigh": [
+    3.2671,
+    3.1767,
+    3.1767,
+    2.1685,
+    1.9851
+   ]
+  },
+  "Shelf life customer (%)": {
+   "team": [
+    85.77,
+    85.96,
+    85.96,
+    85.57,
+    86.61
+   ],
+   "bandLow": [
+    85.77,
+    85.96,
+    85.96,
+    84.62,
+    84.84
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    92.45,
+    92.58
+   ]
+  },
+  "Service level outbound order lines": {
+   "team": [
+    92.45,
+    91.95,
+    91.95,
+    96.52,
+    95.31
+   ],
+   "bandLow": [
+    92.45,
+    91.95,
+    91.95,
+    88.81,
+    89.67
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    98.74,
+    98.87
+   ]
+  },
+  "Days sales outstanding": {
+   "team": [
+    20,
+    20,
+    20,
+    20,
+    10
+   ],
+   "bandLow": [
+    null,
+    null,
+    null,
+    40,
+    27.3913
+   ],
+   "bandHigh": [
+    20,
+    20,
+    20,
+    7.3307,
+    5
+   ]
+  },
+  "Utilization rate tank yard": {
+   "team": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "bandLow": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "bandHigh": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Make cycle time (weeks)": {
+   "team": [
+    5,
+    5,
+    5,
+    5,
+    6
+   ],
+   "bandLow": [
+    null,
+    null,
+    null,
+    6,
+    7
+   ],
+   "bandHigh": [
+    5,
+    5,
+    5,
+    3,
+    3
+   ]
+  },
+  "Days payable outstanding": {
+   "team": [
+    5.54,
+    5.54,
+    5.54,
+    3.38,
+    29.09
+   ],
+   "bandLow": [
+    5.542,
+    5.5426,
+    5.5426,
+    3.1268,
+    2.8084
+   ],
+   "bandHigh": [
+    null,
+    null,
+    null,
+    37.5407,
+    37.7992
+   ]
+  },
+  "Gross margin (customer)": {
+   "team": [
+    956074.55,
+    903148.15,
+    903148.15,
+    1335029.62,
+    1349591.54
+   ],
+   "bandLow": [
+    956074.5481,
+    903148.1457,
+    903148.1457,
+    675084.8864,
+    745507.5858
+   ],
+   "bandHigh": [
+    null,
+    null,
+    null,
+    1367143.496,
+    1403291.6152
+   ]
+  }
+ }
+}

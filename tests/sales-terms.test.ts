@@ -172,13 +172,15 @@ describe('3. Service level hứa + SL type → mốc penalty (neo từng khách 
 
 describe('4. Payment term khách → phải thu (AR) → Investment "Payment terms" (neo 365.589)', () => {
   // Hiệu chỉnh R1 (27/11): phải thu theo CONTRACTED sales (trước phạt/thưởng) — R1 game Payment terms chỉ đổi phần NCC
-  it('F&G 4 → 8 tuần: AR = contracted ÷ 26 × 8; Payment terms ↑ đúng Δ AR; Investment ↑; doanh thu, OP không đổi', () => {
+  // Sửa 01/12: Interest = 7,5% × Payment terms (game R0/R1/R2) → OP giảm đúng 7,5% × Δ AR (trước đây OP không đổi)
+  it('F&G 4 → 8 tuần: AR = contracted ÷ 26 × 8; Payment terms ↑ đúng Δ AR; Investment ↑; doanh thu không đổi; OP ↓ = Interest × Δ AR ÷ Payment terms R0', () => {
     const { r } = run((i) => { i.sales.customers[F].paymentTermWeeks = 8; });
     const c = cust(r, F);
     expect(c.ar).toBeCloseTo((c.contracted / 26) * 8, 6);
     expect(finRow(r, 'Payment terms') - finRow(b, 'Payment terms')).toBeCloseTo(c.ar - c.arR0, 6);
     expect(r.finance.investment).toBeGreaterThan(b.finance.investment);
-    expect(r.finance.operatingProfit).toBe(b.finance.operatingProfit);
+    expect(r.finance.realizedRevenue).toBe(b.finance.realizedRevenue);
+    expect(b.finance.operatingProfit - r.finance.operatingProfit).toBeCloseTo(finRow(b, 'Interest') * (c.ar - c.arR0) / finRow(b, 'Payment terms'), 6);
   });
   it('F&G 4 → 1 tuần: Investment ↓', () => {
     const { r } = run((i) => { i.sales.customers[F].paymentTermWeeks = 1; });

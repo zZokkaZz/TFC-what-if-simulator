@@ -73,9 +73,17 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
       expect(c.revenue).toBeLessThanOrEqual(c.contracted * (1 + COEFFS.salesBonusRate.value) + 1e-9);
     }
   });
-  it('tăng safety stock TP 3 → 5 → SL ↑ → penalty ↓ (doanh thu ↑)', () => {
-    const { r } = run((x) => allProd(x, { safetyStockWeeks: 5 }));
+  // Sửa 01/12: 3 → 5 tuần làm tuổi tồn 7 tuần > 5 tuần cho phép → obsolete ~20% → sản xuất bù chiếm capacity (R1) → adherence ↓;
+  // với độ dốc thiếu NL → SL hiệu chỉnh R1 + R2 (COEFFS.materialSlScale) SL không còn tăng. Kiểm hướng trong hạn dùng: 3 → 3,5.
+  it('tăng safety stock TP 3 → 3,5 (trong hạn dùng) → SL ↑ → penalty ↓ (doanh thu ↑)', () => {
+    const { r } = run((x) => allProd(x, { safetyStockWeeks: 3.5 }));
     expect(r.sales.realizedRevenue).toBeGreaterThan(b.sales.realizedRevenue);
+  });
+  it('tăng safety stock TP 3 → 5 (tuổi tồn 7 > 5 tuần cho phép) → obsolete ↑, sản xuất bù → plan adherence ↓ → doanh thu KHÔNG tăng', () => {
+    const { r } = run((x) => allProd(x, { safetyStockWeeks: 5 }));
+    expect(r.sc.products.every((p, k) => p.obsoleteEst > b.sc.products[k].obsoleteEst)).toBe(true);
+    expect(r.ops.line.capacityAdherence).toBeLessThan(b.ops.line.capacityAdherence);
+    expect(r.sales.realizedRevenue).toBeLessThan(b.sales.realizedRevenue);
   });
   it('penalty tỷ lệ với mức thiếu SL của từng khách (neo R0)', () => {
     const { r } = run((x) => allProd(x, { safetyStockWeeks: 2 }));
