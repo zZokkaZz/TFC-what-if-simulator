@@ -105,6 +105,10 @@ Nguyên tắc **không được phá**:
 5. Tính năng mới (VMI, outsourcing, strategy…) chỉ thêm khi có dữ liệu game (chi phí, tác dụng); trước đó hiện "chưa mô hình", không bịa.
 6. Mỗi hệ số giữ nguyên hay đổi đều ghi `ASSUMPTIONS.md` mục mới (30, 31…) kèm bằng chứng.
 
+**Bài học KPI (người dùng nhắc 01/12):** ở trial R2 đội tick nhiều KPI vô dụng (ROI lặp ở cả 4 phòng, Utilization tank yard, Make cycle time…). Vòng chính thức: khi có danh sách KPI đầy đủ (tab `R0_KPI`, `R1_*_kpi`), Claude đề xuất bộ KPI có ích: không trùng giữa 4 phòng, đo đúng chỗ model còn mù (SL, obsolete, availability, plan adherence, reliability NCC…), và nếu KPI tính vào điểm phòng thì chọn KPI đội làm tốt được. Đọc luật KPI trong Info Center trước khi đề xuất, không đoán.
+
+**Prompt trích dữ liệu vòng chính thức đã viết:** `notes/prompts_trich_xuat_official.md` (P0 Round 0; P1–P4 từng phòng Round 1, Purchasing / Sales kèm đo CI bằng Negotiate → Calculate, cấm Deal / Terminate).
+
 **Việc đang chờ người dùng:** xem game vòng chính thức (tab / mục mới, round nào xem được, inbox) → Claude viết **prompt trích dữ liệu R0 chính thức** cho Claude chat (mẫu: `notes/prompts_trich_xuat_R2.md` — 1 tài khoản, chỉ đọc, đủ mọi bảng + biểu đồ, tab TIEN_DO, cấm Calculate/Deal; thêm mục cho màn hình mới: strategy, VMI, supplier development, outsourcing, collaboration, CO2 nếu có).
 
 ## 6. Câu mở đầu gợi ý cho phiên mới (người dùng dán vào)

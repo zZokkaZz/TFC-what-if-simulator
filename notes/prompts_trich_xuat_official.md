@@ -11,6 +11,7 @@
 | **P4 — Supply Chain R1** | VP Supply Chain | "TFC Official R1" | |
 
 - **Model:** Claude chat có trình duyệt, **Opus 5.5, effort High** cho cả 5. Không dùng Max / xhigh (tốn ngữ cảnh, phiên dài dễ đứt), không dùng Medium / Low (bỏ sót dòng).
+- **KPI:** mỗi prompt P1–P4 chép TOÀN BỘ danh sách KPI chọn được của phòng (không chỉ KPI đang tick) + định nghĩa + luật chấm điểm. Bài học trial R2: đội tick nhiều KPI ít giá trị (ROI lặp ở cả 4 phòng, Utilization tank yard, Make cycle time…). Có danh sách đầy đủ thì Claude Code mới đề xuất bộ KPI có ích: không trùng giữa 4 phòng, đo đúng chỗ model còn mù, và nếu KPI tính vào điểm phòng thì chọn KPI đội làm tốt được.
 - **Đứt phiên:** mở phiên mới, dán lại đúng prompt đó + câu **"TIẾP TỤC từ tab TIEN_DO"**.
 - **Nút được bấm:** chỉ Purchasing và Sales được bấm **Negotiate → Calculate → Cancel** để đo contract index (CI). Calculate trong cửa sổ Negotiate chỉ tính CI, không đổi hợp đồng. **Cấm Deal, cấm Terminate (có phí hủy)**, cấm nút Calculate / Submit chung của round (= nộp bài).
 - Claude Code nhận file: `git mv` vào `data/official/`, KHÔNG đè file trial.
@@ -46,6 +47,7 @@ A. FINANCE (làm trước, quan trọng nhất)
 B. CÔNG TY, XẾP HẠNG, THƯ
 - R0_MyCompany: mọi số, thông báo, alert, mô tả công ty / chiến lược.
 - R0_Ranking: bảng xếp hạng (nếu có) + nguyên văn trang giải thích xếp hạng / điểm phòng.
+- R0_KPI: tab kpis của CẢ 4 phòng (chỉ đọc, không tick): MỌI KPI chọn được | phòng | đang tick? | đơn vị | định nghĩa nguyên văn | giá trị round −2, −1, 0 nếu hiện. Kèm giới hạn số KPI được chọn và nguyên văn Info Center: KPI có tính vào điểm phòng / xếp hạng không.
 - R0_Inbox: MỌI thư: ngày | người gửi | tiêu đề | NGUYÊN VĂN nội dung.
 
 C. SẢN PHẨM & NGUYÊN LIỆU (Info Center, Sales > product, cat.mgmt, Purchasing > component, bóng đèn…)
@@ -147,7 +149,11 @@ Nhiệm vụ: (1) chép toàn bộ màn hình Purchasing Round 1 (hợp đồng 
 - R1_Pur_rm_inspection: ô RM inspection / quality check nếu nằm ở Purchasing.
 - R1_Pur_moi: Supplier Development, VMI, External Collaboration, CO2, mọi màn hình / ô mới ở Purchasing: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center. Không thấy → "không thấy".
 - R1_Pur_luat: nguyên văn mọi mục Info Center về Purchasing (CI, reliability, window, trade unit, payment term, lead time, rejection, free capacity, certification, mục mới).
-- R1_Pur_kpi: KPI đang tick ở tab kpis.
+- R1_Pur_kpi: TOÀN BỘ tab kpis của phòng (KHÔNG tick / bỏ tick ô nào):
+  · MỌI KPI có thể chọn, kể cả KPI CHƯA tick: tên KPI | đang tick? | đơn vị | định nghĩa / cách tính (nguyên văn (i) hoặc Info Center) | giá trị round −2, −1, 0, 1 nếu màn hình hiện | benchmark / mục tiêu nếu có.
+  · Giới hạn chọn: được tick tối đa mấy KPI, có KPI bắt buộc không (vd ROI), có hạn chót đổi không.
+  · Nguyên văn Info Center về KPI: KPI dùng để làm gì, có tính vào điểm phòng / xếp hạng không, tính thế nào.
+  · Với MỖI KPI đang tick: chép biểu đồ dashboard tương ứng (mọi điểm, mọi đường, nhận xét).
 - R1_Pur_decisionlog: nguyên văn (mọi dòng, thời gian, người sửa).
 
 ==================== PHẦN 2: ĐO CI (tab R1_Pur_negotiate) ====================
@@ -211,7 +217,11 @@ Nhiệm vụ: chép TOÀN BỘ màn hình Operations Round 1: mọi ô quyết �
 - R1_Ops_costs: mọi bảng chi phí / định mức hiện trên màn hình Operations (€ / pallet location, € / FTE, thời vụ € / giờ, overflow € / pallet / ngày, tank yard, số giờ / ca…).
 - R1_Ops_moi: Outsourcing (sản xuất / kho / tank yard), CO2, strategy, mọi màn hình / ô mới: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center. Không thấy → "không thấy".
 - R1_Ops_luat: nguyên văn MỌI mục Info Center về Operations (kho NL, tank yard, kho TP: định mức giờ nhận / cấp / soạn hàng, overflow, FTE, thời vụ; máy trộn; dây chuyền: số ca, changeover, start-up loss, SMED, speed, PM, training, hỏng, outsourcing; RM inspection; mục mới).
-- R1_Ops_kpi: KPI đang tick.
+- R1_Ops_kpi: TOÀN BỘ tab kpis của phòng (KHÔNG tick / bỏ tick ô nào):
+  · MỌI KPI có thể chọn, kể cả KPI CHƯA tick: tên KPI | đang tick? | đơn vị | định nghĩa / cách tính (nguyên văn (i) hoặc Info Center) | giá trị round −2, −1, 0, 1 nếu màn hình hiện | benchmark / mục tiêu nếu có.
+  · Giới hạn chọn: được tick tối đa mấy KPI, có KPI bắt buộc không (vd ROI), có hạn chót đổi không.
+  · Nguyên văn Info Center về KPI: KPI dùng để làm gì, có tính vào điểm phòng / xếp hạng không, tính thế nào.
+  · Với MỖI KPI đang tick: chép biểu đồ dashboard tương ứng (mọi điểm, mọi đường, nhận xét).
 - R1_Ops_decisionlog: nguyên văn.
 
 ==================== KẾT THÚC ====================
@@ -245,7 +255,11 @@ Nhiệm vụ: (1) chép toàn bộ màn hình Sales Round 1 (hợp đồng khác
 - R1_Sales_catmgmt: bảng SKU × khách (bật / tắt), mọi ô khác.
 - R1_Sales_moi: External Collaboration, webshop, strategy, CO2, khách / SKU mới, mọi màn hình / ô mới: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center. Không thấy → "không thấy".
 - R1_Sales_luat: nguyên văn mọi mục Info Center về Sales (CI, SL type, SL, penalty / bonus, shelf life, deadline, trade unit, payment term, promotion, shortage rule, mục mới).
-- R1_Sales_kpi: KPI đang tick.
+- R1_Sales_kpi: TOÀN BỘ tab kpis của phòng (KHÔNG tick / bỏ tick ô nào):
+  · MỌI KPI có thể chọn, kể cả KPI CHƯA tick: tên KPI | đang tick? | đơn vị | định nghĩa / cách tính (nguyên văn (i) hoặc Info Center) | giá trị round −2, −1, 0, 1 nếu màn hình hiện | benchmark / mục tiêu nếu có.
+  · Giới hạn chọn: được tick tối đa mấy KPI, có KPI bắt buộc không (vd ROI), có hạn chót đổi không.
+  · Nguyên văn Info Center về KPI: KPI dùng để làm gì, có tính vào điểm phòng / xếp hạng không, tính thế nào.
+  · Với MỖI KPI đang tick: chép biểu đồ dashboard tương ứng (mọi điểm, mọi đường, nhận xét).
 - R1_Sales_decisionlog: nguyên văn.
 
 ==================== PHẦN 2: ĐO CI (tab R1_Sales_negotiate) ====================
@@ -297,7 +311,11 @@ Nhiệm vụ: chép TOÀN BỘ màn hình Supply Chain Round 1: mọi ô quyết
 - R1_SC_forecast: mọi bảng / biểu đồ dự báo hoặc nhu cầu hiện ở màn hình SC Round 1 (nhu cầu / tuần từng SKU, nhu cầu nguyên liệu…), từng điểm.
 - R1_SC_moi: VMI, External Collaboration, Outsourcing, CO2, mọi màn hình / ô mới: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center. Không thấy → "không thấy".
 - R1_SC_luat: nguyên văn MỌI mục Info Center về Supply Chain (safety stock, lot size, production interval, frozen period, strategy, availability, obsolete / hạn dùng, VMI, mục mới).
-- R1_SC_kpi: KPI đang tick.
+- R1_SC_kpi: TOÀN BỘ tab kpis của phòng (KHÔNG tick / bỏ tick ô nào):
+  · MỌI KPI có thể chọn, kể cả KPI CHƯA tick: tên KPI | đang tick? | đơn vị | định nghĩa / cách tính (nguyên văn (i) hoặc Info Center) | giá trị round −2, −1, 0, 1 nếu màn hình hiện | benchmark / mục tiêu nếu có.
+  · Giới hạn chọn: được tick tối đa mấy KPI, có KPI bắt buộc không (vd ROI), có hạn chót đổi không.
+  · Nguyên văn Info Center về KPI: KPI dùng để làm gì, có tính vào điểm phòng / xếp hạng không, tính thế nào.
+  · Với MỖI KPI đang tick: chép biểu đồ dashboard tương ứng (mọi điểm, mọi đường, nhận xét).
 - R1_SC_decisionlog: nguyên văn.
 
 ==================== KẾT THÚC ====================
