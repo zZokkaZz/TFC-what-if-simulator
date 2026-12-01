@@ -310,7 +310,8 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
     const shortP0 = 1 - wAvgSku((v) => v.p0), shortP = 1 - wAvgSku((v) => v.p);
     const shortL0 = 1 - wAvgSku((v) => v.ol0), shortL = 1 - wAvgSku((v) => v.ol);
     const clip = (x: number) => Math.min(1, Math.max(0, x));
-    const scaled = (r0v: number, s0: number, s1: number) => (Math.abs(s1 - s0) < 1e-12 ? r0v : s0 > 1e-9 ? clip(1 - (1 - r0v) * (s1 / s0)) : clip(r0v - (s1 - s0)));
+    // Mức thiếu của khách = mức thiếu R0 × (mức thiếu SKU gia quyền mới ÷ R0)^mũ (COEFFS.customerShortageExp, hiệu chỉnh R1 + R2)
+    const scaled = (r0v: number, s0: number, s1: number) => (Math.abs(s1 - s0) < 1e-12 ? r0v : s0 > 1e-9 ? clip(1 - (1 - r0v) * Math.pow(s1 / s0, COEFFS.customerShortageExp.value)) : clip(r0v - (s1 - s0)));
     const slPieces = scaled(r.slPieces, shortP0, shortP);
     const slOrderLines = scaled(r.slOrderLines, shortL0, shortL);
     const slOrders = scaled(r.slOrders, shortL0, shortL);

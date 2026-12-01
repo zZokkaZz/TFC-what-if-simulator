@@ -527,3 +527,19 @@ Nguồn: `data/TFC_Round1.xlsx` (tab R1_*), đọc bằng `scripts/build-data-r1
 - **Lệch nhỏ đã biết, chưa sửa:** Vitamin C IBC: model 2 IBC/đơn, game R1 trung bình 1,13 IBC (phần cộng thêm hiệu chỉnh từ Drum R0 đẩy qua 1 IBC). Ảnh hưởng tiền rất nhỏ.
 - **Ý mentor chưa mô hình:** CO2 (round sau), promotion Heavy (ô khóa ở R2), chạy nhiều lần lấy trung bình (model tính giá trị kỳ vọng, không ngẫu nhiên).
 - **30/11 (tối):** game Round 2 chỉ cho chọn máy trộn **Fruitmix MQ** (màn Operations → mixing). Model không biết ô nào bị khóa ở từng round: trước khi tối ưu round sau, phải hỏi người dùng xem các ô Ops / NCC nào chọn được. Bản chốt cuối R2 (M1-MQ) giữ MQ → không còn rủi ro "phí đổi máy trộn chưa có trong model".
+
+## 29. Hiệu chỉnh theo Round 2 thật (01/12/2026)
+
+Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backtest-r2.test.ts` (suy lại từng công thức / hệ số từ file).
+
+- **Interest (chi phí tài chính) = 7,5% × Payment terms** (15%/năm ÷ 2): R0 27.419 / 365.589, R1 28.658 / 382.112, R2 1.290 / 17.204 → cùng 0,0750. Model: R0 × (Payment terms mới ÷ R0). Hết "giữ R0".
+- **Phải trả NCC "When ordering"** = payment term × 5 − lead time (ngày làm việc), ĐƯỢC ÂM. Tính lại KPI DPO R1 3,38 / R2 29,09 ngày khớp game. Hệ quả: NCC xa (Boat, lead time dài) gần như không cho nợ; Miami 4 tuần / 30 ngày = −10 ngày (trả trước).
+- **Mũ phạt SL 1 → 1,25** (đã xác minh F&G, LAND). Dominick's R2 không khớp (thiếu nhiều hơn R0 mà phạt ít hơn) — ghi nhận, chưa sửa.
+- **Hạ agreed reliability → reliability thực tế giảm 2× mức hạ** (Philyp, SYI, Mono R1 → R2). Nâng cam kết: giữ 1× (chưa có dữ liệu).
+- **Reliability → availability NL:** σ trễ = 2,5 × (1 − reliability) × min(lead time, chu kỳ giao). Chặn theo chu kỳ giao: giao dày thì chuyến sau bù chuyến trễ (Orange R2: 22,5 chuyến, reliability 87,5%, availability 99,93%). Hệ quả: giảm lot size KHÔNG làm availability xấu đi (trước đây model nói ngược lại — đã sửa test kèm bằng chứng).
+- **Thiếu NL → SL thành phẩm:** độ dốc hồi quy R0 × 0,65 (tồn TP 2–3 tuần đệm thiếu NL ngắn).
+- **Thiếu SL khách = thiếu R0 × (thiếu SKU gia quyền ÷ R0)^1,4** (tỷ số neo R0 phóng đại thiếu khách ở R1/R2).
+- **Nhu cầu mỗi round là NGẪU NHIÊN** (cùng "Demand per week" kế hoạch, chuỗi tuần khác nhau): R2 Orange 1L thấp hơn kế hoạch 9%, C-power / Mango PET cao hơn 7–8%, Orange PET CV 0,60 (R0 0,39). Model tính theo kỳ vọng → SL từng SKU lệch ±2 điểm là bình thường; **biên SL khách nên ≥ 1 điểm**.
+- **Lịch sử NCC (chỉ khi lập phương án):** `src/model/supplierHistory.ts` + `scripts/eval.ts` tự điền reliability / rejection thực tế theo quan sát gần nhất của chính NCC (R1, R2), dịch theo Δ cam kết. Lõi `simulate()` không dùng (R0 giữ đúng từng ô).
+- **Công cụ:** `scripts/eval.ts`, `maxroi.ts`, `plan-table.ts` lấy gốc = quyết định R2 (số NCC thật); `BASE_ROUND=1` để dựng lại bảng R2 cũ. `maxroi.ts lock=mixer,line` khi game khóa máy (R2 chỉ cho Fruitmix MQ).
+- **Còn chưa xác minh:** delivery window rộng, tác dụng intake, giờ kho TP khi deadline muộn, thưởng SL khi vượt ít, capacitySlopeB/C, Energy / Water / Other (giữ R0).

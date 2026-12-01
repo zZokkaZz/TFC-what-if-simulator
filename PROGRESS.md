@@ -1,6 +1,6 @@
 # PROGRESS — Dự án đang ở đâu (đọc sau CLAUDE.md)
 
-> Cập nhật: 30/11/2026. **Đọc `HANDOFF.md` trước file này** (trạng thái Round 2, phương án K2 / M1, quy tắc không phá model). Đã thi Round 1: ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
+> Cập nhật: 01/12/2026 (R2 có kết quả: game 9,17%, hạng 5; model hiệu chỉnh theo R2 — `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái Round 2, phương án K2 / M1, quy tắc không phá model). Đã thi Round 1: ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
 
 ## 0. Đọc theo thứ tự này trước khi làm bất cứ gì
 
@@ -33,6 +33,7 @@
 | M4 Finance | Mọi dòng P&L có nhãn nguồn + lý do (tab Finance); Distribution costs theo pallet giao (neo tab 2, €22,09/pallet R0 — không dùng luật €31); Energy/Water/Other/Interest/Contracted suppliers/Outbound orders/Fixed giữ R0 (người dùng chốt); test đẳng thức P&L/ROI ở 6 kịch bản | `src/model/finance.ts`, `src/ui/OtherTabs.tsx`, `tests/finance-m4.test.ts`, `ASSUMPTIONS.md` mục 21 |
 | Sửa review 26/11 | Availability NL neo lai (hết trần 89%, không nổ khi xấu đi); số tuần tồn ÷ nhu cầu mới; cỡ đơn ≥ 1 trade unit + bội số khi đổi; phải trả theo start payment term; sửa chữ cũ; nhãn P&L khớp ops.ts | `src/model/ops.ts`, `supplyChain.ts`, `purchasing.ts`, `kpi.ts`, `tests/review-fixes.test.ts`, `ASSUMPTIONS.md` mục 22 |
 | Phần chung | Phân rã ROI, bảng kiểm tra dữ liệu Excel (16 phép), bảng nguyên văn Ops & SC từ tab 2/3/5/7/10/11/12/13 | `src/model/finance.ts`, `src/model/dataChecks.ts`, `src/ui/RawTable.tsx` |
+| Hiệu chỉnh R2 (01/12) | Đọc R2 + bảng Analysis −2…2; backtest R2 (9,03% vs 9,17%); Interest = 7,5% × Payment terms; phải trả theo ngày làm việc (được âm); mũ phạt 1,25; hạ reliability → thực tế giảm 2×; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách mũ 1,4; công cụ lập phương án gốc R2 + lịch sử NCC | `scripts/build-data-r2.ts`, `src/model/round2.ts`, `supplierHistory.ts`, `tests/backtest-r2.test.ts`, `ROUND2_BACKTEST.md` |
 
 Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.mjs`), trong đó quan trọng nhất:
 - `tests/sheet-fidelity.test.ts` — đọc thẳng file Excel so **từng ô**; baseline hiển thị = đúng sheet (ROI = ô tab 2).
@@ -87,6 +88,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 01/12/2026 — Có kết quả Round 2 (game ROI 9,17%, hạng 5 nhóm; model lúc nộp 10,54%). Đọc `data/TFC_Round2.xlsx` + `data/TFC_Analysis_R-2_R2.xlsx` (`build-data-r2.ts` → `round2.json`, `history.json`). Backtest R2: lệch dồn vào phạt SL (+€65,7k), Interest (+€26k, model giữ R0), Payment terms (+€15k). Hiệu chỉnh 7 mục có bằng chứng (ROUND2_BACKTEST.md mục 3.2, ASSUMPTIONS mục 29): R2 9,03% vs 9,17%, R1 5,16% vs 5,04%, R0 đúng từng ô. Sửa 7 test cũ có ghi chú bằng chứng (Interest, phải trả âm, SS 3 → 5 vượt hạn dùng, lot nhỏ → availability). `eval.ts`/`maxroi.ts`/`plan-table.ts` gốc = R2 + lịch sử NCC. 456/456.
 
 - 30/11/2026 (3) — Game R2 chỉ cho máy trộn **Fruitmix MQ** (người dùng chụp màn mixing). Tối ưu lại với máy trộn khóa (tối đa / bền theo hệ số window ×1 và ×2); đổi Purchasing không đáng (±0,02) nên giữ 5 hợp đồng đã Deal. **Chốt cuối M1-MQ: 10,54%** (web trống 10,37%; ×2: 10,55%), chỉ đổi máy trộn + 4 ô SC. Patch, bảng điền, biên bản mục 11, HANDOFF. Không sửa model. 432/432.
 

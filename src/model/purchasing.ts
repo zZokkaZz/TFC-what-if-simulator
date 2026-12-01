@@ -14,6 +14,7 @@ import { palletsPerFtlR1, purCiFromTable, purLeadTimeFromTable } from './ciLooku
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
 import { ROUND } from './rules';
+import { COEFFS } from './assumptions';
 
 export const COMPONENTS: ComponentKey[] = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'];
 
@@ -37,12 +38,15 @@ const r0ResultOf = (data: Round0Data, c: ComponentKey) => {
   return data.purchasing.results.find((r) => r.supplier === k.supplier && r.component === c) ?? null;
 };
 /**
- * Thời gian nợ NCC thực (tuần) — ƯỚC LƯỢNG theo "Start payment term" (tab 4): "When ordering" → tính từ lúc đặt hàng nên
- * nợ thực = payment term − lead time (không âm); "At delivery" → = payment term. Game không công bố cách tính AP.
+ * Thời gian nợ NCC thực (tuần) theo "Start payment term" (tab 4): "When ordering" → tính từ lúc đặt hàng nên
+ * nợ thực = payment term − lead time, lead time tính theo NGÀY LÀM VIỆC (÷ 5) và ĐƯỢC ÂM (trả trước khi nhận hàng);
+ * "At delivery" → = payment term.
+ * Kiểm chứng bằng KPI "Days payable outstanding" của game (= Σ purchase value × (5 × payment term − lead time) ÷ Σ purchase value):
+ * R1 3,38 ngày (Miami 20 − 30 = −10 ngày), R2 29,09 ngày — tính lại khớp cả hai (tests/backtest-r2.test.ts).
  */
 export function effectivePayWeeks(data: Round0Data, c: ComponentKey, supplier: string, paymentTermWeeks: number, leadTimeDays: number): number {
   const start = (specOf(data, c, supplier)?.startPaymentTerm ?? '').toLowerCase();
-  return start.includes('order') ? Math.max(0, paymentTermWeeks - leadTimeDays / 7) : paymentTermWeeks;
+  return start.includes('order') ? paymentTermWeeks - leadTimeDays / ROUND.daysPerWeek : paymentTermWeeks;
 }
 
 export const specOf = (data: Round0Data, c: ComponentKey, supplier: string) =>
@@ -64,6 +68,11 @@ export function avgReliabilityGap(data: Round0Data): number {
   if (!gaps.length) return 0;
   const g = [...gaps].sort((a, b) => a - b), m = Math.floor(g.length / 2);
   return g.length % 2 ? g[m] : (g[m - 1] + g[m]) / 2;
+}
+
+/** Thay đổi reliability THỰC TẾ khi đổi cam kết một lượng `shift` (âm = hạ): hạ → × COEFFS.reliabilityCutFactor; nâng → 1× (chưa có dữ liệu). */
+export function reliabilityShift(shift: number): number {
+  return shift < 0 ? shift * COEFFS.reliabilityCutFactor.value : shift;
 }
 
 /** Ô đàm phán mặc định khi chọn một NCC (điều kiện niêm yết, chưa đàm phán; các ô "số game" bỏ trống). */
@@ -111,11 +120,17 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
   let reliability: number, reliabilityBasis: PurBasis;
   if (t.reliabilityActual !== null) { reliability = t.reliabilityActual; reliabilityBasis = 'game'; }
   else if (r0) {
-    // NCC R0: thực tế R0 + (cam kết mới − cam kết R0); không đổi cam kết → đúng số sheet
+    // NCC R0: thực tế R0 + Δ cam kết; HẠ cam kết thì thực tế giảm × COEFFS.reliabilityCutFactor (R2: Philyp, SYI, Mono ≈ 2×);
+    // không đổi cam kết → đúng số sheet
     const shift = t.agreedReliability - k.agreedReliability;
-    reliability = Math.min(1, Math.max(0, r0.reliability + shift));
+    reliability = Math.min(1, Math.max(0, r0.reliability + reliabilityShift(shift)));
     reliabilityBasis = Math.abs(shift) < 1e-9 ? 'sheet' : 'estimate';
-  } else { reliability = Math.min(1, Math.max(0, t.agreedReliability - avgReliabilityGap(data))); reliabilityBasis = 'estimate'; }
+  } else {
+    // NCC mới: cam kết niêm yết − trung vị chênh lệch R0, rồi Δ cam kết so với niêm yết (hạ → × COEFFS.reliabilityCutFactor)
+    const listedRel = listedTerms(data, c, supplier)?.agreedReliability ?? t.agreedReliability;
+    reliability = Math.min(1, Math.max(0, listedRel - avgReliabilityGap(data) + reliabilityShift(t.agreedReliability - listedRel)));
+    reliabilityBasis = 'estimate';
+  }
 
   let rejection: number, rejectionBasis: PurBasis;
   const rejR0 = r0ResultOf(data, c)?.rejection ?? 0;

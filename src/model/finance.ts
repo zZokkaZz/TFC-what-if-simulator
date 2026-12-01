@@ -1,7 +1,7 @@
 // Finance (M4): P&L R0 → kịch bản. Dòng Ops (M1), Stock / Interest on components & products / Costs of scrap (M2, C2), mua NL /
 // Inbound orders / Payment terms (M3 Purchasing), Contracted sales / Penalty / Payment terms AR (M3 Sales), Distribution costs (M4)
-// bằng số model. GIỮ SỐ R0 (người dùng chốt, có lý do trong LINE_BASIS): Energy, Water, Other, Interest, Contracted suppliers,
-// Outbound order lines/orders, Fixed. ROI = Operating profit / Investment.
+// bằng số model; Interest = 7,5% × Payment terms (kiểm chứng R0/R1/R2, 01/12). GIỮ SỐ R0 (người dùng chốt, có lý do trong LINE_BASIS):
+// Energy, Water, Other, Contracted suppliers, Outbound order lines/orders, Fixed. ROI = Operating profit / Investment.
 import type { Round0Data } from '../data/types';
 import { COEFFS } from './assumptions';
 import type { FinanceBasis, FinanceResults, FinanceRow, OpsResults, PurchasingResults, RoiNode, SalesResults, ScResults } from './types';
@@ -23,12 +23,12 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   { re: /^Interest on (components|products)$/i, basis: 'model', why: 'R0 × (giá trị tồn NL/TP mô hình ÷ baseline)' },
   { re: /^Stock$/i, basis: 'model', why: 'Giá trị tồn R0 (tab 7) × (tồn mô hình ÷ baseline)' },
   { re: /^Machines$/i, basis: 'rule', why: 'Giá máy trộn + dây chuyền đang chọn (tab 5)' },
-  { re: /^Payment terms$/i, basis: 'estimate', why: 'R0 365.589 + Δ phải thu khách (revenue/tuần × payment term) − Δ phải trả NCC (purchase value/tuần × payment term) — game không công bố cách tính' },
+  { re: /^Payment terms$/i, basis: 'model', why: 'R0 365.589 + Δ phải thu khách (contracted/tuần × payment term) − Δ phải trả NCC (purchase value/tuần × (payment term − lead time ÷ 5 nếu "When ordering", được âm)) — khớp KPI DSO/DPO của game R1, R2' },
   { re: /^Costs of scrap$/i, basis: 'estimate', why: 'R0 × (giá trị obsolete/tuần mới ÷ R0) — obsolete theo tuổi tồn (C2)' },
   { re: /^Inbound order(s| lines)$/i, basis: 'estimate', why: 'R0 × (số chuyến giao NL mới ÷ baseline)' },
   { re: /^Distribution costs$/i, basis: 'estimate', why: 'R0 (tab 2) × (Σ phí phân phối khách tab 6 × pallet giao mới ÷ baseline) — theo €/pallet thực tế R0 (≈ €22,09), KHÔNG theo luật €31' },
   { re: /^Energy$|^Water$|^Other$/i, basis: 'r0', why: 'Sheet và luật không cho cách tính → giữ số R0 (người dùng chốt 25/11). Đổi sản lượng / số ca KHÔNG làm đổi dòng này' },
-  { re: /^Interest$/i, basis: 'r0', why: 'Sheet không ghi Interest tính trên khoản nào → giữ số R0 (người dùng chốt 25/11)' },
+  { re: /^Interest$/i, basis: 'model', why: 'R0 × (Payment terms mới ÷ R0) = 7,5% × Payment terms (15%/năm ÷ 2) — khớp R0, R1, R2 (sai < 0,03%)' },
   { re: /^Contracted suppliers$/i, basis: 'r0', why: 'Luôn 5 NCC (1 NCC/nguyên liệu) → không đổi theo quyết định' },
   { re: /^Outbound order(s| lines)$/i, basis: 'r0', why: 'Số dòng đơn / đơn hàng khách giữ R0 trong mô hình (không ô quyết định nào làm đổi)' },
   { re: /^Fixed$/i, basis: 'r0', why: 'Tài sản cố định (nhà xưởng…), không có ô quyết định' },
@@ -63,6 +63,10 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
   const used = new Set<string>();
   const rows: FinanceRow[] = [];
   let i = 0;
+  // Payment terms mới (AR − AP) tính trước: dòng Interest (Indirect) đứng trước dòng Payment terms (Investment) trong P&L
+  const ptLine = data.finance.lines.find((l) => /^Payment terms$/i.test(l.label));
+  const ptR0 = ptLine?.value ?? 0;
+  const ptNew = ptR0 + (pur?.paymentTermsDelta ?? 0) + (sales?.arDelta ?? 0);
 
   for (const l of data.finance.lines) {
     const map = OPS_LINE_MAP.find((m) => m.re.test(l.label));
@@ -88,7 +92,10 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
     if (pur && /^Inbound order lines$/i.test(l.label)) { value = pur.inboundOrderLines; modeled = true; }
     if (pur && /^Inbound orders$/i.test(l.label)) { value = pur.inboundOrders; modeled = true; }
     // Payment terms = AR − AP (R0 365.589): Δ AP theo NCC (Purchasing), Δ AR = revenue khách/tuần × payment term khách (Sales) — ước lượng
-    if ((pur || sales) && /^Payment terms$/i.test(l.label)) { value = l.value + (pur?.paymentTermsDelta ?? 0) + (sales?.arDelta ?? 0); modeled = true; }
+    if ((pur || sales) && /^Payment terms$/i.test(l.label)) { value = ptNew; modeled = true; }
+    // Interest (chi phí tài chính) = R0 × (Payment terms mới ÷ R0): game tính 7,5%/round (15%/năm ÷ 2) trên Payment terms —
+    // kiểm chứng R0 27.419/365.589, R1 28.658/382.112, R2 1.290/17.204 (đều 0,0750; tests/backtest-r2.test.ts)
+    if ((pur || sales) && /^Interest$/i.test(l.label) && Math.abs(ptR0) > 1e-9) { value = Math.abs(ptNew - ptR0) < 1e-9 ? l.value : l.value * (ptNew / ptR0); modeled = true; }
     // C2: Costs of scrap = R0 × (giá trị obsolete/tuần mới ÷ R0)^mũ (COEFFS) — ước lượng
     if (sc && /^Costs of scrap$/i.test(l.label) && sc.obsoleteValuePerWeekR0 > 0) {
       const k = sc.obsoleteValuePerWeek / sc.obsoleteValuePerWeekR0;

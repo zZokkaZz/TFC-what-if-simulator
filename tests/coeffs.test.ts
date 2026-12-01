@@ -33,8 +33,9 @@ describe('COEFFS: mỗi hệ số có nguồn, trạng thái, nơi dùng, cách 
     expect(c.usedIn.length).toBeGreaterThan(3);
     expect(c.verifyWith.length).toBeGreaterThan(5);
   });
-  it('hệ số "đã xác minh" phải ghi nguồn Round 1 (hiệu chỉnh R1, 27/11); còn lại "chưa xác minh"', () => {
-    for (const [id, c] of entries) if (c.status === 'đã xác minh') expect(c.source, id).toMatch(/R1/);
+  // 01/12: thêm nguồn R2 (dữ liệu Round 2 thật) — hệ số "đã xác minh" phải ghi round dùng để xác minh (R1 hoặc R2)
+  it('hệ số "đã xác minh" phải ghi nguồn Round 1 hoặc Round 2 (hiệu chỉnh R1 27/11, R2 01/12); còn lại "chưa xác minh"', () => {
+    for (const [id, c] of entries) if (c.status === 'đã xác minh') expect(c.source, id).toMatch(/R1|R2/);
   });
   it('"usedIn" khớp thực tế: hệ số "chưa dùng" thì không file nào đọc; hệ số đang dùng thì file ghi trong usedIn có đọc COEFFS.<id>', () => {
     for (const [id, c] of entries) {

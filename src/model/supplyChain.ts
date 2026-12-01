@@ -162,7 +162,10 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
     // Delivery window: NCC được giao sớm/trễ trong ±window (thư game "Delivery window") → lệch ngày ~ Đều[−W, W], σ = W/√3 × hệ số (COEFFS, ước lượng)
     const wWeeks = windowWeeks(s.deliveryWindow);
     const sigmaWindow = (wWeeks / Math.sqrt(3)) * COEFFS.deliveryWindowSpread.value;
-    const sigmaLT = Math.sqrt(((1 - reliability) * leadTimeWeeks) ** 2 + sigmaWindow ** 2); // độ lệch giao hàng (tuần) — ước lượng
+    // Trễ do reliability: σ = (1 − reliability) × min(lead time, chu kỳ giao) × hệ số (COEFFS). Giao dày (chu kỳ < lead time) thì chuyến sau
+    // bù chuyến trễ → mức trễ hiệu dụng bị chặn ở chu kỳ giao (R2: Orange 22,5 chuyến, reliability 87,5% mà availability vẫn 99,9%)
+    const cycleWeeks = f.deliveriesPerRound > 0 ? ROUND.weeks / f.deliveriesPerRound : leadTimeWeeks;
+    const sigmaLT = Math.sqrt(((1 - reliability) * Math.min(leadTimeWeeks, cycleWeeks) * COEFFS.reliabilityDelaySpread.value) ** 2 + sigmaWindow ** 2); // độ lệch giao hàng (tuần) — ước lượng
     const sigmaProtection = Math.sqrt(leadTimeWeeks * sigmaWeek * sigmaWeek + d * d * sigmaLT * sigmaLT);
     const ssUnits = inputs.sc.components[c].safetyStockWeeks * d;
     const z = sigmaProtection > 0 ? ssUnits / sigmaProtection : 10;
@@ -338,7 +341,7 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     const dMat = pb ? capB * (p.availability - pb.availability) : 0;
     const dCap = pb ? p.availability * (ops.line.capacityAdherence - capB) : 0;
     const clip01 = (x: number) => Math.min(1, Math.max(0, x));
-    const sl0 = st.slPieces - (r.shortRate - b.shortRate) + slSlope * dMat;
+    const sl0 = st.slPieces - (r.shortRate - b.shortRate) + slSlope * COEFFS.materialSlScale.value * dMat;
     const withCap = (slopeAtR0: number) => (Math.abs(dCap) < 1e-12 ? clip01(sl0) : clip01(1 - clip01(1 - sl0) * Math.exp(-(slopeAtR0 / shortageR0) * dCap)));
     const slEst = withCap(COEFFS.capacitySlopeB.value);
     const slCons = Math.min(slEst, withCap(COEFFS.capacitySlopeC.value));
