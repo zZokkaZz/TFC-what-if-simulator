@@ -26,7 +26,9 @@
   - Đã xác minh mới: Interest = 7,5% × Payment terms; phải trả NCC theo ngày làm việc (được âm, khớp KPI DPO); mũ phạt SL 1,25; hạ cam kết reliability → thực tế giảm 2×; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách theo thiếu SKU mũ 1,4.
   - Còn lệch: Dominick's (ưu tiên cuối) bị phạt nhiều hơn model; Energy giữ R0; kho TP thời vụ / overflow model thấp ~€8k.
 - **Công cụ lập phương án R3** (`scripts/eval.ts`, `maxroi.ts`, `plan-table.ts`): gốc = quyết định R2 với số NCC thật; tự điền reliability thực tế theo lịch sử NCC (`src/model/supplierHistory.ts`); `maxroi.ts lock=mixer` nếu game khóa máy. `BASE_ROUND=1` để dựng lại bảng R2 cũ.
-- **Việc tiếp theo (chờ người dùng):** lập phương án Round 3. Trước khi tối ưu phải hỏi: ô nào bị khóa ở R3 (máy trộn, dây chuyền, NCC), có luật / mục mới (CO2?). Nên tối ưu "bền": giữ biên SL ≥ 1 điểm (nhu cầu ngẫu nhiên), không hạ reliability NCC nhiều (thực tế giảm 2×), ưu tiên lời từ phần đã kiểm chứng.
+- **PR #22, #23 đã merge** (hiệu chỉnh R2; nút web "Nạp R2 đã nộp").
+- **Vòng thi CHÍNH THỨC sắp bắt đầu với DATASET MỚI** (BTC báo 01/12: cấu trúc value chain giữ nguyên, số liệu mới) → xem **mục 5** trước khi làm gì.
+- (Cũ, trial) Việc tiếp theo từng là: lập phương án Round 3. Trước khi tối ưu phải hỏi: ô nào bị khóa ở R3 (máy trộn, dây chuyền, NCC), có luật / mục mới (CO2?). Nên tối ưu "bền": giữ biên SL ≥ 1 điểm (nhu cầu ngẫu nhiên), không hạ reliability NCC nhiều (thực tế giảm 2×), ưu tiên lời từ phần đã kiểm chứng.
 - **PR:** nhánh `claude/stoic-lovelace-fw9x17` (PR nháp mới). Kiểm bằng `git fetch` và `git log origin/main`.
 
 ## 3. Logic model trong 1 trang (đọc kỹ trước khi sửa)
@@ -86,8 +88,29 @@ Nguyên tắc **không được phá**:
   - Đổi `firestore.rules` thì chạy `scripts/test-rules.mjs` trên emulator và nhắc người dùng Publish.
 - `npm run verify` làm đổi `generatedAt` trong `src/data/*.json`, `dist/`, `docs/`. Nếu không đổi model / UI thì trả lại bằng `git checkout --`. Nếu có đổi model / UI thì **commit cả `dist/` và `docs/`** (GitHub Pages phục vụ `docs/index.html`).
 
-## 5. Câu mở đầu gợi ý cho phiên mới (người dùng dán vào)
+## 5. VÒNG CHÍNH THỨC — dataset mới (đọc kỹ, 01/12/2026)
+
+**Tình hình:** toàn bộ dữ liệu hiện có (`data/TFC_Round0.xlsx`, `TFC_Round1.xlsx`, `TFC_Round2.xlsx`, `TFC_Analysis_R-2_R2.xlsx`) là **vòng TRIAL**. Vòng chính thức có số mới (nhu cầu, NCC, giá, tồn, có thể cả máy), nhưng cấu trúc value chain không đổi. BTC còn nói sẽ mở thêm: **VMI, Supplier Development, Outsourcing, External Collaboration**, và lựa chọn **strategy (responsive…)** phải nhất quán với **frozen period**.
+
+**Cái gì dùng lại được, cái gì không:**
+- KHÔNG dùng được: mọi số neo R0 (ROI −7,68%, P&L, giá / CI NCC, bảng CI Negotiate, demand / σ, giờ kho), quyết định R1/R2, patch trong `notes/`.
+- Nhiều khả năng còn đúng (cấu trúc), nhưng PHẢI kiểm lại bằng số vòng chính thức: Interest = 7,5% × Payment terms; DSO/DPO (phải trả theo ngày làm việc, được âm); lot size làm tròn theo trade unit; hạ reliability → thực tế giảm ~2×; mũ phạt 1,25; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách mũ 1,4; sản xuất bù hàng hủy.
+- Model CHƯA có: frozen period, strategy, VMI, supplier development, outsourcing, collaboration, CO2.
+
+**Quy tắc khi có dữ liệu vòng chính thức (KHÔNG được làm khác):**
+1. **KHÔNG đè, KHÔNG xóa** file trial trong `data/` và `src/data/*.json`. Test trial (sheet-fidelity, backtest R1/R2) phải tiếp tục xanh.
+2. Dữ liệu chính thức để riêng: `data/official/TFC_Official_R0.xlsx` (rồi `..._R1.xlsx`, …) → `src/data/official/*.json`, script `scripts/build-data-official.ts`.
+3. **HỎI NGƯỜI DÙNG trước** khi đổi web sang dataset chính thức. Cách đề xuất: cho `simulate()` nhận data chính thức (hàm đã thuần `simulate(inputs, data)`), thêm chọn bộ dữ liệu (Trial / Chính thức) trên web; mặc định chuyển sang Chính thức khi người dùng đồng ý. Firestore: dùng nhánh dữ liệu khác (vd `teams/{mã}/official/...`) hoặc hỏi người dùng — đổi rules thì chạy `scripts/test-rules.mjs` + nhắc Publish.
+4. Sheet R0 chính thức phải có ĐỦ các tab như R0 trial (mục 5 CLAUDE.md) vì `build-data.ts` đọc theo tiêu đề; thiếu cột → script báo lỗi, KHÔNG đoán. Thêm `tests/official-fidelity.test.ts` (baseline = đúng sheet chính thức, như `sheet-fidelity.test.ts`).
+5. Tính năng mới (VMI, outsourcing, strategy…) chỉ thêm khi có dữ liệu game (chi phí, tác dụng); trước đó hiện "chưa mô hình", không bịa.
+6. Mỗi hệ số giữ nguyên hay đổi đều ghi `ASSUMPTIONS.md` mục mới (30, 31…) kèm bằng chứng.
+
+**Việc đang chờ người dùng:** xem game vòng chính thức (tab / mục mới, round nào xem được, inbox) → Claude viết **prompt trích dữ liệu R0 chính thức** cho Claude chat (mẫu: `notes/prompts_trich_xuat_R2.md` — 1 tài khoản, chỉ đọc, đủ mọi bảng + biểu đồ, tab TIEN_DO, cấm Calculate/Deal; thêm mục cho màn hình mới: strategy, VMI, supplier development, outsourcing, collaboration, CO2 nếu có).
+
+## 6. Câu mở đầu gợi ý cho phiên mới (người dùng dán vào)
 
 ```text
-Đọc HANDOFF.md trước, rồi các file nó liệt kê theo đúng thứ tự. Chạy npm install và npm run verify, báo test bao nhiêu/bao nhiêu và đang ở mốc nào. Không sửa gì, chờ lệnh. Mọi thử nghiệm dùng scripts/eval.ts, không sửa model nếu tôi chưa đồng ý.
+Đọc HANDOFF.md trước (nhất là mục 5: vòng chính thức dùng dataset mới), rồi các file nó liệt kê theo đúng thứ tự. Chạy npm install và npm run verify, báo test bao nhiêu/bao nhiêu và đang ở đâu. Không sửa gì, chờ lệnh. Không đè hay xóa dữ liệu trial. Thử nghiệm dùng scripts/eval.ts; không sửa model khi tôi chưa đồng ý.
 ```
+
+Model gợi ý cho phiên mới: Opus 5.5, effort xhigh (việc dựng dữ liệu và hiệu chỉnh cần suy luận); chép dữ liệu từ game bằng Claude chat: Opus 5.5 effort High.

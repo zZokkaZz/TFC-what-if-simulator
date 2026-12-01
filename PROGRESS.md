@@ -89,6 +89,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 01/12/2026 (3) — BTC báo vòng chính thức dùng DATASET MỚI (cấu trúc giữ nguyên; thêm VMI, supplier development, outsourcing, collaboration; strategy ↔ frozen period). HANDOFF mục 5: quy tắc không đè dữ liệu trial, dữ liệu chính thức để `data/official/`, hỏi trước khi đổi web. Chờ người dùng xem game để viết prompt trích R0 chính thức.
+
 - 01/12/2026 (2) — Web: nút **"Nạp R2 đã nộp"** (header): một mình → thay mọi quyết định bằng bộ R2 đã nộp + số NCC thật (ROI 9,03%); nhóm → nạp vào kịch bản riêng (mỗi vai trò đẩy phần phòng mình lên bản chung). Kiểm bằng Playwright trên dist. 456/456.
 
 - 01/12/2026 — Có kết quả Round 2 (game ROI 9,17%, hạng 5 nhóm; model lúc nộp 10,54%). Đọc `data/TFC_Round2.xlsx` + `data/TFC_Analysis_R-2_R2.xlsx` (`build-data-r2.ts` → `round2.json`, `history.json`). Backtest R2: lệch dồn vào phạt SL (+€65,7k), Interest (+€26k, model giữ R0), Payment terms (+€15k). Hiệu chỉnh 7 mục có bằng chứng (ROUND2_BACKTEST.md mục 3.2, ASSUMPTIONS mục 29): R2 9,03% vs 9,17%, R1 5,16% vs 5,04%, R0 đúng từng ô. Sửa 7 test cũ có ghi chú bằng chứng (Interest, phải trả âm, SS 3 → 5 vượt hạn dùng, lot nhỏ → availability). `eval.ts`/`maxroi.ts`/`plan-table.ts` gốc = R2 + lịch sử NCC. 456/456.
