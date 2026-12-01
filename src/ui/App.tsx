@@ -21,11 +21,16 @@ import { PurchasingTab } from './PurchasingTab';
 import { SupplyChainTab } from './SupplyChainTab';
 import { DashboardTab } from './DashboardTab';
 import { crossWarnings } from '../model/warnings';
+import r2Raw from '../data/round2.json';
+import type { Round2Data } from '../data/round2Types';
+import { round2Inputs } from '../model/round2';
 import { TeamTab, statusText, ago } from './TeamTab';
 import { Gate } from './Gate';
 
 const data = rawData as unknown as Round0Data;
 const BASE = baselineInputs(data);
+/** Bộ quyết định Round 2 đội đã nộp (decision log game) + số NCC thật (CI, reliability, rejection) — data/TFC_Round2.xlsx */
+const R2_SUBMITTED = round2Inputs(data, r2Raw as unknown as Round2Data);
 
 const TABS = [
   { id: 'dash', label: 'Dashboard KPI' },
@@ -91,6 +96,11 @@ export function App() {
     if (role === 'viewer') return;
     if (confirm(`Đưa phần ${DEPT_SHORT[role]} trên BẢN CHUNG về Round 0? Cả nhóm sẽ thấy thay đổi này.`)) team.ctl.editShared(role, structuredClone(BASE[role]));
   };
+  // Nạp bộ quyết định R2 đã nộp: một mình → thay toàn bộ; nhóm → vào KỊCH BẢN RIÊNG (mỗi vai trò chỉ đẩy được phần phòng mình lên bản chung)
+  const loadR2 = () => {
+    if (!team) { if (confirm('Thay mọi quyết định bằng bộ ĐÃ NỘP Round 2 (kèm CI, reliability, rejection thật của game)?')) setSolo(structuredClone(R2_SUBMITTED)); return; }
+    team.ctl.editLocal(structuredClone(R2_SUBMITTED));
+  };
   const push = async () => {
     if (!team) return;
     const skipped = team.ctl.localDiffDepts().filter((d) => d !== team.state.role);
@@ -144,6 +154,7 @@ export function App() {
           )}
           {!team && <button class="chip" onClick={() => setGateOpen(true)}>Vào nhóm…</button>}
           {changed.length > 0 && <span class="chg">{changed.length} ô khác R0</span>}
+          <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>
           <button class="btn" disabled={!canReset} onClick={resetAll} title={team && !isLocal ? 'Chỉ đặt lại phần của vai trò bạn' : 'Đặt lại mọi quyết định'}>Reset về R0</button>
         </div>
       </header>
