@@ -48,6 +48,12 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**VÒNG CHÍNH THỨC (02/12):** dữ liệu R0 + bảng CI R1 đã đọc (`scripts/build-data-official.ts` → `src/data/official/round0.json`), model chạy baseline đúng sheet (ROI −24,14%), `tests/official-fidelity.test.ts` 20 test. ASSUMPTIONS mục 30. **Chờ người dùng:**
+1. Đồng ý đổi web sang dữ liệu chính thức (nút chọn Trial / Chính thức; tên SKU / khách / NCC mới trên giao diện; Firestore nhánh riêng?).
+2. Cho biết ô nào bị khóa ở Round 1 (máy trộn, dây chuyền, NCC, số ca…) và hạn nộp → lập phương án R1 bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
+3. Chọn bộ KPI 4 phòng (xem đề xuất trong báo cáo phiên 02/12).
+
+
 **Lộ trình M0–M4 đã xong; M5 người dùng bỏ.** Đã nộp Round 1 (game: ROI 5,04%, model dự báo 4,29%) — chi tiết `ROUND1_ANALYSIS.md`.
 
 1. ~~Chờ người dùng upload sheet Round 1~~ — XONG 27/11 (xem nhật ký). Còn: lập phương án R2 bằng model đã hiệu chỉnh.
@@ -88,6 +94,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 02/12/2026 — **Vòng chính thức: dựng dữ liệu.** Nhận `TFC Round 0 Official.xlsx`, `TFC Round 1 Official.xlsx` (git mv → `data/official/TFC_Official_R0.xlsx`, `TFC_Official_R1.xlsx`; trial không đụng). Viết `scripts/build-data-official.ts` (đọc tab game R0_*, AN_*, R1_*_negotiate; số dấu chấm thập phân, không dùng parseVN), thêm vào `npm run data`. Model: dòng P&L Outsourcing (bottling) mới, adherence tính giờ thuê ngoài, bảng CI theo bộ dữ liệu, PET 27 pallet/FTL chỉ cho trial. `scripts/eval.ts` có `OFFICIAL=1`. Kiểm luật trial bằng R0 official: Interest 7,5%, Payment terms (AR − AP) khớp tới 1 €, penalty = contracted × (1 − attained CI ÷ CI), CI cộng dồn 10/10. Test 476/476. Web CHƯA đổi (chờ người dùng). ASSUMPTIONS mục 30.
 
 - 01/12/2026 (3) — BTC báo vòng chính thức dùng DATASET MỚI (cấu trúc giữ nguyên; thêm VMI, supplier development, outsourcing, collaboration; strategy ↔ frozen period). HANDOFF mục 5: quy tắc không đè dữ liệu trial, dữ liệu chính thức để `data/official/`, hỏi trước khi đổi web. Chờ người dùng xem game để viết prompt trích R0 chính thức.
 

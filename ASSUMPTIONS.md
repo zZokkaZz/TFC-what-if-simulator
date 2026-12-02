@@ -543,3 +543,44 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - **Lịch sử NCC (chỉ khi lập phương án):** `src/model/supplierHistory.ts` + `scripts/eval.ts` tự điền reliability / rejection thực tế theo quan sát gần nhất của chính NCC (R1, R2), dịch theo Δ cam kết. Lõi `simulate()` không dùng (R0 giữ đúng từng ô).
 - **Công cụ:** `scripts/eval.ts`, `maxroi.ts`, `plan-table.ts` lấy gốc = quyết định R2 (số NCC thật); `BASE_ROUND=1` để dựng lại bảng R2 cũ. `maxroi.ts lock=mixer,line` khi game khóa máy (R2 chỉ cho Fruitmix MQ).
 - **Còn chưa xác minh:** delivery window rộng, tác dụng intake, giờ kho TP khi deadline muộn, thưởng SL khi vượt ít, capacitySlopeB/C, Energy / Water / Other (giữ R0).
+
+## 30. VÒNG CHÍNH THỨC — dữ liệu R0 + bảng CI R1 (02/12/2026)
+
+**Nguồn:** `data/official/TFC_Official_R0.xlsx` (62 tab: R0_*, AN_* Analysis round −2…0, Info Center nguyên văn; đội trích bằng `notes/prompts_trich_xuat_official.md`, tự kiểm 10/10) và `data/official/TFC_Official_R1.xlsx` (quyết định Round 1 4 phòng + bảng CI Negotiate). Đọc bằng `scripts/build-data-official.ts` → `src/data/official/round0.json` (cùng kiểu `Round0Data` với trial, `meta.dataset = 'official'`). **Dữ liệu trial giữ nguyên** (`data/TFC_Round*.xlsx`, `src/data/*.json`); test trial vẫn xanh.
+
+**Khác trial (dữ liệu mới hoàn toàn, cấu trúc value chain giữ nguyên):**
+- ROI R0 **−24,14%** (OP −1.034.494; Investment 4.284.753; Realized revenue 2.664.023; phạt SL −955.744 = 26% contracted).
+- 6 SKU mới, công thức (BOM) mới — có cả **Water**. Khóa nội bộ giữ 6 khóa cũ, tên thật ở `products[].name` / `meta.skuNames`: 'C-power 1L' = **Fressie Orange/Mango+C 1L** (có Vitamin C), 'Mango 1L' = Fressie Orange/Mango 1 liter. PET 48 chai/thùng, 2.880/pallet; Pack 20.000/pallet. Vitamin C €4/L.
+- 22 NCC (Pack 5, PET 3, Orange 2, Mango 6, Vitamin C 6). Dose, Sabrosa Fresca, Fruta del Sol chọn được Truck / Boat.
+- 3 khách: **Super** (Box, 17.00, pay 5), **Convi** (Pallet layer, 12.00, pay 4; không mua 3 loại 1 liter), **SAVE** (Pallet, 20.00, pay 2). SL hứa 90% cả 3.
+- Ops: **Swiss Fill 1 (2.500 L/giờ), 3 ca**; kho NL 1.700 / 3 FTE; kho TP 1.200 / 5 FTE; Fruitmix MQ. **Thuê ngoài đóng chai R0 4,7 giờ/tuần → dòng P&L mới "Outsourcing" €66.950** (trial không có).
+- SC: NL SS 3 / lot 4 tuần; TP interval 15 ngày / SS 2 tuần; frozen 3.
+- Ô khóa ở Round 1 (màn hình): SL type, promotional pressure, promotion horizon, shortage rule, cat.mgmt. KHÔNG có Strategy, VMI, Supplier Development, External Collaboration (R0_moi). CO2 chỉ là KPI / cột báo cáo, không có ô quyết định.
+- Info Center: mỗi round mô phỏng **40 lần × 6 tháng rồi lấy trung bình** (Calculation model) — kết quả game là trung bình, không phải 1 lần rút ngẫu nhiên.
+
+**Sửa model (không đổi kết quả trial — 456 test trial vẫn xanh):**
+1. Dòng P&L `Outsourcing (bottling)` ↔ chi phí `lineOutsource` (finance.ts), neo tỷ lệ R0 (anchor.ts). Trial không có dòng này → như cũ (gộp vào Flexible manpower, R0 = 0).
+2. Hiệu chỉnh plan adherence (calibration.ts): gián đoạn gồm cả giờ thuê ngoài, như `ops.ts` đã tính. Trial R0 thuê ngoài 0 giờ → k không đổi. Official: k = 0,679.
+3. Bảng CI (ciLookup.ts) lấy theo bộ dữ liệu (`data.ciTables`); trial vẫn bảng R2 cũ. Official: Δ tính so với CI "Calculate lại hợp đồng gốc" (Super 0,9443 vs màn hình 0,9442).
+4. PET 27 pallet/FTL (suy từ Philyp R1) chỉ áp cho trial; official dùng số game "Pallets per FTL" 30.
+
+**Luật trial kiểm lại bằng số official R0 (`tests/official-fidelity.test.ts`):**
+
+| Luật (trial) | Official R0 | Kết luận |
+|---|---|---|
+| Interest = 7,5% × Payment terms | 31.896 / 425.283 = 0,0750 | ĐÚNG |
+| Lãi tồn kho = 7,5% × Stock | 41.023 / 546.970 = 0,0750 | ĐÚNG |
+| Payment terms = Σ contracted ÷ 26 × payment term khách − Σ purchase ÷ 26 × (When ordering: (PT × 5 − lead time ngày) ÷ 5, được âm; At delivery: PT) | 430.560,5 − 5.277,7 = **425.282,9** vs game 425.283 | ĐÚNG tới 1 € |
+| Penalty = contracted × (1 − attained CI ÷ CI) | 3 khách lệch < 0,3% (attained CI làm tròn 3 số) | ĐÚNG |
+| Phí cố định (pallet €200/năm, FTE €40.000/năm, 5 người/ca, máy) × 0,5 | khớp đúng | ĐÚNG |
+| CI cộng dồn tuyến tính | 6/6 tổ hợp NCC + 4/4 khách lệch 0 | ĐÚNG |
+| Reliability 100% → CI ≈ 3 (lỗi game) | 10 NCC đều ≈ 2,8–3,3 | như trial, loại khỏi bảng |
+| Hạ reliability → thực tế giảm 2×; mũ phạt 1,25; reliability → availability; thiếu NL → SL × 0,65; thiếu khách mũ 1,4 | **CHƯA KIỂM ĐƯỢC** (cần kết quả Round 1 official) | giữ hệ số trial, nhãn "ước lượng" |
+
+**Chú ý mũ phạt:** so 3 khách official R0 với nhau: phạt ≈ 8–10% contracted / 1 điểm thiếu (Super 2,6 điểm → 21,1%; Convi 1,4 → 13,5%; SAVE 4,1 → 33,8%), gần tuyến tính (mũ ≈ 0,85–1,0) — nhưng đây là so GIỮA các khách (có thể khác hệ số), không phải cùng khách qua các round như cách trial ra 1,25. Chưa đổi `penaltyShortfallExponent`; kiểm lại khi có R1. Phạt official nặng gấp ~2 trial (F&G trial ≈ 5%/điểm).
+
+**Model thô (trước khi neo) so với official R0** — baseline đã neo đúng sheet, nhưng độ nhạy ở chỗ lệch kém tin cậy:
+- Khớp tốt: run 111,5 / 112,1; breakdown 16,7 / 16,8; overtime 19,2 / 19,3; start-up loss 5.599 / 5.603; cleaning 7,6% / 7,5%; lô trộn 11.439 / 11.504; giờ kho TP 143 / 144; cube TP 93,7% / 93,3%.
+- Lệch: **changeover 6,0 / 7,3 giờ** (2 changeover/tuần × size 3 giờ; game TB 3,65 giờ/lần > size changeover → chưa rõ phần thêm); **overflow kho NL €24,9k / €4,8k**; **overflow kho TP €80,6k / €53,2k**; giờ kho NL 79,6 / 72; thời vụ kho TP €28k / €37k; adherence thô 0,753 / 0,74; thuê ngoài thô 3,4 / 4,7 giờ.
+
+**Kịch bản thử (OFFICIAL=1 scripts/eval.ts, đổi 1 ô, ước lượng):** 4 ca → ROI −24,1% → **−2,7%** (adherence 74 → 81%, SL 3 khách vượt 90% → hết phạt); SS TP 3 tuần → −11,3%; kho TP 1.500 → −24,1% (+0,05); interval 10 ngày → −35,6%; SL hứa SAVE 88% → −18,9%. Độ lớn phụ thuộc độ dốc SL theo adherence và mũ phạt — **hiệu chỉnh từ trial, chưa kiểm bằng official**.

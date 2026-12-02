@@ -284,7 +284,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
     const termsChanged = CI_STEP_KEYS.some((x) => steps[x] !== 0) || t.tradeUnit !== t0.tradeUnit || t.orderDeadline !== t0.orderDeadline
       || normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon);
     // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > R0 × (1 + hệ số COEFFS × bậc)
-    const ciTable = t.ciGame === null && termsChanged ? salesCiFromTable(k.customer, t, t0, k.contractIndex) : null;
+    const ciTable = t.ciGame === null && termsChanged ? salesCiFromTable(k.customer, t, t0, k.contractIndex, data) : null;
     const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
     const ci = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + CI_COEF[x] * steps[x], 0));
     const ciRatio = k.contractIndex > 0 ? ci / k.contractIndex : 1;

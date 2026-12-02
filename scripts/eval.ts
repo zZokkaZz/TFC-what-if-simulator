@@ -9,9 +9,14 @@
  *  - cùng NCC, đổi agreed reliability → reliability thực tế = số gốc + Δ (hạ → × COEFFS.reliabilityCutFactor);
  *  - đổi sang NCC đã từng dùng ở R1/R2 → reliability / rejection thực tế theo quan sát gần nhất (src/model/supplierHistory.ts).
  * In: ROI, ROI thận trọng, OP, Investment, điểm 4 phòng (luật tab luật), KPI chính, cảnh báo chéo phòng.
+ *
+ * VÒNG CHÍNH THỨC: OFFICIAL=1 npx tsx scripts/eval.ts '[...]' → dữ liệu src/data/official/round0.json, gốc = quyết định R0
+ * (= quyết định Round 1 đang nhập trong game, đội chưa sửa). Không dùng lịch sử NCC trial. Khóa SKU nội bộ: 'C-power 1L' =
+ * Fressie Orange/Mango+C 1L, 'Mango 1L' = Fressie Orange/Mango 1 liter (meta.skuNames).
  */
 import { readFileSync, existsSync } from 'node:fs';
-import data from '../src/data/round0.json';
+import trialData from '../src/data/round0.json';
+import officialData from '../src/data/official/round0.json';
 import r1j from '../src/data/round1.json';
 import r2j from '../src/data/round2.json';
 import type { ComponentKey, Round0Data } from '../src/data/types';
@@ -26,14 +31,16 @@ import { expectedReliability, latestSupplierObservation } from '../src/model/sup
 import { roleScores, buildKpis } from '../src/model/kpi';
 import { crossWarnings } from '../src/model/warnings';
 
-const d = data as unknown as Round0Data;
+export const OFFICIAL = process.env.OFFICIAL === '1';
+const d = (OFFICIAL ? officialData : trialData) as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
 const r2 = r2j as unknown as Round2Data;
-export const R1 = round1Inputs(d, r1);
-export const R2 = round2Inputs(d, r2);
-export const BASE_ROUND = process.env.BASE_ROUND === '1' ? 1 : 2;
-/** Bộ quyết định gốc (round gần nhất, số NCC thật). */
-export const BASE = BASE_ROUND === 1 ? R1 : R2;
+const trialD = trialData as unknown as Round0Data;
+export const R1 = round1Inputs(trialD, r1);
+export const R2 = round2Inputs(trialD, r2);
+export const BASE_ROUND = OFFICIAL ? 0 : process.env.BASE_ROUND === '1' ? 1 : 2;
+/** Bộ quyết định gốc (trial: round gần nhất, số NCC thật; official: R0 = Round 1 đang nhập). */
+export const BASE = OFFICIAL ? baselineInputs(d) : BASE_ROUND === 1 ? R1 : R2;
 const baseRes = simulate(BASE, d);
 const r0Res = simulate(baselineInputs(d), d); // KPI / điểm phòng neo theo R0 (số sheet) như trên web
 
@@ -48,6 +55,7 @@ const SALES_KEYS = ['serviceLevelType', 'serviceLevel', 'shelfLife', 'orderDeadl
 /** Điều kiện mặc định của NCC + số thực tế theo lịch sử (nếu đã dùng ở R1/R2, quan sát ≤ round gốc). */
 export function termsFor(c: ComponentKey, supplier: string): PurchasingTerms {
   const t = defaultTerms(d, c, supplier);
+  if (OFFICIAL) return t; // chưa có lịch sử NCC của vòng chính thức
   const obs = latestSupplierObservation(c, supplier, BASE_ROUND);
   if (obs) { t.reliabilityActual = expectedReliability(obs, t.agreedReliability); t.rejectionActual = obs.quality === t.quality ? obs.rejection : null; }
   return t;
@@ -102,6 +110,6 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
 if (process.argv[1]?.endsWith("eval.ts") && process.argv[2]) {
   const arg = process.argv[2];
   const list = JSON.parse(existsSync(arg) ? readFileSync(arg, 'utf8') : arg);
-  console.log(report(`GỐC = quyết định Round ${BASE_ROUND} (model, số NCC thật)`, BASE, baseRes));
+  console.log(report(OFFICIAL ? 'GỐC = OFFICIAL R0 (= Round 1 đang nhập, chưa sửa)' : `GỐC = quyết định Round ${BASE_ROUND} (model, số NCC thật)`, BASE, baseRes));
   for (const s of Array.isArray(list) ? list : [list]) console.log(report(s.name ?? 'kịch bản', apply(s.patch ?? s)));
 }
