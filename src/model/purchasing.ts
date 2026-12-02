@@ -106,13 +106,13 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
   const spec = specOf(data, c, supplier);
   const modes = spec?.transportModes ?? [listed.transport];
   const transport = modes.includes(t.transport) ? t.transport : defaultTerms(data, c, supplier).transport;
-  const leadTimeDays = spec?.leadTimeDays[transport] ?? purLeadTimeFromTable(supplier, transport) ?? listed.leadTimeDays;
+  const leadTimeDays = spec?.leadTimeDays[transport] ?? purLeadTimeFromTable(supplier, transport, data) ?? listed.leadTimeDays;
   const basePrice = spec?.basePrice ?? data.components.find((x) => x.key === c)!.basePrice;
 
   const negotiated = termsNegotiated(data, c, supplier, { ...t, transport });
   const ciGame = t.ciGame;
   // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > CI hợp đồng/niêm yết
-  const ciTable = ciGame === null ? purCiFromTable(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier)) : null;
+  const ciTable = ciGame === null ? purCiFromTable(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier), data) : null;
   const contractIndex = ciGame ?? ciTable ?? listed.contractIndex;
   const ciBasis: PurBasis = ciGame !== null ? 'game' : ciTable !== null && (negotiated || !isR0) ? 'table' : isR0 && !negotiated ? 'sheet' : 'estimate';
 
@@ -263,7 +263,8 @@ export function simulatePurchasing(
 
 /** Pallet / xe FTL: PET dùng số suy ra từ phí vận chuyển thật R1 (người dùng chốt 28/11); nguyên liệu khác = số sheet (tab 3). */
 export function ftlPallets(data: Round0Data, c: ComponentKey): number | null {
-  if (c === 'PET') {
+  // Chỉ dữ liệu TRIAL (Philyp Jones R1). Vòng chính thức: chưa có phí vận chuyển thật để suy → dùng số game (Pallets per FTL)
+  if (c === 'PET' && data.meta.dataset !== 'official') {
     const spec = data.purchasing.specs.find((x) => x.component === 'PET' && x.supplier === 'Philyp Jones Plastics');
     const first = (r?: Record<string, number>) => (r ? Object.values(r)[0] : undefined);
     const comp = data.components.find((x) => x.key === 'PET');

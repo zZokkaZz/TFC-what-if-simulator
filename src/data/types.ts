@@ -272,8 +272,30 @@ export interface DailyRow {
   fgHours: number;
 }
 
+/** Bảng CI game của VÒNG CHÍNH THỨC (Negotiate → Calculate, mỗi lần đổi 1 ô; tab R1_Sales_negotiate / R1_Pur_negotiate). */
+export interface OfficialCiTables {
+  sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'shelfLife' | 'orderDeadline' | 'tradeUnit'; value: number | string; ci: number }[];
+  purchasing: { component: ComponentKey; supplier: string; field: 'base' | 'tradeUnit' | 'quality' | 'deliveryWindow' | 'paymentTermWeeks' | 'agreedReliability' | 'transport'; value: number | string; ci: number; leadTimeDays: number | null }[];
+  /** CI khi Calculate lại hợp đồng gốc (không đổi gì), theo khách — điểm gốc của bảng (có thể lệch 0,0001 với số màn hình) */
+  salesBase: Record<string, number>;
+  /** Các tổ hợp kiểm tra cộng dồn (nhiều ô cùng lúc) — chỉ để test */
+  combos: { kind: 'sales' | 'purchasing'; who: string; what: string; ci: number; note: string }[];
+}
+
 export interface Round0Data {
-  meta: { source: string; generatedAt: string; sheets: string[] };
+  meta: {
+    source: string; generatedAt: string; sheets: string[];
+    /** 'official' = vòng chính thức (scripts/build-data-official.ts); không có = dữ liệu trial */
+    dataset?: 'official';
+    /** Tên SKU thật theo khóa nội bộ (vòng chính thức) */
+    skuNames?: Record<SkuKey, string>;
+    /** Ghi chú nguồn / chỗ lệch giữa các màn hình (luật 4) */
+    notes?: string[];
+  };
+  /** Bảng CI của chính bộ dữ liệu này (official). Không có → model dùng bảng CI trial (src/data/round1.json). */
+  ciTables?: OfficialCiTables;
+  /** Dashboard Sales / Ops / SC (official, Highcharts) */
+  dashboards?: Record<string, { kpi: string; rMinus2: number | null; rMinus1: number | null; r0: number | null; comment: string | null }[]>;
   issues: { no: number; issue: string; evidence: string; owner: string; opsLink: string | null }[];
   finance: {
     lines: FinanceLine[];

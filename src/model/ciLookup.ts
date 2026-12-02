@@ -3,7 +3,7 @@
 // Ô số (SL, shelf life, payment term, reliability): nội suy tuyến tính giữa các mức đã đo; NGOÀI khoảng đã đo → null (không ngoại suy).
 // Ô lựa chọn (trade unit, quality, window, deadline, transport): chỉ mức đã đo. Một ô đổi mà không có trong bảng → null (giữ cách cũ).
 import r1j from '../data/round1.json';
-import type { ComponentKey } from '../data/types';
+import type { ComponentKey, Round0Data } from '../data/types';
 import type { Round1Data } from '../data/round1Types';
 import type { PurchasingTerms, SalesCustomerTerms } from './types';
 
@@ -13,7 +13,8 @@ const EMPTY: typeof TABLES = { sales: [], purchasing: [] };
 let enabled = true;
 /** Tắt/bật bảng CI (test nhánh không có bảng — round sau khi chưa đo CI). Mặc định bật. */
 export function setCiTablesEnabled(on: boolean) { enabled = on; }
-const tables = () => (enabled ? TABLES : EMPTY);
+/** Bảng của bộ dữ liệu: vòng chính thức mang bảng riêng (data.ciTables, tab R1_*_negotiate); trial dùng bảng R2 trong round1.json. */
+const tables = (data?: Round0Data) => (!enabled ? EMPTY : data?.ciTables ?? TABLES);
 
 type Pt = { value: number | string; ci: number };
 function numDelta(points: Pt[], baseValue: number, baseCi: number, v: number): number | null {
@@ -33,35 +34,42 @@ const strDelta = (points: Pt[], baseCi: number, v: string): number | null => {
 const hourOf = (s: string) => Number((s.match(/\d{1,2}/) ?? ['NaN'])[0]);
 
 /** CI khách từ bảng game; null nếu có ô đổi chưa đo (hoặc ô không thử được: SL type, promotion, horizon). */
-export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: SalesCustomerTerms, baseCi: number): number | null {
-  const rows = tables().sales.filter((x) => x.customer === customer);
+export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: SalesCustomerTerms, baseCi: number, data?: Round0Data): number | null {
+  const rows = tables(data).sales.filter((x) => x.customer === customer);
   if (!rows.length) return null;
+  // Official: bảng đo từ CI "Calculate lại hợp đồng gốc" (vd Super 0,9443, màn hình 0,9442) → Δ tính so với gốc của bảng, cộng vào CI màn hình
+  const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined) ?? baseCi;
   if (t.serviceLevelType !== t0.serviceLevelType || t.promotionalPressure !== t0.promotionalPressure || t.promotionHorizon !== t0.promotionHorizon) return null;
   let delta = 0;
   const of = (f: string) => rows.filter((x) => x.field === f);
   for (const [f, v, v0] of [['serviceLevel', t.serviceLevel, t0.serviceLevel], ['shelfLife', t.shelfLife, t0.shelfLife], ['paymentTermWeeks', t.paymentTermWeeks, t0.paymentTermWeeks]] as const) {
     if (Math.abs(v - v0) < 1e-9) continue;
-    const dd = numDelta(of(f), v0, baseCi, v);
+    const dd = numDelta(of(f), v0, tableBase, v);
     if (dd === null) return null;
     delta += dd;
   }
   if (hourOf(t.orderDeadline) !== hourOf(t0.orderDeadline)) {
     const p = of('orderDeadline').find((x) => hourOf(String(x.value)) === hourOf(t.orderDeadline));
     if (!p) return null;
-    delta += p.ci - baseCi;
+    delta += p.ci - tableBase;
   }
   if (t.tradeUnit !== t0.tradeUnit) {
-    const dd = strDelta(of('tradeUnit'), baseCi, t.tradeUnit);
+    const dd = strDelta(of('tradeUnit'), tableBase, t.tradeUnit);
     if (dd === null) return null;
     delta += dd;
   }
   return baseCi + delta;
 }
 
-/** Điều kiện gốc của bảng NCC: hợp đồng R1 nếu NCC đang dùng ở R1, ngược lại điều kiện niêm yết. */
-export function purTableBase(component: ComponentKey, supplier: string, listed: PurchasingTerms): { terms: PurchasingTerms; ci: number } | null {
-  const base = tables().purchasing.find((x) => x.supplier === supplier && x.field === 'base');
+/** Điều kiện gốc của bảng NCC: hợp đồng đang dùng (trial: hợp đồng R1; official: hợp đồng R0 = R1 đang nhập), ngược lại điều kiện niêm yết. */
+export function purTableBase(component: ComponentKey, supplier: string, listed: PurchasingTerms, data?: Round0Data): { terms: PurchasingTerms; ci: number } | null {
+  const base = tables(data).purchasing.find((x) => x.supplier === supplier && x.field === 'base');
   if (!base) return null;
+  if (data?.ciTables) {
+    const k = data.purchasing.contracts.find((x) => x.component === component && x.supplier === supplier);
+    const terms = k ? { ...listed, transport: k.transport, tradeUnit: k.tradeUnit, quality: k.quality, deliveryWindow: k.deliveryWindow, paymentTermWeeks: k.paymentTermWeeks, agreedReliability: k.agreedReliability } : listed;
+    return { terms, ci: base.ci };
+  }
   const d = r1.decisions.purchasing[component];
   const terms = d && d.supplier === supplier
     ? { ...listed, transport: d.transport, tradeUnit: d.tradeUnit, quality: d.quality, deliveryWindow: d.deliveryWindow, paymentTermWeeks: d.paymentTermWeeks, agreedReliability: d.agreedReliability }
@@ -70,10 +78,10 @@ export function purTableBase(component: ComponentKey, supplier: string, listed: 
 }
 
 /** CI NCC từ bảng game; null nếu NCC chưa đo hoặc có ô đổi chưa đo. */
-export function purCiFromTable(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms): number | null {
-  const b = purTableBase(component, supplier, listed);
+export function purCiFromTable(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data?: Round0Data): number | null {
+  const b = purTableBase(component, supplier, listed, data);
   if (!b) return null;
-  const rows = tables().purchasing.filter((x) => x.supplier === supplier);
+  const rows = tables(data).purchasing.filter((x) => x.supplier === supplier);
   const of = (f: string) => rows.filter((x) => x.field === f);
   let delta = 0;
   for (const [f, v, v0] of [['paymentTermWeeks', t.paymentTermWeeks, b.terms.paymentTermWeeks], ['agreedReliability', t.agreedReliability, b.terms.agreedReliability]] as const) {
@@ -92,8 +100,8 @@ export function purCiFromTable(component: ComponentKey, supplier: string, t: Pur
 }
 
 /** Lead time game hiển thị khi đổi transport (bảng CI có cột lead time). */
-export function purLeadTimeFromTable(supplier: string, transport: string): number | null {
-  const p = tables().purchasing.find((x) => x.supplier === supplier && x.field === 'transport' && String(x.value).toLowerCase() === transport.toLowerCase());
+export function purLeadTimeFromTable(supplier: string, transport: string, data?: Round0Data): number | null {
+  const p = tables(data).purchasing.find((x) => x.supplier === supplier && x.field === 'transport' && String(x.value).toLowerCase() === transport.toLowerCase());
   return p?.leadTimeDays ?? null;
 }
 

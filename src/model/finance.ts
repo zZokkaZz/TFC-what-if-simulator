@@ -18,7 +18,8 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   // Khớp nhãn "ước lượng" của ops.ts / tab Ops (review 26/11)
   { re: /^Solve breakdowns training/i, basis: 'estimate', why: '€400/người theo luật × số người = công nhân/ca × số ca (giả định — luật không nói bao nhiêu người)' },
   { re: /tank yard/i, basis: 'estimate', why: '€25/tank/ngày + €10/lần nhận + €100/lần giao (luật) × số tank theo ngày mô hình (quy đổi chứa, replay tab 11 — ước lượng)' },
-  { re: /^Flexible manpower \(bottling\)/i, basis: 'estimate', why: 'Overtime dây chuyền × €42/giờ × hệ số năng suất thời vụ hiệu chỉnh R0; thuê ngoài > 168 giờ = 2 × (công nhân/ca × €42) (giả định "gấp 2")' },
+  // Vòng chính thức có thêm dòng "Outsourcing (bottling)" (thuê ngoài > 168 giờ/tuần, P&L tách riêng) — cùng cách tính, cùng nhãn nguồn
+  { re: /^(Flexible manpower|Outsourcing) \(bottling\)/i, basis: 'estimate', why: 'Overtime dây chuyền × €42/giờ × hệ số năng suất thời vụ hiệu chỉnh R0; thuê ngoài > 168 giờ = 2 × (công nhân/ca × €42) (giả định "gấp 2")' },
   { re: /^Mixer variable|^Overflow|^Inbound flexible|^Outbound flexible/i, basis: 'model', why: 'Định mức luật × giờ/pallet mô hình, neo R0 (hiệu chỉnh R0)' },
   { re: /^Interest on (components|products)$/i, basis: 'model', why: 'R0 × (giá trị tồn NL/TP mô hình ÷ baseline)' },
   { re: /^Stock$/i, basis: 'model', why: 'Giá trị tồn R0 (tab 7) × (tồn mô hình ÷ baseline)' },
@@ -44,6 +45,8 @@ export function lineBasis(group: string, label: string): { basis: FinanceBasis; 
 const OPS_LINE_MAP: { re: RegExp; ids: string[] }[] = [
   { re: /^Bottling line fixed/i, ids: ['lineFixed'] },
   { re: /^Permanent employees \(bottling\)/i, ids: ['linePerm'] },
+  // Vòng chính thức có dòng "Outsourcing" riêng (R0 €66.950) → tách khỏi Flexible manpower; trial không có dòng này → gộp như cũ
+  { re: /^Outsourcing \(bottling\)/i, ids: ['lineOutsource'] },
   { re: /^Flexible manpower \(bottling\)/i, ids: ['lineFlex', 'lineOutsource'] },
   { re: /^Mixer fixed/i, ids: ['mixerFixed'] },
   { re: /^Mixer variable/i, ids: ['mixerVar'] },
@@ -68,13 +71,15 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
   const ptR0 = ptLine?.value ?? 0;
   const ptNew = ptR0 + (pur?.paymentTermsDelta ?? 0) + (sales?.arDelta ?? 0);
 
+  const hasOutsourceLine = data.finance.lines.some((l) => /^Outsourcing \(bottling\)/i.test(l.label));
   for (const l of data.finance.lines) {
     const map = OPS_LINE_MAP.find((m) => m.re.test(l.label));
     let value = l.value;
     let modeled = false;
     if (map) {
-      value = map.ids.reduce((s, id) => s + cost(id), 0);
-      map.ids.forEach((id) => used.add(id));
+      const ids = hasOutsourceLine && /^Flexible manpower \(bottling\)/i.test(l.label) ? map.ids.filter((id) => id !== 'lineOutsource') : map.ids;
+      value = ids.reduce((s, id) => s + cost(id), 0);
+      ids.forEach((id) => used.add(id));
       modeled = true;
     }
     if (/^Machines$/i.test(l.label)) { value = ops.machinesInvestment; modeled = true; }

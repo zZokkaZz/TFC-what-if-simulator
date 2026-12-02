@@ -111,7 +111,9 @@ export function calibrate(data: Round0Data): Calibration {
   const capAdh = r.line.planAdherence / meanAvail;
   // Gián đoạn = hỏng + changeover + overtime (R0 không có PM). Hiệu chỉnh R0, kiểm chứng R1 (tests/backtest-r1.test.ts):
   // chỉ (hỏng + overtime) thì R0 cần k ≈ 0,71 nhưng R1 cần k ≈ 1,0; thêm changeover thì 1 hệ số khớp cả hai round.
-  const disruption = (r.line.breakdown + r.line.changeover + r.line.overtime) / (C + r.line.overtime);
+  // Giờ thuê ngoài (> 168 giờ/tuần) cũng là gián đoạn như trong ops.ts (capacityAdherence). Trial R0 = 0 giờ → không đổi;
+  // vòng chính thức R0 có 4,7 giờ/tuần (Analysis > Bottling line).
+  const disruption = (r.line.breakdown + r.line.changeover + r.line.overtime + (r.line.outsourcedH ?? 0)) / (C + r.line.overtime);
   const adherenceK = (1 - capAdh) / disruption;
 
   // 8. Thời vụ dây chuyền

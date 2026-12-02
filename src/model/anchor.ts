@@ -94,8 +94,13 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data): 
   const anchored: Record<string, number> = { rmOverflow: rm.overflowCost, fgOverflow: fg.overflowCost, inFlex: rm.flexCost, outFlex: fg.flexCost, tankYard: tankYard.cost };
   const costs = raw.costs.map((c) => {
     if (anchored[c.id] !== undefined) return { ...c, value: anchored[c.id] };
-    // Thuê ngoài: R0 = 0 giờ → chỉ tính phần tăng thêm so với baseline mô hình
-    if (c.id === 'lineOutsource') return { ...c, value: cl(c.value - base.costs.find((x) => x.id === c.id)!.value) };
+    // Thuê ngoài: trial R0 = 0 giờ → chỉ tính phần tăng thêm so với baseline mô hình.
+    // Vòng chính thức: P&L có dòng "Outsourcing (bottling)" (R0 €66.950) → neo tỷ lệ như các dòng khác.
+    if (c.id === 'lineOutsource') {
+      const r0Out = fin(/^Outsourcing \(bottling\)/i);
+      const bOut = base.costs.find((x) => x.id === c.id)!.value;
+      return { ...c, value: r0Out === undefined ? cl(c.value - bOut) : a(c.value, bOut, r0Out) };
+    }
     const re = COST_R0[c.id];
     const r0v = re ? fin(re) : undefined;
     if (r0v === undefined) return c; // dòng không có trong P&L R0 (SMED, speed, training, thuê ngoài) = đúng số mô hình (R0 = 0)
