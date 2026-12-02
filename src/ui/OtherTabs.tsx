@@ -151,6 +151,12 @@ export function AssumptionsTab({ data, estOver, setEstOver }: { data: Round0Data
   const anyOver = Object.keys(estOver).length > 0;
   return (
     <div class="single">
+      {data.meta.dataset === 'official' && (
+        <Card title="Vòng chính thức — đọc trước">
+          <p class="warn-text">Hệ số ghi "đã xác minh" bên dưới là xác minh bằng số vòng TRIAL (R0–R2 trial). Với dữ liệu chính thức chỉ mới kiểm được bằng R0: Interest 7,5% × Payment terms, Payment terms = phải thu − phải trả (khớp tới 1 €), penalty theo attained CI, CI cộng dồn. Các hệ số còn lại (mũ phạt, hạ reliability, SL theo adherence…) cần kết quả Round 1 chính thức để kiểm — xem ASSUMPTIONS.md mục 30.</p>
+          <ul class="small-text">{(data.meta.notes ?? []).map((x) => <li>{x}</li>)}</ul>
+        </Card>
+      )}
       <Card title="Chỉnh giả định ước lượng (chỉ trên máy bạn)" extra={<button class="btn small" disabled={!anyOver} onClick={() => setEstOver(() => ({}))}>Về mặc định</button>}>
         <p class="muted">Các hệ số này không có trong luật game. Đổi ở đây chỉ ảnh hưởng máy của bạn (đồng đội vẫn dùng mặc định) và chỉ đổi độ nhạy khi thử kịch bản — baseline R0 không đổi.</p>
         <div class="est-grid">

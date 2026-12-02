@@ -7,6 +7,7 @@ import { makeSanitizer } from '../sync/sanitize';
 import { validateDept } from '../sync/limits';
 import type { Backend } from '../sync/types';
 import { clientId, useMockBackend, type Session } from './session';
+import { teamPath } from './dataset';
 
 let fbBackend: FirebaseBackend | null = null;
 let mockHub: BroadcastHub | null = null;
@@ -25,7 +26,7 @@ export function useSync(session: Session | null, base: Inputs): { ctl: SyncContr
   const ctl = useMemo(() => {
     if (!session || session.mode !== 'team') return null;
     try {
-      return new SyncController(backend(), base, { team: session.team, role: session.role, clientId: clientId(), sanitize: makeSanitizer(base), validate: validateDept });
+      return new SyncController(backend(), base, { team: teamPath(session.team), role: session.role, clientId: clientId(), sanitize: makeSanitizer(base), validate: validateDept });
     } catch (e) {
       console.error(e);
       return null;

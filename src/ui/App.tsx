@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import rawData from '../data/round0.json';
 import type { Round0Data } from '../data/types';
 import type { Inputs, OpsInputs } from '../model/types';
 import { baselineInputs, simulate } from '../model/simulate';
@@ -26,11 +25,14 @@ import type { Round2Data } from '../data/round2Types';
 import { round2Inputs } from '../model/round2';
 import { TeamTab, statusText, ago } from './TeamTab';
 import { Gate } from './Gate';
+import { DATA, DATASET, DATASET_LABEL, LOCKS, switchDataset, type DatasetId } from './dataset';
 
-const data = rawData as unknown as Round0Data;
+const data: Round0Data = DATA;
 const BASE = baselineInputs(data);
-/** Bộ quyết định Round 2 đội đã nộp (decision log game) + số NCC thật (CI, reliability, rejection) — data/TFC_Round2.xlsx */
-const R2_SUBMITTED = round2Inputs(data, r2Raw as unknown as Round2Data);
+/** TRIAL: bộ quyết định Round 2 đội đã nộp (decision log game) + số NCC thật — data/TFC_Round2.xlsx. Vòng chính thức: không có. */
+const R2_SUBMITTED = DATASET === 'trial' ? round2Inputs(data, r2Raw as unknown as Round2Data) : null;
+/** Ô bị khóa ở round đang chơi (dataset.ts LOCKS): model luôn dùng giá trị R0 của ô đó. */
+const applyLocks = (i: Inputs): Inputs => (LOCKS.mixer && i.ops.mixer !== BASE.ops.mixer ? { ...i, ops: { ...i.ops, mixer: BASE.ops.mixer } } : i);
 
 const TABS = [
   { id: 'dash', label: 'Dashboard KPI' },
@@ -75,7 +77,7 @@ export function App() {
   }, [ctl, infoIds]);
   const est = useMemo(() => withEst(estOver), [estOver]);
   const baseRes = useMemo(() => simulate(BASE, data, est), [est]);
-  const inputs: Inputs = team ? team.state.local ?? team.state.shared : solo;
+  const inputs: Inputs = applyLocks(team ? team.state.local ?? team.state.shared : solo);
   const res = useMemo(() => simulate(inputs, data, est), [inputs, est]);
   const changed = useMemo(() => changedPaths(BASE, inputs), [inputs]);
   const warnings = useMemo(() => crossWarnings(data, BASE, inputs, res, baseRes), [inputs, res, baseRes]);
@@ -98,6 +100,7 @@ export function App() {
   };
   // Nạp bộ quyết định R2 đã nộp: một mình → thay toàn bộ; nhóm → vào KỊCH BẢN RIÊNG (mỗi vai trò chỉ đẩy được phần phòng mình lên bản chung)
   const loadR2 = () => {
+    if (!R2_SUBMITTED) return;
     if (!team) { if (confirm('Thay mọi quyết định bằng bộ ĐÃ NỘP Round 2 (kèm CI, reliability, rejection thật của game)?')) setSolo(structuredClone(R2_SUBMITTED)); return; }
     team.ctl.editLocal(structuredClone(R2_SUBMITTED));
   };
@@ -124,7 +127,13 @@ export function App() {
       <header class="topbar">
         <div class="brand">
           <b>TFC What-if</b>
-          <span>Ops + SC + Purchasing + Sales · {team ? `nhóm${useMockBackend() ? ' (giả lập)' : ''}` : 'một mình'}</span>
+          <span>
+            <select class="ds-select" aria-label="Bộ dữ liệu" title="Bộ dữ liệu: Chính thức = vòng thi chính thức (mặc định); Trial = vòng thử (xem lại). Mỗi bộ có bản chung và kịch bản lưu riêng. Đổi sẽ tải lại trang."
+              value={DATASET} onChange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value as DatasetId; if (v !== DATASET) switchDataset(v); }}>
+              {(['official', 'trial'] as DatasetId[]).map((id) => <option value={id}>Dữ liệu: {DATASET_LABEL[id]}</option>)}
+            </select>
+            {' · '}{team ? `nhóm${useMockBackend() ? ' (giả lập)' : ''}` : 'một mình'}
+          </span>
         </div>
         <Kpi label="ROI" value={pct(f.roi, 2)} extra={conservativeRoiText(res, baseRes) || undefined} extraTitle={CONSERVATIVE_NOTE} delta={Math.abs(dRoi) > 1e-9 ? signed(dRoi, 'pt', 2) : undefined} cls={cls(dRoi)} sub={`R0 đề bài ${pct(data.finance.totals.roi, 2)}${res.sales.customers.some((c) => c.outOfRange) ? ' · ⚠ ngoài vùng dữ liệu R0' : ''}`} subTitle={res.sales.customers.some((c) => c.outOfRange) ? `Service level của ít nhất 1 khách rơi xa R0 (mức thiếu > ${COEFFS.outOfRangeFactor.value.toLocaleString('vi-VN')} × R0, hệ số chưa xác minh): penalty/doanh thu là ngoại suy — xem tab Sales` : undefined} />
         <Kpi label="Operating profit" value={eur(f.operatingProfit)} delta={Math.abs(dOp) > 0.5 ? signed(dOp, 'eur') : undefined} cls={cls(dOp)} sub={r0TwoSources(data, 'operatingProfit')} subTitle={R0_SOURCE_NOTE} />
@@ -154,7 +163,7 @@ export function App() {
           )}
           {!team && <button class="chip" onClick={() => setGateOpen(true)}>Vào nhóm…</button>}
           {changed.length > 0 && <span class="chg">{changed.length} ô khác R0</span>}
-          <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>
+          {R2_SUBMITTED && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>}
           <button class="btn" disabled={!canReset} onClick={resetAll} title={team && !isLocal ? 'Chỉ đặt lại phần của vai trò bạn' : 'Đặt lại mọi quyết định'}>Reset về R0</button>
         </div>
       </header>
@@ -207,7 +216,7 @@ export function App() {
         {tab === 'team' && team && <TeamTab data={data} est={est} ctl={team.ctl} state={team.state} res={res} />}
         {tab === 'info' && <AssumptionsTab data={data} estOver={estOver} setEstOver={setEstOver} />}
       </main>
-      <footer class="foot">Simulator để thử quyết định, không phải engine của game. Số có nhãn <i>ước lượng</i> / <i>hiệu chỉnh R0</i> là giả định — xem tab "Giả định & R0". Dữ liệu: {data.meta.source}.</footer>
+      <footer class="foot">Bộ dữ liệu: <b>{DATASET_LABEL[DATASET]}</b>. Simulator để thử quyết định, không phải engine của game. Số có nhãn <i>ước lượng</i> / <i>hiệu chỉnh R0</i> là giả định — xem tab "Giả định & R0". Dữ liệu: {data.meta.source}.</footer>
     </div>
   );
 }

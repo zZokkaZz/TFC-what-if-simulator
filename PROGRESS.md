@@ -49,8 +49,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
 **VÒNG CHÍNH THỨC (02/12):** dữ liệu R0 + bảng CI R1 đã đọc (`scripts/build-data-official.ts` → `src/data/official/round0.json`), model chạy baseline đúng sheet (ROI −24,14%), `tests/official-fidelity.test.ts` 20 test. ASSUMPTIONS mục 30. **Chờ người dùng:**
-1. Đồng ý đổi web sang dữ liệu chính thức (nút chọn Trial / Chính thức; tên SKU / khách / NCC mới trên giao diện; Firestore nhánh riêng?).
-2. Cho biết ô nào bị khóa ở Round 1 (máy trộn, dây chuyền, NCC, số ca…) và hạn nộp → lập phương án R1 bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
+1. ~~Đổi web sang dữ liệu chính thức~~ — XONG 02/12 (ASSUMPTIONS mục 31). **Người dùng cần Publish lại `firestore.rules`** (khách Super / Convi / SAVE).
+2. Máy trộn khóa Fruitmix MQ (người dùng báo). Còn: các ô khác có bị khóa không, hạn nộp → lập phương án R1 bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
 3. Chọn bộ KPI 4 phòng (xem đề xuất trong báo cáo phiên 02/12).
 
 
@@ -94,6 +94,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 02/12/2026 — **Web đổi sang dữ liệu chính thức** (người dùng chốt). `src/ui/dataset.ts` (mặc định Chính thức, ô chọn Trial); localStorage và bản chung Firestore tách theo bộ dữ liệu (mã đội + "-official"); `firestore.rules` thêm Super / Convi / SAVE (emulator 69/69, cần Publish); máy trộn khóa Fruitmix MQ (người dùng báo), ô Sales khóa theo file; tên SKU thật; Dashboard KPI round −2/−1 từ dashboard game; bỏ 4 số trial gõ tay trong giao diện. Kiểm bằng Playwright: trial −7,68%, chính thức −24,14%, 4 ca → −2,65% (ước lượng), không lỗi JS. Test 486/486. ASSUMPTIONS mục 31.
 
 - 02/12/2026 — **Vòng chính thức: dựng dữ liệu.** Nhận `TFC Round 0 Official.xlsx`, `TFC Round 1 Official.xlsx` (git mv → `data/official/TFC_Official_R0.xlsx`, `TFC_Official_R1.xlsx`; trial không đụng). Viết `scripts/build-data-official.ts` (đọc tab game R0_*, AN_*, R1_*_negotiate; số dấu chấm thập phân, không dùng parseVN), thêm vào `npm run data`. Model: dòng P&L Outsourcing (bottling) mới, adherence tính giờ thuê ngoài, bảng CI theo bộ dữ liệu, PET 27 pallet/FTL chỉ cho trial. `scripts/eval.ts` có `OFFICIAL=1`. Kiểm luật trial bằng R0 official: Interest 7,5%, Payment terms (AR − AP) khớp tới 1 €, penalty = contracted × (1 − attained CI ÷ CI), CI cộng dồn 10/10. Test 476/476. Web CHƯA đổi (chờ người dùng). ASSUMPTIONS mục 30.
 

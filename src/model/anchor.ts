@@ -71,6 +71,8 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data): 
   const needHours = run + changeover + breakdown + L.maintenance;
   const line = {
     ...L, run, changeover, breakdown, unused, overtime, needHours,
+    // Giờ thuê ngoài: neo R0 khi game có thuê ngoài ở R0 (vòng chính thức 4,7 giờ/tuần, Analysis > Bottling line); trial R0 = 0 → giữ số mô hình
+    outsourced: (r0.line.outsourcedH ?? 0) > 0 ? a(L.outsourced, LB.outsourced, r0.line.outsourcedH) : L.outsourced,
     planAdherence: add(L.planAdherence, LB.planAdherence, r0.line.planAdherence),
     startupLossEur: a(L.startupLossEur, LB.startupLossEur, r0.line.startupLossEur),
     freeHours: 168 - needHours,

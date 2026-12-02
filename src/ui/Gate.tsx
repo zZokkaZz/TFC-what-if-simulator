@@ -4,6 +4,7 @@ import type { Role } from '../sync/types';
 import { ROLE_LABEL, TEAM_CODE_RE } from '../sync/types';
 import type { Session } from './session';
 import { useMockBackend } from './session';
+import { DATASET, OFFICIAL_TEAM_SUFFIX } from './dataset';
 
 const ROLES: Role[] = ['purchasing', 'ops', 'sales', 'sc', 'viewer'];
 
@@ -11,7 +12,9 @@ export function Gate({ initial, onDone, onCancel }: { initial: Session | null; o
   const [team, setTeam] = useState(initial?.mode === 'team' ? initial.team : '');
   const [role, setRole] = useState<Role>(initial?.role ?? 'ops');
   const [show, setShow] = useState(false);
-  const valid = TEAM_CODE_RE.test(team.trim());
+  // Vòng chính thức lưu dưới mã + "-official" → mã tối đa 64 − 9 = 55 ký tự (rules: mã đội 8–64 ký tự)
+  const maxLen = DATASET === 'official' ? 64 - OFFICIAL_TEAM_SUFFIX.length : 64;
+  const valid = TEAM_CODE_RE.test(team.trim()) && team.trim().length <= maxLen;
   return (
     <div class="gate">
       <div class="gate-card">
@@ -23,7 +26,7 @@ export function Gate({ initial, onDone, onCancel }: { initial: Session | null; o
             <input type={show ? 'text' : 'password'} value={team} autocomplete="off" spellcheck={false} placeholder="tối thiểu 8 ký tự: chữ, số, - _" onInput={(e) => setTeam((e.currentTarget as HTMLInputElement).value)} />
             <button class="btn" type="button" onClick={() => setShow(!show)}>{show ? 'Ẩn' : 'Hiện'}</button>
           </div>
-          {!valid && team.length > 0 && <span class="f-hint warn-text">Mã phải dài 8–64 ký tự, chỉ gồm chữ không dấu, số, "-" hoặc "_".</span>}
+          {!valid && team.length > 0 && <span class="f-hint warn-text">Mã phải dài 8–{maxLen} ký tự, chỉ gồm chữ không dấu, số, "-" hoặc "_".</span>}
         </label>
         <div class="field">
           <span class="f-label">Vai trò</span>

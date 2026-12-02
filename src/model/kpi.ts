@@ -153,7 +153,23 @@ export function buildKpis(d: Round0Data, res: Results, base: Results): Kpi[] {
     r0: sp ? { value: sp.r0, source: 'tab 7 dashboard' } : MISSING('Stock products R0'),
     scenario: sp?.r0 != null ? sp.r0 * (res.sc.stockValue.productsAtR0Price / base.sc.stockValue.productsAtR0Price) / kUseP : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: sp?.comment ?? null,
   });
-  return out;
+  return d.dashboards ? withOfficialDashboards(d, out) : out;
+}
+
+/**
+ * Vòng chính thức: số round −2 / −1 / 0 và nhận xét lấy thẳng từ dashboard game của 4 phòng (data.dashboards, Highcharts).
+ * Chỉ điền ô còn thiếu / ghi lại nguồn; không đổi số kịch bản. Trial không có data.dashboards → không chạy.
+ */
+function withOfficialDashboards(d: Round0Data, list: Kpi[]): Kpi[] {
+  const norm = (x: string) => x.toLowerCase().replace(/\s*\(%\)\s*$/, '').trim();
+  const all = Object.entries(d.dashboards ?? {}).flatMap(([dept, rows]) => rows.map((r) => ({ ...r, dept })));
+  return list.map((k) => {
+    const hit = all.find((r) => norm(r.kpi) === norm(k.label));
+    if (!hit) return k;
+    const src = `dashboard ${hit.dept} (game)`;
+    const pt = (v: number | null, prev: KpiPoint) => (v === null ? prev : { value: v, source: src });
+    return { ...k, rMinus2: pt(hit.rMinus2, k.rMinus2), rMinus1: pt(hit.rMinus1, k.rMinus1), r0: hit.r0 === null ? k.r0 : { value: k.r0.value ?? hit.r0, source: k.r0.value === null ? src : `${src}; app: ${k.r0.source}` }, comment: k.comment ?? hit.comment };
+  });
 }
 
 /** Điểm từng phòng theo tab luật: "Purchasing = contract index TB (thấp tốt); Ops = (chi phí sản xuất + kho)/doanh thu; Sales = doanh thu; SC = giá trị tồn kho (thấp tốt)". */

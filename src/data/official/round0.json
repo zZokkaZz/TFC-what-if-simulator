@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1)",
-  "generatedAt": "2026-12-02T11:57:01.772Z",
+  "generatedAt": "2026-12-02T12:14:12.357Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -15721,6 +15721,36 @@
   ]
  },
  "dashboards": {
+  "purchasing": [
+   {
+    "kpi": "ROI (%)",
+    "rMinus2": -0.2404,
+    "rMinus1": -0.2414,
+    "r0": -0.2414,
+    "comment": "The company is making a loss. Measures must quickly be taken."
+   },
+   {
+    "kpi": "Rejection components (%)",
+    "rMinus2": 0.0296,
+    "rMinus1": 0.0313,
+    "r0": 0.0313,
+    "comment": "The rejection percentage for components supplied by suppliers Bio Mango and Dose are high."
+   },
+   {
+    "kpi": "Raw material costs (%)",
+    "rMinus2": 0.5565,
+    "rMinus1": 0.5572,
+    "r0": 0.5572,
+    "comment": null
+   },
+   {
+    "kpi": "Delivery reliability suppliers (%)",
+    "rMinus2": 0.955,
+    "rMinus1": 0.9532,
+    "r0": 0.9532,
+    "comment": "Delivery reliability on the part of L'astique and Tight is below par."
+   }
+  ],
   "sales": [
    {
     "kpi": "ROI (%)",

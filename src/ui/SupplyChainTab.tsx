@@ -1,6 +1,7 @@
 // Tab Supply Chain (M2): quyết định SC (sửa được theo vai trò), kết quả tồn kho/availability/service level,
 // ảnh hưởng sang Ops & Finance, cảnh báo liên phòng ban, dữ liệu R0 (tab 7, 11, 12).
 import { useState } from 'preact/hooks';
+import { skuLabel } from './dataset';
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results, ScInputs, SheetCell } from '../model/types';
 import type { Warning } from '../model/warnings';
@@ -78,7 +79,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
           </div>
           {skus.map((k) => (
             <div class="sc-row">
-              <div class="sc-name">{k}</div>
+              <div class="sc-name">{skuLabel(k, data)}</div>
               <NumberField label="Production interval" unit="ngày" value={sc.products[k].productionIntervalDays} limit={SC_LIMITS.productionIntervalDays} disabled={dis} changed={sc.products[k].productionIntervalDays !== b.products[k].productionIntervalDays} onChange={(v) => setProd(k, { productionIntervalDays: v })} />
               <NumberField label="Safety stock" unit="tuần" value={sc.products[k].safetyStockWeeks} limit={SC_LIMITS.safetyStockWeeks} disabled={dis} changed={sc.products[k].safetyStockWeeks !== b.products[k].safetyStockWeeks} onChange={(v) => setProd(k, { safetyStockWeeks: v })} />
             </div>
@@ -101,7 +102,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
           <Grid>
             <Metric label="Giá trị tồn kho (NL + TP)" value={eur(S.stockValue.total)} raw={S.stockValue.total} base={SB.stockValue.total} deltaKind="eur" good="down" r0={eur(data.supplyChain.totalStockValue)} basis="calibrated" causes={c('scStock')} hint="Giá trị tồn R0 từng NL/SKU × (tồn TB mô hình ÷ tồn TB baseline) → Investment: Stock" />
             <Metric label="Tồn NL / tồn TP" value={`${eur(S.stockValue.components)} / ${eur(S.stockValue.products)}`} r0={`${eur(S.stockValue.componentsR0)} / ${eur(S.stockValue.productsR0)}`} causes={c('scStock')} />
-            <Metric label="Availability NL thấp nhất" value={(() => { const m = [...S.components].sort((a, b2) => a.availability - b2.availability)[0]; return `${m.key} ${pct(m.availability)}`; })()} raw={Math.min(...S.components.map((x) => x.availability))} base={Math.min(...SB.components.map((x) => x.availability))} deltaKind="pt" good="up" basis="estimate" alert={S.components.some((x) => x.availability < 0.95)} causes={c('avail')} r0="Vitamin C 84,3%" />
+            <Metric label="Availability NL thấp nhất" value={(() => { const m = [...S.components].sort((a, b2) => a.availability - b2.availability)[0]; return `${m.key} ${pct(m.availability)}`; })()} raw={Math.min(...S.components.map((x) => x.availability))} base={Math.min(...SB.components.map((x) => x.availability))} deltaKind="pt" good="up" basis="estimate" alert={S.components.some((x) => x.availability < 0.95)} causes={c('avail')} r0={(() => { const m = [...data.supplyChain.componentStock].sort((a, b2) => a.availability - b2.availability)[0]; return `${m.component} ${pct(m.availability)}`; })()} />
             <Metric label="Plan adherence (Ops)" value={pct(o.line.planAdherence)} raw={o.line.planAdherence} base={ob.line.planAdherence} deltaKind="pt" good="up" r0={pct(data.ops.results.line.planAdherence)} causes={c('adherence')} hint="= phần năng lực dây chuyền × availability NL của SKU" />
             <Metric label="Changeover / overtime (Ops)" value={`${num(o.line.changeover, 1)} / ${num(o.line.overtime, 1)} giờ/tuần`} raw={o.line.changeover} base={ob.line.changeover} deltaKind="num" good="down" causes={c('changeover')} />
             <Metric label="Đỉnh pallet kho NL / TP (Ops)" value={`${num(o.rm.peakPallets)} / ${num(o.fg.peakPallets)}`} raw={o.rm.peakPallets + o.fg.peakPallets} base={ob.rm.peakPallets + ob.fg.peakPallets} deltaKind="num" deltaDigits={0} good="down" alert={o.rm.daysOverCapacity > 20 || o.fg.daysOverCapacity > 20} causes={c('rmStock')} hint={`Sức chứa ${num(o.rm.capacity)} / ${num(o.fg.capacity)}`} />
@@ -159,7 +160,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
                 {S.products.map((x) => (
                   <tr>
                     <td>DC Netherlands</td>
-                    <td><b>{x.sku}</b></td>
+                    <td><b>{skuLabel(x.sku, data)}</b></td>
                     <Cell c={x.sheet.demandPerWeek} f={(v) => num(v)} />
                     <Cell c={x.sheet.slPieces} f={(v) => pct(v)} goodUp alert={(x.sheet.slPieces.value ?? 1) < x.targetServiceLevel} sub={`hứa ${pct(x.targetServiceLevel, 0)}`} />
                     <Cell c={x.sheet.slOrderLines} f={(v) => pct(v)} />
@@ -185,7 +186,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
             </table>
           </div>
           <p class="muted">
-            Cột "Start up productivity loss": game ghi "per batch" nhưng 6 SKU cộng lại = €8.434 = tổng cả round → là tổng/SKU. Service level (pieces) kịch bản = SL R0 − (tỷ lệ thiếu mới − baseline) <Badge basis="estimate" />, + thay đổi do plan adherence: phần thiếu nguyên liệu × 0,97 (hồi quy 6 SKU R0), phần capacity bão hòa mũ với độ dốc 0,5 tại R0 (thận trọng 0,25) <Badge basis="estimate" />, đã đưa vào penalty/doanh thu (tab Sales). <b>Obsoletes (%) và obsoletes value</b> kịch bản theo tuổi tồn: tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh để khớp obsolete R0; vượt tuổi cho phép (hạn dùng × (1 − shelf life khách đòi)) thì hủy <Badge basis="estimate" /> → Costs of scrap. <b class="warn-text">Chưa mô hình: hàng hủy chưa kéo theo sản xuất bù</b> (giờ dây chuyền, nguyên liệu) và chưa làm giảm hàng bán. Service level (order lines) = số R0 + cùng thay đổi. Plan adherence kịch bản = số R0 × (mô hình mới ÷ mô hình baseline). Tuổi tồn cho phép = hạn dùng {data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life khách đòi).
+            Cột "Start up productivity loss": game ghi "per batch" nhưng 6 SKU cộng lại = {eur(data.supplyChain.productStock.reduce((s, p) => s + p.startupLossEur, 0))} = tổng cả round → là tổng/SKU. Service level (pieces) kịch bản = SL R0 − (tỷ lệ thiếu mới − baseline) <Badge basis="estimate" />, + thay đổi do plan adherence: phần thiếu nguyên liệu × 0,97 (hồi quy 6 SKU R0), phần capacity bão hòa mũ với độ dốc 0,5 tại R0 (thận trọng 0,25) <Badge basis="estimate" />, đã đưa vào penalty/doanh thu (tab Sales). <b>Obsoletes (%) và obsoletes value</b> kịch bản theo tuổi tồn: tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh để khớp obsolete R0; vượt tuổi cho phép (hạn dùng × (1 − shelf life khách đòi)) thì hủy <Badge basis="estimate" /> → Costs of scrap. <b class="warn-text">Chưa mô hình: hàng hủy chưa kéo theo sản xuất bù</b> (giờ dây chuyền, nguyên liệu) và chưa làm giảm hàng bán. Service level (order lines) = số R0 + cùng thay đổi. Plan adherence kịch bản = số R0 × (mô hình mới ÷ mô hình baseline). Tuổi tồn cho phép = hạn dùng {data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life khách đòi).
           </p>
         </Card>
 
@@ -223,7 +224,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
             <summary>Tồn kho từng ngày (130 ngày × 11 mặt hàng) — tab 11</summary>
             <div class="tbl-wrap">
               <table class="sheet raw-t">
-                <thead><tr><th>Ngày</th>{comps.map((k) => <th>{k}</th>)}{skus.map((k) => <th>{k}</th>)}<th>Giờ kho NL</th><th>Giờ kho TP</th></tr></thead>
+                <thead><tr><th>Ngày</th>{comps.map((k) => <th>{k}</th>)}{skus.map((k) => <th>{skuLabel(k, data)}</th>)}<th>Giờ kho NL</th><th>Giờ kho TP</th></tr></thead>
                 <tbody>{data.daily.map((x) => <tr><td>{x.day}</td>{comps.map((k) => <td class={x.rmWeeks[k] === 0 ? 'ko' : ''}>{num(x.rmWeeks[k], 2)}</td>)}{skus.map((k) => <td class={x.fgWeeks[k] === 0 ? 'ko' : ''}>{num(x.fgWeeks[k], 2)}</td>)}<td>{num(x.rmHours, 2)}</td><td>{num(x.fgHours, 2)}</td></tr>)}</tbody>
               </table>
             </div>
@@ -231,7 +232,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
           <details>
             <summary>Nhu cầu theo tuần (26 tuần + thống kê) — tab 12</summary>
             <RawTable data={data} id="week" />
-            <Table head={['SKU', 'TB/tuần', 'Độ lệch chuẩn', 'CV']} rows={skus.map((k) => [k, num(data.weekly.mean[k], 2), num(data.weekly.std[k], 2), pct(data.weekly.cv[k])])} />
+            <Table head={['SKU', 'TB/tuần', 'Độ lệch chuẩn', 'CV']} rows={skus.map((k) => [skuLabel(k, data), num(data.weekly.mean[k], 2), num(data.weekly.std[k], 2), pct(data.weekly.cv[k])])} />
           </details>
           <details>
             <summary>Sản phẩm, BOM, nguyên liệu — tab 3</summary>

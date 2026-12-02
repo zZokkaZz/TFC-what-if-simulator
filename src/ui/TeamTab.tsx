@@ -1,5 +1,6 @@
 // Tab "Nhóm": trạng thái đồng bộ, nhật ký ai sửa gì, bản chụp có tên + so sánh.
 import { useState } from 'preact/hooks';
+import { OFFICIAL_TEAM_SUFFIX } from './dataset';
 import type { Round0Data } from '../data/types';
 import type { Est } from '../model/assumptions';
 import type { Results } from '../model/types';
@@ -45,6 +46,8 @@ function copyErrors(state: SyncState) {
 }
 
 export function TeamTab({ data, est, ctl, state, res }: Props) {
+  // Vòng chính thức lưu dưới mã + "-official": hiện mã đội nhập (bỏ hậu tố)
+  const shownTeam = state.team.endsWith(OFFICIAL_TEAM_SUFFIX) ? state.team.slice(0, -OFFICIAL_TEAM_SUFFIX.length) : state.team;
   const [name, setName] = useState('');
   const snaps = state.snapshots.slice(0, 6);
   const sims = snaps.map((s) => simulate(ctl.snapshotInputs(s), data, est));
@@ -66,7 +69,7 @@ export function TeamTab({ data, est, ctl, state, res }: Props) {
       <Card title="Trạng thái nhóm">
         <div class="metrics">
           <div class="metric"><div class="m-label">Vai trò của bạn</div><div class="m-value">{ROLE_LABEL[state.role]}</div></div>
-          <div class="metric"><div class="m-label">Mã đội</div><div class="m-value">{state.team.slice(0, 3)}•••{state.team.slice(-2)}</div></div>
+          <div class="metric"><div class="m-label">Mã đội</div><div class="m-value">{shownTeam.slice(0, 3)}•••{shownTeam.slice(-2)}</div></div>
           <div class={`metric${state.status === 'error' ? ' alert' : ''}`}><div class="m-label">Kết nối</div><div class="m-value small">{statusText(state)}</div></div>
           {DEPTS.map((d) => (
             <div class="metric"><div class="m-label">Phần {DEPT_SHORT[d]}</div><div class="m-value small">{state.meta[d] ? `cập nhật ${ago(state.meta[d]!.updatedAt)}` : 'chưa ai sửa (= R0)'}</div></div>

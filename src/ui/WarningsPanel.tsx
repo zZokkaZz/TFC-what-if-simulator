@@ -1,5 +1,6 @@
 // Bảng cảnh báo liên phòng ban: phòng gây ra → phòng bị ảnh hưởng, kèm dòng ROI đổi bao nhiêu.
 import type { Warning, WDept } from '../model/warnings';
+import { withSkuNames } from './dataset';
 import { Card } from './components';
 import { signed } from './format';
 
@@ -15,10 +16,10 @@ export function WarningsPanel({ warnings, title, filterTo }: { warnings: Warning
             <div class={`warn warn-${w.severity}`}>
               <div class="w-head">
                 <span class="w-icon" aria-label={w.severity}>{ICON[w.severity]}</span>
-                <b>{w.title}</b>
+                <b>{withSkuNames(w.title)}</b>
                 <span class="w-flow">{w.from} → {w.to.join(', ')}</span>
               </div>
-              <div class="w-detail">{w.detail}</div>
+              <div class="w-detail">{withSkuNames(w.detail)}</div>
               {w.roi.length > 0 && (
                 <div class="w-roi">
                   Dòng ROI: {w.roi.map((r) => (
