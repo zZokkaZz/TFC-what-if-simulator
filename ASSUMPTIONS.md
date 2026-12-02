@@ -584,3 +584,16 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - Lệch: **changeover 6,0 / 7,3 giờ** (2 changeover/tuần × size 3 giờ; game TB 3,65 giờ/lần > size changeover → chưa rõ phần thêm); **overflow kho NL €24,9k / €4,8k**; **overflow kho TP €80,6k / €53,2k**; giờ kho NL 79,6 / 72; thời vụ kho TP €28k / €37k; adherence thô 0,753 / 0,74; thuê ngoài thô 3,4 / 4,7 giờ.
 
 **Kịch bản thử (OFFICIAL=1 scripts/eval.ts, đổi 1 ô, ước lượng):** 4 ca → ROI −24,1% → **−2,7%** (adherence 74 → 81%, SL 3 khách vượt 90% → hết phạt); SS TP 3 tuần → −11,3%; kho TP 1.500 → −24,1% (+0,05); interval 10 ngày → −35,6%; SL hứa SAVE 88% → −18,9%. Độ lớn phụ thuộc độ dốc SL theo adherence và mũ phạt — **hiệu chỉnh từ trial, chưa kiểm bằng official**.
+
+## 31. Web đổi sang dữ liệu CHÍNH THỨC (02/12/2026, người dùng chốt)
+
+- **Mặc định = Chính thức.** Ô chọn "Dữ liệu: Chính thức / Trial" trên thanh trên cùng (nhớ trên máy, tải lại trang); `?data=trial|official` trên URL. Code: `src/ui/dataset.ts`.
+- **Lưu riêng từng bộ:** kịch bản "một mình" (localStorage `tfc-sim:inputs:v1:official`; trial giữ khóa cũ); bản chung của nhóm trên Firestore ở **mã đội + "-official"** (đội vẫn nhập mã cũ; mã tối đa 55 ký tự). Bản lưu trial nạp vào bộ chính thức → sanitize bỏ khách / khóa lạ, về R0 chính thức.
+- **firestore.rules:** thêm khách Super / Convi / SAVE (điều khoản + thứ tự ưu tiên). `scripts/test-rules.mjs` trên emulator: **69/69** (thêm 6 ca chính thức). **Người dùng cần Publish rules** — chưa Publish thì phần Sales chính thức không lưu được lên bản chung (app báo lỗi rõ); Ops / SC / Purchasing không bị ảnh hưởng.
+- **Ô khóa:**
+  - Máy trộn: khóa ở **Fruitmix MQ** — người dùng báo "như round trước, máy mixing không đổi được" (KHÔNG đọc từ file; màn hình R1 vẫn hiện nút Select). Model luôn dùng máy trộn R0 kể cả khi bản lưu có giá trị khác.
+  - Sales: SL type, promotional pressure, promotion horizon, shortage rule — khóa theo file (R0_Sales_options ghi "disabled").
+- **Hiển thị:** tên SKU thật thay khóa nội bộ (bảng, cảnh báo); PM ghi "A little (Minimal) / A lot (Extensive)" như game; Dashboard KPI lấy round −2 / −1 / nhận xét từ dashboard game chính thức; tab Giả định nhắc hệ số "đã xác minh" là theo trial.
+- **Sửa số gõ tay trong giao diện** (vi phạm luật số 1, có từ trial): "Availability NL thấp nhất — R0 Vitamin C 84,3%", "Payment terms R0 365.589", "Distribution 192.114", "start-up loss €8.434" → tính từ dữ liệu đang dùng.
+- **Giờ thuê ngoài dây chuyền** neo về R0 game (4,7 giờ/tuần) khi R0 có thuê ngoài; trial (R0 = 0) giữ số mô hình.
+- Nút "Nạp R2 đã nộp" chỉ hiện ở Trial.

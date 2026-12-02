@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { LOCKS, skuLabel } from './dataset';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
 import type { Est } from '../model/assumptions';
@@ -83,7 +84,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
 
         <fieldset>
           <legend>Mixing</legend>
-          <SelectField label="Mixer" value={o.mixer} disabled={dis} changed={o.mixer !== b.mixer}
+          <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : undefined}
             options={data.ops.mixers.map((m) => ({ value: m.name, label: `${m.name} · ${num(m.minBatchL)}–${num(m.maxBatchL)} L · €${num(m.annualFee)}/năm` }))}
             onChange={(v) => setOps({ mixer: v })} />
         </fieldset>
@@ -97,7 +98,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
             options={[1, 2, 3, 4, 5].map((s) => ({ value: s, label: `${s} ca · ${BOTTLING.shiftHours[s]} giờ/tuần` }))}
             onChange={(v) => setOps({ shifts: v })} />
           <SelectField label="Preventive maintenance" value={o.preventiveMaintenance} disabled={dis} changed={o.preventiveMaintenance !== b.preventiveMaintenance}
-            options={[{ value: 'None', label: 'None' }, { value: 'Minimal', label: 'Minimal · 1 giờ/tuần, −30% hỏng' }, { value: 'Extensive', label: 'Extensive · 3 giờ/tuần, −50% hỏng' }]}
+            options={[{ value: 'None', label: 'None' }, { value: 'Minimal', label: 'A little (Minimal) · 1 giờ/tuần, −30% hỏng' }, { value: 'Extensive', label: 'A lot (Extensive) · 3 giờ/tuần, −50% hỏng' }]}
             onChange={(v) => setOps({ preventiveMaintenance: v as OpsInputs['preventiveMaintenance'] })} />
           <YesNo label="Solve breakdowns training" value={o.breakdownTraining} disabled={dis} changed={o.breakdownTraining !== b.breakdownTraining} hint="€400/người · thời gian sửa −40%" onChange={(v) => setOps({ breakdownTraining: v })} />
           <YesNo label="SMED action" value={o.smed} disabled={dis} changed={o.smed !== b.smed} hint="€20.000/năm · changeover −30%" onChange={(v) => setOps({ smed: v })} />
@@ -141,7 +142,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <details>
             <summary>Chi tiết theo SKU</summary>
             <Table head={['SKU', 'Interval (ngày)', 'Mẻ/round', 'Lít/mẻ', 'Lô trộn/mẻ', 'Availability NL (R0)', 'Plan adherence', 'Start-up loss']}
-              rows={R.production.map((p) => [p.sku, p.intervalDays, num(p.batchesPerWeek * 26, 0), num(p.batchLiters), `${p.mixerLotsPerBatch} × ${num(p.mixerLotL)} L`, pct(p.availability), pct(p.adherence), eur(p.startupLossEur)])} />
+              rows={R.production.map((p) => [skuLabel(p.sku, data), p.intervalDays, num(p.batchesPerWeek * 26, 0), num(p.batchLiters), `${p.mixerLotsPerBatch} × ${num(p.mixerLotL)} L`, pct(p.availability), pct(p.adherence), eur(p.startupLossEur)])} />
           </details>
         </Card>
 

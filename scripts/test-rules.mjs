@@ -81,6 +81,16 @@ await t('sales: shortage rule + thứ tự ưu tiên khách hợp lệ', assertS
 await t('sales: shortage rule quá dài bị chặn', assertFails(setDoc(salesRef, decision('bob', 'sales', { customers: {}, shortageRule: 'x'.repeat(31) }))));
 await t('sales: thứ tự ưu tiên có khách lạ bị chặn', assertFails(setDoc(salesRef, decision('bob', 'sales', { customers: {}, customerPriority: ['Hacker'] }))));
 await t('sales: thứ tự ưu tiên không phải danh sách bị chặn', assertFails(setDoc(salesRef, decision('bob', 'sales', { customers: {}, customerPriority: 'Food & Groceries' }))));
+// Vòng chính thức (02/12/2026): bản chung ở mã đội + "-official", khách Super / Convi / SAVE
+const TEAM_OFF = `${TEAM}-official`;
+const salesOff = doc(bob, 'teams', TEAM_OFF, 'decisions', 'sales');
+const fullOff = { ...full9, tradeUnit: 'Box', orderDeadline: '17.00', serviceLevel: 0.9, shelfLife: 0.75, paymentTermWeeks: 5, promotionalPressure: 'Light', promotionHorizon: 'Middle' };
+await t('official: mã đội + "-official" ghi được', assertSucceeds(setDoc(doc(alice, 'teams', TEAM_OFF, 'decisions', 'ops'), decision('alice', 'ops', { ...ops, bottlingLine: 'Swiss Fill 1', shifts: 3 }))));
+await t('official: đủ 9 trường × 3 khách Super / Convi / SAVE, điền CI game (ca tốn biểu thức nhất) hợp lệ', assertSucceeds(setDoc(salesOff, sal({ Super: { ...fullOff, ciGame: 0.95 }, Convi: { ...fullOff, ciGame: 0.9 }, SAVE: { ...fullOff, ciGame: 0.89 } }))));
+await t('official: thứ tự ưu tiên Super > Convi > SAVE hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: { SAVE: fullOff }, shortageRule: 'Proportional', customerPriority: ['Super', 'Convi', 'SAVE'] }))));
+await t('official: SL hứa 0,7 của SAVE bị chặn', assertFails(setDoc(salesOff, sal({ SAVE: { ...fullOff, serviceLevel: 0.7 } }))));
+await t('official: thứ tự ưu tiên 4 khách bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, customerPriority: ['Super', 'Convi', 'SAVE', 'LAND Market'] }))));
+await t('official: mã đội quá dài (> 64 ký tự sau hậu tố) bị chặn', assertFails(setDoc(doc(alice, 'teams', `${'a'.repeat(56)}-official`, 'decisions', 'ops'), decision('alice', 'ops', ops))));
 await t('không xóa được decisions', assertFails(deleteDoc(doc(alice, 'teams', TEAM, 'decisions', 'ops'))));
 const log = { uid: 'alice', role: 'ops', dept: 'ops', summary: 'Ops đổi số ca 2 → 3', changes: [{ path: 'ops.shifts', label: 'số ca', from: '2', to: '3' }], at: serverTimestamp() };
 let logRef;

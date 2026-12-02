@@ -2,6 +2,7 @@
 // "LỰA CHỌN HỢP ĐỒNG SALES"), SL dự kiến → penalty service level → realized revenue, neo vào số R0 (tab 2, 6).
 // Chưa có ô: SL hứa, shelf life, payment term khách, promotion (các mục sau).
 import type { ComponentChildren } from 'preact';
+import { skuLabel } from './dataset';
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
@@ -51,6 +52,9 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
   const setCust = (name: string, patch: Partial<SalesCustomerTerms>) => setSales({ ...sa, customers: { ...sa.customers, [name]: { ...sa.customers[name], ...patch } } });
   const optTU = salesOption(data, 'tradeUnit'), optDL = salesOption(data, 'orderDeadline');
   const optSLT = salesOption(data, 'serviceLevelType'), optPromo = salesOption(data, 'promotionalPressure'), optHz = salesOption(data, 'promotionHorizon');
+  // Ô game khóa ở round đang chơi (vòng chính thức: file R0_Sales_options ghi "disabled") → khóa trên web, giữ R0
+  const lockedOpt = (o: ReturnType<typeof salesOption>) => !!o && /bị khóa/i.test(o.impact);
+  const LOCK_HINT = '🔒 Game khóa ô này ở Round 1 (màn hình disabled)';
   const promoLabel = (x: string) => { const lv = optPromo?.levels?.[x]; return !lv ? x : lv.min === lv.max ? `${x} (+${num(lv.min * 100, 1)}%)` : `${x} (+${num(lv.min * 100, 1)}–${num(lv.max * 100, 1)}%)`; };
   const pctLimit = (l: typeof SALES_LIMITS.serviceLevel) => ({ ...l, min: Math.round(l.min * 100), max: Math.round(l.max * 100) });
   const opts = (xs: string[] | null | undefined, cur: string, r0: string) => [...new Set([...(xs ?? []), cur])].map((x) => ({ value: x, label: `${x}${x === r0 ? ' (R0)' : ''}` }));
@@ -71,9 +75,9 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           : <p class="f-hint">Lựa chọn đọc từ tab 6 "LỰA CHỌN HỢP ĐỒNG SALES" (form Negotiate của game). Đổi điều khoản thì game đổi contract index (công thức không công bố) — bấm Calculate trong game rồi nhập <b>CI game hiển thị</b>.</p>}
         <fieldset>
           <legend>Order management (ord.mgmt) — chung 3 khách</legend>
-          <SelectField label="Shortage rule" value={sa.shortageRule} disabled={dis} changed={sa.shortageRule !== sb.shortageRule}
+          <SelectField label="Shortage rule" value={sa.shortageRule} disabled={dis || lockedOpt(optSR)} changed={sa.shortageRule !== sb.shortageRule}
             options={[...new Set([...(optSR?.choices ?? []), sa.shortageRule])].map((x) => ({ value: x, label: `${x}${x === sb.shortageRule ? ' (R0)' : ''}` }))}
-            onChange={(v) => setSales({ ...sa, shortageRule: v })} hint="Chưa mô hình vào số — chỉ cảnh báo (ghi nhận để cả đội thống nhất)" />
+            onChange={(v) => setSales({ ...sa, shortageRule: v })} hint={lockedOpt(optSR) ? LOCK_HINT : 'Chưa mô hình vào số — chỉ cảnh báo (ghi nhận để cả đội thống nhất)'} />
           {isPrio && <div class="prio">
             <div class="f-hint">Thứ tự ưu tiên (1 = được giao trước khi thiếu hàng):</div>
             <ol>{sa.customerPriority.map((c, k) => (
@@ -95,12 +99,12 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
               <div class="pur-grid">
                 <SelectField label="Trade unit" value={t.tradeUnit} disabled={dis} changed={t.tradeUnit !== tb.tradeUnit} options={opts(optTU?.choices, t.tradeUnit, tb.tradeUnit)} onChange={(v) => setCust(k.customer, { tradeUnit: v })} hint="→ giờ soạn hàng kho TP (Ops)" />
                 <SelectField label="Order deadline" value={t.orderDeadline} disabled={dis} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint="Chưa mô hình vào số — chỉ cảnh báo" />
-                <SelectField label="Service level type" value={t.serviceLevelType} disabled={dis} changed={t.serviceLevelType !== tb.serviceLevelType} options={opts(optSLT?.choices, t.serviceLevelType, tb.serviceLevelType)} onChange={(v) => setCust(k.customer, { serviceLevelType: v })} hint="→ loại đo của mốc penalty" />
+                <SelectField label="Service level type" value={t.serviceLevelType} disabled={dis || lockedOpt(optSLT)} changed={t.serviceLevelType !== tb.serviceLevelType} options={opts(optSLT?.choices, t.serviceLevelType, tb.serviceLevelType)} onChange={(v) => setCust(k.customer, { serviceLevelType: v })} hint="→ loại đo của mốc penalty" />
                 <NumberField label="Service level" unit="%" value={Math.round(t.serviceLevel * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.serviceLevel)} step={1} disabled={dis} changed={Math.abs(t.serviceLevel - tb.serviceLevel) > 1e-9} onChange={(v) => setCust(k.customer, { serviceLevel: v / 100 })} hint="→ mốc penalty (ước lượng)" />
                 <NumberField label="Shelf life" unit="%" value={Math.round(t.shelfLife * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.shelfLife)} step={1} disabled={dis} changed={Math.abs(t.shelfLife - tb.shelfLife) > 1e-9} onChange={(v) => setCust(k.customer, { shelfLife: v / 100 })} hint={`→ tuổi tồn cho phép ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life) → obsolete`} />
                 <NumberField label="Payment term" unit="tuần" value={t.paymentTermWeeks} limit={SALES_LIMITS.paymentTermWeeks} step={1} disabled={dis} changed={t.paymentTermWeeks !== tb.paymentTermWeeks} onChange={(v) => setCust(k.customer, { paymentTermWeeks: v })} hint="→ phải thu (AR) → Investment" />
-                <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint="→ nhu cầu (ước lượng)" />
-                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint="Chưa mô hình vào số — chỉ cảnh báo" />
+                <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis || lockedOpt(optPromo)} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint="→ nhu cầu (ước lượng)" />
+                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || lockedOpt(optHz)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint="Chưa mô hình vào số — chỉ cảnh báo" />
               </div>
               {(() => {
                 const up = CI_STEP_KEYS.some((x) => cu.ciSteps[x] > 0), down = CI_STEP_KEYS.some((x) => cu.ciSteps[x] < 0);
@@ -188,7 +192,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
         <p class="muted small-text">
           Promotion: nhu cầu thêm = % bán thêm R0 của từng cặp khách × SKU (tab 6, đã gồm ×2 Value for money / slowmover) × (điểm giữa khoảng mức mới ÷ điểm giữa mức R0); khoảng % đọc từ câu Info Center tab 6. Biến động nhu cầu thêm do khuyến mãi: chưa mô hình.
           Shelf life: tuổi cho phép của SKU dùng shelf life <b>cao nhất</b> của các khách mua SKU đó (hạ một khách không đổi số nếu khách khác vẫn đòi cao hơn).
-          AR = revenue khách ÷ 26 × payment term (ước lượng; R0 chỉ có số ròng AR − AP = 365.589 ở tab 2, AR đứng riêng: thiếu dữ liệu) — nên đổi revenue (penalty, promotion) cũng đổi AR.
+          AR = revenue khách ÷ 26 × payment term (ước lượng; R0 chỉ có số ròng AR − AP = {eur(data.finance.lines.find((l) => /^Payment terms$/.test(l.label))?.value ?? NaN)} trong Finance, AR đứng riêng: thiếu dữ liệu) — nên đổi revenue (penalty, promotion) cũng đổi AR.
         </p>
       </Card>
 
@@ -217,7 +221,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
 
       <Card title="Service level theo SKU (tab 7)">
         <Table head={['SKU', 'Plan adherence', 'Service level (pieces)', 'Service level (order lines)']}
-          rows={res.sc.products.map((p) => [p.sku,
+          rows={res.sc.products.map((p) => [skuLabel(p.sku, data),
             p.sheet.planAdherence.value !== null && p.sheet.planAdherence.r0 !== null ? <Cell v={p.sheet.planAdherence.value} r0={p.sheet.planAdherence.r0} f={(v) => pct(v)} /> : 'thiếu dữ liệu',
             <Cell v={p.slPiecesEst} r0={p.slPiecesR0} f={(v) => pct(v)} />,
             p.sheet.slOrderLines.value !== null && p.sheet.slOrderLines.r0 !== null ? <Cell v={p.sheet.slOrderLines.value} r0={p.sheet.slOrderLines.r0} f={(v) => pct(v)} /> : 'thiếu dữ liệu'])} />
@@ -228,7 +232,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
         <RawTable data={data} id="sales-cust" />
         <RawTable data={data} id="sales-prod" />
         <RawTable data={data} id="sales-cp" />
-        <RawTable data={data} id="sales-dist" note="Distribution costs = tổng 3 khách (N13). P&L kịch bản: 192.114 (tab 2) × (phí khách × pallet giao mới ÷ baseline) — ước lượng, xem tab Finance" />
+        <RawTable data={data} id="sales-dist" note={`Distribution costs = tổng 3 khách. P&L kịch bản: ${eur(data.finance.lines.find((l) => /^Distribution costs$/.test(l.label))?.value ?? NaN)} (Finance R0) × (phí khách × pallet giao mới ÷ baseline) — ước lượng, xem tab Finance`} />
         <RawTable data={data} id="sales-options" note="Danh sách dropdown của tab Sales đọc từ bảng này" />
         {data.sales.optionNotes.length > 0 && <ul class="muted small-text">{data.sales.optionNotes.map((n) => <li><b>{n.label}:</b> {n.text}</li>)}</ul>}
         {checks.length > 0 && <>

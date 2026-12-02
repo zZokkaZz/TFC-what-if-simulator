@@ -602,6 +602,8 @@ const salesDash = dashboard('R0_Sales_dashboard');
 const opsDash = dashboard('R0_Ops_dashboard');
 const purDashRows = table(s0('R0_Pur_dashboard'), /^Chart$/, 'R0_Pur_dashboard');
 const purDash = (re: RegExp) => { const r = purDashRows.body.find((x) => re.test(str(x[0])) && str(x[0]) === str(x[1])); return r ? n(r[4]) : null; };
+/** Dashboard Purchasing dạng bảng (Chart | Series | R−2 | R−1 | R0 | Comment): số đã là tỷ lệ (0,0313) */
+const purDashList = purDashRows.body.filter((x) => str(x[0]) === str(x[1])).map((x) => ({ kpi: str(x[0]), rMinus2: n(x[2]), rMinus1: n(x[3]), r0: n(x[4]), comment: str(x[5]) || null }));
 
 // ======================= Theo ngày / theo tuần =======================
 const tDay = table(s0('R0_SC_daily'), /^Day$/, 'R0_SC_daily');
@@ -787,7 +789,7 @@ const out: Round0Data = {
   rules,
   glossary: [],
   ciTables,
-  dashboards: { sales: salesDash, ops: opsDash, sc: scDash },
+  dashboards: { purchasing: purDashList, sales: salesDash, ops: opsDash, sc: scDash },
 };
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');

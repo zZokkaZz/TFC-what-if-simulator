@@ -1,8 +1,10 @@
 // Lưu/đọc bộ quyết định chế độ một mình trong localStorage (bọc try/catch).
 import type { Inputs } from '../model/types';
 import { merge } from '../sync/sanitize';
+import { storageSuffix } from './dataset';
 
-const KEY = 'tfc-sim:inputs:v1';
+/** Mỗi bộ dữ liệu một khóa (trial giữ khóa cũ). */
+const KEY = `tfc-sim:inputs:v1${storageSuffix()}`;
 const TAB_KEY = 'tfc-sim:tab';
 
 export function loadInputs(base: Inputs): Inputs {

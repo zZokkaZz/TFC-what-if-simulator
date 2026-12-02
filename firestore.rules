@@ -96,11 +96,16 @@ service cloud.firestore {
         && (!('shelfLife' in c) || (c.shelfLife >= 0.4 && c.shelfLife <= 0.85))
         && (!('paymentTermWeeks' in c) || (c.paymentTermWeeks is int && c.paymentTermWeeks >= 1 && c.paymentTermWeeks <= 8));
     }
+    // Khách của 2 bộ dữ liệu: trial (F&G, LAND, Dominick's) và vòng chính thức (Super, Convi, SAVE — 02/12/2026).
+    // Bản chung 2 bộ nằm ở 2 mã đội khác nhau (chính thức: mã + "-official"), nên mỗi document chỉ chứa khách của 1 bộ.
     function validCustMap(m) {
-      return m.keys().hasOnly(['Food & Groceries', 'LAND Market', "Dominick's"])
+      return m.keys().hasOnly(['Food & Groceries', 'LAND Market', "Dominick's", 'Super', 'Convi', 'SAVE'])
         && (!('Food & Groceries' in m) || validCust(m['Food & Groceries']))
         && (!('LAND Market' in m) || validCust(m['LAND Market']))
-        && (!("Dominick's" in m) || validCust(m["Dominick's"]));
+        && (!("Dominick's" in m) || validCust(m["Dominick's"]))
+        && (!('Super' in m) || validCust(m['Super']))
+        && (!('Convi' in m) || validCust(m['Convi']))
+        && (!('SAVE' in m) || validCust(m['SAVE']));
     }
     // ord.mgmt (chung 3 khách): shortage rule + thứ tự ưu tiên khách (khớp SALES_SHORTAGE_MAX, SALES_CUSTOMERS)
     function validSales(d) {
@@ -108,7 +113,7 @@ service cloud.firestore {
         && (!('customers' in d) || validCustMap(d.customers))
         && (!('shortageRule' in d) || d.shortageRule.size() <= 30)
         && (!('customerPriority' in d) || (d.customerPriority is list && d.customerPriority.size() <= 3
-              && d.customerPriority.hasOnly(['Food & Groceries', 'LAND Market', "Dominick's"])));
+              && d.customerPriority.hasOnly(['Food & Groceries', 'LAND Market', "Dominick's", 'Super', 'Convi', 'SAVE'])));
     }
     function validDeptData(dept, d) {
       return d is map && (

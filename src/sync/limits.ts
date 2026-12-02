@@ -37,6 +37,10 @@ export const PUR_COMPONENTS = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'] as
  *  Lựa chọn hợp lệ của ô chữ đọc từ sheet; ở đây (và rules) chỉ chặn độ dài chuỗi.
  *  Khoảng SL hứa / shelf life / payment term = khoảng game cho phép ghi ở tab 6 (test so với sheet); tỷ lệ lưu dạng 0–1. */
 export const SALES_CUSTOMERS = ['Food & Groceries', 'LAND Market', "Dominick's"] as const;
+/** Vòng chính thức (data/official, R0_Sales_customer) — test kiểm khớp dữ liệu official và firestore.rules. */
+export const SALES_CUSTOMERS_OFFICIAL = ['Super', 'Convi', 'SAVE'] as const;
+/** Khách hợp lệ khi ghi Firebase: cả 2 bộ dữ liệu (bản chung trial và chính thức nằm ở 2 mã đội khác nhau). */
+const ALL_CUSTOMERS: readonly string[] = [...SALES_CUSTOMERS, ...SALES_CUSTOMERS_OFFICIAL];
 export const SALES_LIMITS = {
   ciGame: { min: 0.5, max: 2, label: 'Contract index khách (game hiển thị)' } as NumLimit,
   serviceLevel: { min: 0.75, max: 1, label: 'Service level hứa' } as NumLimit,
@@ -95,10 +99,10 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     if (d.shortageRule !== undefined && (typeof d.shortageRule !== 'string' || d.shortageRule.length > SALES_SHORTAGE_MAX)) add('sales.shortageRule', 'Shortage rule', d.shortageRule, 'giá trị không hợp lệ');
     if (d.customerPriority !== undefined) {
       const p = d.customerPriority as unknown;
-      if (!Array.isArray(p) || p.length > SALES_CUSTOMERS.length || !p.every((x) => (SALES_CUSTOMERS as readonly string[]).includes(x as string))) add('sales.customerPriority', 'Thứ tự ưu tiên khách', p, 'phải là danh sách tên khách hợp lệ');
+      if (!Array.isArray(p) || p.length > SALES_CUSTOMERS.length || !p.every((x) => ALL_CUSTOMERS.includes(x as string))) add('sales.customerPriority', 'Thứ tự ưu tiên khách', p, 'phải là danh sách tên khách hợp lệ');
     }
     for (const [c, t] of Object.entries((d.customers ?? {}) as Record<string, Record<string, unknown>>)) {
-      if (!(SALES_CUSTOMERS as readonly string[]).includes(c)) { add(`sales.customers.${c}`, `Khách ${c}`, c, 'khách hàng không hợp lệ'); continue; }
+      if (!ALL_CUSTOMERS.includes(c)) { add(`sales.customers.${c}`, `Khách ${c}`, c, 'khách hàng không hợp lệ'); continue; }
       for (const k of SALES_TEXT) if (typeof t?.[k] !== 'string' || (t[k] as string).length > SALES_TEXT_MAX) add(`sales.customers.${c}.${k}`, `${k} (${c})`, t?.[k], 'giá trị không hợp lệ');
       if (t?.ciGame !== null) add(`sales.customers.${c}.ciGame`, `${SALES_LIMITS.ciGame.label} (${c})`, t?.ciGame, checkNumber(t?.ciGame, SALES_LIMITS.ciGame));
       for (const k of ['serviceLevel', 'shelfLife', 'paymentTermWeeks'] as const) add(`sales.customers.${c}.${k}`, `${SALES_LIMITS[k].label} (${c})`, t?.[k], checkNumber(t?.[k], SALES_LIMITS[k]));
