@@ -133,6 +133,16 @@ export const COEFFS = {
     verifyWith: 'Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick\'s khi có thiếu NL (ưu tiên cuối).',
   },
 
+  shortagePriorityShare: {
+    value: 0,
+    label: 'Shortage rule = Customer priority: phần thiếu hàng dồn sang khách xếp sau (0 = như Proportional, 1 = dồn hết)',
+    unit: 'tỷ lệ',
+    source: 'Hiệu chỉnh trial R1 + R2 (03/12): đội dùng Customer priority F&G > LAND > Dominick\'s ở cả 2 round. Game R1: SL order lines F&G 95,9 < LAND 96,7 < Dom 97,4 (khách ưu tiên 1 lại thấp nhất); R2: 95,4 / 95,6 / 94,7. Model 0% khớp tốt nhất; 10% / 20% / 100% lệch xa dần (100%: R1 F&G 100 vs 95,9, LAND 90,1 vs 96,7; R2 LAND 85,9 vs 95,6). Kết luận: ưu tiên khách gần như không đổi SL từng khách trong game (SL khách do cơ cấu SKU quyết định). Web hiện thêm trường hợp xấu nhất (dồn hết) để cân nhắc.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/sales.ts (shortageAllocation); src/model/warnings.ts (trường hợp xấu nhất)',
+    verifyWith: 'Round chính thức đổi Proportional → Customer priority: so SL từng khách trước / sau.',
+  },
+
   reliabilityCutFactor: {
     value: 2,
     label: 'Hạ agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC giảm bao nhiêu điểm',

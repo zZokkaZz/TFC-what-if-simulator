@@ -24,7 +24,10 @@ describe('Shortage rule (ord.mgmt)', () => {
     expect(base.sales.customerPriority).toEqual(d.sales.contracts.map((c) => c.customer));
     for (const x of opt.choices!) expect(x.length).toBeLessThanOrEqual(SALES_SHORTAGE_MAX);
   });
-  it('CHƯA MÔ HÌNH: đổi sang Customer priority (F&G đầu) không đổi số nào; có cảnh báo ghi rõ "CHƯA MÔ HÌNH"', () => {
+  // 03/12: đã mô hình (src/model/sales.ts shortageAllocation) với COEFFS.shortagePriorityShare = 0 — hiệu chỉnh trial R1 + R2
+  // (Customer priority không làm khách ưu tiên 1 được giao tốt hơn trong game). Số KHÔNG đổi vẫn đúng; câu cảnh báo đổi từ
+  // "CHƯA MÔ HÌNH" sang "Đã mô hình … KHÔNG đổi" + trường hợp xấu nhất.
+  it('Customer priority (F&G đầu): hệ số trial 0% → không đổi số; cảnh báo ghi rõ "KHÔNG đổi" và trường hợp xấu nhất', () => {
     const i: Inputs = structuredClone(base);
     i.sales.shortageRule = prio;
     i.sales.customerPriority = ['Food & Groceries', "Dominick's", 'LAND Market'];
@@ -32,7 +35,8 @@ describe('Shortage rule (ord.mgmt)', () => {
     expect(r.finance.roi).toBe(b.finance.roi);
     expect(r.sales.penaltyTotal).toBe(b.sales.penaltyTotal);
     const w = crossWarnings(d, base, i, r, b).find((x) => x.id === 'sales-shortage')!;
-    expect(w.detail).toContain('CHƯA MÔ HÌNH');
+    expect(w.detail).toContain('KHÔNG đổi');
+    expect(w.detail).toContain('Trường hợp xấu nhất');
     expect(w.title).toContain('Food & Groceries > Dominick');
     expect(crossWarnings(d, base, base, b, b).some((x) => x.id === 'sales-shortage')).toBe(false);
   });
@@ -56,5 +60,21 @@ describe('Shortage rule (ord.mgmt)', () => {
     const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
     expect(rules).toContain(`d.shortageRule.size() <= ${SALES_SHORTAGE_MAX}`);
     expect(rules).toContain(`d.customerPriority.size() <= ${SALES_CUSTOMERS.length}`);
+  });
+});
+
+describe('Shortage rule — cách chia phần thiếu (ước lượng)', () => {
+  it('dồn hết (share 1): tổng thiếu giữ nguyên, khách xếp đầu ≥ Proportional, khách xếp cuối ≤ Proportional', async () => {
+    const { simulateSales } = await import('../src/model/sales');
+    const i: Inputs = structuredClone(base);
+    i.ops.shifts = 1; // tạo thiếu hàng
+    i.sales.shortageRule = prio;
+    i.sales.customerPriority = ['Food & Groceries', 'LAND Market', "Dominick's"];
+    const r = simulate(i, d);
+    const prop = simulateSales(d, r.sc, i, 0), all = simulateSales(d, r.sc, i, 1);
+    const sl = (x: typeof prop, c: string) => x.customers.find((y) => y.customer === c)!.slOrderLines;
+    expect(sl(all, 'Food & Groceries')).toBeGreaterThanOrEqual(sl(prop, 'Food & Groceries'));
+    expect(sl(all, "Dominick's")).toBeLessThanOrEqual(sl(prop, "Dominick's"));
+    expect(prop.penaltyTotal).toBe(r.sales.penaltyTotal); // mặc định = hệ số trial 0
   });
 });

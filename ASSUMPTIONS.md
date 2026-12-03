@@ -597,3 +597,11 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - **Sửa số gõ tay trong giao diện** (vi phạm luật số 1, có từ trial): "Availability NL thấp nhất — R0 Vitamin C 84,3%", "Payment terms R0 365.589", "Distribution 192.114", "start-up loss €8.434" → tính từ dữ liệu đang dùng.
 - **Giờ thuê ngoài dây chuyền** neo về R0 game (4,7 giờ/tuần) khi R0 có thuê ngoài; trial (R0 = 0) giữ số mô hình.
 - Nút "Nạp R2 đã nộp" chỉ hiện ở Trial.
+
+## 32. Shortage rule — đã mô hình, hệ số hiệu chỉnh trial = 0 (03/12/2026)
+
+- **Cách tính** (`src/model/sales.ts` `shortageAllocation`): Customer priority → phần `COEFFS.shortagePriorityShare` của tổng số thiếu từng SKU dồn sang khách xếp sau (khách cuối gánh trước). Proportional / First come, first served → như R0 (mọi khách cùng tỷ lệ thiếu của SKU).
+- **Hiệu chỉnh bằng game trial R1 + R2** (đội dùng Customer priority F&G > LAND > Dominick's): hệ số **0%** khớp tốt nhất; 10%, 20%, 100% lệch xa dần. Game R1: F&G (ưu tiên 1) SL 95,9 < LAND 96,7 < Dom 97,4 → ưu tiên khách gần như không đổi SL từng khách; SL khách do cơ cấu SKU khách mua quyết định.
+- **Hệ quả cho vòng chính thức:** đổi shortage rule / thứ tự ưu tiên KHÔNG đổi ROI trên web. Cảnh báo hiện thêm "trường hợp xấu nhất" (dồn hết) chỉ để thấy rủi ro: ví dụ ưu tiên Super > Convi > SAVE thì SAVE có thể tụt mạnh (phạt ≈ −2,0M ở 3 ca). Nếu đội vẫn chọn Customer priority, xếp **SAVE đầu** an toàn nhất (khách lớn nhất, phạt/điểm cao nhất).
+- Kiểm lại khi có Round chính thức đổi rule: so SL từng khách trước / sau.
+- 03/12 người dùng xác nhận thêm: Purchasing đổi được NCC; phí Terminate không thấy ghi (model = 0, cần nhớ); SC không có Strategy; Ops đổi được số ca, máy trộn khóa; cat.mgmt chỉ xem.

@@ -2,6 +2,8 @@
 // mỗi cảnh báo nói rõ phòng gây ra → phòng bị ảnh hưởng, và dòng nào của bảng ROI đổi bao nhiêu.
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results } from './types';
+import { COEFFS } from './assumptions';
+import { simulateSales } from './sales';
 
 export type WDept = 'Ops' | 'SC' | 'Purchasing' | 'Sales' | 'Finance';
 
@@ -368,11 +370,16 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       return `${c.customer}: SL ${pct(c.slMeasured)} / hứa ${pct(c.promised, 0)}${eur !== null ? `, penalty ≈ €${n0(eur)}/điểm thiếu` : ''}`;
     }).join('; ');
     const impact = data.sales.options.find((x) => x.key === 'shortageRule')?.impact ?? '';
+    // Trường hợp xấu nhất: dồn HẾT phần thiếu sang khách xếp sau (cận trên, không phải dự báo)
+    const worst = /priority/i.test(cur.sales.shortageRule) ? (() => {
+      const w = simulateSales(data, res.sc, cur, 1);
+      return `Trường hợp xấu nhất — CHỈ để thấy rủi ro, trial cho thấy game KHÔNG làm vậy (dồn hết phần thiếu sang khách xếp sau): ${w.customers.map((c) => `${c.customer} SL ${pct(c.slMeasured)}`).join(', ')}; penalty 3 khách ${n0(w.penaltyTotal)} (so với ${n0(res.sales.penaltyTotal)}).`;
+    })() : 'First come, first served: chưa có dữ liệu → tính như Proportional.';
     out.push({
       id: 'sales-shortage', severity: 'warn', from: 'Sales', to: ['SC', 'Finance'],
       title: `Shortage rule: ${base.sales.shortageRule} → ${cur.sales.shortageRule}${/priority/i.test(cur.sales.shortageRule) ? ` (ưu tiên: ${cur.sales.customerPriority.join(' > ')})` : ''}`,
-      detail: `CHƯA MÔ HÌNH: đổi ô này KHÔNG đổi số nào (sheet không có dữ liệu chia phần thiếu theo rule). Để cân nhắc — kịch bản hiện tại (ước lượng, neo R0): ${perPt}. Ưu tiên khách có penalty/điểm cao nhất có lợi nếu khách xếp sau vẫn giữ được SL hứa; khách nào chỉ dư ít điểm có thể bị kéo xuống dưới mức hứa. Info Center: ${impact}`,
-      roi: [notModeled('Penalty service level (3 khách)', 'shortage rule chưa mô hình')],
+      detail: `Đã mô hình (ước lượng): phần thiếu dồn sang khách xếp sau = ${(COEFFS.shortagePriorityShare.value * 100).toFixed(0)}% — hiệu chỉnh trial R1 + R2 (đội dùng Customer priority mà khách ưu tiên 1 không được giao tốt hơn) → số trên trang ${COEFFS.shortagePriorityShare.value > 0 ? 'có đổi' : 'KHÔNG đổi'}. ${worst} Kịch bản hiện tại (neo R0): ${perPt}. Ưu tiên khách có penalty/điểm cao nhất có lợi nếu khách xếp sau vẫn giữ được SL hứa; khách nào chỉ dư ít điểm có thể bị kéo xuống dưới mức hứa. Info Center: ${impact}`,
+      roi: [notModeled('Penalty service level (3 khách)', 'hệ số trial = 0% → không đổi; xem trường hợp xấu nhất')],
     });
   }
   // --- Tồn kho → Finance ---
