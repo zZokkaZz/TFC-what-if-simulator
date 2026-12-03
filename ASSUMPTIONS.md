@@ -654,3 +654,11 @@ Nguồn: tài liệu mentor VSCC năm trước (`notes/mentor_sharing_phan_tich.
 Lý do nhạy: phạt official rất lớn (€955.744 = 26% contracted), mỗi 1 điểm SL ≈ €60–190k. Model không "lạc quan về công thức tiền", nhưng **mắt xích 1–2 chưa kiểm** nên kết quả có thể lệch nhiều.
 
 **Lỗi đã sửa:** ROI thận trọng (`capacitySlopeC` 0,25) chỉ hạ SL pieces, không hạ SL order lines → vì mọi khách hứa theo Order lines nên ROI thận trọng luôn bằng ROI chính. Sửa: `supplyChain.ts` thêm `slOrderLinesEstCons`, `simulate.ts` dùng nó. Test: `tests/conservative.test.ts`. Official (chính / thận trọng): 4 ca −1,21% / −7,71%; 5 ca −0,75% / −4,02%; 4 ca + PM + training + speed 2,57% / −0,35%; thêm interval 10 ngày 4,71% / 1,23%.
+
+## 36. Kiểm định độc lập (lệnh 1, 03/12/2026)
+
+Chi tiết: `notes/kiem_dinh_doc_lap.md`. Không đổi số model. Công cụ mới: `scripts/sensitivity.ts` (độ nhạy 184 ô), phép thử "SL trượt 1 / 2 điểm" trong `scripts/eval.ts`.
+- Không thấy lỗi code chắc chắn nào ngoài lỗi ROI thận trọng (mục 35).
+- Model lạc quan có hệ thống: trial trong mẫu +0,09 … +0,23 điểm ROI; ngoài mẫu / phải đoán NCC +1,25 … +1,37 điểm.
+- Mắt xích chưa kiểm ở official có tác động lớn: độ dốc SL theo năng lực / availability, khuếch đại SL khách 1,4, obsolete không làm giảm SL (chưa mô hình), tăng agreed reliability → thực tế +1:1 (không có dữ liệu), delivery window (`deliveryWindowSpread`), intake time.
+- ROI thận trọng chỉ bao phần năng lực; dùng thêm "SL trượt" để chọn phương án.

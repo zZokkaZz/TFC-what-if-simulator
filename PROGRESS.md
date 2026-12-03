@@ -95,6 +95,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Lệnh 1: kiểm định độc lập** → `notes/kiem_dinh_doc_lap.md`. Độ nhạy 184 ô (`scripts/sensitivity.ts`), phép thử SL trượt trong `eval.ts`, top 10 rủi ro lạc quan, prompt Chrome đọc Info Center. Không đổi số model. ASSUMPTIONS mục 36.
+
 - 03/12/2026 — **Sửa lỗi ROI thận trọng** (chỉ hạ SL pieces, không hạ SL order lines → luôn bằng ROI chính). Phân rã 3 → 4 ca: +€1,04M từ phạt/thưởng SL; mắt xích chưa kiểm = overtime → adherence → SL. Official 4 ca: chính −1,21%, thận trọng −7,71%. Test 512/512. ASSUMPTIONS mục 35.
 
 - 03/12/2026 — **Khóa ô Bottling line ở dữ liệu chính thức** (Swiss Fill 1): đội kiểm màn hình Operations R1, không có ô chọn dây chuyền. `src/ui/dataset.ts` LOCKS + `App.tsx` applyLocks (model luôn dùng máy R0). Phương án đổi máy (TopSpeed 1, Swiss Fill 2) loại khỏi R1.

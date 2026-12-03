@@ -24,6 +24,7 @@ import type { Round1Data } from '../src/data/round1Types';
 import type { Round2Data } from '../src/data/round2Types';
 import type { Inputs, PurchasingTerms, Results } from '../src/model/types';
 import { simulate, baselineInputs } from '../src/model/simulate';
+import { simulateSales } from '../src/model/sales';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
 import { defaultTerms, reliabilityShift } from '../src/model/purchasing';
@@ -85,6 +86,17 @@ export function apply(patch: any): Inputs {
   }
   return i;
 }
+/**
+ * Phép thử căng "SL trượt" (03/12, kiểm định lệnh 1) — KHÔNG đổi model: giả sử game giao SL order lines / pieces từng SKU
+ * thấp hơn model `slip` (0,01 = 1 điểm), tính lại phạt/thưởng, giữ chi phí và Investment. Mốc 1–2 điểm lấy từ sai số
+ * thật: trial R2, trước hiệu chỉnh model đoán SL SKU cao hơn game 2,4–3,5 điểm (ROUND2_BACKTEST.md mục 1–2).
+ */
+export function slipRoi(i: Inputs, r: Results, slip: number): number {
+  const clip = (x: number) => Math.max(0, Math.min(1, x));
+  const sc = { ...r.sc, products: r.sc.products.map((p) => ({ ...p, slPiecesEst: clip(p.slPiecesEst - slip), sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: clip((p.sheet.slOrderLines.value ?? p.slPiecesEst) - slip) } } })) };
+  const s2 = simulateSales(d, sc, i);
+  return (r.finance.operatingProfit - (r.sales.realizedRevenue - s2.realizedRevenue)) / r.finance.investment;
+}
 const pct = (x: number) => (x * 100).toFixed(2) + '%';
 const eur = (x: number) => Math.round(x).toLocaleString('vi-VN');
 export function report(name: string, i: Inputs, r: Results = simulate(i, d)): string {
@@ -99,7 +111,7 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
   const w = crossWarnings(d, BASE, i, r, baseRes).filter((x: any) => x.severity === 'high' || x.level === 'red' || x.level === 'high').map((x: any) => x.title);
   return [
     `=== ${name}`,
-    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}) | ΔROI vs gốc R${BASE_ROUND}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
+    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}; SL trượt 1 / 2 điểm: ${pct(slipRoi(i, r, 0.01))} / ${pct(slipRoi(i, r, 0.02))}) | ΔROI vs gốc R${BASE_ROUND}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
     `Điểm phòng: ${scores}`,
     `SL khách (order lines): ${r.sales.customers.map((c) => `${c.customer} ${pct(c.slOrderLines)} (hứa ${pct(c.promised)}, ${c.penalty >= 0 ? 'thưởng' : 'phạt'} ${eur(c.penalty)})`).join('; ')}`,
     `Adherence ${pct(k('Production plan adherence'))} | Obsolete ${pct(k('Obsolete products (%)'))} | Cube NL ${pct(k('Cube utilization raw materials warehouse'))} TP ${pct(k('Cube utilization finished goods warehouse'))} | Availability NL ${pct(k('Availability components (%)'))} | Tăng ca ${r.ops.line.overtime.toFixed(1)} h/tuần | Overflow NL ${eur(r.ops.rm.overflowCost)} TP ${eur(r.ops.fg.overflowCost)} | Thời vụ kho NL ${eur(r.ops.rm.flexCost)} TP ${eur(r.ops.fg.flexCost)}`,
