@@ -2,6 +2,7 @@
 // "LỰA CHỌN HỢP ĐỒNG SALES"), SL dự kiến → penalty service level → realized revenue, neo vào số R0 (tab 2, 6).
 // Chưa có ô: SL hứa, shelf life, payment term khách, promotion (các mục sau).
 import type { ComponentChildren } from 'preact';
+import { IssuesPanel } from './IssuesPanel';
 import { skuLabel } from './dataset';
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
@@ -127,8 +128,9 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
       </aside>
 
       <section class="results">
-      <p class="pending">Đã nối (ước lượng, neo R0): <b>SL hứa / SL type → mốc penalty</b>, <b>shelf life → tuổi tồn → obsolete/scrap</b>, <b>promotion → nhu cầu → sản xuất, tồn kho, SL</b>, <b>payment term → phải thu → Investment</b>, <b>trade unit → giờ soạn hàng</b>, <b>CI game → contracted sales</b>. Order deadline, promotion horizon: chỉ cảnh báo. Phần giá (CI) khi đổi điều khoản: <b>chưa tính</b> (hệ số = 0) — nhập CI game.</p>
+      <p class="pending">Đã nối (ước lượng, neo R0): <b>SL hứa / SL type → mốc penalty</b>, <b>shelf life → tuổi tồn → obsolete/scrap</b>, <b>promotion → nhu cầu → sản xuất, tồn kho, SL</b>, <b>payment term → phải thu → Investment</b>, <b>trade unit → giờ soạn hàng</b>, <b>CI game → contracted sales</b>. Order deadline, promotion horizon: chỉ cảnh báo. CI khi đổi điều khoản: lấy từ <b>bảng CI game</b> (đội đo bằng Negotiate → Calculate); mức chưa đo → nhập CI game.</p>
       {S.customers.some((x) => x.outOfRange) && <p class="lock">⚠ <b>Ngoài vùng dữ liệu R0:</b> {S.customers.filter((x) => x.outOfRange).map((x) => x.customer).join(', ')} — service level rơi xa R0 (mức thiếu &gt; {COEFFS.outOfRangeFactor.value.toLocaleString('vi-VN')} × R0, hệ số chưa xác minh), penalty là ngoại suy tuyến tính từ 1 điểm R0{S.customers.some((x) => x.capped) ? '; có khách bị chặn ở doanh thu 0' : ''}. Chỉ nên đọc chiều hướng, không đọc độ lớn.</p>}
+      <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Sales" />
       <WarningsPanel warnings={warnings} filterTo="Sales" title="Cảnh báo liên quan Sales" />
 
       <Card title="Tổng quan Sales">

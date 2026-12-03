@@ -1,6 +1,7 @@
 // Tab Purchasing (M3): ô quyết định NCC + ô đàm phán từng nguyên liệu (đúng lựa chọn tab 4), kết quả neo vào số R0,
 // cảnh báo liên phòng ban, dữ liệu nguyên văn tab 4.
 import type { ComponentChildren } from 'preact';
+import { IssuesPanel } from './IssuesPanel';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, PurBasis, PurchasingInputs, PurchasingTerms, Results } from '../model/types';
 import type { Warning } from '../model/warnings';
@@ -107,6 +108,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
       </aside>
 
       <section class="results">
+        <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Purchasing" />
         <WarningsPanel warnings={warnings} filterTo="Purchasing" title="Cảnh báo liên quan Purchasing" />
 
         <Card title="Tổng quan Purchasing">

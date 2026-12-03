@@ -1,5 +1,6 @@
 // Các tab chưa có quyết định trong M1: hiển thị dữ liệu Round 0 thô (M0) + P&L + giả định.
 import type { Round0Data } from '../data/types';
+import { IssuesPanel } from './IssuesPanel';
 import type { FinanceBasis, FinanceRow, Results, RoiNode } from '../model/types';
 import { ROUND, FG_NORMS } from '../model/rules';
 import { dataChecks } from '../model/dataChecks';
@@ -67,6 +68,7 @@ export function FinanceTab({ data, res, baseRes, roiR0 }: { data: Round0Data; re
     label === 'Operating profit' ? data.finance.gamePrinted?.operatingProfit ?? null : label === 'Indirect cost' ? data.finance.gamePrinted?.indirectCost ?? null : undefined;
   return (
     <div class="single">
+      <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Finance" />
       <RoiBreakdownCard res={res} baseRes={baseRes} roiR0={roiR0} />
       <FinanceM4Card data={data} res={res} />
       <Card title="Nguồn số R0: Operating profit & Indirect cost">

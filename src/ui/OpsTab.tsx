@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { IssuesPanel } from './IssuesPanel';
 import { LOCKS, skuLabel } from './dataset';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
@@ -120,6 +121,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
 
       {/* ===== CỘT PHẢI: KẾT QUẢ ===== */}
       <div class="results">
+        <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Ops" />
         <WarningsPanel warnings={warnings} filterTo="Ops" title="Cảnh báo liên quan Ops" />
         <Card title={`Dây chuyền đóng chai — ${R.line.name}`} alert={R.line.bottleneck}
           extra={<span class="muted">{num(R.line.speedLph)} L/giờ · {R.line.regularHours} giờ ca/tuần</span>}>

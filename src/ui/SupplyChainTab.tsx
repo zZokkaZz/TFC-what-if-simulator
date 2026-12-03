@@ -1,6 +1,7 @@
 // Tab Supply Chain (M2): quyết định SC (sửa được theo vai trò), kết quả tồn kho/availability/service level,
 // ảnh hưởng sang Ops & Finance, cảnh báo liên phòng ban, dữ liệu R0 (tab 7, 11, 12).
 import { useState } from 'preact/hooks';
+import { IssuesPanel } from './IssuesPanel';
 import { skuLabel } from './dataset';
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results, ScInputs, SheetCell } from '../model/types';
@@ -96,6 +97,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
       </aside>
 
       <div class="results">
+        <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Supply Chain" />
         <WarningsPanel warnings={warnings} title="Cảnh báo liên phòng ban" />
 
         <Card title="Tổng quan Supply Chain">
