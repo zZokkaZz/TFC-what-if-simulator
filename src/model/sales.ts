@@ -266,9 +266,9 @@ const PENALTY_EXP = COEFFS.penaltyShortfallExponent.value;
 let tableRule = true;
 /** Bật/tắt luật phạt/thưởng theo bảng CI (so sánh trong test; mặc định bật). Tắt → cách cũ (mũ phạt + thưởng phẳng). */
 export function setSalesTableRule(on: boolean) { tableRule = on; }
-// Thưởng theo bảng (½ độ tăng CI): CHƯA BẬT mặc định — bật làm đổi kỳ vọng test backtest R1 (thưởng phẳng fit trên R1),
-// cần người dùng đồng ý (03/12). Tắt → thưởng phẳng COEFFS.salesBonusRate như cũ.
-let bonusTableRule = false;
+// Thưởng theo bảng (½ độ tăng CI): BẬT 03/12 (người dùng đồng ý — khớp 3/3 khách trial R1, official chưa kiểm).
+// Tắt → thưởng phẳng COEFFS.salesBonusRate như cũ.
+let bonusTableRule = true;
 export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
 
 /**

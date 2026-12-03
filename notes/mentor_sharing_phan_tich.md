@@ -163,7 +163,7 @@
 
 > **Cập nhật 03/12 (người dùng giao "cứ làm"):**
 > - **P1 phần phạt: ĐÃ SỬA** (luật ×2 theo bảng, neo R0; backtest trial vẫn xanh, tổng phạt R2 sát game hơn).
-> - **P1 phần thưởng ½: đã viết nhưng CHƯA BẬT.** Bật thì test backtest R1 "thưởng ±€1.500" đỏ ở F&G, vì SL model cao hơn game 0,5 điểm. Cần người dùng cho phép sửa test đó.
+> - **P1 phần thưởng ½: ĐÃ BẬT** (người dùng đồng ý). Official, ước lượng: 4 ca −1,21%, 5 ca −0,75%.
 > - **P6, P7: ĐÃ THÊM** (chỉ cảnh báo).
 > - Chi tiết: ASSUMPTIONS.md mục 34.
 

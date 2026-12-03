@@ -636,3 +636,5 @@ Nguồn: tài liệu mentor VSCC năm trước (`notes/mentor_sharing_phan_tich.
 **Thêm cảnh báo (chỉ cảnh báo, mốc của mentor, không phải luật game):** Vấn đề Ops "utilization (run + changeover) ÷ giờ ca > 85%" (R0 chính thức 99,5%); cảnh báo SC "frozen period < production interval dài nhất".
 
 **Chưa làm (chờ dữ liệu / người dùng):** bật thưởng ½; changeover game hơn model ~1,1–1,3 giờ/tuần chưa giải thích; SMED ÷1,3 hay ×0,7 + PM chưa phân biệt được; ràng buộc khối sản xuất dài; Energy / Water / Other giữ R0 (số trial không theo tỷ lệ đơn giản).
+
+**Cập nhật 03/12 (sau): BẬT thưởng ½** — người dùng đồng ý đổi các giả định chắc ~90%. Test backtest R1 "thưởng ±€1.500" sửa có ghi chú: giữ ±€1.500 cho luật sau khi trừ phần do SL model lệch game (F&G model 96,4% vs game 95,9%). Official (ước lượng, model): 4 ca ROI −1,21% (trước −2,65%), **5 ca −0,75%** (trước −4,44%) → 5 ca nhỉnh hơn. Kiểm ngay khi có Round 1 chính thức (khách vượt SL hứa: thưởng có đúng ½ độ tăng CI không). Prompt đo thêm CI: `notes/prompt_chrome_do_CI.md`.

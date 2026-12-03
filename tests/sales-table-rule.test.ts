@@ -70,17 +70,19 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
     });
   }
   const runOff = (f: (i: Inputs) => void) => { const i = structuredClone(baselineInputs(off)); f(i); return simulate(i, off); };
-  it('official 4 ca, MẶC ĐỊNH: SL vượt 90% → thưởng phẳng contracted × COEFFS.salesBonusRate (thưởng ½ chưa bật, chờ người dùng)', () => {
-    const r = runOff((i) => { i.ops.shifts = 4; });
-    for (const c of r.sales.customers) {
-      expect(c.slMeasured).toBeGreaterThan(c.promised);
-      expect(c.penaltyRule, c.customer).toBe('r0scale');
-      expect(c.penalty).toBeCloseTo(c.contracted * COEFFS.salesBonusRate.value, 6);
-    }
-  });
-  it('official 4 ca, BẬT thưởng ½: thưởng = contracted × ½ × (CI bảng(SL) − CI) ÷ CI, lớn hơn thưởng phẳng', () => {
-    setSalesBonusTableRule(true);
+  it('official 4 ca, TẮT thưởng ½: thưởng phẳng contracted × COEFFS.salesBonusRate (cách cũ)', () => {
+    setSalesBonusTableRule(false);
     try {
+      const r = runOff((i) => { i.ops.shifts = 4; });
+      for (const c of r.sales.customers) {
+        expect(c.slMeasured).toBeGreaterThan(c.promised);
+        expect(c.penaltyRule, c.customer).toBe('r0scale');
+        expect(c.penalty).toBeCloseTo(c.contracted * COEFFS.salesBonusRate.value, 6);
+      }
+    } finally { setSalesBonusTableRule(true); }
+  });
+  it('official 4 ca, MẶC ĐỊNH (bật thưởng ½ từ 03/12): thưởng = contracted × ½ × (CI bảng(SL) − CI) ÷ CI, lớn hơn thưởng phẳng', () => {
+    {
       const r = runOff((i) => { i.ops.shifts = 4; });
       for (const c of r.sales.customers) {
         expect(c.penaltyRule, c.customer).toBe('table');
@@ -88,7 +90,7 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
         expect(c.penalty).toBeCloseTo(c.contracted * B * (ciSl - c.contractIndex) / c.contractIndex, 6);
         expect(c.penalty).toBeGreaterThan(c.contracted * COEFFS.salesBonusRate.value);
       }
-    } finally { setSalesBonusTableRule(false); }
+    }
   });
   it('official: phạt theo luật có neo R0 — SL đổi rất ít thì phạt gần R0 (liên tục, không nhảy)', () => {
     const r = runOff((i) => { for (const s of Object.keys(i.sc.products)) (i.sc.products as Record<string, { safetyStockWeeks: number }>)[s].safetyStockWeeks += 0.02; });

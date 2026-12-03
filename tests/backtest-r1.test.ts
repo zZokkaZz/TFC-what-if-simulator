@@ -10,6 +10,7 @@ import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
 import { round1Inputs } from '../src/model/round1';
 import { COEFFS } from '../src/model/assumptions';
+import { salesSlCurve } from '../src/model/ciLookup';
 
 const d = data as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
@@ -38,11 +39,20 @@ describe('Backtest R1: model ≈ game', () => {
     expect(Math.abs(r.finance.investment / r1.finance.investment - 1)).toBeLessThan(0.01);
     expect(Math.abs(r.finance.realizedRevenue / r1.finance.realizedRevenue - 1)).toBeLessThan(0.005);
   });
-  it('Sales: SL order lines từng khách ±1 điểm; thưởng (dấu dương) từng khách ±€1.500', () => {
+  // Sửa 03/12 (NGƯỜI DÙNG ĐỒNG Ý bật thưởng theo bảng CI, ½ độ tăng CI — COEFFS.salesBonusCiShare): ngưỡng ±€1.500 cũ đo thưởng
+  // PHẲNG đã fit trên chính R1 (salesBonusRate = TB 3 khách R1). Giữ ±€1.500 cho LUẬT: thưởng model trừ phần do SL model ≠ SL game
+  // (F&G model 96,4% vs game 95,9%, trong ngưỡng SL ±1 điểm) phải khớp game ±€1.500; LAND, Dominick's ±€1.500 trực tiếp.
+  // Luật với SL thật của game: tests/sales-table-rule.test.ts.
+  it('Sales: SL order lines từng khách ±1 điểm; thưởng (dấu dương) ±€1.500 sau khi trừ phần do SL model lệch game', () => {
     for (const c of r.sales.customers) {
       expect(Math.abs(c.slOrderLines - r1.customers[c.customer].slOrderLines), c.customer).toBeLessThan(0.01);
       expect(c.penalty).toBeGreaterThan(0);
-      expect(Math.abs(c.penalty - r1.finance.penaltyBonus[c.customer]), c.customer).toBeLessThan(1500);
+      expect(c.penaltyRule).toBe('table');
+      const k = d.sales.contracts.find((x) => x.customer === c.customer)!;
+      const f = salesSlCurve(c.customer, k.serviceLevel, k.contractIndex, d)!;
+      const slPart = c.contracted * COEFFS.salesBonusCiShare.value * (f(c.slMeasured)! - f(r1.customers[c.customer].slOrderLines)!) / c.contractIndex;
+      expect(Math.abs(c.penalty - slPart - r1.finance.penaltyBonus[c.customer]), c.customer).toBeLessThan(1500);
+      if (c.customer !== 'Food & Groceries') expect(Math.abs(c.penalty - r1.finance.penaltyBonus[c.customer]), c.customer).toBeLessThan(1500);
     }
     expect(Math.abs(kpi('Service level outbound order lines') - r1.kpi['Service level outbound order lines'])).toBeLessThan(0.01);
   });
