@@ -186,18 +186,24 @@ export function productRisk(inputs: Inputs, data: Round0Data, production: SkuPro
     // Frozen period: CHƯA MÔ HÌNH (theo yêu cầu người dùng) → luôn dùng frozen R0, đổi ô này không đổi số nào
     const protectionWeeks = dec.productionIntervalDays / ROUND.daysPerWeek + data.supplyChain.frozenPeriodWeeks;
     const sigmaProtection = sigmaWeek * Math.sqrt(protectionWeeks);
-    const ssUnits = dec.safetyStockWeeks * p.demandUnits;
+    // SL hứa & shelf life: cao nhất trong các khách mua SKU, theo ô Sales (R0 = tab 6)
+    const reqShelf = requiredShelfLife(data, inputs, p.sku);
+    const allowedAge = shelf !== null && reqShelf !== null ? shelf * (1 - reqShelf) : null;
+    // 03/12 (Inbox game "Shelf life explanation": safety stock quá cao chỉ tốn chi phí, KHÔNG nâng service level — hàng quá
+    // tuổi bị hủy, giao theo hàng gần hết hạn trước): phần safety stock làm tuổi tồn (SS + chu kỳ) vượt tuổi cho phép không
+    // còn là đệm chống thiếu hàng. Chỉ chặn khi vượt → R0 (tuổi tồn = tuổi cho phép, official 5/5 tuần) không đổi.
+    const cycleWeeks = dec.productionIntervalDays / ROUND.daysPerWeek;
+    const effSsWeeks = allowedAge !== null && dec.safetyStockWeeks + cycleWeeks > allowedAge + 1e-9 ? Math.max(0, Math.min(dec.safetyStockWeeks, allowedAge - cycleWeeks)) : dec.safetyStockWeeks;
+    const ssUnits = effSsWeeks * p.demandUnits;
     const z = sigmaProtection > 0 ? ssUnits / sigmaProtection : 10;
     const cycles = ROUND.days / dec.productionIntervalDays;
     const shortRate = p.demandUnits > 0 ? (cycles * sigmaProtection * G(z)) / (p.demandUnits * ROUND.weeks) : 0;
-    // SL hứa & shelf life: cao nhất trong các khách mua SKU, theo ô Sales (R0 = tab 6)
     const targetServiceLevel = requiredServiceLevel(data, inputs, p.sku) ?? 0.95;
-    const reqShelf = requiredShelfLife(data, inputs, p.sku);
     out[p.sku] = {
       sku: p.sku, sigmaWeek, protectionWeeks, sigmaProtection, ssUnits, z, shortRate, targetServiceLevel,
       recommendedSsWeeks: p.demandUnits > 0 ? (zOf(targetServiceLevel) * sigmaProtection) / p.demandUnits : 0,
       maxAgeWeeks: dec.safetyStockWeeks + dec.productionIntervalDays / ROUND.daysPerWeek,
-      allowedAgeWeeks: shelf !== null && reqShelf !== null ? shelf * (1 - reqShelf) : null,
+      allowedAgeWeeks: allowedAge,
     };
   }
   return out;

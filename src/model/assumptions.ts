@@ -170,6 +170,15 @@ export const COEFFS = {
     usedIn: 'src/model/purchasing.ts (reliability NCC khi đổi cam kết)',
     verifyWith: 'Round có NCC nâng cam kết, hoặc hạ cam kết ở mức khác 5 điểm.',
   },
+  reliabilityRaiseFactor: {
+    value: 0,
+    label: 'Nâng agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC tăng bao nhiêu điểm',
+    unit: 'lần',
+    source: 'Info Center official (đội đọc bằng Claude in Chrome 03/12): "Agreed delivery reliability… whether the supplier keeps it depends on free capacity and certification"; "delivery reliability is only a promise" (Entities > Suppliers); Inbox "Explanation on negotiations": không có gì đảm bảo NCC giữ thỏa thuận. Bản Info Center năm trước trong tài liệu mentor ghi giống hệt. Trial: thực tế luôn thấp hơn cam kết 1–15 điểm, chưa lần nào nâng cam kết với cùng NCC. → nâng cam kết chỉ tăng giá, không tăng độ tin cậy (trước 03/12 model cho +1:1, chưa có dữ liệu). Hạ cam kết vẫn × reliabilityCutFactor (đã kiểm trial).',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/purchasing.ts (reliabilityShift)',
+    verifyWith: 'Round chính thức có nâng agreed reliability với cùng NCC: so reliability thực tế trước–sau.',
+  },
   maintenanceDisruptionWeight: {
     value: 1,
     label: 'Giờ bảo trì có kế hoạch (PM) tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',

@@ -360,3 +360,23 @@ Lệnh: `OFFICIAL=1 npx tsx scripts/sensitivity.ts 2`. Cờ: "phạt cách cũ" 
 | Sales | Shortage rule → Customer priority | +0.00 | +0.00 |  |
 | Sales | Shortage rule → First come, first served | +0.00 | +0.00 |  |
 
+
+---
+
+## 9. Cập nhật sau Prompt A (Info Center + 23 thư Inbox official, đội đọc bằng Claude in Chrome, 03/12)
+
+Claude in Chrome không chép nguyên văn được (giới hạn trích dẫn) nên tóm tắt kèm đường dẫn mục. Đối chiếu với model:
+
+| Rủi ro | Info Center / Inbox nói | Kết luận | Đã làm |
+|---|---|---|---|
+| #4 Nâng agreed reliability | Roles > Purchasing > Negotiating "Agreed delivery reliability"; Inbox "Explanation on negotiations"; Entities > Suppliers: NCC có giữ cam kết hay không **do free capacity và certification**, cam kết chỉ là lời hứa, không có gì đảm bảo. Không câu nào nói cam kết cao làm NCC giao tốt hơn. Bản Info Center năm trước trong tài liệu mentor ghi giống hệt. | Model sai hướng lạc quan | **Sửa:** `COEFFS.reliabilityRaiseFactor` = 0 (nâng cam kết chỉ tăng giá). Hạ cam kết giữ × 2 (đã kiểm trial). Mango 96 → 99%: +5,84 → −0,02 điểm. |
+| #3 Hàng hủy và SL | Inbox "Shelf life explanation": TFC chỉ được giữ tối đa 5 tuần (20 tuần × 25%), quá hạn hủy hết, **safety stock quá cao chỉ gây tốn chi phí, không nâng service level**. Calculation model > Shelf life: giao hàng gần hết hạn trước. | Model lạc quan khi tăng SS TP | **Sửa:** phần SS làm tuổi tồn (SS + chu kỳ) vượt tuổi cho phép không còn chống thiếu hàng (`supplyChain.ts` `productRisk`). R0 official đúng bằng hạn (5/5) → baseline không đổi. SS TP +1 tuần (6 SKU): +12,15 → **−11,37 điểm**. Chưa mô hình: hàng hủy làm thiếu hàng thêm (Info Center không nói rõ). |
+| #6 Intake time | Inbox "Intake time" + Roles > Operations > RM warehouse: số ngày để cất pallet; tăng intake → đỉnh nhân công giảm, ít thời vụ hơn **nhưng NL sẵn sàng cho sản xuất chậm hơn**; tank không áp dụng. | **Cấu trúc model đúng** (cộng vào lead time + dàn đỉnh giờ nhận). Độ lớn còn ước lượng. | Không đổi. |
+| #5 Delivery window | Roles > Purchasing > Negotiating "Delivery window": window 1 tuần → NCC được giao sớm hoặc trễ trong khoảng đó; 4 giờ → chính xác; window hẹp giá cao hơn. | **Cấu trúc đúng** (window → σ ngày giao). Hệ số 1 còn ước lượng. | Không đổi. |
+| #1 OT → adherence | Reports > Bottling "Production plan adherence": bị ảnh hưởng bởi **overtime** (làm rối kế hoạch) và component availability. Roles > Operations > Bottling lines "Overtime": lao động linh hoạt kém hiệu quả hơn, thiếu công suất lao động làm giảm adherence. | **Xác nhận** cách model tính OT vào gián đoạn adherence (rủi ro #1 giảm một phần; độ dốc adherence → SL vẫn ngoại suy). | Không đổi. |
+| #9 Thưởng | Roles > Sales > Negotiating "Service level": vượt cam kết có thể được thưởng nhỏ, thưởng thường thấp hơn so với đàm phán sẵn từ đầu; Inbox: "false modesty is not rewarded". | **Xác nhận** thưởng < lợi CI khi hứa cao (½ phù hợp). | Không đổi. |
+| Khác | Safety stock tính theo tuần dự báo nhu cầu; production interval theo ngày làm việc (5 ngày/tuần); frozen period khóa lịch sản xuất; overtime xảy ra cả khi còn công suất rảnh (do dao động) | Khớp model | — |
+
+**Không thấy trong Info Center:** công thức plan adherence chi tiết, mức phạt khi NCC giao trễ, năng suất (%) của lao động linh hoạt, sản xuất bù hàng hủy.
+
+**Top 10 sau cập nhật:** #3, #4 đã sửa. #5, #6 xác nhận cấu trúc, độ lớn còn ước lượng. #1 giảm một phần. Còn lớn nhất: #1–2 (độ dốc SL theo năng lực và khuếch đại SL khách ở official), #7 (độ dốc theo availability NL, R² 0,37), #8 (reliability NCC mới phải đoán).
