@@ -54,7 +54,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
   const optSLT = salesOption(data, 'serviceLevelType'), optPromo = salesOption(data, 'promotionalPressure'), optHz = salesOption(data, 'promotionHorizon');
   // Ô game khóa ở round đang chơi (vòng chính thức: file R0_Sales_options ghi "disabled") → khóa trên web, giữ R0
   const lockedOpt = (o: ReturnType<typeof salesOption>) => !!o && /bị khóa/i.test(o.impact);
-  const LOCK_HINT = '🔒 Game khóa ô này ở Round 1 (màn hình disabled)';
+  const LOCK_HINT = '🔒 Game khóa ô này trong form Negotiate Round 1';
   const promoLabel = (x: string) => { const lv = optPromo?.levels?.[x]; return !lv ? x : lv.min === lv.max ? `${x} (+${num(lv.min * 100, 1)}%)` : `${x} (+${num(lv.min * 100, 1)}–${num(lv.max * 100, 1)}%)`; };
   const pctLimit = (l: typeof SALES_LIMITS.serviceLevel) => ({ ...l, min: Math.round(l.min * 100), max: Math.round(l.max * 100) });
   const opts = (xs: string[] | null | undefined, cur: string, r0: string) => [...new Set([...(xs ?? []), cur])].map((x) => ({ value: x, label: `${x}${x === r0 ? ' (R0)' : ''}` }));

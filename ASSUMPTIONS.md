@@ -592,7 +592,7 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - **firestore.rules:** thêm khách Super / Convi / SAVE (điều khoản + thứ tự ưu tiên). `scripts/test-rules.mjs` trên emulator: **69/69** (thêm 6 ca chính thức). **Người dùng cần Publish rules** — chưa Publish thì phần Sales chính thức không lưu được lên bản chung (app báo lỗi rõ); Ops / SC / Purchasing không bị ảnh hưởng.
 - **Ô khóa:**
   - Máy trộn: khóa ở **Fruitmix MQ** — người dùng báo "như round trước, máy mixing không đổi được" (KHÔNG đọc từ file; màn hình R1 vẫn hiện nút Select). Model luôn dùng máy trộn R0 kể cả khi bản lưu có giá trị khác.
-  - Sales: SL type, promotional pressure, promotion horizon, shortage rule — khóa theo file (R0_Sales_options ghi "disabled").
+  - Sales: SL type, promotional pressure, promotion horizon — khóa theo **form Negotiate** (R1_Sales_negotiate ghi "khóa"). Shortage rule + thứ tự ưu tiên: **MỞ** (03/12 người dùng chụp màn hình game: đổi được sau khi bấm Edit; R0_Sales_options ghi "disabled" chỉ vì chép ở chế độ xem). cat.mgmt chưa mô hình.
 - **Hiển thị:** tên SKU thật thay khóa nội bộ (bảng, cảnh báo); PM ghi "A little (Minimal) / A lot (Extensive)" như game; Dashboard KPI lấy round −2 / −1 / nhận xét từ dashboard game chính thức; tab Giả định nhắc hệ số "đã xác minh" là theo trial.
 - **Sửa số gõ tay trong giao diện** (vi phạm luật số 1, có từ trial): "Availability NL thấp nhất — R0 Vitamin C 84,3%", "Payment terms R0 365.589", "Distribution 192.114", "start-up loss €8.434" → tính từ dữ liệu đang dùng.
 - **Giờ thuê ngoài dây chuyền** neo về R0 game (4,7 giờ/tuần) khi R0 có thuê ngoài; trial (R0 = 0) giữ số mô hình.
