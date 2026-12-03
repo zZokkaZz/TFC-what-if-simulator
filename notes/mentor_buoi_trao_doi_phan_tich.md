@@ -64,3 +64,10 @@ Problem → Decision (input nào, từ bao nhiêu đến bao nhiêu) → **Expec
 Web làm được bước Expectation:
 - Chụp "bản chung" trước khi nộp (snapshot có tên).
 - Khi có kết quả round, gửi file như các round trial → Claude so model với game từng ô (backtest). Đây đúng là vòng "dự đoán trước, đối chiếu sau" mentor yêu cầu.
+
+## 5. "Demand is proportional, observe the ratio" (tài liệu zip) — đã tính (03/12)
+
+- **Trial:** nhu cầu dự kiến/tuần (tab Product của game) R0 = R1 = R2 cho cả 6 SKU, lệch tối đa 1 đơn vị (tổng 307.782 / 307.782 / 307.783). Promotion giữ Middle cả 3 round. Đội đổi SL hứa, CI, deadline, trade unit, payment term ở R2 mà nhu cầu không đổi → các điều khoản đó đổi **giá** (CI), không đổi **lượng**.
+- **Official:** nhu cầu dự kiến R-2 = R0 đúng từng ô (6 SKU, 15 cặp khách × SKU). Promotion R1 khóa → nhu cầu dự kiến R1 nhiều khả năng giữ nguyên.
+- **Kết luận:** tỷ lệ không chỉ "ổn định" mà **bằng nhau tuyệt đối**. Thứ thay đổi giữa các round chỉ là nhu cầu thực từng tuần (ngẫu nhiên, CV 44–68%). Câu "demand round này cao hơn" ở buổi mentor là sai nếu xét nhu cầu dự kiến. Model đang dùng nhu cầu = R0 × promotion → đúng, không cần sửa.
+- Ý "ratio" của mentor chỉ có ích ở variant có thị trường / sản phẩm / khách mới với nhu cầu ẩn. R1 chính thức không có.
