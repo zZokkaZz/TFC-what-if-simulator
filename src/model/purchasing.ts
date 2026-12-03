@@ -72,7 +72,7 @@ export function avgReliabilityGap(data: Round0Data): number {
 
 /** Thay đổi reliability THỰC TẾ khi đổi cam kết một lượng `shift` (âm = hạ): hạ → × COEFFS.reliabilityCutFactor; nâng → 1× (chưa có dữ liệu). */
 export function reliabilityShift(shift: number): number {
-  return shift < 0 ? shift * COEFFS.reliabilityCutFactor.value : shift;
+  return shift < 0 ? shift * COEFFS.reliabilityCutFactor.value : shift * COEFFS.reliabilityRaiseFactor.value;
 }
 
 /** Ô đàm phán mặc định khi chọn một NCC (điều kiện niêm yết, chưa đàm phán; các ô "số game" bỏ trống). */

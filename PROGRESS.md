@@ -95,6 +95,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Sửa 2 giả định theo Info Center official** (đội đọc bằng Claude in Chrome): nâng agreed reliability không tăng reliability thực tế; safety stock TP vượt hạn tuổi không nâng SL. Mango 99%: +5,8 → 0; SS TP +1 tuần: +12,2 → −11,4 điểm. Phương án 4 ca + PM + training + speed + interval 10 không đổi (4,71% / thận trọng 1,23%). Test 514/514. `notes/kiem_dinh_doc_lap.md` mục 9.
+
 - 03/12/2026 — **Lệnh 1: kiểm định độc lập** → `notes/kiem_dinh_doc_lap.md`. Độ nhạy 184 ô (`scripts/sensitivity.ts`), phép thử SL trượt trong `eval.ts`, top 10 rủi ro lạc quan, prompt Chrome đọc Info Center. Không đổi số model. ASSUMPTIONS mục 36.
 
 - 03/12/2026 — **Sửa lỗi ROI thận trọng** (chỉ hạ SL pieces, không hạ SL order lines → luôn bằng ROI chính). Phân rã 3 → 4 ca: +€1,04M từ phạt/thưởng SL; mắt xích chưa kiểm = overtime → adherence → SL. Official 4 ca: chính −1,21%, thận trọng −7,71%. Test 512/512. ASSUMPTIONS mục 35.

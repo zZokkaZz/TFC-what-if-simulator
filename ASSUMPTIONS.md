@@ -662,3 +662,9 @@ Chi tiết: `notes/kiem_dinh_doc_lap.md`. Không đổi số model. Công cụ m
 - Model lạc quan có hệ thống: trial trong mẫu +0,09 … +0,23 điểm ROI; ngoài mẫu / phải đoán NCC +1,25 … +1,37 điểm.
 - Mắt xích chưa kiểm ở official có tác động lớn: độ dốc SL theo năng lực / availability, khuếch đại SL khách 1,4, obsolete không làm giảm SL (chưa mô hình), tăng agreed reliability → thực tế +1:1 (không có dữ liệu), delivery window (`deliveryWindowSpread`), intake time.
 - ROI thận trọng chỉ bao phần năng lực; dùng thêm "SL trượt" để chọn phương án.
+
+**Cập nhật mục 36 (sau khi đọc Info Center + Inbox official, 03/12):**
+- `COEFFS.reliabilityRaiseFactor` = 0 (mới): nâng agreed reliability không làm reliability thực tế tăng (Info Center: do free capacity và certification). Hạ cam kết vẫn × 2.
+- `productRisk` (supplyChain.ts): phần safety stock TP làm tuổi tồn vượt tuổi cho phép không còn chống thiếu hàng (Inbox "Shelf life explanation"). R0 không đổi.
+- Test: `tests/sales.test.ts` sửa test cũ "SS TP 3 → 3,5 (trong hạn dùng)", thực ra vượt hạn 5,5 > 5 tuần; thêm test trong hạn / vượt hạn.
+- Xác nhận cấu trúc (không đổi số): intake time, delivery window, overtime → plan adherence, thưởng < lợi CI.

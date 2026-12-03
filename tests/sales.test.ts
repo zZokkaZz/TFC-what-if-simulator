@@ -86,9 +86,21 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
   });
   // Sửa 01/12: 3 → 5 tuần làm tuổi tồn 7 tuần > 5 tuần cho phép → obsolete ~20% → sản xuất bù chiếm capacity (R1) → adherence ↓;
   // với độ dốc thiếu NL → SL hiệu chỉnh R1 + R2 (COEFFS.materialSlScale) SL không còn tăng. Kiểm hướng trong hạn dùng: 3 → 3,5.
-  it('tăng safety stock TP 3 → 3,5 (trong hạn dùng) → SL ↑ → penalty ↓ (doanh thu ↑)', () => {
+  // Sửa 03/12: trial R0 tuổi tồn = SS 3 + chu kỳ 2 = 5 tuần = đúng tuổi cho phép, nên 3 → 3,5 (5,5 tuần) là VƯỢT hạn, không phải
+  // "trong hạn dùng" như tên cũ. Inbox game "Shelf life explanation" (đọc 03/12): safety stock quá cao chỉ tốn chi phí, không nâng
+  // service level → vượt hạn thì SL không tăng. Kiểm hướng TRONG hạn: interval 10 → 5 ngày (chu kỳ 1 tuần), SS 3 → 3,5 (4,5 tuần).
+  it('tăng safety stock TP 3 → 3,5 TRONG hạn tuổi (interval 5 ngày, tuổi tồn 4,5 ≤ 5 tuần) → SL ↑ → doanh thu ↑', () => {
+    const { r: a } = run((x) => allProd(x, { productionIntervalDays: 5 }));
+    const { r: c } = run((x) => allProd(x, { productionIntervalDays: 5, safetyStockWeeks: 3.5 }));
+    for (const [k, p] of c.sc.products.entries()) expect(p.slPiecesEst).toBeGreaterThan(a.sc.products[k].slPiecesEst);
+    expect(c.sales.realizedRevenue).toBeGreaterThan(a.sales.realizedRevenue);
+  });
+  it('tăng safety stock TP 3 → 3,5 VƯỢT hạn tuổi (5,5 > 5 tuần) → phần vượt không chống thiếu hàng: tỷ lệ thiếu do SS giữ nguyên, obsolete ↑', () => {
     const { r } = run((x) => allProd(x, { safetyStockWeeks: 3.5 }));
-    expect(r.sales.realizedRevenue).toBeGreaterThan(b.sales.realizedRevenue);
+    for (const [k, p] of r.sc.products.entries()) {
+      expect(p.slPiecesEst).toBeLessThan(b.sc.products[k].slPiecesEst + 0.001); // kênh khác (adherence) đổi < 0,1 điểm
+      expect(p.obsoleteEst).toBeGreaterThan(b.sc.products[k].obsoleteEst);
+    }
   });
   it('tăng safety stock TP 3 → 5 (tuổi tồn 7 > 5 tuần cho phép) → obsolete ↑, sản xuất bù → plan adherence ↓ → doanh thu KHÔNG tăng', () => {
     const { r } = run((x) => allProd(x, { safetyStockWeeks: 5 }));
