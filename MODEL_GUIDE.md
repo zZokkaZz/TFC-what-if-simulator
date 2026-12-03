@@ -1,6 +1,6 @@
 # MODEL_GUIDE — Simulator chạy thế nào (đọc sau PROGRESS.md)
 
-> Bổ sung 03/12: phạt SL theo bảng CI (thiếu SL → attained CI tụt 2 × độ tụt trên bảng Negotiate, neo R0 từng khách; `sales.ts` tableRuleRate, `ciLookup.ts` salesSlCurve); thưởng ½ đã kiểm nhưng chưa bật. Sản xuất bù hàng hủy ĐÃ có (simulate.ts prodMult). ASSUMPTIONS mục 34.
+> Bổ sung 03/12: phạt SL theo bảng CI (thiếu SL → attained CI tụt 2 × độ tụt trên bảng Negotiate, neo R0 từng khách; `sales.ts` tableRuleRate, `ciLookup.ts` salesSlCurve); thưởng ½ (bật 03/12). Sản xuất bù hàng hủy ĐÃ có (simulate.ts prodMult). Nâng agreed reliability không tăng reliability thực tế (`reliabilityRaiseFactor` = 0); safety stock TP vượt hạn tuổi không chống thiếu hàng (`productRisk`). ROI thận trọng hạ cả SL order lines. ASSUMPTIONS 34–36; tóm tắt ở HANDOFF.md mục 5.
 
 > Bổ sung 01/12: hiệu chỉnh theo Round 2 (`ROUND2_BACKTEST.md`): Interest ∝ Payment terms; phải trả NCC theo ngày làm việc (được âm); mũ phạt 1,25; reliability NCC khi hạ cam kết (×2) và → availability (σ trễ chặn theo chu kỳ giao); độ dốc thiếu NL → SL × 0,65; thiếu SL khách theo thiếu SKU mũ 1,4. Dữ liệu R2: `src/data/round2.json`, lịch sử −2…2: `src/data/history.json`; quyết định R2: `src/model/round2.ts`; lịch sử NCC cho lập phương án: `src/model/supplierHistory.ts`.
 
