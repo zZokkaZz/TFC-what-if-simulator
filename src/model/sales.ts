@@ -263,12 +263,13 @@ export function slMeasureOf(type: string): SlMeasure {
 const OUT_OF_RANGE_FACTOR = COEFFS.outOfRangeFactor.value;
 const PENALTY_EXP = COEFFS.penaltyShortfallExponent.value;
 
-export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs): SalesResults {
+export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value): SalesResults {
   const baseTerms = baselineSalesTerms(data);
   const fin = (label: string) => data.finance.lines.find((l) => l.label.normalize('NFC') === label.normalize('NFC'))?.value ?? null;
   // SL SKU (pieces / order lines): R0 và kịch bản → mức thiếu theo khách co giãn TỶ LỆ (không cộng thẳng):
   // R1 game: F&G order lines 91,2 → 95,9 trong khi TB gia quyền SKU chỉ +2,8 điểm → cộng thẳng đánh giá thấp mức cải thiện.
   const skuSl = Object.fromEntries(sc.products.map((p) => [p.sku, { p0: p.slPiecesR0, p: p.slPiecesEst, ol0: p.sheet.slOrderLines.r0 ?? p.slPiecesR0, ol: p.sheet.slOrderLines.value ?? p.slPiecesEst }])) as Record<SkuKey, { p0: number; p: number; ol0: number; ol: number }>;
+  const skuSlFor = inputs ? shortageAllocation(data, inputs, skuSl, priorityShare) : (_c: string, sku: SkuKey) => skuSl[sku];
   const slOf = (r: { slPieces: number; slOrderLines: number; slOrders: number }, type: string) => { const m = slMeasureOf(type); return m === 'pieces' ? r.slPieces : m === 'orderLines' ? r.slOrderLines : r.slOrders; };
   // Tỷ lệ penalty/điểm thiếu TB của R0 — chỉ dùng khi một khách R0 KHÔNG thiếu (penalty R0 = 0) mà kịch bản thiếu
   const rates: number[] = [];
@@ -306,7 +307,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
   const customers: SalesCustomerResult[] = pre.map(({ k, r, t, t0, steps, ciBasis, ci, ciStale, contractedR0, contracted, penaltyR0Scaled, penaltyR0, shortfallR0, demandR0, demand }) => {
     const rows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
     const w = rows.reduce((s, x) => s + x.demandPerWeek, 0);
-    const wAvgSku = (f: (v: { p0: number; p: number; ol0: number; ol: number }) => number) => (w > 0 ? rows.reduce((s, x) => s + x.demandPerWeek * (skuSl[x.sku] ? f(skuSl[x.sku]) : 0), 0) / w : 0);
+    const wAvgSku = (f: (v: { p0: number; p: number; ol0: number; ol: number }) => number) => (w > 0 ? rows.reduce((s, x) => s + x.demandPerWeek * (skuSl[x.sku] ? f(skuSlFor(k.customer, x.sku)) : 0), 0) / w : 0);
     const shortP0 = 1 - wAvgSku((v) => v.p0), shortP = 1 - wAvgSku((v) => v.p);
     const shortL0 = 1 - wAvgSku((v) => v.ol0), shortL = 1 - wAvgSku((v) => v.ol);
     const clip = (x: number) => Math.min(1, Math.max(0, x));
@@ -366,5 +367,41 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs):
     arDelta: customers.reduce((s, c) => s + (c.ar - c.arR0), 0),
     distributionR0: customers.reduce((s, c) => s + c.distributionR0, 0),
     distribution: customers.reduce((s, c) => s + c.distribution, 0),
+  };
+}
+
+/**
+ * SHORTAGE RULE (ước lượng, 03/12/2026 — game không công bố cách chia hàng thiếu).
+ * Proportional / First come, first served: mọi khách mua SKU chịu cùng tỷ lệ thiếu của SKU (như R0 — R0 cả trial và chính thức đều Proportional).
+ * Customer priority: phần `share` (COEFFS.shortagePriorityShare, hiệu chỉnh trial = 0) của TỔNG số thiếu của từng SKU giữ nguyên (lượng thiếu × nhu cầu R0 các khách mua), dồn vào khách xếp CUỐI trước,
+ *   hết nhu cầu của khách đó mới sang khách kế trên → khách ưu tiên cao gần như không thiếu. Đây là cận "dồn hết"; game chia theo từng
+ *   thời điểm thiếu nên thực tế có thể nhẹ hơn. Phần R0 (p0, ol0) giữ Proportional vì R0 game là Proportional.
+ */
+export function shortageAllocation(data: Round0Data, inputs: Inputs, skuSl: Record<SkuKey, { p0: number; p: number; ol0: number; ol: number }>, share: number) {
+  const so = inputs.sales;
+  const priority = /priority/i.test(so?.shortageRule ?? '') && (so?.customerPriority?.length ?? 0) > 0;
+  if (!priority || share <= 0) return (_c: string, sku: SkuKey) => skuSl[sku];
+  const order = [...so.customerPriority].reverse(); // khách xếp cuối gánh trước
+  const alloc: Record<string, Partial<Record<SkuKey, { p: number; ol: number }>>> = {};
+  for (const sku of Object.keys(skuSl) as SkuKey[]) {
+    const rows = data.sales.customerProduct.filter((x) => x.sku === sku && x.demandPerWeek > 0);
+    const total = rows.reduce((s, x) => s + x.demandPerWeek, 0);
+    for (const kind of ['p', 'ol'] as const) {
+      let miss = Math.max(0, 1 - skuSl[sku][kind]) * total;
+      const ranked = [...rows].sort((a, b) => {
+        const ia = order.indexOf(a.customer), ib = order.indexOf(b.customer);
+        return (ia < 0 ? order.length : ia) - (ib < 0 ? order.length : ib);
+      });
+      for (const x of ranked) {
+        const m = Math.min(miss, x.demandPerWeek);
+        miss -= m;
+        ((alloc[x.customer] ??= {})[sku] ??= { p: 1, ol: 1 })[kind] = 1 - m / x.demandPerWeek;
+      }
+    }
+  }
+  return (c: string, sku: SkuKey) => {
+    const a = alloc[c]?.[sku];
+    const k = Math.min(1, share);
+    return a ? { ...skuSl[sku], p: (1 - k) * skuSl[sku].p + k * a.p, ol: (1 - k) * skuSl[sku].ol + k * a.ol } : skuSl[sku];
   };
 }
