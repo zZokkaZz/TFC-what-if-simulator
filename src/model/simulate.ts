@@ -73,7 +73,7 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   if (Object.values(materialRatio).some((r) => Math.abs(r - 1) > 1e-12)) ops.line = { ...ops.line, startupLossEur: ops.line.startupLossEur * (skuLoss(opsRaw) / Math.max(1e-9, opsRaw.line.startupLossEur)) };
   const finance = simulateFinance(data, ops, sc, purchasing, sales);
   // V1 "thận trọng": SL = min(phương án B, C) từng SKU → doanh thu thấp hơn hoặc bằng; chỉ doanh thu đổi (Investment giữ nguyên)
-  const salesCons = simulateSales(data, { ...sc, products: sc.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons })) }, inputs);
+  const salesCons = simulateSales(data, { ...sc, products: sc.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons, sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: p.slOrderLinesEstCons } } })) }, inputs);
   const opCons = finance.operatingProfit - (sales.realizedRevenue - salesCons.realizedRevenue);
   const conservative = { sales: salesCons, realizedRevenue: salesCons.realizedRevenue, operatingProfit: opCons, roi: opCons / finance.investment };
   return { ops, opsRaw, sc, purchasing, sales, finance, conservative };

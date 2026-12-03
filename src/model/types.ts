@@ -456,6 +456,8 @@ export interface ScProductResult {
   slPiecesEst: number;
   /** V1: SL thận trọng = min(phương án B, phương án C) — luôn ≤ slPiecesEst */
   slPiecesEstCons: number;
+  /** SL order lines theo phương án thận trọng (COEFFS.capacitySlopeC) */
+  slOrderLinesEstCons: number;
   /** C2: obsolete kịch bản theo tuổi tồn (= R0 khi không đổi SS/interval) */
   obsoleteEst: number;
   obsoleteValuePerWeek: number;

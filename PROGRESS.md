@@ -95,6 +95,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Sửa lỗi ROI thận trọng** (chỉ hạ SL pieces, không hạ SL order lines → luôn bằng ROI chính). Phân rã 3 → 4 ca: +€1,04M từ phạt/thưởng SL; mắt xích chưa kiểm = overtime → adherence → SL. Official 4 ca: chính −1,21%, thận trọng −7,71%. Test 512/512. ASSUMPTIONS mục 35.
+
 - 03/12/2026 — **Khóa ô Bottling line ở dữ liệu chính thức** (Swiss Fill 1): đội kiểm màn hình Operations R1, không có ô chọn dây chuyền. `src/ui/dataset.ts` LOCKS + `App.tsx` applyLocks (model luôn dùng máy R0). Phương án đổi máy (TopSpeed 1, Swiss Fill 2) loại khỏi R1.
 
 - 03/12/2026 — **Phân tích buổi mentor** (transcript đội gửi) → `notes/mentor_buoi_trao_doi_phan_tich.md`. Trả lời bằng số: giá bán theo CI thỏa thuận + phạt/thưởng theo performance; giá NCC theo CI thỏa thuận; CV nhu cầu official 44–68%. Hướng mới (ước lượng): đổi máy TopSpeed 1 + 4 ca ROI 3,21% (Swiss Fill 2 + 4 ca 1,86%; Swiss Fill 1 + 5 ca −0,75%) — CHỜ người dùng xác nhận R1 có cho đổi dây chuyền + phí chuyển đổi. Không đổi model.

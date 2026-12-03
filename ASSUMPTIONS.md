@@ -642,3 +642,15 @@ Nguồn: tài liệu mentor VSCC năm trước (`notes/mentor_sharing_phan_tich.
 **Cập nhật 03/12 (đo thêm CI):** đội dùng Claude in Chrome đo CI SL 86%, 95–99% cho Super / Convi / SAVE (Negotiate → Calculate, không lưu, không nộp) → `data/official/R1_Sales_negotiate_them.csv` (18 điểm + 3 điểm kiểm 90% = CI gốc, `build-data-official.ts` tự kiểm). Bảng SL giờ liền từng 1% từ 85% đến 100%. **SAVE vẫn lệch luật ×2** cả khi có điểm 86%: R0 đạt 85,9% → CI bảng 0,6947, luật ra 0,5017, game 0,588 (tỷ lệ thật ≈ 1,55 chứ không phải 2) → không phải do bảng thưa; giữ neo R0 (SAVE × 0,77). Chưa rõ vì sao SAVE khác 2 khách kia. Kết quả (ước lượng): 4 ca −1,21%, 5 ca −0,75%, SS TP 3 tuần −11,99%.
 
 **Cập nhật 03/12 (khóa dây chuyền):** đội kiểm màn hình Operations R1 chính thức (Claude in Chrome, chỉ đọc): form Edit Line settings chỉ có Number of shifts, SMED, Increase speed; không có ô chọn dây chuyền; Infocenter không có câu nào về chi phí thay máy. Web khóa ô Bottling line ở dữ liệu chính thức như máy trộn (`src/ui/dataset.ts` LOCKS). Thông số Swiss Fill 1 trên popup khớp dữ liệu (2.500 L/giờ, 5 người, €100.000/năm, đầu tư €500.000, 2,0 / 3,0 giờ, Middle, 10%).
+
+## 35. Vì sao 3 → 4 ca nhảy ROI −24% → −1%; sửa lỗi ROI thận trọng (03/12/2026)
+
+**Phân rã (official, chỉ đổi 3 → 4 ca):** phạt / thưởng SL +€1,04M (Super +179k, Convi +155k, SAVE +708k) gần như là toàn bộ. Chi phí đổi nhỏ: lương ca 4 +€100k, thời vụ dây chuyền −€87k, overflow TP +€13k, NL +€15k. SL order lines khách: Super 87,4 → 91,7%; Convi 88,6 → 92,5%; SAVE 85,9 → 90,7%.
+
+**Chuỗi suy luận và độ chắc:**
+1. 4 ca → overtime 19,3 → 7,0 giờ → plan adherence 74 → 81%. Công thức adherence (gián đoạn gồm overtime) có từ trial; hệ số k hiệu chỉnh official R0. **Chưa kiểm bằng official.**
+2. Adherence → SL SKU (`COEFFS.capacitySlopeB` = 0,5 tại R0) → SL khách (`customerShortageExp` 1,4). Đã khớp trial R1 (adherence +11 điểm, SL ±1 điểm), nhưng official đang thiếu SL nhiều hơn trial → **ngoại suy**.
+3. SL → tiền phạt / thưởng: luật bảng CI, **đã kiểm** (mục 34).
+Lý do nhạy: phạt official rất lớn (€955.744 = 26% contracted), mỗi 1 điểm SL ≈ €60–190k. Model không "lạc quan về công thức tiền", nhưng **mắt xích 1–2 chưa kiểm** nên kết quả có thể lệch nhiều.
+
+**Lỗi đã sửa:** ROI thận trọng (`capacitySlopeC` 0,25) chỉ hạ SL pieces, không hạ SL order lines → vì mọi khách hứa theo Order lines nên ROI thận trọng luôn bằng ROI chính. Sửa: `supplyChain.ts` thêm `slOrderLinesEstCons`, `simulate.ts` dùng nó. Test: `tests/conservative.test.ts`. Official (chính / thận trọng): 4 ca −1,21% / −7,71%; 5 ca −0,75% / −4,02%; 4 ca + PM + training + speed 2,57% / −0,35%; thêm interval 10 ngày 4,71% / 1,23%.
