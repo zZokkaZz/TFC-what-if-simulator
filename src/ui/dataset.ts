@@ -42,9 +42,14 @@ export const teamPath = (team: string, id: DatasetId = DATASET) => (id === 'offi
 /**
  * Ô bị khóa ở round đang chơi — người dùng báo (game không cho đổi), KHÔNG đọc từ file.
  * 02/12/2026: Round 1 chính thức, máy trộn giữ Fruitmix MQ "như round trước".
+ * 03/12/2026: dây chuyền đóng chai giữ Swiss Fill 1 (form Edit Line settings không có ô chọn máy).
  */
-export const LOCKS: Partial<Record<'mixer', string>> = DATASET === 'official'
-  ? { mixer: 'Round 1 chính thức: game không cho đổi máy trộn (người dùng báo 02/12/2026)' }
+export const LOCKS: Partial<Record<'mixer' | 'bottlingLine', string>> = DATASET === 'official'
+  ? {
+    mixer: 'Round 1 chính thức: game không cho đổi máy trộn (người dùng báo 02/12/2026)',
+    // 03/12/2026: đội kiểm màn hình Operations R1 (Claude in Chrome): form Edit Line settings chỉ có số ca, SMED, Increase speed — không có ô chọn dây chuyền
+    bottlingLine: 'Round 1 chính thức: game không cho đổi dây chuyền đóng chai (đội kiểm màn hình Operations 03/12/2026: chỉ đổi được số ca, SMED, Increase speed)',
+  }
   : {};
 
 // ---------- Tên SKU hiển thị ----------

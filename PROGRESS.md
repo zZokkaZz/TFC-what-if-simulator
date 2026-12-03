@@ -95,6 +95,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Khóa ô Bottling line ở dữ liệu chính thức** (Swiss Fill 1): đội kiểm màn hình Operations R1, không có ô chọn dây chuyền. `src/ui/dataset.ts` LOCKS + `App.tsx` applyLocks (model luôn dùng máy R0). Phương án đổi máy (TopSpeed 1, Swiss Fill 2) loại khỏi R1.
+
 - 03/12/2026 — **Phân tích buổi mentor** (transcript đội gửi) → `notes/mentor_buoi_trao_doi_phan_tich.md`. Trả lời bằng số: giá bán theo CI thỏa thuận + phạt/thưởng theo performance; giá NCC theo CI thỏa thuận; CV nhu cầu official 44–68%. Hướng mới (ước lượng): đổi máy TopSpeed 1 + 4 ca ROI 3,21% (Swiss Fill 2 + 4 ca 1,86%; Swiss Fill 1 + 5 ca −0,75%) — CHỜ người dùng xác nhận R1 có cho đổi dây chuyền + phí chuyển đổi. Không đổi model.
 
 - 03/12/2026 — **Đo thêm CI SL** (đội, Claude in Chrome): 86%, 95–99% × 3 khách → `data/official/R1_Sales_negotiate_them.csv`, đọc trong `build-data-official.ts` (kiểm điểm 90% = CI gốc). SAVE vẫn lệch luật ×2 (tỷ lệ thật ≈ 1,55) → giữ neo R0. Test 510/510. ASSUMPTIONS mục 34.

@@ -30,7 +30,9 @@
 | 15 | Một khách shelf life thấp để "clear" hàng sắp hết hạn | **Ngược** tài liệu mentor trước (tránh "bãi rác"). Model tính obsolete theo shelf life **cao nhất** của các khách mua SKU, nên hạ 1 khách không giảm obsolete. Chưa biết game phân hàng sắp hết hạn cho khách nào. | ⚠ ❓ |
 | 16 | Mixer khóa, chỉ xét máy đóng chai | Official cũng khóa máy trộn (người dùng báo). | ✅ |
 
-## 3. Hướng mới đáng xem: ĐỔI MÁY ĐÓNG CHAI (mentor: "xem thử đổi máy")
+## 3. ĐỔI MÁY ĐÓNG CHAI — KHÔNG LÀM ĐƯỢC Ở R1 CHÍNH THỨC
+
+> **03/12:** đội kiểm màn hình Operations R1 bằng Claude in Chrome: form Edit Line settings chỉ có Number of shifts, SMED, Increase speed; không có ô chọn dây chuyền. Infocenter không nói gì về chi phí thay máy. Web đã khóa ô Bottling line (giữ Swiss Fill 1). Bảng dưới chỉ để tham khảo nếu round sau mở ô này.
 
 Model (ước lượng, các ô khác giữ R0):
 
