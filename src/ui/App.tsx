@@ -32,7 +32,12 @@ const BASE = baselineInputs(data);
 /** TRIAL: bộ quyết định Round 2 đội đã nộp (decision log game) + số NCC thật — data/TFC_Round2.xlsx. Vòng chính thức: không có. */
 const R2_SUBMITTED = DATASET === 'trial' ? round2Inputs(data, r2Raw as unknown as Round2Data) : null;
 /** Ô bị khóa ở round đang chơi (dataset.ts LOCKS): model luôn dùng giá trị R0 của ô đó. */
-const applyLocks = (i: Inputs): Inputs => (LOCKS.mixer && i.ops.mixer !== BASE.ops.mixer ? { ...i, ops: { ...i.ops, mixer: BASE.ops.mixer } } : i);
+const applyLocks = (i: Inputs): Inputs => {
+  let o = i.ops;
+  if (LOCKS.mixer && o.mixer !== BASE.ops.mixer) o = { ...o, mixer: BASE.ops.mixer };
+  if (LOCKS.bottlingLine && o.bottlingLine !== BASE.ops.bottlingLine) o = { ...o, bottlingLine: BASE.ops.bottlingLine };
+  return o === i.ops ? i : { ...i, ops: o };
+};
 
 const TABS = [
   { id: 'dash', label: 'Dashboard KPI' },

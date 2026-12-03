@@ -8,6 +8,7 @@ import { baselineInputs, simulate } from '../src/model/simulate';
 import { adherenceSlSlope } from '../src/model/supplyChain';
 import { crossWarnings } from '../src/model/warnings';
 import { COEFFS } from '../src/model/assumptions';
+import { setSalesTableRule } from '../src/model/sales';
 
 const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
 const d = data as unknown as Round0Data;
@@ -63,15 +64,25 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
     expect(r.sales.realizedRevenue).toBeGreaterThan(b.sales.realizedRevenue);
   });
   // Hiệu chỉnh R1 (27/11): đạt/vượt SL hứa → THƯỞNG nhỏ (Info Center + Finance R1), không còn chặn ở 0
-  it('thêm ca (plan adherence ↑) → SL ↑ → penalty ↓; đạt SL hứa thì hết phạt và được thưởng = contracted × COEFFS.salesBonusRate', () => {
+  // Sửa 03/12: thưởng mặc định theo luật bảng CI (½ độ tăng CI, COEFFS.salesBonusCiShare — kiểm bằng R1 game, xem
+  // tests/sales-table-rule.test.ts); thưởng phẳng COEFFS.salesBonusRate chỉ còn là cách dự phòng → kiểm khi tắt luật bảng.
+  it('thêm ca (plan adherence ↑) → SL ↑ → penalty ↓; đạt SL hứa thì hết phạt và được thưởng (luật bảng: > 0; dự phòng: = contracted × COEFFS.salesBonusRate)', () => {
     const { r } = run((x) => { x.ops.shifts = 3; });
     expect(r.ops.line.planAdherence).toBeGreaterThan(b.ops.line.planAdherence);
     expect(r.sales.penaltyTotal).toBeGreaterThan(b.sales.penaltyTotal);
     for (const c of r.sales.customers) {
-      if (c.slOrderLines >= c.promised) expect(c.penalty).toBeCloseTo(c.contracted * COEFFS.salesBonusRate.value, 9);
-      else expect(c.penalty).toBeLessThan(0);
-      expect(c.revenue).toBeLessThanOrEqual(c.contracted * (1 + COEFFS.salesBonusRate.value) + 1e-9);
+      if (c.slOrderLines > c.promised) expect(c.penalty).toBeGreaterThan(0);
+      else expect(c.penalty).toBeLessThanOrEqual(0);
     }
+    setSalesTableRule(false);
+    try {
+      const { r: o } = run((x) => { x.ops.shifts = 3; });
+      for (const c of o.sales.customers) {
+        if (c.slOrderLines >= c.promised) expect(c.penalty).toBeCloseTo(c.contracted * COEFFS.salesBonusRate.value, 9);
+        else expect(c.penalty).toBeLessThan(0);
+        expect(c.revenue).toBeLessThanOrEqual(c.contracted * (1 + COEFFS.salesBonusRate.value) + 1e-9);
+      }
+    } finally { setSalesTableRule(true); }
   });
   // Sửa 01/12: 3 → 5 tuần làm tuổi tồn 7 tuần > 5 tuần cho phép → obsolete ~20% → sản xuất bù chiếm capacity (R1) → adherence ↓;
   // với độ dốc thiếu NL → SL hiệu chỉnh R1 + R2 (COEFFS.materialSlScale) SL không còn tăng. Kiểm hướng trong hạn dùng: 3 → 3,5.
@@ -85,9 +96,13 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
     expect(r.ops.line.capacityAdherence).toBeLessThan(b.ops.line.capacityAdherence);
     expect(r.sales.realizedRevenue).toBeLessThan(b.sales.realizedRevenue);
   });
-  it('penalty tỷ lệ với mức thiếu SL của từng khách (neo R0)', () => {
-    const { r } = run((x) => allProd(x, { safetyStockWeeks: 2 }));
-    for (const c of r.sales.customers) expect(c.penalty).toBeCloseTo(c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value), 6);
+  // 03/12: cách "R0 × (thiếu ÷ thiếu R0)^mũ" là dự phòng (luật bảng CI tắt / SL ngoài bảng) → kiểm khi tắt luật bảng.
+  it('penalty tỷ lệ với mức thiếu SL của từng khách (neo R0) — cách dự phòng', () => {
+    setSalesTableRule(false);
+    try {
+      const { r } = run((x) => allProd(x, { safetyStockWeeks: 2 }));
+      for (const c of r.sales.customers) expect(c.penalty).toBeCloseTo(c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value), 6);
+    } finally { setSalesTableRule(true); }
   });
   it('Contracted sales giữ R0 (nhu cầu, giá chưa mô hình)', () => {
     const { r } = run((x) => allProd(x, { safetyStockWeeks: 1 }));

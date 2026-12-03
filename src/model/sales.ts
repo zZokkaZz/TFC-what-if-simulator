@@ -6,7 +6,7 @@ import type { Inputs, SalesCiBasis, SalesCiSteps, SalesCustomerResult, SalesCust
 import { adherenceSlSlope } from './supplyChain';
 import { COEFFS } from './assumptions';
 import { ROUND } from './rules';
-import { salesCiFromTable } from './ciLookup';
+import { salesCiFromTable, salesSlCurve } from './ciLookup';
 
 export const SKUS: SkuKey[] = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
 
@@ -252,6 +252,7 @@ export function slMeasureOf(type: string): SlMeasure {
  *  - mức thiếu = max(0, SL hứa − SL theo LOẠI ĐO đang hứa (ô Sales)); R0: 95% − SL order lines;
  *  - penalty = penalty R0 của khách × (contracted ÷ contracted R0) × (mức thiếu mới ÷ mức thiếu R0)^mũ (COEFFS, mũ = 1).
  *    Neo TỪNG KHÁCH (tỷ lệ penalty/điểm thiếu R0 khác nhau: 5,1% / 2,5% / 1,9% contracted). Đạt hoặc vượt SL hứa → THƯỞNG contracted × COEFFS.salesBonusRate (hiệu chỉnh R1).
+ *    TỪ 03/12 đây là CÁCH DỰ PHÒNG: mặc định dùng luật bảng CI (tableRuleRate bên dưới) khi khách có bảng SL và SL nằm trong khoảng đo.
  *    Đổi SL type → không có dữ liệu R0 cho loại đo khác → cờ "ngoài vùng dữ liệu R0" nếu còn thiếu.
  *  - Contracted sales = contracted R0 × (Σ nhu cầu × giá sau promotion ÷ R0) × (CI ÷ CI R0). CI = "CI game hiển thị" nếu đội nhập;
  *    bỏ trống mà đã đổi điều khoản → CI R0 × (1 + Σ hệ số COEFFS × bậc) (người dùng chốt hệ số = 0).
@@ -262,6 +263,39 @@ export function slMeasureOf(type: string): SlMeasure {
 // Hệ số ước lượng: chỉ đọc từ COEFFS (src/model/assumptions.ts) — sửa ở đó khi có dữ liệu trial
 const OUT_OF_RANGE_FACTOR = COEFFS.outOfRangeFactor.value;
 const PENALTY_EXP = COEFFS.penaltyShortfallExponent.value;
+let tableRule = true;
+/** Bật/tắt luật phạt/thưởng theo bảng CI (so sánh trong test; mặc định bật). Tắt → cách cũ (mũ phạt + thưởng phẳng). */
+export function setSalesTableRule(on: boolean) { tableRule = on; }
+// Thưởng theo bảng (½ độ tăng CI): BẬT 03/12 (người dùng đồng ý — khớp 3/3 khách trial R1, official chưa kiểm).
+// Tắt → thưởng phẳng COEFFS.salesBonusRate như cũ.
+let bonusTableRule = true;
+export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
+
+/**
+ * Luật attained CI theo BẢNG CI SL của game (03/12, tài liệu mentor VSCC + kiểm bằng trial R1/R2, official R0):
+ *  thiếu SL → attained = CI − m × (CI − CI_bảng(SL đạt)), m = COEFFS.salesPenaltyCiMultiplier (2);
+ *  vượt SL → attained = CI + b × (CI_bảng(SL đạt) − CI), b = COEFFS.salesBonusCiShare (½).
+ *  Đường CI_bảng của kịch bản = đường bảng (đo quanh hợp đồng R0) dịch theo CI kịch bản tại SL hứa (CI cộng dồn).
+ *  NEO R0 từng khách: phần phạt × k, k = phạt R0 sheet ÷ phạt luật ở R0 (Super 0,97, Convi 0,96, SAVE 0,77) → baseline đúng sheet.
+ *  Trả null (dùng cách cũ) khi: khách không có bảng SL, SL ngoài khoảng đo, đổi SL type / promotion.
+ */
+function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: number; contractIndex: number }, t: SalesCustomerTerms, t0: SalesCustomerTerms,
+  ci: number, slMeasured: number, slMeasuredR0: number, penaltyRateR0: number): { rate: number; anchor: number } | null {
+  if (!tableRule || ci <= 0 || k.contractIndex <= 0) return null;
+  if (normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon)) return null;
+  const f = salesSlCurve(k.customer, k.serviceLevel, k.contractIndex, data);
+  if (!f) return null;
+  const fProm = f(t.serviceLevel), fAch = f(slMeasured), fAch0 = f(slMeasuredR0);
+  if (fProm === null || fAch === null || fAch0 === null) return null;
+  const m = COEFFS.salesPenaltyCiMultiplier.value, b = COEFFS.salesBonusCiShare.value;
+  // Neo R0: tỷ lệ phạt sheet ÷ tỷ lệ phạt theo luật (R0 thiếu SL); R0 không thiếu → 1
+  const g0 = fAch0; // f(SL hứa R0) = 0
+  const ruleRate0 = g0 < 0 ? (m * -g0) / k.contractIndex : 0;
+  const anchor = ruleRate0 > 1e-9 && penaltyRateR0 > 0 ? penaltyRateR0 / ruleRate0 : 1;
+  const g = fAch - fProm; // CI_bảng(SL đạt) − CI(SL hứa), cùng gốc dịch
+  const rate = g < 0 ? (m * -g * anchor) / ci : -(b * g) / ci; // dương = phạt (tỷ lệ contracted), âm = thưởng
+  return { rate, anchor };
+}
 
 export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value): SalesResults {
   const baseTerms = baselineSalesTerms(data);
@@ -320,21 +354,31 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const slMeasuredR0 = slOf(r, k.serviceLevelType);
     const slMeasured = slOf({ slPieces, slOrderLines, slOrders }, t.serviceLevelType);
     const shortfall = Math.max(0, t.serviceLevel - slMeasured);
-    // Penalty R0 co giãn theo contracted (CI, promotion) rồi theo mức thiếu
-    const penaltyRaw = Math.abs(shortfall - shortfallR0) < 1e-12 ? penaltyR0Scaled
+    const unchanged = Math.abs(slMeasured - slMeasuredR0) < 1e-12 && Math.abs(t.serviceLevel - k.serviceLevel) < 1e-12;
+    // Luật theo bảng CI (phạt: mặc định; thưởng: khi bật bonusTableRule); null → cách cũ
+    const tr = unchanged ? null : tableRuleRate(data, k, t, t0, ci, slMeasured, slMeasuredR0, contractedR0 > 0 ? -penaltyR0 / contractedR0 : 0);
+    // Cách cũ: penalty R0 co giãn theo contracted (CI, promotion) rồi theo mức thiếu; thưởng phẳng COEFFS.salesBonusRate
+    const usePen = tr !== null && tr.rate > 0; // thiếu SL → phạt theo luật bảng (×2, neo R0)
+    const useBonus = tr !== null && bonusTableRule && tr.rate < 0; // vượt SL → thưởng ½ (chỉ khi bật)
+    const penaltyRaw = usePen ? -contracted * tr!.rate
+      : useBonus ? 0
+      : Math.abs(shortfall - shortfallR0) < 1e-12 ? penaltyR0Scaled
       : shortfallR0 > 0 ? penaltyR0Scaled * Math.pow(shortfall / shortfallR0, PENALTY_EXP)
       : -contracted * avgRate * shortfall;
     // Chặn: penalty không vượt contracted → doanh thu khách ≥ 0 (không có dữ liệu R0 cho vùng này)
     const capped = penaltyRaw < -contracted;
     const penaltyCapped = capped ? -contracted : penaltyRaw;
-    // Thưởng khi đạt/vượt SL hứa (Info Center: "small bonus"; R1 game: +0,64…0,71% contracted cả 3 khách khi vượt 0,9…2,4 điểm) — COEFFS
-    const bonus = shortfall <= 0 && slMeasured >= t.serviceLevel ? contracted * COEFFS.salesBonusRate.value : 0;
+    // Thưởng khi vượt SL hứa: luật bảng → ½ độ tăng CI; cách cũ → phẳng contracted × COEFFS.salesBonusRate (R1: +0,64…0,71%)
+    const bonus = useBonus ? contracted * -tr!.rate
+      : shortfall <= 0 && slMeasured >= t.serviceLevel ? contracted * COEFFS.salesBonusRate.value : 0;
     const penalty = penaltyCapped + bonus === 0 ? 0 : penaltyCapped + bonus; // dương = thưởng; tránh -0
     const revenue = contracted + penalty;
     const revenueR0 = contractedR0 + penaltyR0;
     // "Ngoài vùng dữ liệu R0": mức thiếu > OUT_OF_RANGE_FACTOR × mức thiếu R0, hoặc R0 không thiếu mà kịch bản thiếu,
     // hoặc đã phải chặn, hoặc đổi SL type mà vẫn thiếu (R0 chỉ có dữ liệu penalty cho loại đo R0)
-    const outOfRange = capped || (typeChanged && shortfall > 0) || (shortfallR0 > 0 ? shortfall > OUT_OF_RANGE_FACTOR * shortfallR0 : shortfall > 0);
+    // Luật bảng trong khoảng SL đã đo → không phải ngoại suy từ 1 điểm R0 (chỉ còn cờ khi bị chặn)
+    const ruled = usePen || useBonus;
+    const outOfRange = capped || (!ruled && ((typeChanged && shortfall > 0) || (shortfallR0 > 0 ? shortfall > OUT_OF_RANGE_FACTOR * shortfallR0 : shortfall > 0)));
     // Phải thu theo CONTRACTED sales (trước phạt/thưởng): R1 game Payment terms +16.523 ≈ chỉ phần NCC; R0 theo realized thì phải trả âm (ROUND1_BACKTEST.md 6.3)
     const arR0 = (contractedR0 / ROUND.weeks) * t0.paymentTermWeeks;
     const ar = Math.abs(contracted - contractedR0) < 1e-9 && t.paymentTermWeeks === t0.paymentTermWeeks ? arR0 : (contracted / ROUND.weeks) * t.paymentTermWeeks;
@@ -348,6 +392,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
       demandR0, demand, slMeasured, slMeasuredR0, slOrdersR0: r.slOrders, slOrders, arR0, ar, distributionR0, distribution,
       slOrderLinesR0: r.slOrderLines, slOrderLines, slPiecesR0: r.slPieces, slPieces, shortfallR0, shortfall,
       contractedR0, contracted, penaltyR0, penalty, revenueR0, revenue, capped, outOfRange,
+      penaltyRule: ruled ? 'table' : unchanged && Math.abs(contracted - contractedR0) < 1e-9 ? 'sheet' : 'r0scale', penaltyAnchor: ruled ? tr!.anchor : null,
       attainedCiR0: r.attainedContractIndex, attainedCi: r.attainedContractIndex * (revenueR0 !== 0 ? revenue / revenueR0 : 1),
     };
   });

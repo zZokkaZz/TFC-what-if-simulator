@@ -42,3 +42,23 @@ describe('Đổi quyết định → vấn đề chuyển trạng thái', () => 
     expect(gameComments(t, 'Ops')).toEqual([]);
   });
 });
+
+// 03/12: 2 cảnh báo từ tài liệu mentor VSCC (mốc kinh nghiệm năm trước, chỉ cảnh báo — không đổi số).
+describe('Cảnh báo từ tài liệu mentor: utilization dây chuyền, frozen < interval', () => {
+  it('R0 chính thức: (run + changeover) ÷ giờ ca = (112,1 + 7,3) ÷ 120 ≈ 99,5% > 85% → có vấn đề ops-util', () => {
+    const u = buildIssues(d, b, b).find((i) => i.id === 'ops-util')!;
+    expect(u).toBeDefined();
+    expect((b.ops.line.run + b.ops.line.changeover) / b.ops.line.regularHours).toBeCloseTo((112.1 + 7.3) / 120, 3);
+  });
+  it('5 ca (168 giờ): utilization < 85% → ops-util đã xử lý', () => {
+    const i = structuredClone(base); i.ops.shifts = 5;
+    const r = simulate(i, d);
+    expect(buildIssues(d, r, b).find((x) => x.id === 'ops-util')!.resolved).toBe(true);
+  });
+  it('frozen 1 tuần < interval 15 ngày → cảnh báo sc-frozen-pi; R0 (frozen 3 tuần = 15 ngày) không có', async () => {
+    const { crossWarnings } = await import('../src/model/warnings');
+    expect(crossWarnings(d, base, base, b, b).some((w) => w.id === 'sc-frozen-pi')).toBe(false);
+    const i = structuredClone(base); i.sc.frozenPeriodWeeks = 1;
+    expect(crossWarnings(d, base, i, simulate(i, d), b).some((w) => w.id === 'sc-frozen-pi')).toBe(true);
+  });
+});

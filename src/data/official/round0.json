@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1)",
-  "generatedAt": "2026-12-03T11:25:47.358Z",
+  "generatedAt": "2026-12-03T16:06:02.499Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -12758,6 +12758,114 @@
     "field": "tradeUnit",
     "value": "Pallet",
     "ci": 0.8878
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.86,
+    "ci": 0.7763
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.95,
+    "ci": 1.0643
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 1.0763
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 1.0843
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 1.0923
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 1.1043
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.86,
+    "ci": 0.692
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.95,
+    "ci": 1.0385
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 1.0495
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 1.0605
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 1.077
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 1.099
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.86,
+    "ci": 0.7008
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.95,
+    "ci": 0.9978
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.96,
+    "ci": 1.0088
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.97,
+    "ci": 1.0253
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.98,
+    "ci": 1.0473
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevel",
+    "value": 0.99,
+    "ci": 1.0748
    }
   ],
   "purchasing": [

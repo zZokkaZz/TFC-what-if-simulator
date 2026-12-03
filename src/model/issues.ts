@@ -33,6 +33,7 @@ export const ISSUE_THRESHOLDS = {
   reliability: 0.93,
   rejection: 0.05,
   rmCostShare: 0.5, // nguyên liệu > 50% doanh thu
+  lineUtilization: 0.85, // (run + changeover) ÷ giờ ca > 85% — mốc 75–85% của tài liệu mentor VSCC (kinh nghiệm năm trước)
 };
 
 const pct = (x: number, d = 1) => `${(x * 100).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d })}%`;
@@ -55,6 +56,12 @@ export function buildIssues(data: Round0Data, res: Results, base: Results): Issu
     bad: (r) => r.ops.line.overtime > T.overtimeShare * r.ops.line.regularHours || r.ops.line.outsourced > T.outsourcedH,
     show: (r) => `OT ${n1(r.ops.line.overtime)} giờ/tuần · thuê ngoài ${n1(r.ops.line.outsourced)} giờ · ${r.ops.line.regularHours} giờ ca`,
     why: `Overtime > ${pct(T.overtimeShare, 0)} giờ ca hoặc phải thuê ngoài (> 168 giờ, chi phí ×2) → plan adherence thấp → SL khách thấp → phạt.`,
+  });
+  add({
+    id: 'ops-util', dept: 'Ops', severity: 'warn', title: 'Dây chuyền dùng quá nhiều giờ ca (utilization)',
+    bad: (r) => (r.ops.line.run + r.ops.line.changeover) > T.lineUtilization * r.ops.line.regularHours,
+    show: (r) => `${pct((r.ops.line.run + r.ops.line.changeover) / r.ops.line.regularHours)} (run ${n1(r.ops.line.run)} + changeover ${n1(r.ops.line.changeover)} giờ ÷ ${r.ops.line.regularHours} giờ ca)`,
+    why: `(Run + changeover) ÷ giờ ca > ${pct(T.lineUtilization, 0)}: tài liệu mentor VSCC khuyên giữ ~75–85% (kinh nghiệm năm trước, không phải luật game) — nhu cầu dao động nên vượt mức này thì thường phải tăng ca / thuê ngoài.`,
   });
   add({
     id: 'ops-adh', dept: 'Ops', severity: 'critical', title: 'Plan adherence thấp',

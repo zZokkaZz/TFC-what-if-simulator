@@ -253,14 +253,14 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
   }
   // C2: tuổi tồn vượt tuổi cho phép (shelf life khách yêu cầu) → CẢNH BÁO ĐỎ; obsolete & Costs of scrap theo tuổi tồn (ước lượng)
   const obsLine = (list: typeof res.sc.products) => list.map((p) => `${p.sku} ${pct(p.obsoleteR0)} → ${pct(p.obsoleteEst)}`).join('; ');
-  const scrapNote = `Obsolete = obsolete R0 × (tỷ lệ quá tuổi mới ÷ R0); tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh R0. Costs of scrap = €${n0(data.finance.lines.find((l) => /^Costs of scrap$/i.test(l.label))?.value ?? 0)} (tab 2) × tỷ lệ giá trị obsolete — ước lượng. Hàng hủy KHÔNG làm giảm hàng bán / không sản xuất bù (chưa mô hình).`;
+  const scrapNote = `Obsolete = obsolete R0 × (tỷ lệ quá tuổi mới ÷ R0); tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh R0. Costs of scrap = €${n0(data.finance.lines.find((l) => /^Costs of scrap$/i.test(l.label))?.value ?? 0)} (tab 2) × tỷ lệ giá trị obsolete — ước lượng. Hàng hủy được sản xuất bù (thêm giờ dây chuyền, NL); chưa mô hình: hàng hủy làm giảm SL.`;
   const old = res.sc.products.filter((p) => p.allowedAgeWeeks !== null && p.maxAgeWeeks > p.allowedAgeWeeks + 1e-9);
   if (old.length) {
     out.push({
       id: 'sc-age', severity: 'critical', from: 'SC', to: ['Sales', 'Ops', 'Finance'],
       title: `Tuổi tồn vượt shelf life khách yêu cầu (${old.length} SKU) → Costs of scrap ${row(/^Costs of scrap$/) >= 0 ? '+' : '−'}€${n0(Math.abs(row(/^Costs of scrap$/)))}`,
       detail: `Tuổi tồn lớn nhất ≈ safety stock + chu kỳ sản xuất = ${n1(old[0].maxAgeWeeks)} tuần > ${n1(old[0].allowedAgeWeeks!)} tuần cho phép (hạn dùng ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life khách đòi ${pct(Math.max(...data.sales.contracts.map((c) => c.shelfLife)), 0)})). Obsolete: ${obsLine(old)}. ${scrapNote}`,
-      roi: [imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), notModeled('Doanh thu mất do hàng hủy / sản xuất bù', 'chưa mô hình')],
+      roi: [imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), notModeled('Doanh thu mất do hàng hủy (SL)', 'chưa mô hình')],
     });
   } else {
     const obsMoved = res.sc.products.filter((p) => Math.abs(p.obsoleteEst - p.obsoleteR0) > 0.0005);
@@ -280,6 +280,19 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       detail: 'Frozen period CHƯA mô hình: đổi ô này KHÔNG đổi số nào (gợi ý SS, service level, doanh thu, giờ dây chuyền giữ như frozen R0). Luật: dài hơn thì lịch sản xuất ổn định hơn nhưng phản ứng chậm với nhu cầu → thường cần safety stock TP cao hơn.',
       roi: [notModeled('Service level / penalty', 'frozen period chưa mô hình'), notModeled('Flexible manpower (bottling)', 'frozen period chưa mô hình')],
     });
+  }
+  // Tài liệu mentor VSCC (03/12): frozen period phải ≥ production interval ("PI 2 tuần thì frozen không thể 1 tuần").
+  // Chỉ cảnh báo — frozen period chưa mô hình; mốc là kinh nghiệm năm trước, không phải luật Info Center.
+  {
+    const maxPi = Math.max(...Object.values(cur.sc.products).map((p) => p.productionIntervalDays));
+    if (cur.sc.frozenPeriodWeeks * 5 < maxPi - 1e-9) {
+      out.push({
+        id: 'sc-frozen-pi', severity: 'warn', from: 'SC', to: ['Ops', 'Sales'],
+        title: `Frozen period ${cur.sc.frozenPeriodWeeks} tuần ngắn hơn production interval dài nhất ${maxPi} ngày`,
+        detail: `Tài liệu mentor VSCC (kinh nghiệm năm trước, không phải luật Info Center): frozen period nên ≥ production interval, nếu không kế hoạch bị đổi giữa chu kỳ → changeover, overtime, plan adherence xấu đi. Frozen period CHƯA mô hình nên số không phản ánh rủi ro này.`,
+        roi: [notModeled('Plan adherence / service level', 'frozen period chưa mô hình')],
+      });
+    }
   }
   // --- Sales mục 1: trade unit / order deadline khách → kho TP (Ops), contract index (Finance) ---
   const optImpact = (key: 'tradeUnit' | 'orderDeadline') => data.sales.options.find((x) => x.key === key)?.impact ?? '';
@@ -324,7 +337,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-shelf-${name}`, severity: t.shelfLife > t0.shelfLife ? 'warn' : 'info', from: 'Sales', to: ['SC', 'Ops', 'Finance'],
         title: `Shelf life yêu cầu ${name}: ${pct(t0.shelfLife, 0)} → ${pct(t.shelfLife, 0)}`,
-        detail: `Tuổi tồn cho phép = ${data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life CAO NHẤT của các khách mua SKU) → ${worst === null ? 'thiếu dữ liệu' : n1(worst) + ' tuần'} cho SKU khách này mua (R0 ${data.productShelfLifeWeeks !== null ? n1(data.productShelfLifeWeeks * (1 - t0.shelfLife)) : 'thiếu dữ liệu'} tuần). Obsolete theo tuổi tồn (C2): ${skus.map((p) => `${p.sku} ${pct(p.obsoleteR0 ?? 0)} → ${pct(p.obsoleteEst)}`).join(', ')}. ${t.shelfLife < t0.shelfLife ? 'Hạ shelf life một khách không đổi số nếu khách khác mua cùng SKU vẫn đòi cao hơn. ' : ''}Chưa mô hình: sản xuất bù hàng hủy. ${ciNote(cu)} Info Center: ${impact('shelfLife')}`,
+        detail: `Tuổi tồn cho phép = ${data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life CAO NHẤT của các khách mua SKU) → ${worst === null ? 'thiếu dữ liệu' : n1(worst) + ' tuần'} cho SKU khách này mua (R0 ${data.productShelfLifeWeeks !== null ? n1(data.productShelfLifeWeeks * (1 - t0.shelfLife)) : 'thiếu dữ liệu'} tuần). Obsolete theo tuổi tồn (C2): ${skus.map((p) => `${p.sku} ${pct(p.obsoleteR0 ?? 0)} → ${pct(p.obsoleteEst)}`).join(', ')}. ${t.shelfLife < t0.shelfLife ? 'Hạ shelf life một khách không đổi số nếu khách khác mua cùng SKU vẫn đòi cao hơn. ' : ''}Hàng hủy được sản xuất bù; chưa mô hình: hàng hủy làm giảm SL. ${ciNote(cu)} Info Center: ${impact('shelfLife')}`,
         roi: [imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), imp(`Contracted sales – ${name}`, reContr)],
       });
     }

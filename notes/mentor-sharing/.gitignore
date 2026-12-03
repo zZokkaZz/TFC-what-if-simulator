@@ -1,0 +1,5 @@
+# Chỉ giữ file chữ trong repo. Ảnh, PDF và script cào game: xem trong "Sharing VSCC Từ A-Z.zip" ở thư mục gốc.
+*.png
+*.pdf
+*.py
+VSCC_script.html

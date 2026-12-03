@@ -92,8 +92,9 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
 
         <fieldset>
           <legend>Bottling</legend>
-          <SelectField label="Bottling line" value={o.bottlingLine} disabled={dis} changed={o.bottlingLine !== b.bottlingLine}
+          <SelectField label="Bottling line" value={o.bottlingLine} disabled={dis || !!LOCKS.bottlingLine} changed={o.bottlingLine !== b.bottlingLine}
             options={data.ops.lines.map((l) => ({ value: l.name, label: `${l.name} · ${num(l.speedLph)} L/giờ · ${l.tolerance}` }))}
+            hint={LOCKS.bottlingLine ? `🔒 ${LOCKS.bottlingLine}` : undefined}
             onChange={(v) => setOps({ bottlingLine: v })} />
           <SelectField label="Number of shifts" value={o.shifts} disabled={dis} changed={o.shifts !== b.shifts}
             options={[1, 2, 3, 4, 5].map((s) => ({ value: s, label: `${s} ca · ${BOTTLING.shiftHours[s]} giờ/tuần` }))}

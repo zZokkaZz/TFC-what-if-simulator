@@ -346,7 +346,10 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     const slEst = withCap(COEFFS.capacitySlopeB.value);
     const slCons = Math.min(slEst, withCap(COEFFS.capacitySlopeC.value));
     // SL order lines: mức THIẾU co giãn tỷ lệ với mức thiếu pieces (R0 → R1 game: 6 SKU, tỷ số 2 mức thiếu lệch ≤ 0,09 — ROUND1_BACKTEST.md)
-    const slOlEst = st.slPieces < 1 - 1e-9 ? clip01(1 - (1 - st.slOrderLines) * ((1 - slEst) / (1 - st.slPieces))) : clip01(st.slOrderLines + (slEst - st.slPieces));
+    const olOf = (sl: number) => (st.slPieces < 1 - 1e-9 ? clip01(1 - (1 - st.slOrderLines) * ((1 - sl) / (1 - st.slPieces))) : clip01(st.slOrderLines + (sl - st.slPieces)));
+    const slOlEst = olOf(slEst);
+    // Sửa 03/12: "thận trọng" phải hạ cả SL order lines (khách official + trial đều hứa theo Order lines) — trước đây chỉ hạ pieces → ROI thận trọng = ROI chính
+    const slOlCons = olOf(slCons);
     // C2: obsolete theo tuổi tồn = obsolete R0 × (tỷ lệ quá tuổi kịch bản ÷ tỷ lệ quá tuổi R0), σ hiệu chỉnh R0 × hệ số COEFFS
     const sg0 = ageSigma[p.sku];
     const P = p.intervalDays / ROUND.daysPerWeek, Sss = inputs.sc.products[p.sku].safetyStockWeeks;
@@ -396,6 +399,7 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
       slPiecesR0: st.slPieces,
       slPiecesEst: slEst,
       slPiecesEstCons: slCons,
+      slOrderLinesEstCons: slOlCons,
       obsoleteEst: obsEst ?? st.obsolete,
       obsoleteValuePerWeek: (st.obsoleteValuePerWeek ?? 0) * kObs,
       obsoleteValuePerWeekR0: st.obsoleteValuePerWeek ?? 0,

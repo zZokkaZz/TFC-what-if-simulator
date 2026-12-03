@@ -95,6 +95,20 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Sửa lỗi ROI thận trọng** (chỉ hạ SL pieces, không hạ SL order lines → luôn bằng ROI chính). Phân rã 3 → 4 ca: +€1,04M từ phạt/thưởng SL; mắt xích chưa kiểm = overtime → adherence → SL. Official 4 ca: chính −1,21%, thận trọng −7,71%. Test 512/512. ASSUMPTIONS mục 35.
+
+- 03/12/2026 — **Khóa ô Bottling line ở dữ liệu chính thức** (Swiss Fill 1): đội kiểm màn hình Operations R1, không có ô chọn dây chuyền. `src/ui/dataset.ts` LOCKS + `App.tsx` applyLocks (model luôn dùng máy R0). Phương án đổi máy (TopSpeed 1, Swiss Fill 2) loại khỏi R1.
+
+- 03/12/2026 — **Phân tích buổi mentor** (transcript đội gửi) → `notes/mentor_buoi_trao_doi_phan_tich.md`. Trả lời bằng số: giá bán theo CI thỏa thuận + phạt/thưởng theo performance; giá NCC theo CI thỏa thuận; CV nhu cầu official 44–68%. Hướng mới (ước lượng): đổi máy TopSpeed 1 + 4 ca ROI 3,21% (Swiss Fill 2 + 4 ca 1,86%; Swiss Fill 1 + 5 ca −0,75%) — CHỜ người dùng xác nhận R1 có cho đổi dây chuyền + phí chuyển đổi. Không đổi model.
+
+- 03/12/2026 — **Đo thêm CI SL** (đội, Claude in Chrome): 86%, 95–99% × 3 khách → `data/official/R1_Sales_negotiate_them.csv`, đọc trong `build-data-official.ts` (kiểm điểm 90% = CI gốc). SAVE vẫn lệch luật ×2 (tỷ lệ thật ≈ 1,55) → giữ neo R0. Test 510/510. ASSUMPTIONS mục 34.
+
+- 03/12/2026 — **Bật thưởng ½ theo bảng CI** (người dùng: đổi những gì chắc ~90%). Sửa test backtest R1 thưởng (giữ ±€1.500 cho luật, trừ phần do SL model lệch) và test sales-table-rule. Official (ước lượng): 4 ca −1,21%, 5 ca −0,75%. Viết `notes/prompt_chrome_do_CI.md` để đội đo CI SL 86% và 95–99%. Test 508/508.
+
+- 03/12/2026 — **Sửa model theo tài liệu mentor** (người dùng: "cứ làm những gì cần làm"). Phạt SL theo bảng CI (×2, neo R0 từng khách) thay mũ phạt khi SL trong khoảng bảng; thưởng ½ đã kiểm nhưng CHƯA BẬT (bật làm đỏ test backtest R1 thưởng ±€1.500 — chặn sửa test này, cần người dùng đồng ý). Backtest trial giữ ngưỡng, tổng phạt R2 sát game hơn (−46,8k vs −47,7k; cũ −59,0k). Sửa chữ sai trên web (sản xuất bù hàng hủy, shortage rule đã mô hình); giả định thuê ngoài 2×, soạn pallet layer ghi đã kiểm; thêm vấn đề Ops utilization > 85% và cảnh báo frozen < interval. Test 508/508. ASSUMPTIONS mục 34.
+
+- 03/12/2026 — **Đọc tài liệu mentor (VSCC năm trước)**, giải nén `Sharing VSCC Từ A-Z.zip` → `notes/mentor-sharing/` (chỉ commit file chữ; PNG / PDF / script cào game giữ trong zip). Viết `notes/mentor_sharing_phan_tich.md`: tóm tắt, đối chiếu từng ý (đã kiểm / chưa kiểm / khác năm nay), đề xuất sửa model P1–P8, ưu tiên R1 chính thức (ước lượng). Phát hiện chính: luật phạt ×2 theo bảng CI khớp trial R2 và official R0 Super / Convi (SAVE lệch, chưa giải thích); thưởng khớp ½ (trial R1), không phải 1/3; CI shelf life official = đúng số mentor (cùng kịch bản); changeover game hơn cả công thức mentor lẫn model ~1,1–1,3 giờ/tuần. **Không sửa model** — P1 (phạt / thưởng theo bảng, giữ neo R0) chờ người dùng duyệt; nếu đúng thì 5 ca có thể nhỉnh hơn 4 ca. Test 494/494.
+
 - 02/12/2026 — **Web đổi sang dữ liệu chính thức** (người dùng chốt). `src/ui/dataset.ts` (mặc định Chính thức, ô chọn Trial); localStorage và bản chung Firestore tách theo bộ dữ liệu (mã đội + "-official"); `firestore.rules` thêm Super / Convi / SAVE (emulator 69/69, cần Publish); máy trộn khóa Fruitmix MQ (người dùng báo), ô Sales khóa theo file; tên SKU thật; Dashboard KPI round −2/−1 từ dashboard game; bỏ 4 số trial gõ tay trong giao diện. Kiểm bằng Playwright: trial −7,68%, chính thức −24,14%, 4 ca → −2,65% (ước lượng), không lỗi JS. Test 486/486. ASSUMPTIONS mục 31.
 
 - 02/12/2026 — **Vòng chính thức: dựng dữ liệu.** Nhận `TFC Round 0 Official.xlsx`, `TFC Round 1 Official.xlsx` (git mv → `data/official/TFC_Official_R0.xlsx`, `TFC_Official_R1.xlsx`; trial không đụng). Viết `scripts/build-data-official.ts` (đọc tab game R0_*, AN_*, R1_*_negotiate; số dấu chấm thập phân, không dùng parseVN), thêm vào `npm run data`. Model: dòng P&L Outsourcing (bottling) mới, adherence tính giờ thuê ngoài, bảng CI theo bộ dữ liệu, PET 27 pallet/FTL chỉ cho trial. `scripts/eval.ts` có `OFFICIAL=1`. Kiểm luật trial bằng R0 official: Interest 7,5%, Payment terms (AR − AP) khớp tới 1 €, penalty = contracted × (1 − attained CI ÷ CI), CI cộng dồn 10/10. Test 476/476. Web CHƯA đổi (chờ người dùng). ASSUMPTIONS mục 30.
@@ -132,6 +146,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - 25/11/2026 — M3 Sales 4 mục cuối (gộp 1 PR theo yêu cầu): shelf life, promotion + horizon, SL hứa + SL type, payment term khách; 6 hệ số CI = 0; 350/350 + rules 59/59. Rules mục 1 đã Publish (22:16, khớp repo). Cần người dùng: Publish rules mới, merge PR.
 
 ## 7. Ý tưởng phát sinh (CHƯA làm — chỉ ghi lại, chờ người dùng quyết)
+
+**Từ tài liệu mentor (03/12, chi tiết `notes/mentor_sharing_phan_tich.md` mục 3):** P1 phạt theo bảng CI — XONG 03/12; thưởng ½ — BẬT 03/12 (5 ca nhỉnh hơn 4 ca, ước lượng); P6, P7 — XONG (cảnh báo); P2 đo thêm CI SL 0,86 và 0,95–0,99 (việc người dùng); P3 changeover thiếu ~1,1–1,3 giờ; P4 SMED ÷1,3 hay ×0,7 + PM; P5 cảnh báo khối sản xuất dài; P6 cảnh báo frozen < interval; P7 hiển thị utilization (run + changeover) ÷ giờ ca; P8 overhead giữ R0.
 
 **Chờ dữ liệu vòng trial (review 26/11 — người dùng dặn KHÔNG làm lúc này):**
 - ROI "thận trọng" chưa tính lại AR theo doanh thu thận trọng (lệch ~0,02 điểm ROI).

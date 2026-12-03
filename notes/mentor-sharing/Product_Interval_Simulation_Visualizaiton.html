@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Production Switching Simulator</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #1f2430;
+      --muted: #5c6475;
+      --line: #d7dce8;
+      --filled: #2d7ff9;
+      --empty: #edf1f8;
+      --active: #ff8a00;
+      --activeRow: #fff1de;
+      --danger: #b42318;
+      --ok: #067647;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f2f5fb 0%, #fbfcff 100%);
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    button {
+      border: 1px solid #1d5ec9;
+      background: #2d7ff9;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondaryBtn {
+      border-color: #97a4bb;
+      background: #eef2f8;
+      color: #2d3950;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .groupsPanel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfdff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .groupCard {
+      border: 1px solid #e4eaf5;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .groupInputRow {
+      display: grid;
+      grid-template-columns: 70px minmax(180px, 1fr) minmax(180px, 260px);
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .batchFieldWrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .batchFieldWrap input {
+      width: 100%;
+    }
+
+    .autoBadge {
+      font-size: 0.76rem;
+      color: #0c4a6e;
+      background: #e6f4ff;
+      border: 1px solid #b3ddff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .autoBadge.active {
+      display: inline-block;
+    }
+
+    .productsDetails {
+      border-top: 1px dashed #e6eaf2;
+      padding-top: 8px;
+    }
+
+    .productsDetails summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .productsList {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .productRow {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 140px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .removeBtn {
+      background: #fff;
+      color: #7a1b1b;
+      border: 1px solid #f1caca;
+      padding: 6px 9px;
+    }
+
+    .addBtn {
+      background: #1f9d67;
+      border-color: #15764c;
+    }
+
+    .kpiBox {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+
+    .kpiBox.currentRow {
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      margin: 0 0 12px;
+    }
+
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .kpi .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .kpi .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi.primary {
+      border-color: #f0b266;
+      background: #fff8ef;
+    }
+
+    .kpi.primary .value {
+      font-size: 1.4rem;
+      color: #a24c00;
+    }
+
+    .formula{
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .formulaPanel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdff;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .formulaTitle {
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .sliderWrap {
+      display: grid;
+      gap: 4px;
+      margin: 10px 0 12px;
+    }
+
+    .sliderWrap.hidden { display: none; }
+
+    .sliderMeta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    #timeSlider {
+      width: 100%;
+    }
+
+    .warning {
+      margin: 8px 0;
+      color: var(--danger);
+      font-size: 0.88rem;
+      min-height: 1.1em;
+    }
+
+    .phaseSummary {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdff;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    .phaseSummary strong {
+      color: var(--text);
+      margin-right: 6px;
+    }
+
+    .emptyState {
+      margin: 8px 0;
+      color: var(--muted);
+      font-style: italic;
+      min-height: 1.2em;
+    }
+
+    .timelineLayout {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: auto;
+      background: #fff;
+      max-height: 62vh;
+    }
+
+    .timelineHead {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border-bottom: 1px solid var(--line);
+      background: #f8faff;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 6px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    .phaseLabelsRow {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border-bottom: 1px solid #eef2f8;
+      background: #fbfcff;
+      min-height: 24px;
+    }
+
+    .phaseLabelsCol {
+      border-right: 1px solid var(--line);
+    }
+
+    .phaseLabelsTrack {
+      position: relative;
+      min-height: 24px;
+      overflow: hidden;
+    }
+
+    .phaseLabel {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      font-size: 0.74rem;
+      color: #4f5668;
+      background: rgba(220, 231, 248, 0.55);
+      border: 1px solid rgba(197, 211, 236, 0.75);
+      border-radius: 6px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .timelineBody {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 44px;
+    }
+
+    .labelsCol {
+      border-right: 1px solid var(--line);
+      background: #fcfdff;
+    }
+
+    .labelRow {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      border-bottom: 1px solid #eef2f8;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .labelRow.activeRow {
+      background: var(--activeRow);
+      font-weight: 700;
+    }
+
+    .tracksWrap {
+      position: relative;
+    }
+
+    .phaseBands,
+    .phaseSeparators {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+
+    .phaseBands {
+      z-index: 0;
+    }
+
+    .phaseBand {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(223, 232, 245, 0.32);
+    }
+
+    .phaseBand.phaseOdd {
+      background: rgba(245, 249, 255, 0.12);
+    }
+
+    .tracks {
+      position: relative;
+      z-index: 2;
+    }
+
+    .phaseSeparators {
+      z-index: 3;
+    }
+
+    .phaseSeparator {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(79, 104, 145, 0.45);
+      transform: translateX(-1px);
+    }
+
+    .trackRow {
+      min-height: 28px;
+      display: grid;
+      border-bottom: 1px solid #eef2f8;
+    }
+
+    .trackRow.activeRow {
+      background: var(--activeRow);
+    }
+
+    .cell {
+      min-width: 2px;
+      border-right: 1px solid rgba(205, 214, 230, 0.45);
+      border-bottom: 1px solid rgba(205, 214, 230, 0.2);
+    }
+
+    .filled { background: var(--filled); }
+    .empty { background: var(--empty); }
+
+    .activeCell {
+      outline: 2px solid var(--active);
+      outline-offset: -2px;
+      filter: brightness(1.05);
+    }
+
+    .pointerLine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--active);
+      z-index: 4;
+      transform: translateX(-1px);
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255, 138, 0, 0.15);
+    }
+
+    @media (max-width: 900px) {
+      .groupInputRow {
+        grid-template-columns: 60px 1fr;
+      }
+
+      .batchFieldWrap {
+        grid-column: 1 / -1;
+      }
+
+      .productRow {
+        grid-template-columns: 1fr;
+      }
+
+      .kpiBox {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
+      .kpiBox.currentRow {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
+      .timelineHead,
+      .timelineBody {
+        grid-template-columns: 160px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Weekly Production Switching Simulator (Round-Robin by Cycles)</h1>
+
+    <div class="controls">
+      <div class="row">
+        <label for="numberOfGroups">Number of groups (1..10)</label>
+        <input id="numberOfGroups" type="number" min="1" max="10" step="1" value="4" />
+        <button id="resetSeedBtn" type="button" class="secondaryBtn">Reset to Seed Data</button>
+        <button id="resetEmptyBtn" type="button" class="secondaryBtn">Reset to No Data</button>
+        <button id="recomputeBtn" type="button">Recompute</button>
+      </div>
+
+      <div class="groupsPanel" id="groupsInputs"></div>
+    </div>
+
+    <div class="kpiBox">
+      <div class="kpi">
+        <div class="label">Total Product Batches/Changeovers</div>
+        <div class="value" id="kpiProductBatchesChangeovers">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Total Group Batches</div>
+        <div class="value" id="kpiTotalBatches">0</div>
+      </div>
+      <div class="kpi primary">
+        <div class="label">Total Group Changeovers</div>
+        <div class="value" id="kpiChangeovers">0</div>
+      </div>
+    </div>
+    <div class="kpiBox currentRow">
+      <div class="kpi">
+        <div class="label">Current Time (τ)</div>
+        <div class="value" id="kpiTau">0.000</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Current Batch Index</div>
+        <div class="value" id="kpiIndex">-1</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Active Group</div>
+        <div class="value" id="kpiActiveGroup">None</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Current Group Changeovers (So Far)</div>
+        <div class="value" id="kpiCurrentChangeovers">0</div>
+      </div>
+    </div>
+
+    <div class="sliderWrap" id="sliderWrap">
+      <input id="timeSlider" type="range" min="0" max="1" step="0.001" value="0" />
+      <div class="sliderMeta">Continuous pointer across normalized time [0, 1]</div>
+    </div>
+    <div class="formulaPanel">
+      <div class="formulaTitle">Formula: Total Group Changeovers</div>
+      <div class="formula" id="kpiChangeoversFormula"></div>
+    </div>
+    <div class="phaseSummary" id="phaseSummary"><strong>Phases:</strong>None</div>
+
+    <div class="warning" id="warningText"></div>
+    <div class="emptyState" id="emptyState"></div>
+
+    <div class="timelineLayout" id="timelineLayout">
+      <div class="timelineHead">
+        <div>Groups (sorted by effective batches DESC)</div>
+        <div>Timeline</div>
+      </div>
+      <div class="phaseLabelsRow">
+        <div class="phaseLabelsCol"></div>
+        <div class="phaseLabelsTrack" id="phaseLabelsTrack"></div>
+      </div>
+      <div class="timelineBody">
+        <div class="labelsCol" id="labelsCol"></div>
+        <div class="tracksWrap">
+          <div class="phaseBands" id="phaseBands"></div>
+          <div class="phaseSeparators" id="phaseSeparators"></div>
+          <div class="pointerLine" id="pointerLine"></div>
+          <div class="tracks" id="tracks"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_GROUPS = 10;
+    const MAX_PRODUCTS_PER_GROUP = 20;
+    const MAX_DISPLAY = 600;
+    const AUTO_POINTER_CYCLE_MS = 16000;
+    const STORAGE_KEY = 'weekly-group-simulator-v2';
+    const DEFAULT_GROUP_NAMES = ['Pack', 'PET', 'Capsule'];
+
+    const state = {
+      uiGroups: [],
+      nextGroupId: 1,
+      nextProductId: 1,
+      groupsSorted: [],
+      sequence: [],
+      activeCountByStep: [],
+      phaseBoundaries: [],
+      phases: [],
+      displayMapping: [],
+      totalBatches: 0,
+      groupChangeovers: 0,
+      tau: 0,
+      autoPointerEnabled: true,
+      autoPointerRafId: null,
+      autoPointerStartMs: null,
+      idx: -1,
+      activeGroupId: null,
+      activeDisplayCol: -1,
+      rowElsByGroupId: new Map(),
+      cellElsByGroupId: new Map()
+    };
+
+    const numberOfGroupsEl = document.getElementById('numberOfGroups');
+    const groupsInputsEl = document.getElementById('groupsInputs');
+    const resetSeedBtnEl = document.getElementById('resetSeedBtn');
+    const resetEmptyBtnEl = document.getElementById('resetEmptyBtn');
+    const recomputeBtnEl = document.getElementById('recomputeBtn');
+    const timeSliderEl = document.getElementById('timeSlider');
+    const sliderWrapEl = document.getElementById('sliderWrap');
+    const warningTextEl = document.getElementById('warningText');
+    const emptyStateEl = document.getElementById('emptyState');
+    const labelsColEl = document.getElementById('labelsCol');
+    const tracksEl = document.getElementById('tracks');
+    const phaseBandsEl = document.getElementById('phaseBands');
+    const phaseSeparatorsEl = document.getElementById('phaseSeparators');
+    const phaseLabelsTrackEl = document.getElementById('phaseLabelsTrack');
+    const phaseSummaryEl = document.getElementById('phaseSummary');
+    const pointerLineEl = document.getElementById('pointerLine');
+
+    const kpiChangeoversEl = document.getElementById('kpiChangeovers');
+    const kpiTotalBatchesEl = document.getElementById('kpiTotalBatches');
+    const kpiProductBatchesChangeoversEl = document.getElementById('kpiProductBatchesChangeovers');
+    const kpiTauEl = document.getElementById('kpiTau');
+    const kpiIndexEl = document.getElementById('kpiIndex');
+    const kpiActiveGroupEl = document.getElementById('kpiActiveGroup');
+    const kpiCurrentChangeoversEl = document.getElementById('kpiCurrentChangeovers');
+    const kpiChangeoversFormulaEl = document.getElementById('kpiChangeoversFormula');
+
+    function getDefaultGroupName(index) {
+      return DEFAULT_GROUP_NAMES[index] || `Group ${index + 1}`;
+    }
+
+    function clampInt(value, min, max, fallback) {
+      const n = Number.parseInt(value, 10);
+      if (Number.isNaN(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function parseOptionalNonNegativeInt(rawValue) {
+      const raw = String(rawValue ?? '').trim();
+      if (raw === '') {
+        return { provided: false, valid: false, value: null };
+      }
+      if (!/^\d+$/.test(raw)) {
+        return { provided: true, valid: false, value: null };
+      }
+      return { provided: true, valid: true, value: Number.parseInt(raw, 10) };
+    }
+
+    function createGroup(index) {
+      const groupId = state.nextGroupId;
+      state.nextGroupId += 1;
+      return {
+        id: groupId,
+        name: getDefaultGroupName(index),
+        groupBatchesInput: '0',
+        productsOpen: false,
+        products: []
+      };
+    }
+
+    function createProduct() {
+      const productId = state.nextProductId;
+      state.nextProductId += 1;
+      return {
+        id: productId,
+        name: '',
+        productBatchesInput: ''
+      };
+    }
+
+    function ensureGroupCount(targetCount) {
+      const current = state.uiGroups.length;
+      if (targetCount > current) {
+        for (let i = current; i < targetCount; i += 1) {
+          state.uiGroups.push(createGroup(i));
+        }
+      } else if (targetCount < current) {
+        state.uiGroups = state.uiGroups.slice(0, targetCount);
+      }
+    }
+
+    function sanitizeStoredGroups(groupsRaw) {
+      if (!Array.isArray(groupsRaw)) return [];
+      return groupsRaw.slice(0, MAX_GROUPS).map((g, idx) => {
+        const groupId = Number.isInteger(g?.id) ? g.id : state.nextGroupId++;
+        const productsRaw = Array.isArray(g?.products) ? g.products : [];
+        const products = productsRaw.slice(0, MAX_PRODUCTS_PER_GROUP).map((p) => ({
+          id: Number.isInteger(p?.id) ? p.id : state.nextProductId++,
+          name: String(p?.name ?? ''),
+          productBatchesInput: String(p?.productBatchesInput ?? '')
+        }));
+
+        return {
+          id: groupId,
+          name: String(g?.name ?? getDefaultGroupName(idx)),
+          groupBatchesInput: String(g?.groupBatchesInput ?? '0'),
+          productsOpen: Boolean(g?.productsOpen),
+          products
+        };
+      });
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+
+        state.nextGroupId = Number.isInteger(parsed?.nextGroupId) ? parsed.nextGroupId : 1;
+        state.nextProductId = Number.isInteger(parsed?.nextProductId) ? parsed.nextProductId : 1;
+
+        const groups = sanitizeStoredGroups(parsed?.groups);
+        if (groups.length === 0) return false;
+
+        const maxGroupId = groups.reduce((m, g) => Math.max(m, g.id), 0);
+        const maxProductId = groups.flatMap((g) => g.products).reduce((m, p) => Math.max(m, p.id), 0);
+        state.nextGroupId = Math.max(state.nextGroupId, maxGroupId + 1);
+        state.nextProductId = Math.max(state.nextProductId, maxProductId + 1);
+
+        state.uiGroups = groups;
+        numberOfGroupsEl.value = String(groups.length);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function saveToStorage() {
+      const payload = {
+        nextGroupId: state.nextGroupId,
+        nextProductId: state.nextProductId,
+        groups: state.uiGroups
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function renderGroupsInputs() {
+      groupsInputsEl.innerHTML = '';
+
+      state.uiGroups.forEach((group, index) => {
+        const card = document.createElement('div');
+        card.className = 'groupCard';
+        card.dataset.groupId = String(group.id);
+
+        const row = document.createElement('div');
+        row.className = 'groupInputRow';
+
+        const idxLabel = document.createElement('div');
+        idxLabel.textContent = `Group ${index + 1}`;
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'groupName';
+        nameInput.value = group.name;
+
+        const batchWrap = document.createElement('div');
+        batchWrap.className = 'batchFieldWrap';
+
+        const batchesInput = document.createElement('input');
+        batchesInput.type = 'number';
+        batchesInput.className = 'groupBatches';
+        batchesInput.min = '0';
+        batchesInput.step = '1';
+        batchesInput.value = group.groupBatchesInput;
+
+        const autoBadge = document.createElement('span');
+        autoBadge.className = 'autoBadge';
+        autoBadge.textContent = 'Auto = max(product batches)';
+
+        batchWrap.appendChild(batchesInput);
+        batchWrap.appendChild(autoBadge);
+
+        row.appendChild(idxLabel);
+        row.appendChild(nameInput);
+        row.appendChild(batchWrap);
+        card.appendChild(row);
+
+        const details = document.createElement('details');
+        details.className = 'productsDetails';
+        details.open = group.productsOpen;
+
+        const summary = document.createElement('summary');
+        summary.textContent = `Products (${group.products.length})`;
+        details.appendChild(summary);
+
+        const list = document.createElement('div');
+        list.className = 'productsList';
+
+        group.products.forEach((product) => {
+          const pRow = document.createElement('div');
+          pRow.className = 'productRow';
+          pRow.dataset.productId = String(product.id);
+
+          const pNameInput = document.createElement('input');
+          pNameInput.type = 'text';
+          pNameInput.className = 'productName';
+          pNameInput.placeholder = 'Product name';
+          pNameInput.value = product.name;
+
+          const pBatchInput = document.createElement('input');
+          pBatchInput.type = 'number';
+          pBatchInput.className = 'productBatches';
+          pBatchInput.min = '0';
+          pBatchInput.step = '1';
+          pBatchInput.placeholder = 'Batches';
+          pBatchInput.value = product.productBatchesInput;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'removeBtn';
+          removeBtn.dataset.action = 'remove-product';
+          removeBtn.dataset.groupId = String(group.id);
+          removeBtn.dataset.productId = String(product.id);
+          removeBtn.textContent = 'Remove';
+
+          pRow.appendChild(pNameInput);
+          pRow.appendChild(pBatchInput);
+          pRow.appendChild(removeBtn);
+          list.appendChild(pRow);
+        });
+
+        details.appendChild(list);
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'addBtn';
+        addBtn.dataset.action = 'add-product';
+        addBtn.dataset.groupId = String(group.id);
+        addBtn.disabled = group.products.length >= MAX_PRODUCTS_PER_GROUP;
+        addBtn.textContent = group.products.length >= MAX_PRODUCTS_PER_GROUP
+          ? `Max ${MAX_PRODUCTS_PER_GROUP} products`
+          : 'Add product';
+        details.appendChild(addBtn);
+
+        card.appendChild(details);
+        groupsInputsEl.appendChild(card);
+      });
+    }
+
+    function readGroupsAndProductsFromUI() {
+      const prevById = new Map(state.uiGroups.map((g) => [g.id, g]));
+      const groups = [];
+      const cards = groupsInputsEl.querySelectorAll('.groupCard');
+
+      cards.forEach((card, idx) => {
+        const groupId = Number.parseInt(card.dataset.groupId, 10);
+        const nameInput = card.querySelector('.groupName');
+        const batchesInput = card.querySelector('.groupBatches');
+        const details = card.querySelector('.productsDetails');
+
+        const prev = prevById.get(groupId);
+        const fromInput = batchesInput ? String(batchesInput.value ?? '') : '';
+        const groupBatchesInput = batchesInput?.disabled && prev ? prev.groupBatchesInput : fromInput;
+
+        const products = [];
+        const pRows = card.querySelectorAll('.productRow');
+        pRows.forEach((pRow) => {
+          const productId = Number.parseInt(pRow.dataset.productId, 10);
+          const productNameInput = pRow.querySelector('.productName');
+          const productBatchesInput = pRow.querySelector('.productBatches');
+          products.push({
+            id: productId,
+            name: productNameInput ? productNameInput.value : '',
+            productBatchesInput: productBatchesInput ? productBatchesInput.value : ''
+          });
+        });
+
+        groups.push({
+          id: groupId,
+          name: nameInput ? nameInput.value : getDefaultGroupName(idx),
+          groupBatchesInput,
+          productsOpen: Boolean(details?.open),
+          products,
+          originalIndex: idx
+        });
+      });
+
+      state.uiGroups = groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        groupBatchesInput: g.groupBatchesInput,
+        productsOpen: g.productsOpen,
+        products: g.products.map((p) => ({ ...p }))
+      }));
+      return groups;
+    }
+
+    function computeEffectiveGroupBatches(groups) {
+      const warnings = [];
+      const withEffective = groups.map((group) => {
+        const productValues = [];
+        const products = group.products.map((product, pIndex) => {
+          const parsed = parseOptionalNonNegativeInt(product.productBatchesInput);
+          if (parsed.provided && !parsed.valid) {
+            warnings.push(`Group ${group.originalIndex + 1} product ${pIndex + 1}: invalid productBatches, treated as blank.`);
+          }
+          if (parsed.valid) productValues.push(parsed.value);
+          return {
+            ...product,
+            parsedProductBatches: parsed
+          };
+        });
+
+        const manualParsed = parseOptionalNonNegativeInt(group.groupBatchesInput);
+        let manualValue = 0;
+        if (!manualParsed.provided) {
+          manualValue = 0;
+        } else if (!manualParsed.valid) {
+          warnings.push(`Group ${group.originalIndex + 1}: invalid groupBatches, using 0.`);
+          manualValue = 0;
+        } else {
+          manualValue = manualParsed.value;
+        }
+
+        if (productValues.length > 0) {
+          const autoValue = Math.max(...productValues);
+          return {
+            ...group,
+            products,
+            effectiveGroupBatches: autoValue,
+            isAuto: true
+          };
+        }
+
+        return {
+          ...group,
+          products,
+          effectiveGroupBatches: manualValue,
+          isAuto: false
+        };
+      });
+
+      return { groups: withEffective, warnings };
+    }
+
+    function computeProductKPIs(groups) {
+      let totalProductBatches = 0;
+
+      groups.forEach((group) => {
+        group.products.forEach((product) => {
+          const parsed = product.parsedProductBatches || parseOptionalNonNegativeInt(product.productBatchesInput);
+          if (parsed.valid) {
+            totalProductBatches += parsed.value;
+          }
+        });
+      });
+
+      const totalProductChangeovers = totalProductBatches;
+      return { totalProductBatches, totalProductChangeovers };
+    }
+
+    function applyAutoModesToUI(groupsComputed) {
+      groupsComputed.forEach((group) => {
+        const card = groupsInputsEl.querySelector(`.groupCard[data-group-id="${group.id}"]`);
+        if (!card) return;
+
+        const batchesInput = card.querySelector('.groupBatches');
+        const autoBadge = card.querySelector('.autoBadge');
+        if (!batchesInput || !autoBadge) return;
+
+        if (group.isAuto) {
+          batchesInput.disabled = true;
+          batchesInput.value = String(group.effectiveGroupBatches);
+          autoBadge.classList.add('active');
+        } else {
+          batchesInput.disabled = false;
+          batchesInput.value = String(group.groupBatchesInput);
+          autoBadge.classList.remove('active');
+        }
+      });
+    }
+
+    function sortGroups(groups) {
+      return [...groups].sort((a, b) => {
+        if (b.effectiveGroupBatches !== a.effectiveGroupBatches) {
+          return b.effectiveGroupBatches - a.effectiveGroupBatches;
+        }
+        return a.originalIndex - b.originalIndex;
+      });
+    }
+
+    function buildSequence(groupsSorted) {
+      const remaining = groupsSorted.map((g) => g.effectiveGroupBatches);
+      const sequence = [];
+      const activeCountByStep = [];
+      const phaseBoundaries = [];
+
+      let activeCount = remaining.filter((n) => n > 0).length;
+      let prevActiveCount = activeCount;
+      let remainingSum = remaining.reduce((acc, n) => acc + n, 0);
+      while (remainingSum > 0) {
+        for (let i = 0; i < groupsSorted.length; i += 1) {
+          if (remaining[i] > 0) {
+            sequence.push(groupsSorted[i].id);
+            remaining[i] -= 1;
+            remainingSum -= 1;
+
+            if (remaining[i] === 0) {
+              activeCount -= 1;
+            }
+            activeCountByStep.push(activeCount);
+            if (activeCount < prevActiveCount && remainingSum > 0) {
+              phaseBoundaries.push({ colIndex: sequence.length, activeCount });
+            }
+            prevActiveCount = activeCount;
+          }
+        }
+      }
+
+      return {
+        sequence,
+        activeCountByStep,
+        phaseBoundaries,
+        initialActiveCount: groupsSorted.filter((g) => g.effectiveGroupBatches > 0).length
+      };
+    }
+
+    function countGroupChangeovers(sequence) {
+      let c = 0;
+      for (let t = 1; t < sequence.length; t += 1) {
+        if (sequence[t] !== sequence[t - 1]) c += 1;
+      }
+      return c;
+    }
+
+    function buildGroupChangeoverFormula(groupsEffective) {
+      const active = groupsEffective
+        .filter((g) => g.effectiveGroupBatches > 0)
+        .sort((a, b) => {
+          if (a.effectiveGroupBatches !== b.effectiveGroupBatches) {
+            return a.effectiveGroupBatches - b.effectiveGroupBatches;
+          }
+          return a.originalIndex - b.originalIndex;
+        });
+
+      const n = active.length;
+      if (n <= 1) {
+        return { text: '0', value: 0 };
+      }
+
+      const coeffs = active.map((_, i) => {
+        if (i <= n - 3) return 1;
+        if (i === n - 2) return 2;
+        return 0;
+      });
+
+      const labeledTerms = active.map((g, i) => `${coeffs[i]}×${g.name}(${g.effectiveGroupBatches})`);
+      const numericTerms = active.map((g, i) => `${coeffs[i]}×${g.effectiveGroupBatches}`);
+      const value = active.reduce((acc, g, i) => acc + (coeffs[i] * g.effectiveGroupBatches), 0);
+
+      return {
+        text: `${labeledTerms.join(' + ')}\n= ${numericTerms.join(' + ')}\n= ${value}`,
+        value
+      };
+    }
+
+    function buildDisplayMapping(totalBatches) {
+      if (totalBatches <= 0) return [];
+      if (totalBatches <= MAX_DISPLAY) {
+        return Array.from({ length: totalBatches }, (_, i) => i);
+      }
+
+      const mapping = [];
+      const last = totalBatches - 1;
+      const denom = MAX_DISPLAY - 1;
+      for (let col = 0; col < MAX_DISPLAY; col += 1) {
+        mapping.push(Math.floor((col * last) / denom));
+      }
+      return mapping;
+    }
+
+    function buildPhases(totalBatches, initialActiveCount, phaseBoundaries) {
+      if (totalBatches <= 0) return [];
+
+      const starts = [0, ...phaseBoundaries.map((b) => b.colIndex), totalBatches];
+      const activeCounts = [initialActiveCount, ...phaseBoundaries.map((b) => b.activeCount)];
+      const phases = [];
+
+      for (let i = 0; i < activeCounts.length; i += 1) {
+        const start = starts[i];
+        const end = starts[i + 1];
+        const length = Math.max(0, end - start);
+        if (length <= 0) continue;
+        phases.push({
+          phaseIndex: phases.length + 1,
+          activeCount: activeCounts[i],
+          startCol: start,
+          endCol: end,
+          length
+        });
+      }
+
+      return phases;
+    }
+
+    function fullColToDisplayCol(fullCol, displayMapping, totalBatches) {
+      const displayCols = displayMapping.length;
+      if (displayCols === 0) return 0;
+      if (fullCol <= 0) return 0;
+      if (fullCol >= totalBatches) return displayCols;
+
+      for (let i = 0; i < displayCols; i += 1) {
+        if (displayMapping[i] >= fullCol) return i;
+      }
+      return displayCols;
+    }
+
+    function buildDisplayPhaseOverlays(phases, phaseBoundaries, displayMapping, totalBatches) {
+      const displayPhases = [];
+      const separatorCols = [];
+      const displayCols = displayMapping.length;
+
+      if (displayCols === 0 || totalBatches <= 0) {
+        return { displayPhases, separatorCols };
+      }
+
+      phases.forEach((phase) => {
+        const startDisplay = fullColToDisplayCol(phase.startCol, displayMapping, totalBatches);
+        const endDisplay = fullColToDisplayCol(phase.endCol, displayMapping, totalBatches);
+        if (endDisplay > startDisplay) {
+          displayPhases.push({
+            ...phase,
+            startDisplay,
+            endDisplay,
+            displayLength: endDisplay - startDisplay
+          });
+        }
+      });
+
+      const seen = new Set();
+      phaseBoundaries.forEach((b) => {
+        const col = fullColToDisplayCol(b.colIndex, displayMapping, totalBatches);
+        if (col > 0 && col < displayCols && !seen.has(col)) {
+          seen.add(col);
+          separatorCols.push(col);
+        }
+      });
+
+      return { displayPhases, separatorCols };
+    }
+
+    function renderPhaseOverlays(displayPhases, separatorCols, displayCols) {
+      phaseBandsEl.innerHTML = '';
+      phaseSeparatorsEl.innerHTML = '';
+      phaseLabelsTrackEl.innerHTML = '';
+
+      if (displayCols <= 0) return;
+
+      displayPhases.forEach((phase, idx) => {
+        const leftPercent = (phase.startDisplay / displayCols) * 100;
+        const widthPercent = (phase.displayLength / displayCols) * 100;
+
+        const band = document.createElement('div');
+        band.className = `phaseBand ${idx % 2 === 0 ? 'phaseEven' : 'phaseOdd'}`;
+        band.style.left = `${leftPercent}%`;
+        band.style.width = `${widthPercent}%`;
+        phaseBandsEl.appendChild(band);
+
+        const label = document.createElement('div');
+        label.className = 'phaseLabel';
+        label.style.left = `${leftPercent}%`;
+        label.style.width = `${widthPercent}%`;
+        label.textContent = `Phase ${phase.phaseIndex}: ${phase.activeCount} active`;
+        phaseLabelsTrackEl.appendChild(label);
+      });
+
+      separatorCols.forEach((col) => {
+        const sep = document.createElement('div');
+        sep.className = 'phaseSeparator';
+        sep.style.left = `${(col / displayCols) * 100}%`;
+        phaseSeparatorsEl.appendChild(sep);
+      });
+    }
+
+    function renderPhaseSummary(phases) {
+      if (phases.length === 0) {
+        phaseSummaryEl.innerHTML = '<strong>Phases:</strong>None';
+        return;
+      }
+      const parts = phases.map((p) => `Phase ${p.phaseIndex}: ${p.activeCount} active, length ${p.length} columns`);
+      phaseSummaryEl.innerHTML = `<strong>Phases:</strong>${parts.join(' | ')}`;
+    }
+
+    function renderGrid(groupsSorted, sequence, displayMapping) {
+      labelsColEl.innerHTML = '';
+      tracksEl.innerHTML = '';
+      state.rowElsByGroupId.clear();
+      state.cellElsByGroupId.clear();
+
+      const displayCols = displayMapping.length;
+
+      for (let r = 0; r < groupsSorted.length; r += 1) {
+        const group = groupsSorted[r];
+
+        const labelRow = document.createElement('div');
+        labelRow.className = 'labelRow';
+        labelRow.dataset.groupId = String(group.id);
+        labelRow.textContent = `${group.name} (${group.effectiveGroupBatches})`;
+        labelsColEl.appendChild(labelRow);
+
+        const trackRow = document.createElement('div');
+        trackRow.className = 'trackRow';
+        trackRow.dataset.groupId = String(group.id);
+        if (displayCols > 0) {
+          trackRow.style.gridTemplateColumns = `repeat(${displayCols}, minmax(2px, 1fr))`;
+        }
+
+        const rowCells = [];
+        for (let col = 0; col < displayCols; col += 1) {
+          const seqIndex = displayMapping[col];
+          const isFilled = sequence[seqIndex] === group.id;
+
+          const cell = document.createElement('div');
+          cell.className = `cell ${isFilled ? 'filled' : 'empty'}`;
+          cell.dataset.groupId = String(group.id);
+          cell.dataset.col = String(col);
+
+          trackRow.appendChild(cell);
+          rowCells.push(cell);
+        }
+
+        tracksEl.appendChild(trackRow);
+        state.rowElsByGroupId.set(group.id, { labelRow, trackRow });
+        state.cellElsByGroupId.set(group.id, rowCells);
+      }
+    }
+
+    function render(groupsSorted, sequence) {
+      const displayMapping = buildDisplayMapping(sequence.length);
+      state.displayMapping = displayMapping;
+      renderGrid(groupsSorted, sequence, displayMapping);
+      const overlayData = buildDisplayPhaseOverlays(
+        state.phases,
+        state.phaseBoundaries,
+        displayMapping,
+        sequence.length
+      );
+      renderPhaseOverlays(overlayData.displayPhases, overlayData.separatorCols, displayMapping.length);
+      renderPhaseSummary(state.phases);
+
+      if (sequence.length > MAX_DISPLAY) {
+        warningTextEl.textContent = `Display downsampled to ${MAX_DISPLAY} columns (computed exactly: ${sequence.length} group batches).`;
+      }
+    }
+
+    function clearActiveClasses() {
+      if (state.activeGroupId !== null) {
+        const row = state.rowElsByGroupId.get(state.activeGroupId);
+        if (row) {
+          row.labelRow.classList.remove('activeRow');
+          row.trackRow.classList.remove('activeRow');
+        }
+      }
+
+      if (state.activeGroupId !== null && state.activeDisplayCol >= 0) {
+        const cells = state.cellElsByGroupId.get(state.activeGroupId);
+        if (cells && cells[state.activeDisplayCol]) {
+          cells[state.activeDisplayCol].classList.remove('activeCell');
+        }
+      }
+
+      state.activeGroupId = null;
+      state.activeDisplayCol = -1;
+    }
+
+    function updatePointer(timeTau) {
+      const tau = Math.min(1, Math.max(0, Number(timeTau) || 0));
+      state.tau = tau;
+
+      kpiTauEl.textContent = tau.toFixed(3);
+      pointerLineEl.style.left = `${tau * 100}%`;
+
+      clearActiveClasses();
+
+      const total = state.totalBatches;
+      if (total === 0) {
+        state.idx = -1;
+        kpiIndexEl.textContent = '-1';
+        kpiActiveGroupEl.textContent = 'None';
+        kpiCurrentChangeoversEl.textContent = '0';
+        return;
+      }
+
+      const idx = Math.min(Math.floor(tau * total), total - 1);
+      state.idx = idx;
+      kpiIndexEl.textContent = String(idx);
+
+      const activeGroupId = state.sequence[idx];
+      const activeGroup = state.groupsSorted.find((g) => g.id === activeGroupId);
+      kpiActiveGroupEl.textContent = activeGroup ? activeGroup.name : 'None';
+
+      let currentChangeovers = 0;
+      for (let t = 1; t <= idx; t += 1) {
+        if (state.sequence[t] !== state.sequence[t - 1]) currentChangeovers += 1;
+      }
+      kpiCurrentChangeoversEl.textContent = String(currentChangeovers);
+
+      const displayCols = state.displayMapping.length;
+      let activeDisplayCol = -1;
+      if (displayCols > 0) {
+        if (total <= MAX_DISPLAY) {
+          activeDisplayCol = idx;
+        } else {
+          const denom = Math.max(1, total - 1);
+          activeDisplayCol = Math.min(displayCols - 1, Math.floor((idx * (displayCols - 1)) / denom));
+        }
+      }
+
+      const row = state.rowElsByGroupId.get(activeGroupId);
+      if (row) {
+        row.labelRow.classList.add('activeRow');
+        row.trackRow.classList.add('activeRow');
+      }
+
+      if (activeDisplayCol >= 0) {
+        const cells = state.cellElsByGroupId.get(activeGroupId);
+        if (cells && cells[activeDisplayCol]) {
+          cells[activeDisplayCol].classList.add('activeCell');
+        }
+      }
+
+      state.activeGroupId = activeGroupId;
+      state.activeDisplayCol = activeDisplayCol;
+    }
+
+    function autoPointerTick(timestampMs) {
+      if (!state.autoPointerEnabled) {
+        state.autoPointerRafId = null;
+        return;
+      }
+
+      if (state.autoPointerStartMs === null) {
+        state.autoPointerStartMs = timestampMs;
+      }
+
+      const elapsed = timestampMs - state.autoPointerStartMs;
+      const tau = (elapsed % AUTO_POINTER_CYCLE_MS) / AUTO_POINTER_CYCLE_MS;
+      timeSliderEl.value = String(tau);
+      updatePointer(tau);
+
+      state.autoPointerRafId = requestAnimationFrame(autoPointerTick);
+    }
+
+    function startAutoPointerLoop() {
+      if (!state.autoPointerEnabled) return;
+      if (state.autoPointerRafId !== null) return;
+      state.autoPointerStartMs = null;
+      state.autoPointerRafId = requestAnimationFrame(autoPointerTick);
+    }
+
+    function disableAutoPointer() {
+      state.autoPointerEnabled = false;
+      if (state.autoPointerRafId !== null) {
+        cancelAnimationFrame(state.autoPointerRafId);
+        state.autoPointerRafId = null;
+      }
+    }
+
+    function recompute() {
+      const groupsRaw = readGroupsAndProductsFromUI();
+      const computed = computeEffectiveGroupBatches(groupsRaw);
+      const groupsEffective = computed.groups;
+      const productKPIs = computeProductKPIs(groupsEffective);
+      const formula = buildGroupChangeoverFormula(groupsEffective);
+      kpiChangeoversFormulaEl.textContent = formula.text;
+
+      applyAutoModesToUI(groupsEffective);
+
+      const groupsSorted = sortGroups(groupsEffective);
+      const schedule = buildSequence(groupsSorted);
+      const sequence = schedule.sequence;
+      const groupChangeovers = countGroupChangeovers(sequence);
+      const phases = buildPhases(sequence.length, schedule.initialActiveCount, schedule.phaseBoundaries);
+
+      state.groupsSorted = groupsSorted;
+      state.sequence = sequence;
+      state.activeCountByStep = schedule.activeCountByStep;
+      state.phaseBoundaries = schedule.phaseBoundaries;
+      state.phases = phases;
+      state.totalBatches = sequence.length;
+      state.groupChangeovers = groupChangeovers;
+
+      kpiProductBatchesChangeoversEl.textContent = String(productKPIs.totalProductBatches);
+      kpiChangeoversEl.textContent = String(groupChangeovers);
+      kpiTotalBatchesEl.textContent = String(sequence.length);
+
+      if (sequence.length === 0) {
+        emptyStateEl.textContent = 'No batches to simulate';
+        sliderWrapEl.classList.add('hidden');
+        timeSliderEl.disabled = true;
+      } else {
+        emptyStateEl.textContent = '';
+        sliderWrapEl.classList.remove('hidden');
+        timeSliderEl.disabled = false;
+      }
+
+      render(groupsSorted, sequence);
+
+      const warningParts = [];
+      if (sequence.length > MAX_DISPLAY) {
+        warningParts.push(`Display downsampled to ${MAX_DISPLAY} columns (computed exactly: ${sequence.length} group batches).`);
+      }
+      if (computed.warnings.length > 0) {
+        warningParts.push(computed.warnings.join(' | '));
+      }
+      warningTextEl.textContent = warningParts.join(' ');
+
+      const tau = Math.min(1, Math.max(0, Number(timeSliderEl.value) || 0));
+      updatePointer(tau);
+      saveToStorage();
+    }
+
+    function handleGroupCountChange() {
+      const requested = clampInt(numberOfGroupsEl.value, 1, MAX_GROUPS, state.uiGroups.length || 1);
+      numberOfGroupsEl.value = requested;
+      ensureGroupCount(requested);
+      renderGroupsInputs();
+      recompute();
+    }
+
+    function initDefaults() {
+      state.uiGroups = [];
+      state.nextGroupId = 1;
+      state.nextProductId = 1;
+      ensureGroupCount(clampInt(numberOfGroupsEl.value, 1, MAX_GROUPS, 4));
+    }
+
+    function resetSeedData() {
+      state.uiGroups = [];
+      state.nextGroupId = 1;
+      state.nextProductId = 1;
+
+      const samples = [
+        {
+          name: 'Pack',
+          groupBatchesInput: '0',
+          productsOpen: true,
+          products: [
+            { name: 'Pack A', productBatchesInput: '15' },
+            { name: 'Pack B', productBatchesInput: '8' }
+          ]
+        },
+        {
+          name: 'PET',
+          groupBatchesInput: '0',
+          productsOpen: true,
+          products: [
+            { name: 'PET 500ml', productBatchesInput: '10' },
+            { name: 'PET 1L', productBatchesInput: '6' }
+          ]
+        },
+        {
+          name: 'Capsule',
+          groupBatchesInput: '0',
+          productsOpen: false,
+          products: [
+            { name: 'Capsule C', productBatchesInput: '7' }
+          ]
+        },
+        {
+          name: 'Group 4',
+          groupBatchesInput: '3',
+          productsOpen: false,
+          products: []
+        }
+      ];
+
+      samples.forEach((sample, i) => {
+        const group = createGroup(i);
+        group.name = sample.name;
+        group.groupBatchesInput = sample.groupBatchesInput;
+        group.productsOpen = sample.productsOpen;
+        group.products = sample.products.map((p) => {
+          const product = createProduct();
+          product.name = p.name;
+          product.productBatchesInput = p.productBatchesInput;
+          return product;
+        });
+        state.uiGroups.push(group);
+      });
+
+      numberOfGroupsEl.value = String(state.uiGroups.length);
+      renderGroupsInputs();
+      recompute();
+    }
+
+    function resetNoData() {
+      state.uiGroups = [];
+      state.nextGroupId = 1;
+      state.nextProductId = 1;
+      numberOfGroupsEl.value = '4';
+      initDefaults();
+      renderGroupsInputs();
+      recompute();
+    }
+
+    function init() {
+      numberOfGroupsEl.addEventListener('input', handleGroupCountChange);
+
+      groupsInputsEl.addEventListener('input', () => {
+        recompute();
+      });
+
+      groupsInputsEl.addEventListener('toggle', (e) => {
+        const details = e.target;
+        if (!(details instanceof HTMLDetailsElement)) return;
+        if (!details.classList.contains('productsDetails')) return;
+
+        const card = details.closest('.groupCard');
+        if (!card) return;
+        const groupId = Number.parseInt(card.dataset.groupId, 10);
+        const group = state.uiGroups.find((g) => g.id === groupId);
+        if (!group) return;
+        group.productsOpen = details.open;
+        saveToStorage();
+      }, true);
+
+      groupsInputsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const groupId = Number.parseInt(btn.dataset.groupId, 10);
+
+        readGroupsAndProductsFromUI();
+        const group = state.uiGroups.find((g) => g.id === groupId);
+        if (!group) return;
+
+        if (action === 'add-product') {
+          if (group.products.length >= MAX_PRODUCTS_PER_GROUP) return;
+          group.products.push(createProduct());
+          group.productsOpen = true;
+          renderGroupsInputs();
+          recompute();
+          return;
+        }
+
+        if (action === 'remove-product') {
+          const productId = Number.parseInt(btn.dataset.productId, 10);
+          group.products = group.products.filter((p) => p.id !== productId);
+          renderGroupsInputs();
+          recompute();
+        }
+      });
+
+      resetSeedBtnEl.addEventListener('click', resetSeedData);
+      resetEmptyBtnEl.addEventListener('click', resetNoData);
+      recomputeBtnEl.addEventListener('click', recompute);
+
+      timeSliderEl.addEventListener('input', (e) => {
+        updatePointer(e.target.value);
+      });
+      timeSliderEl.addEventListener('pointerdown', disableAutoPointer);
+      timeSliderEl.addEventListener('mousedown', disableAutoPointer);
+      timeSliderEl.addEventListener('touchstart', disableAutoPointer, { passive: true });
+      timeSliderEl.addEventListener('keydown', disableAutoPointer);
+      timeSliderEl.addEventListener('change', disableAutoPointer);
+
+      resetSeedData();
+      startAutoPointerLoop();
+    }
+
+    init();
+  </script>
+</body>
+</html>
