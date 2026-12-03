@@ -605,3 +605,10 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - **Hệ quả cho vòng chính thức:** đổi shortage rule / thứ tự ưu tiên KHÔNG đổi ROI trên web. Cảnh báo hiện thêm "trường hợp xấu nhất" (dồn hết) chỉ để thấy rủi ro: ví dụ ưu tiên Super > Convi > SAVE thì SAVE có thể tụt mạnh (phạt ≈ −2,0M ở 3 ca). Nếu đội vẫn chọn Customer priority, xếp **SAVE đầu** an toàn nhất (khách lớn nhất, phạt/điểm cao nhất).
 - Kiểm lại khi có Round chính thức đổi rule: so SL từng khách trước / sau.
 - 03/12 người dùng xác nhận thêm: Purchasing đổi được NCC; phí Terminate không thấy ghi (model = 0, cần nhớ); SC không có Strategy; Ops đổi được số ca, máy trộn khóa; cat.mgmt chỉ xem.
+
+## 33. Khung "Vấn đề" từng phòng (03/12/2026)
+
+- `src/model/issues.ts` + `src/ui/IssuesPanel.tsx`: đầu tab Ops, Supply Chain, Purchasing, Sales, Finance. Chỉ ĐỌC kết quả model và so với **ngưỡng của app** (`ISSUE_THRESHOLDS`: overtime > 10% giờ ca hoặc có thuê ngoài, plan adherence < 85%, overflow > 2%, > 10 ngày vượt giờ cố định, obsolete SKU > 5%, availability NL < 98%, vận chuyển > 25% purchase value, reliability < 93%, rejection > 5%, nguyên liệu > 50% doanh thu, giao dưới SL hứa, phạt > 5% doanh thu, OP âm). Ngưỡng KHÔNG phải luật game, ghi rõ trên giao diện. Không thêm giả định vào model.
+- Mỗi dòng: số R0 (sheet) và số kịch bản; đổi quyết định mà hết vấn đề → chuyển xanh "đã xử lý"; vấn đề mới do kịch bản → nhãn "mới do kịch bản".
+- Kèm nhận xét nguyên văn của game trên dashboard từng phòng (dữ liệu chính thức có `data.dashboards`).
+- Test: `tests/issues.test.ts`.
