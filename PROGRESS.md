@@ -1,6 +1,6 @@
 # PROGRESS — Dự án đang ở đâu (đọc sau CLAUDE.md)
 
-> Cập nhật: 01/12/2026 (R2 có kết quả: game 9,17%, hạng 5; model hiệu chỉnh theo R2 — `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái Round 2, phương án K2 / M1, quy tắc không phá model). Đã thi Round 1: ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
+> Cập nhật: 03/12/2026 (vòng CHÍNH THỨC: đã chốt phương án Round 1 — `notes/round1_official_phuong_an.md`). Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
 
 ## 0. Đọc theo thứ tự này trước khi làm bất cứ gì
 
@@ -48,6 +48,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**ROUND 1 CHÍNH THỨC — ĐÃ CHỐT PHƯƠNG ÁN (03/12, lệnh 2):** `notes/round1_official_phuong_an.md`. Chờ đội: chạy prompt Chrome (mục 12 file đó), nhập theo bảng mục 8 + checklist mục 9, nộp. Có kết quả: làm `HANDOFF.md` mục 6.
+
 **VÒNG CHÍNH THỨC (02/12):** dữ liệu R0 + bảng CI R1 đã đọc (`scripts/build-data-official.ts` → `src/data/official/round0.json`), model chạy baseline đúng sheet (ROI −24,14%), `tests/official-fidelity.test.ts` 20 test. ASSUMPTIONS mục 30. **Chờ người dùng:**
 1. ~~Đổi web sang dữ liệu chính thức~~ — XONG 02/12 (ASSUMPTIONS mục 31). **Người dùng cần Publish lại `firestore.rules`** (khách Super / Convi / SAVE).
 2. Máy trộn khóa Fruitmix MQ (người dùng báo). Còn: các ô khác có bị khóa không, hạn nộp → lập phương án R1 bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
@@ -94,6 +96,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 03/12/2026 — **Lệnh 2: chốt phương án Round 1 chính thức** → `notes/round1_official_phuong_an.md` (+ patch `notes/round1_official_patch.json`). Tối ưu ≈ 2,0 triệu lần chạy model (`scripts/optimize-official.ts`), kiểm 19 giả định (`scripts/robustness.ts`). Model (ước lượng): ROI 18,52%, thận trọng 16,95%, tệ nhất 14,40%, bi quan kết hợp 13,46%. Thí nghiệm E3b / E5 / E6 (tốn 0,38 điểm thận trọng). Sửa **lỗi code** overflow kho thiếu cận dưới vật lý (bộ tối ưu đã khai thác: kho NL 50 chỗ, ROI ảo ~22%); thêm hook `overtimeDisruptionWeight` (không đổi số). Test 521/521. ASSUMPTIONS mục 37.
 
 - 03/12/2026 — **Sửa 2 giả định theo Info Center official** (đội đọc bằng Claude in Chrome): nâng agreed reliability không tăng reliability thực tế; safety stock TP vượt hạn tuổi không nâng SL. Mango 99%: +5,8 → 0; SS TP +1 tuần: +12,2 → −11,4 điểm. Phương án 4 ca + PM + training + speed + interval 10 không đổi (4,71% / thận trọng 1,23%). Test 514/514. `notes/kiem_dinh_doc_lap.md` mục 9.
 

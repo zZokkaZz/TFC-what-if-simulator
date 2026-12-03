@@ -38,13 +38,19 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data): 
 
   const wh = (w: WarehouseResult, wb: WarehouseResult, o: { util: number; usage: number; overflow: number; ovfEur: number; hours: number; flexEur: number; peak: number; daysAbove: number }): WarehouseResult => {
     const flexCost = a(w.flexCost, wb.flexCost, o.flexEur);
+    // Sửa 03/12 (lỗi ngoại suy): neo tỷ lệ chia overflow theo (sheet R0 ÷ model R0) — official kho NL: 4.826 ÷ 24.888 ≈ 0,19 —
+    // nên khi số chỗ < tồn trung bình, chi phí hiển thị THẤP HƠN mức tối thiểu vật lý. Cận dưới (luật €3/pallet/ngày):
+    // pallet-ngày overflow ≥ 130 × max(0, tồn trung bình − số chỗ). R0 (tồn < số chỗ) → cận dưới = 0, baseline không đổi.
+    const avgPallets = a(w.avgPallets, wb.avgPallets, o.usage);
+    const floorOverflowPallets = Math.max(0, avgPallets - w.capacity);
+    const avgOverflowPallets = Math.max(a(w.avgOverflowPallets, wb.avgOverflowPallets, (o.ovfEur / WAREHOUSE.overflowPerPalletDay) / 130), floorOverflowPallets);
     return {
       ...w,
       utilization: a(w.utilization, wb.utilization, o.util),
-      avgPallets: a(w.avgPallets, wb.avgPallets, o.usage),
-      overflowShare: a(w.overflowShare, wb.overflowShare, o.overflow, 0, 1),
-      overflowCost: a(w.overflowCost, wb.overflowCost, o.ovfEur),
-      avgOverflowPallets: a(w.avgOverflowPallets, wb.avgOverflowPallets, (o.ovfEur / WAREHOUSE.overflowPerPalletDay) / 130),
+      avgPallets,
+      overflowShare: Math.max(a(w.overflowShare, wb.overflowShare, o.overflow, 0, 1), avgPallets > 0 ? floorOverflowPallets / avgPallets : 0),
+      overflowCost: Math.max(a(w.overflowCost, wb.overflowCost, o.ovfEur), floorOverflowPallets * WAREHOUSE.overflowPerPalletDay * 130),
+      avgOverflowPallets,
       hoursPerWeek: a(w.hoursPerWeek, wb.hoursPerWeek, o.hours),
       flexCost,
       flexHours: flexCost / WAREHOUSE.flexPerHour,

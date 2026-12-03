@@ -668,3 +668,16 @@ Chi tiết: `notes/kiem_dinh_doc_lap.md`. Không đổi số model. Công cụ m
 - `productRisk` (supplyChain.ts): phần safety stock TP làm tuổi tồn vượt tuổi cho phép không còn chống thiếu hàng (Inbox "Shelf life explanation"). R0 không đổi.
 - Test: `tests/sales.test.ts` sửa test cũ "SS TP 3 → 3,5 (trong hạn dùng)", thực ra vượt hạn 5,5 > 5 tuần; thêm test trong hạn / vượt hạn.
 - Xác nhận cấu trúc (không đổi số): intake time, delivery window, overtime → plan adherence, thưởng < lợi CI.
+
+## 37. Lệnh 2: tối ưu Round 1 chính thức + 2 sửa model (03/12/2026)
+
+Chi tiết phương án: `notes/round1_official_phuong_an.md` (patch máy đọc: `notes/round1_official_patch.json`).
+
+- **Sửa lỗi chắc chắn (`anchor.ts` `wh()`):** overflow kho (phí, tỷ lệ, pallet overflow TB) không thấp hơn **cận dưới vật lý** = max(0, tồn TB − số chỗ) × €3/pallet/ngày (luật) × 130 ngày. Trước: neo tỷ lệ (sheet ÷ model R0 ≈ 0,19 ở kho NL official) làm 50 chỗ chỉ €102.786, trong khi tối thiểu là €507.390; 1.200 chỗ €21.414 (sàn €58.890). Baseline không đổi (tồn TB < số chỗ). Bộ tối ưu đã khai thác lỗi này (kho NL 50 chỗ, ROI ảo ~22%). Test: `tests/warehouse-floor.test.ts`.
+- **Hook, không đổi số:** `COEFFS.overtimeDisruptionWeight` (= 1, chưa xác minh) thay số 1 viết cứng trong phần gián đoạn của plan adherence (`ops.ts`, `calibration.ts`). Mọi kết quả giống hệt trước. Dùng cho biến thể "overtime không tính / tính ½" trong `scripts/robustness.ts`.
+- **Phương án chốt (model, ước lượng):** ROI 18,52%, thận trọng 16,95%, SL trượt 2 điểm 16,63%, tệ nhất khi lật 1 trong 19 giả định 14,40% (độ dốc SL theo năng lực 0,1), bi quan kết hợp 13,46%. Ràng buộc an toàn NGOÀI model (không phải luật game): hạ agreed reliability ≤ 5 điểm; trade unit khách giữ R0; số chỗ kho ≥ 1,2 × tồn TB; SL hứa ≤ SL thận trọng − 1,5 điểm.
+- **Phát hiện khi làm (không đổi số):**
+  - Info Center official (Reports > Bottling): giờ PM nằm trong "breakdown" của báo cáo. Model để riêng (`line.maintenance`) → khi so với game, cộng hai số.
+  - Phí hủy hợp đồng NCC: Info Center official chỉ nói có phí khi hợp đồng ký **nhiều round**; form Negotiate official không có ô contract duration; Inbox trial: không có contract duration thì hủy không tốn phí; trial R2 đổi 2 NCC, Finance không có dòng Contract costs. Model giữ = 0. Kiểm trên màn hình trước khi Terminate (prompt ở file phương án mục 12).
+  - Cỡ đơn NL trong model = lot size + offset hiệu chỉnh R0 (R0 lot 4 tuần → đơn thật 4,7–5,1 tuần [game]), tối thiểu 1 trade unit, làm tròn lên bội số khi trade unit khác R0. Lot 0,3 tuần PET → 6 xe FTL (≈ 1,1 tuần). Kiểm "order size" khi có kết quả R1.
+  - Sức chịu SL của phương án: SL SKU thấp hơn model 3 / 4 / 5 điểm → ROI 14,6% / 7,0% / −3,4%. Hứa 92% tốt nhất khi trượt ≤ 3 điểm; hứa 91% tốt hơn khi trượt ≥ 4.
