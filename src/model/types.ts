@@ -333,6 +333,10 @@ export interface SalesCustomerResult {
   capped: boolean;
   /** Mức thiếu SL > COEFFS.outOfRangeFactor × mức thiếu R0 (hoặc bị chặn): ngoại suy xa điểm R0 duy nhất → số kém tin cậy */
   outOfRange: boolean;
+  /** Cách tính phạt/thưởng: 'sheet' = đúng R0; 'table' = luật bảng CI (×2 / ×½, neo R0); 'r0scale' = cách cũ (SL ngoài bảng / đổi SL type / không có bảng) */
+  penaltyRule: 'sheet' | 'table' | 'r0scale';
+  /** Hệ số neo R0 của phần phạt theo luật bảng (phạt sheet ÷ phạt luật ở R0); null nếu không dùng luật bảng */
+  penaltyAnchor: number | null;
   attainedCiR0: number;
   attainedCi: number; // = attained CI R0 × (revenue ÷ revenue R0)
 }

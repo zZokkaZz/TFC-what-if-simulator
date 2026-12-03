@@ -155,7 +155,7 @@ export function AssumptionsTab({ data, estOver, setEstOver }: { data: Round0Data
     <div class="single">
       {data.meta.dataset === 'official' && (
         <Card title="Vòng chính thức — đọc trước">
-          <p class="warn-text">Hệ số ghi "đã xác minh" bên dưới là xác minh bằng số vòng TRIAL (R0–R2 trial). Với dữ liệu chính thức chỉ mới kiểm được bằng R0: Interest 7,5% × Payment terms, Payment terms = phải thu − phải trả (khớp tới 1 €), penalty theo attained CI, CI cộng dồn. Các hệ số còn lại (mũ phạt, hạ reliability, SL theo adherence…) cần kết quả Round 1 chính thức để kiểm — xem ASSUMPTIONS.md mục 30.</p>
+          <p class="warn-text">Hệ số ghi "đã xác minh" bên dưới là xác minh bằng số vòng TRIAL (R0–R2 trial). Với dữ liệu chính thức chỉ mới kiểm được bằng R0: Interest 7,5% × Payment terms, Payment terms = phải thu − phải trả (khớp tới 1 €), penalty theo attained CI, CI cộng dồn, luật phạt 2 × độ tụt CI trên bảng (Super, Convi; SAVE lệch → neo R0), thuê ngoài = 2 × giờ thời vụ. Các hệ số còn lại (mũ phạt, hạ reliability, SL theo adherence…) cần kết quả Round 1 chính thức để kiểm — xem ASSUMPTIONS.md mục 30.</p>
           <ul class="small-text">{(data.meta.notes ?? []).map((x) => <li>{x}</li>)}</ul>
         </Card>
       )}

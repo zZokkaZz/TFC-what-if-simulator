@@ -4,7 +4,7 @@
 >
 > **Nhãn:** ✅ **đã kiểm bằng số của mình** (data/official hoặc trial) · ❓ **chưa kiểm được** · ✖ **khác năm nay** (R1 chính thức không có ô này, hoặc variant khác).
 > Số ghi "mentor:" là **số của mentor năm trước**, không phải số năm nay. Số ghi **"ước lượng"** là số mình tự tính từ bảng game và luật suy ra, chưa có kết quả game xác nhận.
-> **Chưa sửa model.** Mục 3 chỉ là đề xuất, chờ người dùng đồng ý.
+> Mục 3 ban đầu chỉ là đề xuất; 03/12 người dùng cho làm. Xem dòng "Cập nhật 03/12" ở mục 3.
 
 **Đã đọc:**
 - File chính (3.014 dòng) và 6 trang con (mỗi trang chỉ 1 dòng mô tả variant).
@@ -159,7 +159,13 @@
 
 ---
 
-## 3. Model đang thiếu hoặc sai gì (đề xuất, CHƯA sửa)
+## 3. Model đang thiếu hoặc sai gì (đề xuất)
+
+> **Cập nhật 03/12 (người dùng giao "cứ làm"):**
+> - **P1 phần phạt: ĐÃ SỬA** (luật ×2 theo bảng, neo R0; backtest trial vẫn xanh, tổng phạt R2 sát game hơn).
+> - **P1 phần thưởng ½: đã viết nhưng CHƯA BẬT.** Bật thì test backtest R1 "thưởng ±€1.500" đỏ ở F&G, vì SL model cao hơn game 0,5 điểm. Cần người dùng cho phép sửa test đó.
+> - **P6, P7: ĐÃ THÊM** (chỉ cảnh báo).
+> - Chi tiết: ASSUMPTIONS.md mục 34.
 
 **P1. Phạt và thưởng SL theo bảng CI (luật ×2 / ×½), quan trọng nhất.**
 - Hiện tại: phạt = phạt R0 × (thiếu ÷ thiếu R0)^1,25; thưởng phẳng 0,675% contracted.

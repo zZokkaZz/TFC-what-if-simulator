@@ -61,6 +61,19 @@ export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: Sa
   return baseCi + delta;
 }
 
+/**
+ * Đường CI theo SL của khách (bảng Negotiate, ô serviceLevel), dạng chênh lệch so với điểm SL hứa của hợp đồng R0:
+ * trả hàm sl → ΔCI (nội suy tuyến tính giữa các mức đã đo, null ngoài khoảng đo). null nếu khách không có bảng SL.
+ * Dùng cho luật attained CI theo bảng (sales.ts): thiếu SL → phạt theo độ tụt CI, vượt → thưởng theo độ tăng CI.
+ */
+export function salesSlCurve(customer: string, slBase: number, baseCi: number, data?: Round0Data): ((sl: number) => number | null) | null {
+  const pts = tables(data).sales.filter((x) => x.customer === customer && x.field === 'serviceLevel');
+  if (!pts.length) return null;
+  // Gốc của bảng: official = CI "Calculate lại hợp đồng gốc" (salesBase); trial = CI hợp đồng (= R1, cùng SL 95% như R0)
+  const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined) ?? baseCi;
+  return (sl: number) => numDelta(pts, slBase, tableBase, sl);
+}
+
 /** Điều kiện gốc của bảng NCC: hợp đồng đang dùng (trial: hợp đồng R1; official: hợp đồng R0 = R1 đang nhập), ngược lại điều kiện niêm yết. */
 export function purTableBase(component: ComponentKey, supplier: string, listed: PurchasingTerms, data?: Round0Data): { terms: PurchasingTerms; ci: number } | null {
   const base = tables(data).purchasing.find((x) => x.supplier === supplier && x.field === 'base');

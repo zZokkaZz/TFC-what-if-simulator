@@ -56,9 +56,10 @@ describe('Mô hình đọc đúng giá trị từ COEFFS (không gõ lại số)
     ['SS TP 3 → 1', (i) => { for (const s of Object.keys(i.sc.products)) (i.sc.products as Record<string, { safetyStockWeeks: number }>)[s].safetyStockWeeks = 1; }],
     ['2 → 1 ca', (i) => { i.ops.shifts = 1; }],
   ];
+  // 03/12: luật bảng CI là mặc định; cờ ngoài vùng + mũ phạt chỉ áp cho cách dự phòng (penaltyRule 'r0scale') → bỏ khách đang theo luật bảng.
   it.each(scenarios)('%s: cờ ngoài vùng = mức thiếu > outOfRangeFactor × R0 (hoặc bị chặn); penalty = R0 × (tỷ lệ thiếu)^mũ (chặn ở contracted)', (_n, f) => {
     const r = run(f);
-    for (const c of r.sales.customers) {
+    for (const c of r.sales.customers.filter((x) => x.penaltyRule === 'r0scale')) {
       expect(c.outOfRange).toBe(c.capped || (c.shortfallR0 > 0 ? c.shortfall > k * c.shortfallR0 : c.shortfall > 0));
       const raw = c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, e);
       expect(c.penalty).toBeCloseTo(Math.max(raw, -c.contracted), 6);

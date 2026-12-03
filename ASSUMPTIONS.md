@@ -612,3 +612,27 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 - Mỗi dòng: số R0 (sheet) và số kịch bản; đổi quyết định mà hết vấn đề → chuyển xanh "đã xử lý"; vấn đề mới do kịch bản → nhãn "mới do kịch bản".
 - Kèm nhận xét nguyên văn của game trên dashboard từng phòng (dữ liệu chính thức có `data.dashboards`).
 - Test: `tests/issues.test.ts`.
+
+## 34. Luật phạt SL theo bảng CI + xác minh thêm từ tài liệu mentor (03/12/2026)
+
+Nguồn: tài liệu mentor VSCC năm trước (`notes/mentor_sharing_phan_tich.md`), kiểm bằng số của đội. Người dùng giao "cứ làm những gì cần làm".
+
+**Đổi model (phạt SL):** khi khách THIẾU SL hứa, attained CI = CI − **2** × (CI − CI bảng tại SL đạt) (`COEFFS.salesPenaltyCiMultiplier`), đường bảng = bảng Negotiate (official: R1_Sales_negotiate; trial: bảng R2), dịch theo CI kịch bản tại SL hứa. **Neo R0 từng khách**: phần phạt × k = phạt sheet ÷ phạt theo luật ở R0 (official Super 0,97 · Convi 0,96 · SAVE 0,77; trial F&G 0,92 · LAND 0,87 · Dominick's 0,78) → baseline đúng sheet. SL ngoài khoảng bảng (official < 85%), đổi SL type / promotion, khách không có bảng → cách cũ (phạt R0 × (thiếu ÷ thiếu R0)^1,25). Code: `src/model/sales.ts` (`tableRuleRate`), `src/model/ciLookup.ts` (`salesSlCurve`). Test: `tests/sales-table-rule.test.ts`.
+
+**Bằng chứng (SL thật của game, không qua model):** trial R2 3 khách ±0,002 CI (F&G 1,0007 / 1,002; LAND 0,9604 / 0,960; Dominick's 1,0126 / 1,014 — giải thích luôn ca Dominick's mục 29 ghi "không khớp"); official R0 Super 0,7395 / 0,745, Convi 0,7734 / 0,779; **SAVE 0,497 / 0,588 lệch** (SL 85,9% giữa 2 điểm bảng 85–87% → cần đo CI tại 86%) — neo R0 bù phần này.
+
+**Backtest trial (ngưỡng KHÔNG đổi, đều xanh):** tổng phạt R2 model −46,8k vs game −47,7k (cũ −59,0k); ROI R2 9,37% vs game 9,17% (cũ 9,03%); R1 không đổi (cả 3 khách vượt SL → thưởng). Lệch còn lại do SL model (Dominick's R2 model 96,7% vs game 94,7%), không do luật.
+
+**Thưởng ½ — ĐÃ KIỂM nhưng CHƯA BẬT:** vượt SL hứa → attained = CI + ½ × (CI bảng(SL đạt) − CI) (`COEFFS.salesBonusCiShare`; mentor ghi 1/3, số trial R1 ra ½: 1,0157 / 1,016; 0,9676 / 0,968; 1,0234 / 1,023). Bật (`setSalesBonusTableRule(true)`) làm test backtest R1 "thưởng từng khách ±€1.500" đỏ ở F&G (model SL cao hơn game 0,5 điểm → thưởng cao hơn ~€4k), mà ngưỡng đó đo thưởng phẳng đã fit trên chính R1 → **cần người dùng đồng ý sửa test này** mới bật. Ảnh hưởng official (ước lượng): 4 ca thưởng ≈ €87k (phẳng €24k), 5 ca ≈ €184k → 5 ca có thể nhỉnh hơn 4 ca.
+
+**Xác minh thêm (không đổi số):**
+- Thuê ngoài đóng chai = 2 × giờ thời vụ: official R0 €548/giờ ÷ €273/giờ = 2,0.
+- Admin: inbound €50/đơn + €10/dòng (1.379 ÷ 276 = 5,0), outbound €2/dòng (1.068 ÷ 2 = 534 ≈ 20,5 × 26), €40.000/năm/NCC (100.000 = 5 × 40.000 × ½) — model tính theo tỷ lệ nên đúng.
+- Soạn pallet layer theo pallet chẵn + layer lẻ (mentor: 12 layer = 24 phút) — đúng cách model đang làm.
+- Mẻ trộn tối thiểu → interval thực tế: chỉ chặn Fressie Orange/C-power PET khi interval < ~7,4 ngày (8.000 L ÷ 5.413 L/tuần).
+
+**Sửa chữ sai trên web:** "sản xuất bù hàng hủy" và "shortage rule" đang ghi CHƯA MÔ HÌNH trong khi code đã có (simulate.ts prodMult; sales.ts shortageAllocation) → sửa lại.
+
+**Thêm cảnh báo (chỉ cảnh báo, mốc của mentor, không phải luật game):** Vấn đề Ops "utilization (run + changeover) ÷ giờ ca > 85%" (R0 chính thức 99,5%); cảnh báo SC "frozen period < production interval dài nhất".
+
+**Chưa làm (chờ dữ liệu / người dùng):** bật thưởng ½; changeover game hơn model ~1,1–1,3 giờ/tuần chưa giải thích; SMED ÷1,3 hay ×0,7 + PM chưa phân biệt được; ràng buộc khối sản xuất dài; Energy / Water / Other giữ R0 (số trial không theo tỷ lệ đơn giản).
