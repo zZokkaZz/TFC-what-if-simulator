@@ -15,7 +15,7 @@
  * Chạy: npm run data (tự bỏ qua nếu chưa có file).
  */
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type {
   ComponentKey, Round0Data, SkuKey, FinanceLine, Product, Component, SupplierTerms, SupplierResult, SupplierSpec, NegotiationOption,
@@ -720,6 +720,26 @@ if (has1('R1_Sales_negotiate')) {
     else if (/^Trade unit/.test(field)) add('tradeUnit', tu(tried));
   }
   for (const cu of CUSTOMERS) if (ciTables.salesBase[cu] === undefined) fail(`R1_Sales_negotiate: thiếu dòng CI gốc của ${cu}`);
+  // Điểm SL đo thêm (03/12, Claude in Chrome — Negotiate → Calculate, không lưu): data/official/R1_Sales_negotiate_them.csv.
+  // Dòng "Kiem 90" phải bằng CI gốc của bảng (±0,0002); điểm trùng mức đã có trong Excel phải cùng CI (±0,0002).
+  const extra = resolve('data/official/R1_Sales_negotiate_them.csv');
+  if (existsSync(extra)) {
+    let added = 0;
+    for (const line of readFileSync(extra, 'utf8').split(/\r?\n/).slice(1).filter((l) => l.trim())) {
+      const [cu, field, tried, ciS] = line.split(',');
+      const ci = Number(ciS), v = Number(tried) / 100;
+      if (!CUSTOMERS.includes(cu) || !Number.isFinite(ci) || !Number.isFinite(v)) fail(`R1_Sales_negotiate_them.csv: dòng lạ "${line}"`);
+      if (/^Kiem/.test(field)) {
+        if (Math.abs(ci - ciTables.salesBase[cu]) > 0.0002) fail(`R1_Sales_negotiate_them.csv: điểm kiểm ${cu} ${tried}% = ${ci} ≠ CI gốc ${ciTables.salesBase[cu]}`);
+        continue;
+      }
+      const same = ciTables.sales.find((x) => x.customer === cu && x.field === 'serviceLevel' && typeof x.value === 'number' && Math.abs(x.value - v) < 1e-9);
+      if (same) { if (Math.abs(same.ci - ci) > 0.0002) fail(`R1_Sales_negotiate_them.csv: ${cu} SL ${tried}% = ${ci} khác Excel ${same.ci}`); continue; }
+      ciTables.sales.push({ customer: cu, field: 'serviceLevel', value: v, ci });
+      added++;
+    }
+    console.log(`  + ${added} điểm CI SL đo thêm (R1_Sales_negotiate_them.csv)`);
+  }
 }
 if (has1('R1_Pur_negotiate')) {
   for (const r of s1('R1_Pur_negotiate')) {

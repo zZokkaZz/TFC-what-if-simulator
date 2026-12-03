@@ -95,6 +95,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 03/12/2026 — **Đo thêm CI SL** (đội, Claude in Chrome): 86%, 95–99% × 3 khách → `data/official/R1_Sales_negotiate_them.csv`, đọc trong `build-data-official.ts` (kiểm điểm 90% = CI gốc). SAVE vẫn lệch luật ×2 (tỷ lệ thật ≈ 1,55) → giữ neo R0. Test 510/510. ASSUMPTIONS mục 34.
+
 - 03/12/2026 — **Bật thưởng ½ theo bảng CI** (người dùng: đổi những gì chắc ~90%). Sửa test backtest R1 thưởng (giữ ±€1.500 cho luật, trừ phần do SL model lệch) và test sales-table-rule. Official (ước lượng): 4 ca −1,21%, 5 ca −0,75%. Viết `notes/prompt_chrome_do_CI.md` để đội đo CI SL 86% và 95–99%. Test 508/508.
 
 - 03/12/2026 — **Sửa model theo tài liệu mentor** (người dùng: "cứ làm những gì cần làm"). Phạt SL theo bảng CI (×2, neo R0 từng khách) thay mũ phạt khi SL trong khoảng bảng; thưởng ½ đã kiểm nhưng CHƯA BẬT (bật làm đỏ test backtest R1 thưởng ±€1.500 — chặn sửa test này, cần người dùng đồng ý). Backtest trial giữ ngưỡng, tổng phạt R2 sát game hơn (−46,8k vs −47,7k; cũ −59,0k). Sửa chữ sai trên web (sản xuất bù hàng hủy, shortage rule đã mô hình); giả định thuê ngoài 2×, soạn pallet layer ghi đã kiểm; thêm vấn đề Ops utilization > 85% và cảnh báo frozen < interval. Test 508/508. ASSUMPTIONS mục 34.

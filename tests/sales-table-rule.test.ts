@@ -112,3 +112,20 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
     } finally { setSalesTableRule(true); }
   });
 });
+
+// 03/12: 18 điểm SL đo thêm (data/official/R1_Sales_negotiate_them.csv, Claude in Chrome — Negotiate → Calculate, không lưu).
+describe('Bảng CI SL official có điểm đo thêm 86%, 95–99%', () => {
+  it('mỗi khách có đủ 85, 86, 87, 88, 89, 91…99, 100% (bảng liền mạch từng 1%)', () => {
+    for (const cu of ['Super', 'Convi', 'SAVE']) {
+      const v = off.ciTables!.sales.filter((x) => x.customer === cu && x.field === 'serviceLevel').map((x) => Math.round((x.value as number) * 100));
+      for (const p of [85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]) expect(v, `${cu} ${p}%`).toContain(p);
+    }
+  });
+  it('SAVE vẫn lệch luật ×2 cả khi có điểm 86% (tỷ lệ thật ≈ 1,55) → giữ neo R0', () => {
+    const k = off.sales.contracts.find((x) => x.customer === 'SAVE')!, r = off.sales.customerResults.find((x) => x.customer === 'SAVE')!;
+    const ci = off.ciTables!.salesBase!.SAVE;
+    const drop = ci - ciAt(off, 'SAVE', k.serviceLevel, ci, r.slOrderLines);
+    expect((ci - r.attainedContractIndex) / drop).toBeGreaterThan(1.4);
+    expect((ci - r.attainedContractIndex) / drop).toBeLessThan(1.7);
+  });
+});
