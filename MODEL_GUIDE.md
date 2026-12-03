@@ -10,7 +10,7 @@
 
 ## 1. Nguyên tắc nền
 
-1. **Neo số R0**: mỗi số hiển thị mang tên cột/KPI của game = số R0 trong sheet × (model kịch bản ÷ model baseline). Không đổi quyết định nào → đúng từng ô sheet (ROI −7,68%). Code: `src/model/anchor.ts`, và các `cell(...)`/`ratio(...)` trong `supplyChain.ts`, `purchasing.ts`, `finance.ts`.
+1. **Neo số R0**: mỗi số hiển thị mang tên cột/KPI của game = số R0 trong sheet × (model kịch bản ÷ model baseline). Không đổi quyết định nào → đúng từng ô sheet (ROI −7,68%). Code: `src/model/anchor.ts`, và các `cell(...)`/`ratio(...)` trong `supplyChain.ts`, `purchasing.ts`, `finance.ts`. Ngoại lệ: overflow kho không thấp hơn cận dưới vật lý (tồn TB vượt số chỗ × €3 × 130 ngày), vì neo tỷ lệ làm overflow quá nhỏ khi cắt mạnh số chỗ (ASSUMPTIONS 37).
 2. **Hàm thuần**: `simulate(inputs, data, est?) → Results` trong `src/model/simulate.ts`, không đụng DOM, chạy lại toàn bộ mỗi lần đổi một ô (vài ms).
 3. **Ba loại số**: luật (định mức Info Center, `rules.ts`), mô hình hiệu chỉnh R0 (`calibration.ts`), ước lượng (hệ số trong `COEFFS` / `EST` ở `assumptions.ts`, có nguồn, trạng thái, nơi dùng). Trên giao diện có badge tương ứng.
 4. **Dữ liệu chỉ từ Excel**: `scripts/build-data.ts` đọc `data/TFC_Round0.xlsx` theo tiêu đề cột → `src/data/round0.json`. Không gõ tay số vào code.

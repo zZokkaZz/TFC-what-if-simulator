@@ -179,6 +179,15 @@ export const COEFFS = {
     usedIn: 'src/model/purchasing.ts (reliabilityShift)',
     verifyWith: 'Round chính thức có nâng agreed reliability với cùng NCC: so reliability thực tế trước–sau.',
   },
+  overtimeDisruptionWeight: {
+    value: 1,
+    label: 'Giờ overtime (lao động linh hoạt) và giờ thuê ngoài tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',
+    unit: '× giờ hỏng',
+    source: 'Trước 03/12 viết cứng = 1 trong ops.ts / calibration.ts; đưa ra COEFFS để thử độ nhạy (lệnh 2), giá trị KHÔNG đổi. Info Center official (Reports > Bottling "Production plan adherence"; Roles > Operations > Bottling lines "Overtime"): overtime làm rối kế hoạch, lao động linh hoạt kém hiệu quả → adherence giảm. Trial R0, R1, R2: hệ số k ổn định nhất khi trọng số ≥ 1 (notes/kiem_dinh_doc_lap.md). Độ lớn trọng số chưa đo trực tiếp.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/ops.ts (plan adherence), src/model/calibration.ts (k plan adherence)',
+    verifyWith: 'Round chính thức đổi số ca (overtime đổi nhiều) mà ít đổi hỏng máy / changeover: so plan adherence game với model.',
+  },
   maintenanceDisruptionWeight: {
     value: 1,
     label: 'Giờ bảo trì có kế hoạch (PM) tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',
