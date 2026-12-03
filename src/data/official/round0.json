@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1)",
-  "generatedAt": "2026-12-02T12:14:12.357Z",
+  "generatedAt": "2026-12-03T11:25:47.358Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -2427,7 +2427,7 @@
      "Convi": "Order lines",
      "SAVE": "Order lines"
     },
-    "impact": "Ô bị khóa (disabled) trên màn hình Round 1"
+    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)"
    },
    {
     "key": "serviceLevel",
@@ -2528,7 +2528,7 @@
      "Convi": "Light",
      "SAVE": "Light"
     },
-    "impact": "Ô bị khóa (disabled) trên màn hình Round 1",
+    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)",
     "levels": {
      "None": {
       "min": 0,
@@ -2563,7 +2563,7 @@
      "Convi": "Middle",
      "SAVE": "Long"
     },
-    "impact": "Ô bị khóa (disabled) trên màn hình Round 1"
+    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)"
    },
    {
     "key": "shortageRule",
@@ -2580,12 +2580,12 @@
      "Convi": null,
      "SAVE": null
     },
-    "impact": "Ô bị khóa (disabled) trên màn hình Round 1"
+    "impact": ""
    },
    {
     "key": "skus",
     "field": "SKU bán cho khách (cat.mgmt)",
-    "choicesText": "Bật/tắt từng SKU cho từng khách (khóa ở Round 1)",
+    "choicesText": "Bật/tắt từng SKU cho từng khách (chưa mô hình)",
     "choices": null,
     "range": null,
     "r0": {
@@ -2593,7 +2593,7 @@
      "Convi": "3 SKU: Orange PET, C-power PET, Mango PET",
      "SAVE": "Cả 6 SKU"
     },
-    "impact": "Ô bị khóa (disabled) trên màn hình Round 1"
+    "impact": ""
    }
   ],
   "optionNotes": []

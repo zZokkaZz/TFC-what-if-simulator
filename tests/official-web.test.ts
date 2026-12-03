@@ -27,6 +27,13 @@ describe('Bộ dữ liệu mặc định của web = chính thức', () => {
   });
 });
 
+describe('Ô Sales khóa = ô "khóa" trong form Negotiate (không theo màn hình chỉ xem)', () => {
+  it('khóa SL type, promotion, horizon; MỞ shortage rule (người dùng xác nhận 03/12: game đổi được sau khi bấm Edit)', () => {
+    const locked = d.sales.options.filter((o) => /khóa/i.test(o.impact)).map((o) => o.key).sort();
+    expect(locked).toEqual(['promotionHorizon', 'promotionalPressure', 'serviceLevelType']);
+  });
+});
+
 describe('Đồng bộ nhóm: bản chung chính thức tách khỏi trial', () => {
   it('mã đội trên Firestore = mã + "-official"; vẫn hợp lệ với rules (8–64 ký tự) khi mã ≤ 55', () => {
     expect(teamPath('team-abc-12345')).toBe('team-abc-12345-official');

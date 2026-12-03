@@ -509,15 +509,21 @@ const optOf = (key: SalesOption['key'], field: string, re: RegExp, kind: 'choice
     const v = x ? x[tSo.c(/^Giá trị hiện tại/)] : null;
     return [cu, v === null ? null : kind === 'choice' ? (key === 'orderDeadline' ? hhmm(v) : str(v)) : num(v, field)];
   }));
-  const disabled = /disabled/i.test(str(r[tSo.c(/^Trạng thái/)]));
+  // Khóa = ô "khóa" trong FORM NEGOTIATE (R1_Sales_negotiate), không theo màn hình chỉ xem (R0_Sales_options ghi "disabled" vì chưa bấm Edit).
+  const disabled = negotiateLocked(field);
   return {
     key, field, choicesText: kind === 'choice' ? raw : `${min} – ${max}`, choices: kind === 'choice' ? choices : null,
     range: kind !== 'choice' ? { min: min ?? fail(`${field}: thiếu min`), max: max ?? fail(`${field}: thiếu max`) } : null,
-    r0, impact: disabled ? 'Ô bị khóa (disabled) trên màn hình Round 1' : '',
+    r0, impact: disabled ? 'Ô bị khóa trong form Negotiate Round 1 (game disabled)' : '',
     ...(key === 'promotionalPressure' ? { levels } : {}),
   };
 };
 const shortRow = soRow(null, /^Shortage rule/) ?? fail('thiếu Shortage rule');
+/** Ô ghi "khóa" trong cửa sổ Negotiate (đo CI R1) — đây mới là ô game không cho đổi. */
+function negotiateLocked(field: string): boolean {
+  if (!has1('R1_Sales_negotiate')) return false;
+  return s1('R1_Sales_negotiate').some((r) => str(r[1]).startsWith(field) && /^khóa$/i.test(str(r[3])));
+}
 const salesOptions: SalesOption[] = [
   optOf('serviceLevelType', 'Service level type', /^Service level type/, 'choice'),
   optOf('serviceLevel', 'Service level (%)', /^Service level \(%\)/, 'pct'),
@@ -531,9 +537,9 @@ const salesOptions: SalesOption[] = [
     key: 'shortageRule', field: 'Shortage rule (ord.mgmt)', choicesText: str(shortRow[tSo.c(/^Lựa chọn/)]),
     choices: str(shortRow[tSo.c(/^Lựa chọn/)]).split('|').map((x) => x.trim()),
     range: null, r0: Object.fromEntries(CUSTOMERS.map((cu, i) => [cu, i === 0 ? str(shortRow[tSo.c(/^Giá trị hiện tại/)]) : null])),
-    impact: /disabled/i.test(str(shortRow[tSo.c(/^Trạng thái/)])) ? 'Ô bị khóa (disabled) trên màn hình Round 1' : '',
+    impact: '', // người dùng xác nhận 03/12: game cho đổi shortage rule + thứ tự ưu tiên sau khi bấm Edit
   },
-  { key: 'skus', field: 'SKU bán cho khách (cat.mgmt)', choicesText: 'Bật/tắt từng SKU cho từng khách (khóa ở Round 1)', choices: null, range: null, r0: Object.fromEntries(salesContracts.map((k) => [k.customer, k.skus])), impact: 'Ô bị khóa (disabled) trên màn hình Round 1' },
+  { key: 'skus', field: 'SKU bán cho khách (cat.mgmt)', choicesText: 'Bật/tắt từng SKU cho từng khách (chưa mô hình)', choices: null, range: null, r0: Object.fromEntries(salesContracts.map((k) => [k.customer, k.skus])), impact: '' },
 ];
 
 // ======================= Supply Chain =======================
