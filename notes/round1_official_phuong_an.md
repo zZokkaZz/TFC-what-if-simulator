@@ -273,14 +273,14 @@ Cột "Kỳ vọng" là model (ước lượng). Lệch lớn ở dòng nào →
 
 ## 8. Bảng điền game 4 phòng
 
-Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2,5). CI trong bảng là kỳ vọng (model, cộng dồn từ bảng Negotiate [game]).
+Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2,5), **không có dấu phân cách hàng nghìn** (1450, không phải 1.450). Thứ tự dòng trong bảng = thứ tự trên màn hình game. Hai SKU dễ nhầm: *Fressie Orange/Mango 1 liter* (giữ 15 / 2) và *Fressie Orange/Mango+C 1L* (đổi 5 / 2.5) — dò theo đúng tên. CI trong bảng là kỳ vọng (model, cộng dồn từ bảng Negotiate [game]).
 
 **Operations**
 
 | Màn hình | Ô | R0 (đang nhập) | MỚI |
 |---|---|---|---|
 | inbound > Per supplier | Raw materials inspection — cả 5 NCC (kể cả 3 NCC mới) | No | No (không tick) |
-| inbound > Raw materials warehouse | Number of pallet locations | 1.700 | **750** |
+| inbound > Raw materials warehouse | Number of pallet locations | 1700 | **750** |
 | inbound > Raw materials warehouse | Number of permanent employees (FTE) | 3 | **2** |
 | inbound > Raw materials warehouse | Intake time (days) | 5 | **3** |
 | mixing | Máy trộn | Fruitmix MQ | Fruitmix MQ (khóa) |
@@ -290,7 +290,7 @@ Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2
 | bottling > Line settings | Number of shifts | 3 | **4** |
 | bottling > Line settings | SMED action | No | **Yes (tick)** |
 | bottling > Line settings | Increase speed | No | **Yes (tick)** |
-| outbound > Finished goods warehouse | Number of pallet locations | 1.200 | **1.450** |
+| outbound > Finished goods warehouse | Number of pallet locations | 1200 | **1450** |
 | outbound > Finished goods warehouse | Number of permanent employees (FTE) | 5 | **3** |
 
 **Supply Chain**
@@ -306,8 +306,8 @@ Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2
 | Màn hình | Production interval (days) | Safety stock (weeks) |
 |---|---|---|
 | product > Fressie Orange 1 liter | 15 → **4** | 2 → **2.8** |
-| product > Fressie Orange/Mango+C 1L | 15 → **5** | 2 → **2.5** |
 | product > Fressie Orange/Mango 1 liter | 15 (giữ) | 2 (giữ) |
+| product > Fressie Orange/Mango+C 1L | 15 → **5** | 2 → **2.5** |
 | product > Fressie Orange PET | 15 → **8** | 2 (giữ) |
 | product > Fressie Orange/C-power PET | 15 → **10** | 2 → **2.5** |
 | product > Fressie Orange/Mango PET | 15 → **10** | 2 → **2.1** |
