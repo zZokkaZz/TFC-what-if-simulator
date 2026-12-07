@@ -297,6 +297,13 @@ function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: nu
   return { rate, anchor };
 }
 
+/** Tỷ lệ attained CI kịch bản ÷ R0 theo công thức CI × doanh thu ÷ contracted (1 khi không đổi gì). */
+function attainedRatio(ci: number, revenue: number, contracted: number, ci0: number, revenue0: number, contracted0: number): number {
+  const now = contracted !== 0 ? (ci * revenue) / contracted : 0;
+  const base = contracted0 !== 0 ? (ci0 * revenue0) / contracted0 : 0;
+  return base !== 0 ? now / base : 1;
+}
+
 export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value): SalesResults {
   const baseTerms = baselineSalesTerms(data);
   const fin = (label: string) => data.finance.lines.find((l) => l.label.normalize('NFC') === label.normalize('NFC'))?.value ?? null;
@@ -359,7 +366,9 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const tr = unchanged ? null : tableRuleRate(data, k, t, t0, ci, slMeasured, slMeasuredR0, contractedR0 > 0 ? -penaltyR0 / contractedR0 : 0);
     // Cách cũ: penalty R0 co giãn theo contracted (CI, promotion) rồi theo mức thiếu; thưởng phẳng COEFFS.salesBonusRate
     const usePen = tr !== null && tr.rate > 0; // thiếu SL → phạt theo luật bảng (×2, neo R0)
-    const useBonus = tr !== null && bonusTableRule && tr.rate < 0; // vượt SL → thưởng ½ (chỉ khi bật)
+    // Đạt / vượt SL → thưởng ½ theo bảng (chỉ khi bật). rate ≤ 0 (gồm 0 và −0): SL đạt đúng mức hứa hoặc hệ số thưởng 0 → thưởng 0,
+    // không rơi về thưởng phẳng cũ (phản biện Antigravity B3: trước đây rate = 0 / −0 cho thưởng phẳng 0,675%).
+    const useBonus = tr !== null && bonusTableRule && tr.rate <= 0;
     const penaltyRaw = usePen ? -contracted * tr!.rate
       : useBonus ? 0
       : Math.abs(shortfall - shortfallR0) < 1e-12 ? penaltyR0Scaled
@@ -369,7 +378,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const capped = penaltyRaw < -contracted;
     const penaltyCapped = capped ? -contracted : penaltyRaw;
     // Thưởng khi vượt SL hứa: luật bảng → ½ độ tăng CI; cách cũ → phẳng contracted × COEFFS.salesBonusRate (R1: +0,64…0,71%)
-    const bonus = useBonus ? contracted * -tr!.rate
+    const bonus = useBonus ? Math.max(0, contracted * -tr!.rate)
       : shortfall <= 0 && slMeasured >= t.serviceLevel ? contracted * COEFFS.salesBonusRate.value : 0;
     const penalty = penaltyCapped + bonus === 0 ? 0 : penaltyCapped + bonus; // dương = thưởng; tránh -0
     const revenue = contracted + penalty;
@@ -393,7 +402,10 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
       slOrderLinesR0: r.slOrderLines, slOrderLines, slPiecesR0: r.slPieces, slPieces, shortfallR0, shortfall,
       contractedR0, contracted, penaltyR0, penalty, revenueR0, revenue, capped, outOfRange,
       penaltyRule: ruled ? 'table' : unchanged && Math.abs(contracted - contractedR0) < 1e-9 ? 'sheet' : 'r0scale', penaltyAnchor: ruled ? tr!.anchor : null,
-      attainedCiR0: r.attainedContractIndex, attainedCi: r.attainedContractIndex * (revenueR0 !== 0 ? revenue / revenueR0 : 1),
+      // Attained CI = CI hợp đồng × (doanh thu ÷ contracted) (Info Center; Super R0 0,9442 × 593.113 ÷ 751.932 = 0,7448), neo số sheet R0.
+      // Trước đây nhân theo doanh thu ÷ doanh thu R0 → sai khi promotion đổi sản lượng (phản biện Antigravity B4).
+      attainedCiR0: r.attainedContractIndex,
+      attainedCi: attainedRatio(ci, revenue, contracted, k.contractIndex, revenueR0, contractedR0) * r.attainedContractIndex,
     };
   });
   const olw = (c: SalesCustomerResult) => data.sales.customerResults.find((x) => x.customer === c.customer)?.orderLinesPerWeek ?? 0;

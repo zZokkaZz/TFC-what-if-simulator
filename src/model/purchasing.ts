@@ -13,7 +13,7 @@
 import { palletsPerFtlR1, purCiFromTable, purLeadTimeFromTable } from './ciLookup';
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
-import { ROUND } from './rules';
+import { ROUND, TRANSPORT } from './rules';
 import { COEFFS } from './assumptions';
 
 export const COMPONENTS: ComponentKey[] = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'];
@@ -151,8 +151,9 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
 
 /**
  * Phí vận chuyển MÔ HÌNH cả round (ước lượng): mỗi chuyến = phí mỗi chuyến + phí theo đơn vị giao
- * (pallet/drum/IBC: phí / Pallet-Drum-IBC × số đơn vị làm tròn lên; FTL/tank: phí / FTL-Tank × số xe/bồn làm tròn lên).
- * Pallet layer (PET) tính như pallet tương đương (ước lượng). Chỉ dùng dạng tỷ lệ so với baseline.
+ * (pallet/drum/IBC: phí / Pallet-Drum-IBC × số đơn vị làm tròn lên; FTL/tank: phí / FTL-Tank × số xe/bồn làm tròn lên),
+ * cộng phí hành chính 10,5% (luật Info Center, TRANSPORT.adminShare). NCC R0 dùng dạng tỷ lệ so với baseline (hệ số 1,105 triệt
+ * tiêu); NCC mới dùng số tuyệt đối. Pallet layer (PET) tính như pallet tương đương (ước lượng).
  */
 export function transportModel(data: Round0Data, sup: ActiveSupplier, flow: ComponentFlow): number {
   const spec = sup.spec;
@@ -176,7 +177,7 @@ export function transportModel(data: Round0Data, sup: ActiveSupplier, flow: Comp
     else if (tu.includes('ibc')) unitCost = Math.ceil(perDelivery / lu.ibc - 1e-9) * small;
     else unitCost = Math.ceil(perDelivery / lu.drum - 1e-9) * small;
   }
-  return flow.deliveriesPerRound * (ship + unitCost);
+  return flow.deliveriesPerRound * (ship + unitCost) * (1 + TRANSPORT.adminShare);
 }
 
 const ratio = (x: number, b: number) => (Math.abs(b) > 1e-12 ? x / b : 1);

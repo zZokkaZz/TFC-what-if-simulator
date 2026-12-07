@@ -7,14 +7,14 @@
 
 1. `HANDOFF.md` (file này).
 2. `CLAUDE.md`: luật số 1 KHÔNG BỊA SỐ, kiến trúc.
-3. `ASSUMPTIONS.md` **mục 30–37** (vòng chính thức). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
+3. `ASSUMPTIONS.md` **mục 30–38** (vòng chính thức). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
 4. **`notes/round1_official_phuong_an.md`**: phương án R1 đã chốt, bảng kỳ vọng (mục 7), thí nghiệm (mục 5), rủi ro (mục 6). Patch: `notes/round1_official_patch.json`.
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (521 test ngày 03/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (534 test ngày 07/12) trước khi sửa gì.**
 
-**Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Kết quả họ gửi lại nằm ở `review/antigravity/`: kiểm từng phát hiện bằng số trước khi sửa.
+**Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 
 ## 2. Đang ở đâu (03/12/2026)
 
@@ -22,6 +22,7 @@
 - **Dữ liệu trial** (`data/TFC_Round*.xlsx`, `src/data/*.json`) giữ nguyên để backtest. **Không đè, không xóa.**
 - **Ô game khóa ở R1 chính thức** (web đã khóa, `src/ui/dataset.ts` LOCKS): máy trộn (Fruitmix MQ), **dây chuyền (Swiss Fill 1)**, SL type, promotional pressure, promotion horizon. cat.mgmt chỉ để xem. Shortage rule đổi được nhưng không đổi số (hệ số trial = 0).
 - **R0 thua chủ yếu vì phạt SL:** €955.744 = 26% contracted [game]. Dây chuyền quá tải: (run + changeover) ÷ giờ ca = 99,5%, overtime 19,3 giờ + thuê ngoài 4,7 giờ, plan adherence 74%. Mọi SKU chạm hạn tuổi tồn 5/5 tuần, obsolete 7,8–12,5%.
+- **07/12 sau phản biện Antigravity:** model sửa 6 chỗ (phí vận chuyển +10,5% phí hành chính là lớn nhất). Bảng điền hiện tại: ROI 17,98% / thận trọng 16,42% / tệ nhất 13,87%. **Đề xuất v3 chờ đội chọn** (`notes/round1_official_patch_v3.json`: PET giữ L'astique, Squeeze giao Tank, kho NL 500, inspection Mango + Vitamin C): 18,41% / 16,83% / 14,18%.
 - **Phương án R1 đã chốt (lệnh 2):** `notes/round1_official_phuong_an.md`. Model (ước lượng): ROI 18,52%, thận trọng 16,95%, tệ nhất khi lật 1 giả định 14,40%, bi quan kết hợp 13,46%. 4 ca + PM + training + SMED + speed; đổi 3 NCC (Transparant, Squeeze, C Plus Plus); SL hứa 92%; thí nghiệm E3b / E5 / E6. Rủi ro lớn nhất: SL thật thấp hơn model ≥ 4 điểm (ROI ~7% → âm). Đội nhập theo bảng mục 8 + checklist mục 9; trước đó chạy prompt Chrome mục 12.
 - **Nhánh:** `claude/beautiful-fermat-amd1n1`. Người dùng merge PR thường xuyên. Mỗi việc xong: commit, push, mở PR nháp mới (xem mục 4).
 
@@ -74,6 +75,9 @@ simulate(inputs, data)  [src/model/simulate.ts]
 | Cảnh báo mới: utilization dây chuyền > 85%, frozen < interval | Mốc của mentor, chỉ cảnh báo, không đổi số | `issues.ts`, `warnings.ts` |
 | Overflow kho có **cận dưới vật lý** (tồn TB vượt số chỗ × €3 × 130 ngày) — **lỗi code** | Neo tỷ lệ làm 50 chỗ kho NL chỉ €102.786 (tối thiểu €507.390); bộ tối ưu đã khai thác. Baseline không đổi | ASSUMPTIONS 37, `anchor.ts`, `tests/warehouse-floor.test.ts` |
 | Trọng số overtime trong plan adherence → `COEFFS.overtimeDisruptionWeight` (= 1) | Chỉ để chạy biến thể; số không đổi | ASSUMPTIONS 37 |
+| Phí vận chuyển NL + **10,5% phí hành chính** (NCC mới; NCC R0 neo tỷ lệ nên không đổi) | Info Center official Reports > Supplier; trial R2 Medina / Tampa −10,6% → −1,2% | ASSUMPTIONS 38, `rules.ts` TRANSPORT, `tests/transport-admin.test.ts` |
+| 5 lỗi code nhỏ: cache theo COEFFS, thưởng khi rate = 0, attained CI khi đổi promotion, giờ hủy hàng kho TP theo obsolete mới, giá giờ thuê ngoài × 1,30 | Phản biện Antigravity, chạy lại bằng số | ASSUMPTIONS 38, `tests/review-antigravity.test.ts` |
+| Hook `COEFFS.fgDailyAmplitudeWeight` (= 1), biến thể `fgNoShrink` | Giả định dao động giờ kho TP; số không đổi | ASSUMPTIONS 38 |
 
 **Đã kiểm bằng Info Center, không đổi số:** intake time (cộng vào lead time + dàn đỉnh giờ nhận), delivery window (→ σ ngày giao), overtime → plan adherence, nhu cầu dự kiến giữ nguyên qua các round (R-2 = R0 official; R0 = R1 = R2 trial).
 
@@ -89,8 +93,9 @@ simulate(inputs, data)  [src/model/simulate.ts]
    - Reliability NCC thực tế so với cam kết (hạ × 2; nâng × 0); NCC mới so với đoán.
    - SMED (0,7 hay 0,77), changeover (model thấp ~20%), obsolete theo tuổi tồn, thí nghiệm interval khác nhau giữa SKU.
 4. **Sửa model chỉ khi bằng chứng rõ** và backtest trial vẫn xanh. Mỗi sửa: test mới, ASSUMPTIONS mục mới, báo người dùng cái gì khớp, cái gì là ước lượng.
-5. **Đọc kết quả thí nghiệm** người dùng đã cài trong R1 (`notes/round1_official_phuong_an.md` mục 5: Mango cam kết 98%, Mango quality High, Convi shelf life 65%, cùng các phép thử miễn phí) trước khi kết luận. Kiểm thêm: dòng Contract costs (phí hủy NCC, model = 0), cỡ đơn NL (làm tròn trade unit).
-6. Cập nhật HANDOFF.md (mục 2, 5) và PROGRESS.md.
+5. **Kiểm 2 giả định phản biện Antigravity nêu:** Outbound flexible manpower (giả định dao động giờ kho TP, `fgDailyAmplitudeWeight`); phí vận chuyển từng NCC (đã cộng 10,5%) và số chuyến giao với lot nhỏ.
+6. **Đọc kết quả thí nghiệm** người dùng đã cài trong R1 (`notes/round1_official_phuong_an.md` mục 5: Mango cam kết 98%, Mango quality High, Convi shelf life 65%, cùng các phép thử miễn phí) trước khi kết luận. Kiểm thêm: dòng Contract costs (phí hủy NCC, model = 0), cỡ đơn NL (làm tròn trade unit).
+7. Cập nhật HANDOFF.md (mục 2, 5) và PROGRESS.md.
 
 ## 7. Lịch sử trial (chỉ đọc khi cần)
 

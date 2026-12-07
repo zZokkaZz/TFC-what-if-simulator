@@ -2,7 +2,7 @@
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results } from './types';
 import { calibrate, type Calibration } from './calibration';
-import { EST, type Est } from './assumptions';
+import { coeffsSignature, EST, type Est } from './assumptions';
 import { simulateOps } from './ops';
 import { simulateFinance } from './finance';
 import { repriceStock, simulateSupplyChain } from './supplyChain';
@@ -14,33 +14,43 @@ import type { ComponentKey, SkuKey } from '../data/types';
 
 export { baselineInputs } from './baseline';
 
-const calCache = new WeakMap<Round0Data, Calibration>();
+// Cache theo (dữ liệu, chữ ký COEFFS[, est]): đổi tạm một hệ số (script biến thể) thì hiệu chỉnh + baseline tính lại.
+const calCache = new WeakMap<Round0Data, Map<string, Calibration>>();
 export function getCalibration(data: Round0Data): Calibration {
-  let c = calCache.get(data);
-  if (!c) { c = calibrate(data); calCache.set(data, c); }
+  const sig = coeffsSignature();
+  let m = calCache.get(data);
+  if (!m) { m = new Map(); calCache.set(data, m); }
+  let c = m.get(sig);
+  if (!c) { c = calibrate(data); m.set(sig, c); }
   return c;
 }
 
 /** `est`: bộ giả định ước lượng (mặc định EST). Truyền cùng một object để dùng cache baseline. */
-const baseOpsCache = new WeakMap<Round0Data, Map<Est, ReturnType<typeof simulateOps>>>();
+const baseOpsCache = new WeakMap<Round0Data, Map<Est, Map<string, ReturnType<typeof simulateOps>>>>();
 function baseOps(data: Round0Data, est: Est) {
+  const sig = coeffsSignature();
   let m = baseOpsCache.get(data);
   if (!m) { m = new Map(); baseOpsCache.set(data, m); }
-  let b = m.get(est);
-  if (!b) { b = simulateOps(baselineInputs(data), data, getCalibration(data), est); m.set(est, b); }
+  let ms = m.get(est);
+  if (!ms) { ms = new Map(); m.set(est, ms); }
+  let b = ms.get(sig);
+  if (!b) { b = simulateOps(baselineInputs(data), data, getCalibration(data), est); ms.set(sig, b); }
   return b;
 }
 
-const basePurCache = new WeakMap<Round0Data, Map<Est, ReturnType<typeof simulatePurchasing>>>();
+const basePurCache = new WeakMap<Round0Data, Map<Est, Map<string, ReturnType<typeof simulatePurchasing>>>>();
 function basePurchasing(data: Round0Data, est: Est) {
+  const sig = coeffsSignature();
   let m = basePurCache.get(data);
   if (!m) { m = new Map(); basePurCache.set(data, m); }
-  let b = m.get(est);
+  let ms = m.get(est);
+  if (!ms) { ms = new Map(); m.set(est, ms); }
+  let b = ms.get(sig);
   if (!b) {
     const bi = baselineInputs(data), bo = baseOps(data, est);
     const sup = Object.fromEntries(COMPONENTS.map((c) => [c, activeSupplier(bi, data, c)])) as Record<ComponentKey, ActiveSupplier>;
     b = simulatePurchasing(data, sup, bo.components, sup, bo.components, data.finance.totals.realizedRevenue, data.finance.totals.realizedRevenue);
-    m.set(est, b);
+    ms.set(sig, b);
   }
   return b;
 }
@@ -55,7 +65,9 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const prodMult: Partial<Record<SkuKey, number>> = {};
   for (const p of scQty.products) prodMult[p.sku] = Math.max(0.5, 1 + (p.obsoleteEst - p.obsoleteR0));
   if (Object.values(prodMult).some((m) => Math.abs((m ?? 1) - 1) > 1e-9)) {
-    opsRaw = simulateOps(inputs, data, cal, est, prodMult);
+    const obsRatio: Partial<Record<SkuKey, number>> = {};
+    for (const p of scQty.products) obsRatio[p.sku] = p.obsoleteR0 > 0 ? p.obsoleteEst / p.obsoleteR0 : 1;
+    opsRaw = simulateOps(inputs, data, cal, est, prodMult, obsRatio);
     scQty = simulateSupplyChain(inputs, data, opsRaw, base);
   }
   // Số hiển thị neo vào số đề bài: R0 + (mô hình − mô hình baseline)

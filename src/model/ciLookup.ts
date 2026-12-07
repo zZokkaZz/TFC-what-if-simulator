@@ -6,6 +6,7 @@ import r1j from '../data/round1.json';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Round1Data } from '../data/round1Types';
 import type { PurchasingTerms, SalesCustomerTerms } from './types';
+import { TRANSPORT } from './rules';
 
 const r1 = r1j as unknown as Round1Data;
 const TABLES = r1.ciTables ?? { sales: [], purchasing: [] };
@@ -121,14 +122,16 @@ export function purLeadTimeFromTable(supplier: string, transport: string, data?:
 /**
  * Số pallet / 1 xe FTL suy ra từ phí vận chuyển THẬT Round 1 — CHỈ cho nguyên liệu R1 đi FTL (PET, Philyp Jones).
  * Người dùng chốt 28/11: chỉ áp cho dòng FTL của PET; nguyên liệu khác giữ số sheet (30).
- * Cách suy: số xe/chuyến = (phí vận chuyển ÷ số chuyến − phí mỗi chuyến) ÷ giá 1 xe; pallet/chuyến = cỡ đơn ÷ đv/pallet.
- * R1: (94.074 ÷ 10,3 − 100) ÷ 500 ≈ 18,07 xe cho 488,6 pallet → ≈ 27,0 pallet/xe.
+ * Cách suy: số xe/chuyến = (phí vận chuyển ÷ 1,105 ÷ số chuyến − phí mỗi chuyến) ÷ giá 1 xe; pallet/chuyến = cỡ đơn ÷ đv/pallet.
+ * Phí game gồm phí hành chính 10,5% (TRANSPORT.adminShare, 07/12) → bỏ trước khi suy, vì transportModel cộng lại:
+ * R1: (94.074 ÷ 1,105 ÷ 10,3 − 100) ÷ 500 ≈ 16,33 xe cho 488,6 pallet → ≈ 29,9 pallet/xe (≈ 30 của game; trước khi biết
+ * phí 10,5% suy ra 27,0 — chênh này chính là phí hành chính).
  */
 export function palletsPerFtlR1(component: ComponentKey, specCostPerShipment: number | undefined, specCostPerFull: number | undefined, unitsPerPallet: number | undefined): number | null {
   const d = r1.decisions.purchasing[component];
   const s = r1.suppliers[component];
   if (!d || !s || !/ftl/i.test(d.tradeUnit) || !specCostPerShipment || !specCostPerFull || !unitsPerPallet || s.deliveries <= 0) return null;
-  const trucks = (s.transportCosts / s.deliveries - specCostPerShipment) / specCostPerFull;
+  const trucks = (s.transportCosts / (1 + TRANSPORT.adminShare) / s.deliveries - specCostPerShipment) / specCostPerFull;
   const pallets = s.orderSize / unitsPerPallet;
   return trucks > 0 ? pallets / trucks : null;
 }

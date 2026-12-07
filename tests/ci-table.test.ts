@@ -76,10 +76,13 @@ describe('Bẫy dữ liệu: reliability 100% → CI ≈ 3,0 (PET, Miami, SYI, A
 });
 
 describe('FTL: chỉ PET dùng số pallet/xe suy ra từ phí vận chuyển thật R1 (người dùng chốt 28/11)', () => {
-  it('PET ≈ 27 pallet/xe; Pack giữ số sheet 30', async () => {
+  // 07/12: kỳ vọng cũ "≈ 27 pallet/xe" suy ra khi chưa biết phí hành chính 10,5% (Info Center official, Reports > Supplier).
+  // Bỏ 10,5% khỏi phí game trước khi suy (transportModel cộng lại) → ≈ 29,9 pallet/xe, khớp số game 30 pallet/FTL.
+  // Phí vận chuyển PET R1 mô hình vẫn khớp game (kiểm ở tests/transport-admin.test.ts).
+  it('PET ≈ 30 pallet/xe sau khi bỏ phí hành chính 10,5% (trước: 27); Pack giữ số sheet 30', async () => {
     const { ftlPallets } = await import('../src/model/purchasing');
-    expect(ftlPallets(d, 'PET')!).toBeGreaterThan(26.5);
-    expect(ftlPallets(d, 'PET')!).toBeLessThan(27.5);
+    expect(ftlPallets(d, 'PET')!).toBeGreaterThan(29.5);
+    expect(ftlPallets(d, 'PET')!).toBeLessThan(30.5);
     expect(ftlPallets(d, 'Pack')).toBe(d.palletsPerFtl);
   });
 });

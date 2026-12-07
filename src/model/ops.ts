@@ -65,14 +65,17 @@ interface Core {
 }
 
 /** `baseShort`: tỷ lệ thiếu NL của baseline (bỏ trống khi đang tính chính baseline → availability = số R0). */
-function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>): Core {
+function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>): Core {
   const o = inputs.ops;
   const line = data.ops.lines.find((l) => l.name === o.bottlingLine) ?? data.ops.lines[0];
   const lineR0 = data.ops.lines.find((l) => l.name === data.ops.decisions.bottlingLine)!;
   const mixer = data.ops.mixers.find((m) => m.name === o.mixer) ?? data.ops.mixers[0];
   const demand = demandBySku(data, inputs); // R0 × promotion (ô Sales)
   const unitCost = unitCostBySku(data);
-  const obsolete = obsoleteBySku(data);
+  // Tỷ lệ hủy hàng (giờ soạn hủy hàng kho TP): R0, hoặc R0 × (obsolete ước lượng ÷ R0) ở vòng 2 của simulate.ts
+  // (phản biện Antigravity B6: trước đây giữ obsolete R0 dù obsolete kịch bản đã đổi).
+  const obsoleteR0 = obsoleteBySku(data);
+  const obsolete = Object.fromEntries(SKUS.map((s) => [s, obsoleteR0[s] * (obsoleteRatio?.[s] ?? 1)])) as Record<SkuKey, number>;
   const prodOf = (s: SkuKey) => data.products.find((p) => p.key === s)!;
   const speed = line.speedLph * (o.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1);
 
@@ -299,12 +302,18 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
  * a = Σ phần giờ (mô hình) × hệ số hình dạng / Σ phần giờ (baseline). Hệ số hình dạng:
  * nhận hàng ∝ cỡ lô NL × (intake R0 / intake)^mũ; nhập/cấp theo mẻ ∝ cỡ mẻ; còn lại = 1.
  */
-function hoursDaily(r0Hours: number[], fixedPerDay: number, parts: { now: number; base: number; shape: number }[]): number[] {
+/**
+ * Giờ công theo ngày = giờ cố định + max(0, TB mới + dao động ngày R0 × a). a = Σ(giờ mới phần i × độ co dao động i) ÷ Σ giờ R0:
+ * giả định dao động R0 chia cho các phần theo tỷ lệ giờ TB. `amplitudeWeight` w: a_dùng = 1 − w × (1 − a) — w = 1 cách hiện tại,
+ * w = 0 dao động giữ nguyên R0 (biến thể kiểm "giờ kho TP", phản biện Antigravity B2; COEFFS.fgDailyAmplitudeWeight).
+ */
+function hoursDaily(r0Hours: number[], fixedPerDay: number, parts: { now: number; base: number; shape: number }[], amplitudeWeight = 1): number[] {
   const v0 = r0Hours.map((h) => h - fixedPerDay);
   const m0 = mean(v0);
   const vNow = parts.reduce((s, p) => s + p.now, 0) / ROUND.daysPerWeek;
   const baseSum = parts.reduce((s, p) => s + p.base, 0);
-  const a = baseSum > 0 ? parts.reduce((s, p) => s + p.now * p.shape, 0) / baseSum : 1;
+  const aModel = baseSum > 0 ? parts.reduce((s, p) => s + p.now * p.shape, 0) / baseSum : 1;
+  const a = 1 - amplitudeWeight * (1 - aModel);
   return v0.map((v) => fixedPerDay + Math.max(0, vNow + (v - m0) * a));
 }
 
@@ -365,11 +374,11 @@ function baselineCore(data: Round0Data, cal: Calibration, est: Est) {
   return b;
 }
 
-export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>): OpsResults {
+export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>): OpsResults {
   const o = inputs.ops;
   const base = baselineCore(data, cal, est);
   const baseShort = Object.fromEntries(COMPONENTS.map((c) => [c, base.core.risk[c].shortRate])) as Record<ComponentKey, number>;
-  const core = opsCore(inputs, data, cal, est, baseShort, prodMult);
+  const core = opsCore(inputs, data, cal, est, baseShort, prodMult, obsoleteRatio);
   const daily = stockDaily(inputs, data, cal, est, core, base.core);
 
   const intakeShape = Math.pow(data.ops.decisions.intakeDays / Math.max(1, o.intakeDays), est.intakeSmoothingExp);
@@ -387,7 +396,7 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     { now: fgH.picking, base: fgB.picking, shape: 1 },
     { now: fgH.scrap, base: fgB.scrap, shape: 1 },
     { now: daily.fgOverflowMoves, base: base.daily.fgOverflowMoves, shape: 1 },
-  ]);
+  ], COEFFS.fgDailyAmplitudeWeight.value);
 
   const rm = warehouse(o.rmPalletLocations, o.rmFte, daily.rmPallets, rmHours,
     { fixed: RM_NORMS.fixedHoursPerDay * ROUND.daysPerWeek, receiving: rmH.receiving, inspection: rmH.inspection, issuing: rmH.issuing, overflowMoves: daily.rmOverflowMoves },
@@ -420,7 +429,9 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     { id: 'lineFixed', label: 'Bottling line fixed costs', group: 'production', value: line.annualFee * half, basis: 'rule' },
     { id: 'linePerm', label: 'Permanent employees (bottling)', group: 'production', value: crew * o.shifts * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'lineFlex', label: 'Flexible manpower (bottling)', group: 'production', value: L.overtime * ROUND.weeks * crew * WAREHOUSE.flexPerHour * cal.flexProductivity, basis: 'calibrated' },
-    { id: 'lineOutsource', label: 'Thuê ngoài (> 168 giờ/tuần)', group: 'production', value: L.outsourced * ROUND.weeks * crew * WAREHOUSE.flexPerHour * BOTTLING.outsourcingCostMultiplier, basis: 'estimate' },
+    // Thuê ngoài = 2 × giá 1 giờ thời vụ dây chuyền (official R0: €547,87/giờ = 2 × €273 = 2 × 5 người × €42 × 1,30). Thiếu hệ số
+    // năng suất thời vụ 1,30 (phản biện Antigravity B7d) — official được neo R0 nên không đổi; trial (R0 = 0 giờ) trước đây thiếu 1,3×.
+    { id: 'lineOutsource', label: 'Thuê ngoài (> 168 giờ/tuần)', group: 'production', value: L.outsourced * ROUND.weeks * crew * WAREHOUSE.flexPerHour * cal.flexProductivity * BOTTLING.outsourcingCostMultiplier, basis: 'estimate' },
     { id: 'mixerFixed', label: 'Mixer fixed costs', group: 'production', value: mixer.annualFee * half, basis: 'rule' },
     { id: 'mixerVar', label: 'Mixer variable costs', group: 'production', value: (Mx.mixHours + Mx.cleanHours) * ROUND.weeks * mixer.costPerRunHour, basis: 'rule' },
     { id: 'smed', label: 'SMED action', group: 'production', value: o.smed ? BOTTLING.smedAnnual * half : 0, basis: 'rule' },

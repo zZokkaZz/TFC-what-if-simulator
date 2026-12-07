@@ -24,6 +24,13 @@ export const RM_NORMS = {
 
 export const TANK_YARD = { perTankDay: 25, perReceipt: 10, perDelivery: 100 } as const;
 
+/**
+ * Phí vận chuyển NL (Info Center official, Reports > Supplier: "This includes the cost for shipments, FTLs or pallets and an
+ * administrative cost of 10.5%"). Kiểm bằng game trial R2 (NCC mới, không neo R0): Medina (Orange, tank) và Tampa (Mango, IBC)
+ * = (phí chuyến + phí đơn vị) × 1,105 sai lệch ≤ 0,3% (ASSUMPTIONS mục 38).
+ */
+export const TRANSPORT = { adminShare: 0.105 } as const;
+
 export const FG_NORMS = {
   inboundHoursPerPallet: 6 / 60,
   pickHoursPerLine: 10 / 60,

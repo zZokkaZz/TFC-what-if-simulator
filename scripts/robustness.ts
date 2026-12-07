@@ -42,6 +42,7 @@ export const VARIANTS: Variant[] = [
   },
   { id: 'slope01', label: 'Độ dốc SL theo năng lực 0,1 (B = 0,5; thận trọng 0,25)', run: (i) => withSetting(coef('capacitySlopeB', 0.1), roiOf(i)) },
   { id: 'otOff', label: 'Overtime KHÔNG tính vào gián đoạn adherence', run: (i) => withSetting(coef('overtimeDisruptionWeight', 0), roiOf(i)) },
+  { id: 'fgNoShrink', label: 'Dao động giờ kho TP giữ như R0 (không co theo mẻ nhỏ — Antigravity B2)', run: (i) => withSetting(coef('fgDailyAmplitudeWeight', 0), roiOf(i)) },
   { id: 'otHalf', label: 'Overtime tính ½ vào gián đoạn adherence', run: (i) => withSetting(coef('overtimeDisruptionWeight', 0.5), roiOf(i)) },
   { id: 'changeover120', label: 'Changeover mỗi lần +20% (game cao hơn model ~20%)', run: (i) => withSetting(() => () => {}, roiOf(i), (d) => { for (const l of d.ops.lines) { l.formulaChangeoverH *= 1.2; l.sizeChangeoverH *= 1.2; } }) },
   { id: 'smed077', label: 'SMED ÷1,3 (−23%) thay vì −30%', run: (i) => withSetting(() => { const o = BOTTLING.smedChangeoverReduction; (BOTTLING as { smedChangeoverReduction: number }).smedChangeoverReduction = 1 - 1 / 1.3; return () => { (BOTTLING as { smedChangeoverReduction: number }).smedChangeoverReduction = o; }; }, roiOf(i)) },
@@ -53,8 +54,8 @@ export const VARIANTS: Variant[] = [
       return () => { pm.Minimal.breakdownReduction = o1; pm.Extensive.breakdownReduction = o2; (BOTTLING as { trainingRepairReduction: number }).trainingRepairReduction = o3; };
     }, roiOf(i)),
   },
-  { id: 'obs2', label: 'Phân tán tuổi tồn ×2 (obsolete nhạy hơn)', run: (i) => withSetting(coef('obsoleteAgeSpreadScale', 2), roiOf(i)) },
-  { id: 'obs8', label: 'Phân tán tuổi tồn ×8', run: (i) => withSetting(coef('obsoleteAgeSpreadScale', 8), roiOf(i)) },
+  { id: 'obs2', label: 'Hệ số phân tán tuổi tồn 2 (đang 4) — obsolete phương án ít hơn', run: (i) => withSetting(coef('obsoleteAgeSpreadScale', 2), roiOf(i)) },
+  { id: 'obs8', label: 'Hệ số phân tán tuổi tồn 8 (đang 4) — obsolete phương án nhiều hơn', run: (i) => withSetting(coef('obsoleteAgeSpreadScale', 8), roiOf(i)) },
   { id: 'custExp1', label: 'SL khách theo SL SKU mũ 1,0 (không khuếch đại 1,4)', run: (i) => withSetting(coef('customerShortageExp', 1.0), roiOf(i)) },
   { id: 'mat033', label: 'Độ dốc SL theo availability NL × 0,33 (không phải 0,65)', run: (i) => withSetting(coef('materialSlScale', 0.33), roiOf(i)) },
   { id: 'window0', label: 'Delivery window không ảnh hưởng availability', run: (i) => withSetting(coef('deliveryWindowSpread', 0), roiOf(i)) },

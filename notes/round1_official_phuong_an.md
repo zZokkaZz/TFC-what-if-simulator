@@ -3,6 +3,20 @@
 > **Luật số 1.** Cột "R0 [game]" chép từ file official (baseline web = đúng sheet). **Mọi số khác (ROI, SL, chi phí kỳ vọng, CI kỳ vọng) là ƯỚC LƯỢNG của model**, chưa kiểm bằng kết quả official.
 > Bộ quyết định dạng máy đọc: `notes/round1_official_patch.json`. Chạy lại: `OFFICIAL=1 npx tsx scripts/eval.ts "$(cat notes/round1_official_patch.json)"`.
 
+## Cập nhật 07/12 — sau phản biện Antigravity (đọc trước)
+
+Chi tiết: `notes/phan_bien_antigravity_ketqua.md`. ASSUMPTIONS mục 38.
+
+- **Model sửa 6 chỗ.** Lớn nhất là phí vận chuyển NCC mới thiếu 10,5% phí hành chính (luật Info Center, kiểm bằng trial R2). Các mục 0–13 bên dưới là **số trước khi sửa** (03/12). Số mới của bảng điền hiện tại: ROI **17,98%**, thận trọng **16,42%**, SL trượt 2 điểm 16,09%, tệ nhất 13,87%, bi quan kết hợp 12,92%.
+- **Đề xuất v3 (chờ đội chọn)**, patch `notes/round1_official_patch_v3.json`. ROI **18,41%**, thận trọng **16,83%**, tệ nhất **14,18%**, bi quan kết hợp **13,32%**: hơn bảng hiện tại ở mọi kịch bản. Chỉ đổi 7 ô:
+  - PET: **giữ L'astique** (không đổi sang Transparant), trade unit Pallet → **FTL**, payment 4 → **8**. CI kỳ vọng 0.9548.
+  - Squeeze (Orange): trade unit IBC → **Tank**, agreed reliability 88 → **90**. CI kỳ vọng 0.9601.
+  - Supply Chain: Orange lot size 0.3 → **0.5**.
+  - Operations: kho NL 750 → **500** chỗ; RM inspection **Yes** cho Bio Mango (Mango) và C Plus Plus (Vitamin C).
+- **Không đổi:** Squeeze và C Plus Plus vẫn đổi NCC; kho TP vẫn 3 FTE (tốt nhất ở mọi giả định đã thử); SL hứa 92%.
+- **Checklist trong file 05 của Antigravity có lỗi, không làm theo:** chỉ có 1 dây chuyền, giữ Swiss Fill 1 (không "TopSpeed 1 + Swiss Fill 2"); không có "Lemon"; Mango đi IBC; số reliability ghi sai. Dùng checklist mục 9 bên dưới.
+- Nếu đội chọn v3: Claude cập nhật lại bảng điền mục 8, bảng kỳ vọng mục 7 và prompt Chrome mục 12 (thêm Calculate cho L'astique FTL / pay 8 và Squeeze Tank / 90%).
+
 ## 0. Tóm tắt (đọc 1 phút)
 
 | ROI (model, ước lượng) | Phương án chốt | R0 [game] |
