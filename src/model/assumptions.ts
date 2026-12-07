@@ -188,6 +188,15 @@ export const COEFFS = {
     usedIn: 'src/model/ops.ts (plan adherence), src/model/calibration.ts (k plan adherence)',
     verifyWith: 'Round chính thức đổi số ca (overtime đổi nhiều) mà ít đổi hỏng máy / changeover: so plan adherence game với model.',
   },
+  fgDailyAmplitudeWeight: {
+    value: 1,
+    label: 'Dao động giờ công kho TP theo ngày co lại theo cỡ mẻ / overflow (1 = co theo tỷ lệ giờ TB từng phần; 0 = giữ dao động R0)',
+    unit: 'trọng số',
+    source: 'Trước 07/12 viết cứng (= 1) trong ops.ts hoursDaily; đưa ra COEFFS để thử phản biện Antigravity B2, giá trị KHÔNG đổi. Trial R1 (FTE kho TP 4 → 3): thời vụ kho TP model €14.953 vs game €14.836 (w = 1) — w = 0 ra €14.375; trial R2: model €10.188 vs game €14.369 (w = 1), w = 0 ra €12.954 (R2 có đổi order deadline 20.00, chưa mô hình). Official phương án R1: w = 0 làm ROI −0,7 điểm; số FTE kho TP tốt nhất vẫn là 3.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/ops.ts (hoursDaily kho TP)',
+    verifyWith: 'Round chính thức R1: Outbound flexible manpower game so với model (FTE kho TP 3, mẻ nhỏ hơn R0 nhiều).',
+  },
   maintenanceDisruptionWeight: {
     value: 1,
     label: 'Giờ bảo trì có kế hoạch (PM) tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',
@@ -270,6 +279,15 @@ export const COEFFS = {
     verifyWith: 'Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi',
   },
 } satisfies Record<string, Coeff>;
+
+/**
+ * Chữ ký giá trị COEFFS hiện tại — khóa phụ cho cache trong simulate.ts (hiệu chỉnh, baseline). COEFFS là hằng trong app, nhưng
+ * script biến thể (robustness, kiểm định) đổi tạm .value trên cùng bộ dữ liệu: thiếu khóa này thì cache trả số của hệ số cũ
+ * (phản biện Antigravity B1: overtimeDisruptionWeight 0 trên cùng data ra 18,47% thay vì 17,56%).
+ */
+export function coeffsSignature(): string {
+  return JSON.stringify(Object.values(COEFFS).map((c) => (c as { value: unknown }).value));
+}
 
 export type CoeffId = keyof typeof COEFFS;
 

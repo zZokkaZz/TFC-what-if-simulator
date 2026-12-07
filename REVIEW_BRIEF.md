@@ -1,6 +1,6 @@
 # REVIEW_BRIEF — dành cho AI kiểm định bên ngoài (Antigravity / Gemini / Claude khác)
 
-> Cập nhật 07/12/2026. Bạn là **người phản biện độc lập**, không phải người sửa. Mục tiêu: tìm lỗi, chỗ lạc quan, giả định yếu trong model và phương án Round 1 chính thức, có bằng chứng. Prompt từng bước: `notes/prompts_antigravity.md`.
+> Cập nhật 07/12/2026. Lần phản biện 1 đã được kiểm lại: `notes/phan_bien_antigravity_ketqua.md` (đọc trước để không lặp lại các phát hiện đã bị dữ liệu bác bỏ). Bạn là **người phản biện độc lập**, không phải người sửa. Mục tiêu: tìm lỗi, chỗ lạc quan, giả định yếu trong model và phương án Round 1 chính thức, có bằng chứng. Prompt từng bước: `notes/prompts_antigravity.md`.
 
 ## 1. Luật khi kiểm (bắt buộc)
 
@@ -15,7 +15,7 @@
 - Game The Fresh Connection (TFC), VSCC 2027, Team 48. 4 phòng: Purchasing, Operations, Sales, Supply Chain. Xếp hạng theo **ROI** từng round (26 tuần). Các round không mang hiệu ứng sang nhau.
 - Đã chơi **2 round trial** (dữ liệu `data/TFC_Round0/1/2.xlsx`, kịch bản khách F&G / LAND / Dominick's). Giờ là **vòng chính thức** (`data/official/`, khách Super / Convi / SAVE), Round 0 official ROI **−24,14%** [game], chưa nộp Round 1.
 - Repo là web app what-if: `simulate(inputs, data)` thuần (`src/model/`), neo về R0 (không đổi quyết định → mọi số = đúng sheet).
-- Phương án Round 1 đã chốt: `notes/round1_official_phuong_an.md` (patch máy đọc `notes/round1_official_patch.json`). Model: ROI 18,52%, thận trọng 16,95%, tệ nhất khi lật 1 giả định 14,40%.
+- Phương án Round 1 đã chốt: `notes/round1_official_phuong_an.md` (patch máy đọc `notes/round1_official_patch.json`). Model (sau sửa 07/12): bảng điền hiện tại ROI 17,98%, thận trọng 16,42%, tệ nhất khi lật 1 giả định 13,87%; đề xuất v3 (`notes/round1_official_patch_v3.json`) 18,41% / 16,83% / 14,18%.
 - Một bảng tính Excel độc lập của đội (`notes/team_excel/TFC_Model_R0_-_R1.xlsx`) cho **cùng bộ quyết định** ra ROI −19,4%. Chênh chủ yếu ở 1 giả định: SL tăng bao nhiêu khi dây chuyền hết quá tải (mục 5).
 
 ## 3. Bản đồ file
@@ -38,7 +38,7 @@
 npm install
 npm run verify
 ```
-Phải ra 521/521 test xanh + build OK.
+Phải ra 534/534 test xanh + build OK (07/12).
 
 ```bash
 OFFICIAL=1 npx tsx scripts/eval.ts "$(cat notes/round1_official_patch.json)"
@@ -48,7 +48,7 @@ In ROI, ROI thận trọng, SL trượt 1/2 điểm, SL khách, KPI của phươ
 ```bash
 OFFICIAL=1 npx tsx scripts/robustness.ts review/x.json
 ```
-`x.json` = `[{"patch": {...}}]`. Chạy 19 biến thể giả định + bi quan kết hợp.
+`x.json` = `[{"patch": {...}}]`. Chạy 20 biến thể giả định + bi quan kết hợp.
 
 ```bash
 OFFICIAL=1 npx tsx scripts/sensitivity.ts 2

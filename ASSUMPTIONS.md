@@ -681,3 +681,26 @@ Chi tiết phương án: `notes/round1_official_phuong_an.md` (patch máy đọc
   - Phí hủy hợp đồng NCC: Info Center official chỉ nói có phí khi hợp đồng ký **nhiều round**; form Negotiate official không có ô contract duration; Inbox trial: không có contract duration thì hủy không tốn phí; trial R2 đổi 2 NCC, Finance không có dòng Contract costs. Model giữ = 0. Kiểm trên màn hình trước khi Terminate (prompt ở file phương án mục 12).
   - Cỡ đơn NL trong model = lot size + offset hiệu chỉnh R0 (R0 lot 4 tuần → đơn thật 4,7–5,1 tuần [game]), tối thiểu 1 trade unit, làm tròn lên bội số khi trade unit khác R0. Lot 0,3 tuần PET → 6 xe FTL (≈ 1,1 tuần). Kiểm "order size" khi có kết quả R1.
   - Sức chịu SL của phương án: SL SKU thấp hơn model 3 / 4 / 5 điểm → ROI 14,6% / 7,0% / −3,4%. Hứa 92% tốt nhất khi trượt ≤ 3 điểm; hứa 91% tốt hơn khi trượt ≥ 4.
+
+## 38. Kiểm lại phản biện Antigravity; sửa 6 chỗ (07/12/2026)
+
+Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md`. Test 534/534; baseline official và trial đúng sheet; backtest trial giữ ngưỡng.
+
+**Sửa (luật game có bằng chứng / lỗi code chắc chắn):**
+- **Phí vận chuyển + 10,5% phí hành chính** (`rules.ts` TRANSPORT.adminShare, `purchasing.ts` transportModel). Nguồn: Info Center official Reports > Supplier ("administrative cost of 10.5%"). Kiểm: trial R2 NCC mới Medina / Tampa lệch −10,6% / −10,5% → −1,2% / −1,1%. NCC R0 neo tỷ lệ nên không đổi. Suy số pallet/xe FTL PET trial (`ciLookup.ts` palletsPerFtlR1) bỏ 10,5% trước khi suy: 27,0 → 29,9 (≈ 30 của game; 27 cũ chính là phí hành chính). Test `tests/transport-admin.test.ts`; sửa kỳ vọng `tests/ci-table.test.ts` (ghi lý do trong test).
+- **Giờ hủy hàng kho TP theo obsolete ước lượng** ở vòng 2 của simulate (trước giữ obsolete R0).
+- **Cache hiệu chỉnh / baseline theo chữ ký COEFFS** (`coeffsSignature`): script đổi hệ số tạm thời trên cùng dữ liệu không còn nhận số cũ.
+- **Thưởng khi rate = 0 / −0**: không rơi về thưởng phẳng 0,675%.
+- **Attained CI** = CI × doanh thu ÷ contracted (neo sheet), đúng cả khi đổi promotion.
+- **Giá giờ thuê ngoài dây chuyền** gồm hệ số năng suất thời vụ 1,30 (official neo R0 nên không đổi; trial trước thiếu 1,3×).
+- Test `tests/review-antigravity.test.ts`.
+
+**Hook mới, không đổi số:** `COEFFS.fgDailyAmplitudeWeight` (= 1): dao động giờ kho TP co theo mẻ nhỏ. 0 = giữ dao động R0 (giả định Antigravity B2). Trial R1 ủng hộ 1 (+0,8%), trial R2 ủng hộ gần 0 (−29% → −10%, R2 có đổi deadline). Biến thể `fgNoShrink` trong `scripts/robustness.ts` (nay 20 biến thể).
+
+**Không đổi, ghi lại:**
+- Lead time ÷ 7 trong `componentRisk` (FAQ: 1 tuần = 5 ngày làm việc). Hệ số `reliabilityDelaySpread` hiệu chỉnh trial R2 cùng cách chia 7; chỉ đổi đơn vị thì 4 test backtest R2 đỏ. Ảnh hưởng phương án −0,03 / −0,10 điểm. Muốn sửa phải hiệu chỉnh lại cả cặp trên trial R2.
+- `adherenceK` hiệu chỉnh trên số sheet, dùng với số thô: sửa sẽ làm model lạc quan hơn → giữ.
+- Chất lượng nước trái cây chưa làm đổi tỷ lệ hàng lỗi (official R0: High 1,2%, Middle 6,4%, Poor 8,9%). Phương án đã chặn quality ≥ R0.
+- **Phát hiện của Antigravity bị dữ liệu bác bỏ:** 4 bồn miễn phí (trial R0: sức chứa 20, dùng 6, vẫn thuê ngoài 29 bồn-ngày/tuần); lot 0,3 tuần → ~80 chuyến (trial R2 lot PET 0,3: game 30,9 chuyến, model 36,5); CI Mango "null" (lấy từ bảng đo); nâng kho TP lên 4 FTE (kém hơn ở mọi giả định).
+
+**Số phương án (model, ước lượng):** ô hiện tại 17,98% / thận trọng 16,42% / tệ nhất 13,87% (trước sửa 18,52 / 16,95 / 14,40). Đề xuất v3 (`notes/round1_official_patch_v3.json`, chờ đội chọn): 18,41 / 16,83 / 14,18 / bi quan kết hợp 13,32.

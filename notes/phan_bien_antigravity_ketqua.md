@@ -1,0 +1,64 @@
+# Kết quả kiểm lại phản biện Antigravity (07/12/2026)
+
+> Đầu vào: file zip `Review_antigravity_p1.zip` (04_model.md, 05_ket_luan.md, script và log). File 01–03 không có trong zip; nội dung của chúng lấy theo bản tóm tắt người dùng dán trong chat.
+> Mỗi phát hiện được chạy lại bằng số. ROI là của model, ước lượng. "Ô hiện tại" = bảng điền mục 8 của `round1_official_phuong_an.md`.
+
+## 1. Bảng kết luận từng phát hiện
+
+| # | Phát hiện | Kết luận | Loại | Đã làm | Ảnh hưởng ROI (ô hiện tại) |
+|---|---|---|---|---|---|
+| M1 | Phí vận chuyển NCC mới thiếu phí hành chính 10,5% | **Đúng.** Info Center official: "administrative cost of 10.5%". Trial R2 NCC mới: model thiếu đúng −10,6% (Medina), −10,5% (Tampa); sau sửa −1,2% / −1,1% | Luật game có bằng chứng | **Sửa** (`rules.ts` TRANSPORT, `purchasing.ts`; suy lại pallet/FTL PET trial ra ≈ 30 = số game) | −0,59 |
+| B6 | Giờ hủy hàng kho TP giữ obsolete R0 | **Đúng** | Lỗi code | **Sửa** (`ops.ts`, `simulate.ts`) | +0,05 |
+| B1 | Cache không theo giá trị COEFFS | **Đúng.** Chỉ ảnh hưởng script đổi hệ số tạm thời, không ảnh hưởng web | Lỗi code (công cụ) | **Sửa** (khóa cache theo chữ ký COEFFS) | 0 |
+| B3 | Thưởng rơi về mức phẳng 0,675% khi rate = 0 / −0 | **Đúng** (chỉ khi SL đạt đúng mức hứa, hoặc hệ số thưởng = 0) | Lỗi code | **Sửa** (`sales.ts`) | 0 |
+| B4 | Attained CI hiển thị sai khi đổi promotion | **Đúng** (chỉ số hiển thị; promotion đang khóa) | Lỗi code | **Sửa** (`sales.ts`) | 0 |
+| B7d | Giá giờ thuê ngoài dây chuyền thiếu hệ số 1,30 | **Đúng** cho trial; official được neo R0 nên không đổi | Lỗi code | **Sửa** (`ops.ts`) | 0 |
+| B2 | Dao động giờ kho TP bị co quá tay → thời vụ kho TP thấp | **Đúng một phần.** Là giả định, không phải lỗi code. Trial R1 (FTE 4 → 3): model ăn khớp (+0,8%). Trial R2: thiếu −29%, đổi giả định thì −10% (R2 còn đổi order deadline, chưa mô hình) | Giả định chưa kiểm | Thêm hệ số `fgDailyAmplitudeWeight` (= 1, không đổi số) + biến thể kiểm | −0,73 nếu Antigravity đúng |
+| B2b | → Nên tăng kho TP lên 4 FTE | **Sai.** Cả 2 giả định đều cho 3 FTE rẻ nhất (giả định Antigravity: 3 FTE 17,68%, 4 FTE 17,59%) | — | Không đổi | — |
+| B5 | Lead time chia 7, chỗ khác chia 5 (FAQ: 1 tuần = 5 ngày làm việc) | **Đúng về đơn vị**, nhưng hệ số `reliabilityDelaySpread` 2,5 hiệu chỉnh trên trial R2 với cách chia 7. Chỉ đổi đơn vị thì 4 test backtest R2 đỏ → phải hiệu chỉnh lại cả cặp | Giả định (cần hiệu chỉnh lại) | Không đổi, ghi lại | −0,03 chính / −0,10 thận trọng |
+| B7a–c, e | Trộn số thô / số neo (k adherence, cờ nút cổ chai, gợi ý số chỗ kho) | Đúng là không nhất quán. Sửa k adherence làm model **lạc quan hơn** nên giữ. Phần còn lại chỉ ảnh hưởng hiển thị | Ý kiến / hiển thị | Không đổi | 0 |
+| M2 | Tank yard có 4 bồn miễn phí, model tính phí thừa | **Sai.** Trial R0: sức chứa 20 bồn, dùng TB 6, mà thuê ngoài 29 bồn-ngày/tuần (= toàn bộ). Info Center official: nước trái cây "pumped directly into an outsourced tank yard" | — | Không đổi | — |
+| M2b | → Nên giao Squeeze bằng Tank | **Đúng, nhưng vì lý do khác.** Tank cho CI rẻ hơn, bớt ~190 pallet kho NL → hạ kho NL 750 → 500 chỗ: +0,43 điểm. Bộ tối ưu cũ bỏ sót vì cần đổi 2 ô cùng lúc | Quyết định | **Đề xuất, chờ đội chọn** (mục 3) | +0,43 |
+| #6 | Lot 0,3 tuần thực tế giao ~75–85 chuyến (model 26) | **Sai.** Trial R2 đội đã đặt lot PET 0,3 tuần: game giao 30,9 chuyến (đơn 0,88 tuần), model dự báo 36,5 | — | Không đổi | — |
+| M5 | CI Mango đổi window "trả null, giữ CI cũ" | **Sai.** CI lấy từ bảng đo (4 hours: 0,971). ROI tăng mạnh ở R0 là do Mango đủ hàng hơn | — | Không đổi | — |
+| M3 | Chất lượng nước trái cây không làm đổi tỷ lệ hàng lỗi ("lợi miễn phí" khi hạ quality) | **Đúng là model chưa có.** Bằng chứng: official R0 High 1,2% / Middle 6,4% / Poor 8,9%; trial R2 Middle ≈ 2,7–3,8 × High (khác NCC). Phương án đã chặn quality ≥ R0. Hệ quả: thí nghiệm E6 (Mango Poor → High) có thể tự hoàn vốn (ước lượng thô ~€9k nếu tỷ lệ lỗi về mức High), model chưa tính | Giả định chưa kiểm | Không đổi | 0 (có thể +0,25 cho E6) |
+| M4 | Tồn TP tăng theo plan adherence | Model chọn theo bằng chứng trial R1 | — | Không đổi | — |
+| #11 | Giờ PM nằm trong breakdown (Info Center official) | **Đúng**, chỉ khác cách hiển thị | Hiển thị | Ghi chú bảng kỳ vọng | 0,03 |
+| #1, #4, #5, #9, #13 | Độ dốc SL theo năng lực, thưởng ½, obsolete, Payment terms âm, vách SL 92% | Đúng là rủi ro, trùng với các rủi ro đã ghi | Giả định chưa kiểm | Bảng ổn định cập nhật (mục 2) | xem mục 2 |
+| ALT1 | Bật inspection Mango + Vitamin C | **Đồng ý.** Tốn 0,02 điểm; Info Center: loại hàng lỗi trước khi vào sản xuất. Lợi ích chưa có trong model | Quyết định | Đề xuất (trong v3) | −0,02 |
+| ALT3 | "SafeOps": FTE TP 4, kho 800/1500, PET SS 1,8 | **Không đồng ý.** FTE 4 kém hơn ở mọi giả định. PET SS 1,5 + lot 0,3 ở trial R2 vẫn đủ hàng 100% | — | Không đổi | — |
+| 05 mục 5 | Checklist trong game | **Có lỗi, đừng làm theo:** (a) "TopSpeed 1 cho máy 1, Swiss Fill 2 cho máy 2" — **sai**, chỉ có 1 dây chuyền, giữ Swiss Fill 1; (b) "Mango/Lemon ở Tank" — không có Lemon, Mango đi IBC; (c) "Bio Mango 87%, Squeeze 90%" — sai số (phương án: Tight 87, Bio Mango 98) | — | Dùng checklist mục 9 của file phương án | — |
+
+## 2. Số sau khi sửa model (ROI model, %)
+
+| Phương án | Chính | Thận trọng | SL trượt 2 | Tệ nhất (lật 1 trong 20 giả định) | Bi quan kết hợp |
+|---|---|---|---|---|---|
+| Ô hiện tại, model cũ (03/12) | 18,52 | 16,95 | 16,63 | 14,40 | 13,46 |
+| **Ô hiện tại, model đã sửa** | **17,98** | **16,42** | **16,09** | **13,87** | **12,92** |
+| v2: + PET giữ L'astique + inspection Mango, VitC | 18,08 | 16,49 | 16,17 | 13,78 | 12,96 |
+| **v3: v2 + Squeeze giao Tank, kho NL 500** | **18,41** | **16,83** | **16,51** | **14,18** | **13,32** |
+| v3 bỏ 3 thí nghiệm | 18,79 | 17,21 | 16,89 | 14,56 | 13,70 |
+
+Biến thể mới "giờ kho TP giữ dao động R0" (giả định Antigravity B2): ô hiện tại 17,25%, v3 17,68%.
+
+## 3. Đề xuất đổi ô (chờ đội chọn) — v3
+
+Patch: `notes/round1_official_patch_v3.json`. So với bảng điền hiện tại chỉ đổi các ô sau:
+
+| Phòng | Ô | Đang | v3 | Vì sao |
+|---|---|---|---|---|
+| Purchasing | PET: supplier | Transparant (đổi NCC) | **L'astique (giữ, không đổi NCC)** | Sau khi cộng phí 10,5%, đổi sang Transparant thua giữ L'astique €4,4k. Bớt 1 lần hủy hợp đồng, bớt 1 NCC phải đoán độ tin cậy (L'astique R0 giao đúng hạn 90,3% [game]) |
+| Purchasing | PET: trade unit / payment | Pallet / 4 (R0) | **FTL / 8** (quality High, Truck, 1 day, 94% giữ) | CI kỳ vọng 0,9548 |
+| Purchasing | Orange Squeeze: trade unit | IBC | **Tank** (đúng niêm yết của Squeeze) | Cùng cam kết 88%: CI Tank 0,9521 rẻ hơn IBC 0,9561; vận chuyển rẻ hơn; bớt ~190 pallet kho NL |
+| Purchasing | Orange Squeeze: agreed reliability | 88 | **90** | Giữ biên SL hứa (ràng buộc an toàn); CI kỳ vọng 0,9601. Window 2 days, pay 8, High, Boat giữ |
+| Supply Chain | Orange: lot size | 0.3 | **0.5** | Mỗi chuyến ≥ 1 bồn |
+| Operations | Kho NL: pallet locations | 750 | **500** | Tồn TB 414 (1,21 ×) |
+| Operations | Inspection: Bio Mango, C Plus Plus | No | **Yes** | Bảo hiểm rẻ (−0,02) |
+
+Kỳ vọng v3 (model): OP €667.620, Investment €3.625.660, doanh thu €3.858.633; thưởng Super / Convi / SAVE +€27.649 / +€34.541 / +€65.566. Tank yard thuê ngoài €28.588 (TB 7,4 bồn). Kho NL tồn TB 414 pallet, đỉnh 1.058, overflow 1,85% (€3.045). Squeeze nếu chỉ giao đúng hạn 60%: Orange vẫn đủ hàng 98,9%, ROI 18,23%.
+
+## 4. Không đổi (đã kiểm)
+
+- Đổi NCC Orange (Squeeze) và Vitamin C (C Plus Plus): vẫn đáng. Phí hủy hòa vốn ≈ €70.000 (Orange), €30.500 (Vitamin C). Giữ Laranja Grande: ROI 16,05%.
+- Kho TP 3 FTE: tốt nhất dưới mọi giả định đã thử.
+- Hứa SL 92%: vẫn tốt nhất khi SL thật hụt 0–3 điểm (v3: 18,41 / 17,64 / 16,51 / 14,41). Hứa 91% chỉ hơn khi hụt ≥ 4 điểm (9,10% so với 6,76%).
