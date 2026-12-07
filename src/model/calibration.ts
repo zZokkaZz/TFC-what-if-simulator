@@ -6,6 +6,7 @@ import { BOTTLING, ROUND, WAREHOUSE } from './rules';
 import { bisect, expectedBelow } from './stats';
 import { COMPONENTS } from './purchasing';
 import { SKUS } from './sales';
+import { COEFFS } from './assumptions';
 
 export interface Calibration {
   /** Sản lượng sản xuất / nhu cầu (gồm obsolete, reject, bù tồn) */
@@ -113,7 +114,7 @@ export function calibrate(data: Round0Data): Calibration {
   // chỉ (hỏng + overtime) thì R0 cần k ≈ 0,71 nhưng R1 cần k ≈ 1,0; thêm changeover thì 1 hệ số khớp cả hai round.
   // Giờ thuê ngoài (> 168 giờ/tuần) cũng là gián đoạn như trong ops.ts (capacityAdherence). Trial R0 = 0 giờ → không đổi;
   // vòng chính thức R0 có 4,7 giờ/tuần (Analysis > Bottling line).
-  const disruption = (r.line.breakdown + r.line.changeover + r.line.overtime + (r.line.outsourcedH ?? 0)) / (C + r.line.overtime);
+  const disruption = (r.line.breakdown + r.line.changeover + COEFFS.overtimeDisruptionWeight.value * (r.line.overtime + (r.line.outsourcedH ?? 0))) / (C + r.line.overtime);
   const adherenceK = (1 - capAdh) / disruption;
 
   // 8. Thời vụ dây chuyền

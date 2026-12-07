@@ -1,17 +1,20 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
-> Cập nhật 03/12/2026: **vòng CHÍNH THỨC, chưa nộp Round 1**. Web mặc định dùng dữ liệu chính thức. Mục 5 liệt kê mọi thay đổi model 02–03/12 và lý do. Mục 6 là checklist bắt buộc khi có kết quả Round 1 chính thức.
+> Cập nhật 03/12/2026: **vòng CHÍNH THỨC, đã chốt phương án Round 1 (lệnh 2), chưa nộp**. Web mặc định dùng dữ liệu chính thức. Mục 5 liệt kê mọi thay đổi model 02–03/12 và lý do. Mục 6 là checklist bắt buộc khi có kết quả Round 1 chính thức.
 > Người dùng: VP Operations, Team 48 (VSCC 2027). Trao đổi tiếng Việt, câu ngắn. Người dùng không đọc code: giải thích bằng số và hậu quả, không bằng tên hàm.
 
 ## 1. Thứ tự đọc
 
 1. `HANDOFF.md` (file này).
 2. `CLAUDE.md`: luật số 1 KHÔNG BỊA SỐ, kiến trúc.
-3. `ASSUMPTIONS.md` **mục 30–36** (vòng chính thức). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
-4. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
-5. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
-6. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-7. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (514 test ngày 03/12) trước khi sửa gì.**
+3. `ASSUMPTIONS.md` **mục 30–37** (vòng chính thức). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
+4. **`notes/round1_official_phuong_an.md`**: phương án R1 đã chốt, bảng kỳ vọng (mục 7), thí nghiệm (mục 5), rủi ro (mục 6). Patch: `notes/round1_official_patch.json`.
+5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
+6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
+7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (521 test ngày 03/12) trước khi sửa gì.**
+
+**Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Kết quả họ gửi lại nằm ở `review/antigravity/`: kiểm từng phát hiện bằng số trước khi sửa.
 
 ## 2. Đang ở đâu (03/12/2026)
 
@@ -19,7 +22,7 @@
 - **Dữ liệu trial** (`data/TFC_Round*.xlsx`, `src/data/*.json`) giữ nguyên để backtest. **Không đè, không xóa.**
 - **Ô game khóa ở R1 chính thức** (web đã khóa, `src/ui/dataset.ts` LOCKS): máy trộn (Fruitmix MQ), **dây chuyền (Swiss Fill 1)**, SL type, promotional pressure, promotion horizon. cat.mgmt chỉ để xem. Shortage rule đổi được nhưng không đổi số (hệ số trial = 0).
 - **R0 thua chủ yếu vì phạt SL:** €955.744 = 26% contracted [game]. Dây chuyền quá tải: (run + changeover) ÷ giờ ca = 99,5%, overtime 19,3 giờ + thuê ngoài 4,7 giờ, plan adherence 74%. Mọi SKU chạm hạn tuổi tồn 5/5 tuần, obsolete 7,8–12,5%.
-- **Chưa lập bộ quyết định R1.** Người dùng sẽ gửi "lệnh 2" (tối ưu ROI, chọn theo ROI thận trọng / SL trượt, kèm thí nghiệm). Phương án mạnh nhất đã thấy (ước lượng): 4 ca + PM Minimal + training + speed + interval 10 ngày: ROI 4,71%, thận trọng 1,23%, SL trượt 2 điểm 1,54%.
+- **Phương án R1 đã chốt (lệnh 2):** `notes/round1_official_phuong_an.md`. Model (ước lượng): ROI 18,52%, thận trọng 16,95%, tệ nhất khi lật 1 giả định 14,40%, bi quan kết hợp 13,46%. 4 ca + PM + training + SMED + speed; đổi 3 NCC (Transparant, Squeeze, C Plus Plus); SL hứa 92%; thí nghiệm E3b / E5 / E6. Rủi ro lớn nhất: SL thật thấp hơn model ≥ 4 điểm (ROI ~7% → âm). Đội nhập theo bảng mục 8 + checklist mục 9; trước đó chạy prompt Chrome mục 12.
 - **Nhánh:** `claude/beautiful-fermat-amd1n1`. Người dùng merge PR thường xuyên. Mỗi việc xong: commit, push, mở PR nháp mới (xem mục 4).
 
 ## 3. Logic model (đọc trước khi sửa)
@@ -47,6 +50,8 @@ simulate(inputs, data)  [src/model/simulate.ts]
 - **Thử kịch bản: KHÔNG sửa model.** Dùng:
   - `OFFICIAL=1 npx tsx scripts/eval.ts '[{"name":"A","patch":{...}}]'`: in ROI, ROI thận trọng, ROI khi **SL trượt 1 / 2 điểm**, SL khách, KPI.
   - `OFFICIAL=1 npx tsx scripts/sensitivity.ts 2`: đổi từng ô một (184 ô), phân rã các ô đổi ROI > 2 điểm.
+  - `OFFICIAL=1 npx tsx scripts/optimize-official.ts obj=robust safe=1 margin=1.5 seed=1 restarts=30 out=…`: tối ưu toàn bộ ô (775 nước đi), ràng buộc an toàn (xem đầu file).
+  - `OFFICIAL=1 npx tsx scripts/robustness.ts file.json`: chạy lại phương án dưới 19 biến thể giả định + bi quan kết hợp, xếp theo ROI tệ nhất.
   - `maxroi.ts`, `plan-table.ts`, `sweep-terms.ts` (xem đầu file). Script tạm đặt `scripts/zz-*` / `tests/zz-*`, **xóa trước khi commit**.
 - **Khi tối ưu:** xếp hạng theo **ROI khi SL trượt / ROI thận trọng**, không theo ROI chính. Giữ biên SL vượt mức hứa ≥ 2 điểm (vượt thì chỉ mất thưởng ½, thiếu thì bị phạt ×2). Ô nào một mình đổi ROI > 2 điểm thì phân rã và nêu mắt xích chưa kiểm. Không dựa vào lợi từ hệ số "chưa xác minh".
 - **Chưa có trong model** (đừng để tối ưu khai thác): frozen period, phí đổi máy, deadline → changeover, hàng hủy làm thiếu hàng thêm, promotion (khóa). Changeover model thấp hơn game ~20% (6,0 so với 7,3 giờ/tuần).
@@ -67,13 +72,15 @@ simulate(inputs, data)  [src/model/simulate.ts]
 | Safety stock TP làm tuổi tồn (SS + chu kỳ) vượt tuổi cho phép **không còn chống thiếu hàng** | Inbox "Shelf life explanation": safety stock quá cao chỉ tốn chi phí, không nâng service level | ASSUMPTIONS 36, `supplyChain.ts` productRisk |
 | Khóa dây chuyền ở dữ liệu chính thức | Màn hình Operations R1 không có ô chọn dây chuyền | ASSUMPTIONS 34 (cập nhật), `dataset.ts` |
 | Cảnh báo mới: utilization dây chuyền > 85%, frozen < interval | Mốc của mentor, chỉ cảnh báo, không đổi số | `issues.ts`, `warnings.ts` |
+| Overflow kho có **cận dưới vật lý** (tồn TB vượt số chỗ × €3 × 130 ngày) — **lỗi code** | Neo tỷ lệ làm 50 chỗ kho NL chỉ €102.786 (tối thiểu €507.390); bộ tối ưu đã khai thác. Baseline không đổi | ASSUMPTIONS 37, `anchor.ts`, `tests/warehouse-floor.test.ts` |
+| Trọng số overtime trong plan adherence → `COEFFS.overtimeDisruptionWeight` (= 1) | Chỉ để chạy biến thể; số không đổi | ASSUMPTIONS 37 |
 
 **Đã kiểm bằng Info Center, không đổi số:** intake time (cộng vào lead time + dàn đỉnh giờ nhận), delivery window (→ σ ngày giao), overtime → plan adherence, nhu cầu dự kiến giữ nguyên qua các round (R-2 = R0 official; R0 = R1 = R2 trial).
 
 ## 6. CHECKLIST khi có kết quả Round 1 chính thức (bắt buộc, theo thứ tự)
 
 1. **Đưa dữ liệu vào đúng chỗ:** file mới vào `data/official/TFC_Official_R1_ketqua.xlsx` (hoặc tên người dùng đặt), đọc bằng script riêng theo tiêu đề cột. Không đè R0 official, không đụng trial. Thêm `tests/backtest-official-r1.test.ts` theo mẫu `backtest-r2.test.ts`.
-2. **So với bảng kỳ vọng đã ghi lúc nộp** (lệnh 2 lưu ở `notes/`): ROI, OP, Investment, SL từng khách, phạt/thưởng, plan adherence, overtime, thuê ngoài, obsolete từng SKU, availability NL, overflow, chi phí chính. Ghi lệch và **dấu của lệch** (model lạc quan hay bi quan).
+2. **So với bảng kỳ vọng đã ghi lúc nộp** (`notes/round1_official_phuong_an.md` mục 7; nếu đội nộp khác bảng điền mục 8 thì chạy lại `scripts/eval.ts` với quyết định thật trước): ROI, OP, Investment, SL từng khách, phạt/thưởng, plan adherence, overtime, thuê ngoài, obsolete từng SKU, availability NL, overflow, chi phí chính. Ghi lệch và **dấu của lệch** (model lạc quan hay bi quan). Lưu ý: báo cáo game gộp giờ PM vào breakdown.
 3. **Kiểm từng giả định chưa xác minh**, mỗi cái ghi "giữ / sửa / chưa đủ dữ liệu":
    - Overtime → plan adherence (trọng số, hệ số k), và **độ dốc SL theo năng lực** (`capacitySlopeB`; ROI thận trọng dùng ½).
    - Khuếch đại SL khách theo SL SKU (`customerShortageExp` 1,4) ở mức thiếu lớn của official.
@@ -82,7 +89,7 @@ simulate(inputs, data)  [src/model/simulate.ts]
    - Reliability NCC thực tế so với cam kết (hạ × 2; nâng × 0); NCC mới so với đoán.
    - SMED (0,7 hay 0,77), changeover (model thấp ~20%), obsolete theo tuổi tồn, thí nghiệm interval khác nhau giữa SKU.
 4. **Sửa model chỉ khi bằng chứng rõ** và backtest trial vẫn xanh. Mỗi sửa: test mới, ASSUMPTIONS mục mới, báo người dùng cái gì khớp, cái gì là ước lượng.
-5. **Đọc kết quả thí nghiệm** người dùng đã cài trong R1 (xem bản chốt của lệnh 2) trước khi kết luận.
+5. **Đọc kết quả thí nghiệm** người dùng đã cài trong R1 (`notes/round1_official_phuong_an.md` mục 5: Mango cam kết 98%, Mango quality High, Convi shelf life 65%, cùng các phép thử miễn phí) trước khi kết luận. Kiểm thêm: dòng Contract costs (phí hủy NCC, model = 0), cỡ đơn NL (làm tròn trade unit).
 6. Cập nhật HANDOFF.md (mục 2, 5) và PROGRESS.md.
 
 ## 7. Lịch sử trial (chỉ đọc khi cần)
@@ -95,4 +102,4 @@ Round 1 trial: game 5,04%. Round 2 trial: game 9,17% (model lúc nộp 10,54%, l
 Đọc HANDOFF.md trước, rồi các file nó liệt kê theo thứ tự. Chạy npm install và npm run verify, báo test bao nhiêu/bao nhiêu và đang ở đâu. Không sửa gì, chờ lệnh. Không đè hay xóa dữ liệu trial. Thử kịch bản bằng scripts/eval.ts (OFFICIAL=1); không sửa model khi tôi chưa đồng ý.
 ```
 
-Model gợi ý: Opus 5.5. Effort xhigh cho dựng dữ liệu / hiệu chỉnh; max cho tối ưu chốt phương án.
+Effort gợi ý: xhigh cho dựng dữ liệu / hiệu chỉnh; max cho tối ưu chốt phương án.

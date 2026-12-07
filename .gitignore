@@ -2,3 +2,6 @@ node_modules/
 *.log
 .DS_Store
 # dist/ được COMMIT có chủ đích (dist/index.html để mở trực tiếp)
+
+# File riêng của người dùng cho kiểm định ngoài (zip mentor, Excel của đội) — KHÔNG commit
+review_inputs/
