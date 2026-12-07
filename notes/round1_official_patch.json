@@ -1,9 +1,13 @@
 [
  {
-  "name": "R1 chính thức — phương án chốt (lệnh 2, 03/12/2026, có thí nghiệm E3b/E5/E6)",
+  "name": "R1 chính thức — PHƯƠNG ÁN CHỐT 07/12/2026 (sau phản biện Antigravity): PET giữ L'astique, Squeeze giao Tank (90%), C Plus Plus; kho NL 500; inspection Bio Mango + C Plus Plus; thí nghiệm E3b + E6",
   "patch": {
    "ops": {
-    "rmPalletLocations": 750,
+    "rmInspection": {
+     "Mango": true,
+     "Vitamin C": true
+    },
+    "rmPalletLocations": 500,
     "rmFte": 2,
     "intakeDays": 3,
     "preventiveMaintenance": "Minimal",
@@ -17,7 +21,7 @@
    "sc": {
     "components": {
      "Pack": {
-      "safetyStockWeeks": 2.5,
+      "safetyStockWeeks": 2.4,
       "lotSizeWeeks": 1.5
      },
      "PET": {
@@ -25,8 +29,8 @@
       "lotSizeWeeks": 0.3
      },
      "Orange": {
-      "safetyStockWeeks": 3.9,
-      "lotSizeWeeks": 0.3
+      "safetyStockWeeks": 3.8,
+      "lotSizeWeeks": 0.5
      },
      "Mango": {
       "safetyStockWeeks": 4.5,
@@ -43,7 +47,7 @@
       "safetyStockWeeks": 2.8
      },
      "C-power 1L": {
-      "productionIntervalDays": 5,
+      "productionIntervalDays": 6,
       "safetyStockWeeks": 2.5
      },
      "Orange PET": {
@@ -55,13 +59,12 @@
      },
      "Mango PET": {
       "productionIntervalDays": 10,
-      "safetyStockWeeks": 2.1
+      "safetyStockWeeks": 2.3
      }
     }
    },
    "purchasing": {
     "suppliers": {
-     "PET": "Transparant",
      "Orange": "Squeeze",
      "Vitamin C": "C Plus Plus"
     },
@@ -83,18 +86,18 @@
       "quality": "High",
       "deliveryWindow": "1 day",
       "paymentTermWeeks": 8,
-      "agreedReliability": 0.93,
+      "agreedReliability": 0.94,
       "ciGame": null,
       "reliabilityActual": null,
       "rejectionActual": null
      },
      "Orange": {
       "transport": "Boat",
-      "tradeUnit": "IBC",
+      "tradeUnit": "Tank",
       "quality": "High",
       "deliveryWindow": "2 days",
       "paymentTermWeeks": 8,
-      "agreedReliability": 0.88,
+      "agreedReliability": 0.9,
       "ciGame": null,
       "reliabilityActual": null,
       "rejectionActual": null
@@ -132,7 +135,7 @@
      },
      "Convi": {
       "serviceLevel": 0.92,
-      "shelfLife": 0.65,
+      "shelfLife": 0.68,
       "paymentTermWeeks": 1
      },
      "SAVE": {

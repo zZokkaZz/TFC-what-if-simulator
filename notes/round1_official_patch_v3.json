@@ -1,6 +1,6 @@
 [
  {
-  "name": "R1 chính thức — PHƯƠNG ÁN ĐỀ XUẤT v3 sau phản biện Antigravity (07/12/2026): PET giữ L'astique (FTL, pay 8), Squeeze giao Tank (rel 90, lot 0,5), kho NL 500, inspection Bio Mango + C Plus Plus. CHỜ ĐỘI CHỌN.",
+  "name": "R1 chính thức — bản v3 (07/12, có thêm thí nghiệm Convi shelf 65) — phương án thay thế, xem mục 5 file phương án",
   "patch": {
    "ops": {
     "rmPalletLocations": 500,

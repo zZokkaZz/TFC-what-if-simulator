@@ -703,4 +703,4 @@ Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md`. Test 53
 - Chất lượng nước trái cây chưa làm đổi tỷ lệ hàng lỗi (official R0: High 1,2%, Middle 6,4%, Poor 8,9%). Phương án đã chặn quality ≥ R0.
 - **Phát hiện của Antigravity bị dữ liệu bác bỏ:** 4 bồn miễn phí (trial R0: sức chứa 20, dùng 6, vẫn thuê ngoài 29 bồn-ngày/tuần); lot 0,3 tuần → ~80 chuyến (trial R2 lot PET 0,3: game 30,9 chuyến, model 36,5); CI Mango "null" (lấy từ bảng đo); nâng kho TP lên 4 FTE (kém hơn ở mọi giả định).
 
-**Số phương án (model, ước lượng):** ô hiện tại 17,98% / thận trọng 16,42% / tệ nhất 13,87% (trước sửa 18,52 / 16,95 / 14,40). Đề xuất v3 (`notes/round1_official_patch_v3.json`, chờ đội chọn): 18,41 / 16,83 / 14,18 / bi quan kết hợp 13,32.
+**Số phương án (model, ước lượng):** ô hiện tại 17,98% / thận trọng 16,42% / tệ nhất 13,87% (trước sửa 18,52 / 16,95 / 14,40). Đề xuất v3: 18,41 / 16,83 / 14,18. **Chốt 07/12** (`notes/round1_official_patch.json`, v3 + tinh chỉnh của bộ tối ưu, bỏ thí nghiệm Convi): 18,61 / thận trọng 17,05 / tệ nhất 14,57 / bi quan kết hợp 13,69.

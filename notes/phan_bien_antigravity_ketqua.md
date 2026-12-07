@@ -41,9 +41,9 @@
 
 Biến thể mới "giờ kho TP giữ dao động R0" (giả định Antigravity B2): ô hiện tại 17,25%, v3 17,68%.
 
-## 3. Đề xuất đổi ô (chờ đội chọn) — v3
+## 3. Đề xuất đổi ô — v3 (07/12: đã chốt bản v3 + tinh chỉnh, xem `round1_official_phuong_an.md`)
 
-Patch: `notes/round1_official_patch_v3.json`. So với bảng điền hiện tại chỉ đổi các ô sau:
+Patch v3: `notes/round1_official_patch_v3.json`. Bản chốt cuối (`notes/round1_official_patch.json`) = v3 + bộ tối ưu chỉnh nhẹ (SS Pack 2.4, SS Orange 3.8, interval C-power 1L 6, SS Mango PET 2.3) và bỏ thí nghiệm Convi: ROI 18,61 / thận trọng 17,05 / tệ nhất 14,57. So với bảng điền 03/12, v3 đổi các ô sau:
 
 | Phòng | Ô | Đang | v3 | Vì sao |
 |---|---|---|---|---|
