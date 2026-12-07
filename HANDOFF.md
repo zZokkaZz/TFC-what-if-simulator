@@ -14,6 +14,8 @@
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
 8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (521 test ngày 03/12) trước khi sửa gì.**
 
+**Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Kết quả họ gửi lại nằm ở `review/antigravity/`: kiểm từng phát hiện bằng số trước khi sửa.
+
 ## 2. Đang ở đâu (03/12/2026)
 
 - **Dữ liệu chính thức:** `data/official/TFC_Official_R0.xlsx`, `TFC_Official_R1.xlsx` (quyết định R1 đang nhập + bảng CI Negotiate) và `data/official/R1_Sales_negotiate_them.csv` (18 điểm CI SL đo thêm 03/12). Tất cả qua `scripts/build-data-official.ts` vào `src/data/official/round0.json`. Baseline **ROI −24,14%** đúng sheet (`tests/official-fidelity.test.ts`).

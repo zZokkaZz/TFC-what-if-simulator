@@ -97,6 +97,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 07/12/2026 — **Bộ kiểm định ngoài cho Antigravity:** `REVIEW_BRIEF.md` (luật chỉ đọc, bản đồ file, 13 chỗ yếu cần tấn công, thành tích dự báo trial) + `notes/prompts_antigravity.md` (hướng dẫn A–Z, 5 prompt: hiện trạng + dữ liệu official → bài học trial → mentor zip → soi model + Excel của đội → phản biện quyết định). `review_inputs/` bị chặn commit. Không đổi model. Test 521/521.
+
 - 03/12/2026 — **Lệnh 2: chốt phương án Round 1 chính thức** → `notes/round1_official_phuong_an.md` (+ patch `notes/round1_official_patch.json`). Tối ưu ≈ 2,0 triệu lần chạy model (`scripts/optimize-official.ts`), kiểm 19 giả định (`scripts/robustness.ts`). Model (ước lượng): ROI 18,52%, thận trọng 16,95%, tệ nhất 14,40%, bi quan kết hợp 13,46%. Thí nghiệm E3b / E5 / E6 (tốn 0,38 điểm thận trọng). Sửa **lỗi code** overflow kho thiếu cận dưới vật lý (bộ tối ưu đã khai thác: kho NL 50 chỗ, ROI ảo ~22%); thêm hook `overtimeDisruptionWeight` (không đổi số). Test 521/521. ASSUMPTIONS mục 37.
 
 - 03/12/2026 — **Sửa 2 giả định theo Info Center official** (đội đọc bằng Claude in Chrome): nâng agreed reliability không tăng reliability thực tế; safety stock TP vượt hạn tuổi không nâng SL. Mango 99%: +5,8 → 0; SS TP +1 tuần: +12,2 → −11,4 điểm. Phương án 4 ca + PM + training + speed + interval 10 không đổi (4,71% / thận trọng 1,23%). Test 514/514. `notes/kiem_dinh_doc_lap.md` mục 9.
