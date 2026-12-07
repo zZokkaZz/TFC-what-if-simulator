@@ -16,7 +16,7 @@
 - Đã chơi **2 round trial** (dữ liệu `data/TFC_Round0/1/2.xlsx`, kịch bản khách F&G / LAND / Dominick's). Giờ là **vòng chính thức** (`data/official/`, khách Super / Convi / SAVE), Round 0 official ROI **−24,14%** [game], chưa nộp Round 1.
 - Repo là web app what-if: `simulate(inputs, data)` thuần (`src/model/`), neo về R0 (không đổi quyết định → mọi số = đúng sheet).
 - Phương án Round 1 đã chốt: `notes/round1_official_phuong_an.md` (patch máy đọc `notes/round1_official_patch.json`). Model: ROI 18,52%, thận trọng 16,95%, tệ nhất khi lật 1 giả định 14,40%.
-- Một bảng tính Excel độc lập của đội (không trong repo; người dùng đặt ở `review_inputs/`) cho **cùng bộ quyết định** ra ROI −19,4%. Chênh chủ yếu ở 1 giả định: SL tăng bao nhiêu khi dây chuyền hết quá tải (mục 5).
+- Một bảng tính Excel độc lập của đội (`notes/team_excel/TFC_Model_R0_-_R1.xlsx`) cho **cùng bộ quyết định** ra ROI −19,4%. Chênh chủ yếu ở 1 giả định: SL tăng bao nhiêu khi dây chuyền hết quá tải (mục 5).
 
 ## 3. Bản đồ file
 

@@ -16,7 +16,7 @@
 4. **Đặt file không nằm trong repo** (đã chặn commit, không lên GitHub):
    - Tạo thư mục `review_inputs/` trong thư mục repo.
    - Giải nén file zip mentor "Sharing VSCC Từ A-Z" vào `review_inputs/mentor_zip/`. File chữ đã có sẵn trong `notes/mentor-sharing/`; zip thêm ảnh PNG và PDF.
-   - Bỏ file Excel của đội `TFC_Model_R0_-_R1.xlsx` vào `review_inputs/`.
+   - File Excel của đội `TFC_Model_R0_-_R1.xlsx` đã có sẵn trong repo (`notes/team_excel/`), không cần copy. Mọi file Excel dữ liệu game (`data/`, `data/official/`) cũng về cùng `git pull`.
 5. **Cài đặt agent:**
    - Model: Gemini mạnh nhất có, mức suy nghĩ cao nhất.
    - Chế độ: Planning (lập kế hoạch trước khi làm).
@@ -126,7 +126,7 @@ Bước 3. Kiểm 13 chỗ yếu ở REVIEW_BRIEF.md mục 5, nhất là:
 - #11 giờ PM nằm ở breakdown hay changeover.
 Mỗi chỗ: model đang tính gì, bằng chứng nào, ROI đổi bao nhiêu nếu giả định khác.
 
-Bước 4. Đối chiếu bảng tính review_inputs/TFC_Model_R0_-_R1.xlsx (model Excel của đội, cùng bộ quyết định, ra ROI −19,4%) với web (18,5%). Tự lập cầu nối chênh lệch từng bước. Với mỗi giả định khác nhau, bên nào có bằng chứng tốt hơn (dữ liệu trial / Info Center trong data/official/*.xlsx tab *_luat, *_InfoCenter).
+Bước 4. Đối chiếu bảng tính notes/team_excel/TFC_Model_R0_-_R1.xlsx (model Excel của đội, cùng bộ quyết định, ra ROI −19,4%) với web (18,5%). Tự lập cầu nối chênh lệch từng bước. Với mỗi giả định khác nhau, bên nào có bằng chứng tốt hơn (dữ liệu trial / Info Center trong data/official/*.xlsx tab *_luat, *_InfoCenter).
 
 Bước 5. Chạy OFFICIAL=1 npx tsx scripts/sensitivity.ts 2 và scripts/robustness.ts trên patch R1. Có ô nào ROI nhạy bất thường, hoặc "lợi mà không có chi phí" không?
 
