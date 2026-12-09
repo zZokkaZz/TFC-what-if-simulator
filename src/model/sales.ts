@@ -275,7 +275,9 @@ export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
  *  thiếu SL → attained = CI − m × (CI − CI_bảng(SL đạt)), m = COEFFS.salesPenaltyCiMultiplier (2);
  *  vượt SL → attained = CI + b × (CI_bảng(SL đạt) − CI), b = COEFFS.salesBonusCiShare (½).
  *  Đường CI_bảng của kịch bản = đường bảng (đo quanh hợp đồng R0) dịch theo CI kịch bản tại SL hứa (CI cộng dồn).
- *  NEO R0 từng khách: phần phạt × k, k = phạt R0 sheet ÷ phạt luật ở R0 (Super 0,97, Convi 0,96, SAVE 0,77) → baseline đúng sheet.
+ *  TRẦN: attained CI tụt tối đa COEFFS.salesPenaltyMaxCiDrop (0,30 điểm CI; official R0 SAVE đúng 0,300000 — 09/12).
+ *  NEO R0 từng khách: phần phạt × k, k = phạt R0 sheet ÷ phạt luật ở R0 (Super 0,97, Convi 0,96; SAVE 1,00 nhờ trần,
+ *  trước 09/12 là 0,77 vì thiếu trần) → baseline đúng sheet.
  *  Trả null (dùng cách cũ) khi: khách không có bảng SL, SL ngoài khoảng đo, đổi SL type / promotion.
  */
 function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: number; contractIndex: number }, t: SalesCustomerTerms, t0: SalesCustomerTerms,
@@ -286,13 +288,14 @@ function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: nu
   if (!f) return null;
   const fProm = f(t.serviceLevel), fAch = f(slMeasured), fAch0 = f(slMeasuredR0);
   if (fProm === null || fAch === null || fAch0 === null) return null;
-  const m = COEFFS.salesPenaltyCiMultiplier.value, b = COEFFS.salesBonusCiShare.value;
+  const m = COEFFS.salesPenaltyCiMultiplier.value, b = COEFFS.salesBonusCiShare.value, cap = COEFFS.salesPenaltyMaxCiDrop.value;
+  const drop = (x: number) => Math.min(cap, m * x); // điểm CI bị trừ khi thiếu SL (có trần)
   // Neo R0: tỷ lệ phạt sheet ÷ tỷ lệ phạt theo luật (R0 thiếu SL); R0 không thiếu → 1
   const g0 = fAch0; // f(SL hứa R0) = 0
-  const ruleRate0 = g0 < 0 ? (m * -g0) / k.contractIndex : 0;
+  const ruleRate0 = g0 < 0 ? drop(-g0) / k.contractIndex : 0;
   const anchor = ruleRate0 > 1e-9 && penaltyRateR0 > 0 ? penaltyRateR0 / ruleRate0 : 1;
   const g = fAch - fProm; // CI_bảng(SL đạt) − CI(SL hứa), cùng gốc dịch
-  const rate = g < 0 ? (m * -g * anchor) / ci : -(b * g) / ci; // dương = phạt (tỷ lệ contracted), âm = thưởng
+  const rate = g < 0 ? (drop(-g) * anchor) / ci : -(b * g) / ci; // dương = phạt (tỷ lệ contracted), âm = thưởng
   return { rate, anchor };
 }
 

@@ -33,7 +33,7 @@ export const VARIANTS: Variant[] = [
   { id: 'bonusThird', label: 'Thưởng ⅓ độ tăng CI (như mentor)', run: (i) => withSetting(coef('salesBonusCiShare', 1 / 3), roiOf(i)) },
   { id: 'penaltyOld', label: 'Phạt cách cũ (mũ 1,25, thưởng phẳng)', run: (i) => withSetting(() => { setSalesTableRule(false); return () => setSalesTableRule(true); }, roiOf(i)) },
   {
-    id: 'noAnchor', label: 'Phạt theo luật ×2 không neo (SAVE nặng hơn ~1,3×)', run: (i) => {
+    id: 'noAnchor', label: 'Phạt theo luật ×2 không neo R0 (Super / Convi nặng hơn ~1,03×; SAVE neo 1,00 nhờ trần 0,30)', run: (i) => {
       const r = simulate(i, structuredClone(D0));
       let dPen = 0;
       for (const c of r.sales.customers) if (c.penaltyRule === 'table' && c.penalty < 0 && c.penaltyAnchor && c.penaltyAnchor > 0) dPen += c.penalty / c.penaltyAnchor - c.penalty;
