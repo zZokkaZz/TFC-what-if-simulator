@@ -1,64 +1,57 @@
-# Round 1 CHÍNH THỨC — phương án chốt (cập nhật 09/12/2026)
+# Round 1 CHÍNH THỨC — phương án chốt CUỐI (cập nhật 09/12/2026, sau Antigravity lần 2)
 
 > **Luật số 1.** Cột "R0 [game]" chép từ file official (baseline web = đúng sheet). **Mọi số khác (ROI, SL, chi phí, CI kỳ vọng) là ƯỚC LƯỢNG của model**, chưa kiểm bằng kết quả official.
 > Bộ quyết định máy đọc: `notes/round1_official_patch.json`. Chạy lại: `OFFICIAL=1 npx tsx scripts/eval.ts notes/round1_official_patch.json`.
 > Lịch sử:
-> - Phương án 07/12 (PET giữ L'astique): `notes/round1_official_patch_0712.json`.
-> - Phương án 03/12: `notes/round1_official_patch_0312.json`. Bản v3 có thêm thí nghiệm Convi: `notes/round1_official_patch_v3.json`.
-> - Phản biện Antigravity lần 1 và lần 2, các chỗ đã sửa trong model: `notes/phan_bien_antigravity_ketqua.md`, ASSUMPTIONS mục 38–40.
-> - 09/12 (Prompt 2): thêm **trần phạt 0,30 điểm CI** (official R0 SAVE đúng 0,300000). ROI chính không đổi; kịch bản SL trượt ≥ 3 điểm nặng hơn. Các bảng dưới đã cập nhật.
+> - Bản sáng 09/12 (chỉ đổi PET sang Transparant): `notes/round1_official_patch_0912a.json`. Bản 07/12: `_0712.json`. Bản 03/12: `_0312.json`.
+> - Phản biện Antigravity lần 1, lần 2 (Prompt 1–3), các chỗ đã sửa trong model: `notes/phan_bien_antigravity_ketqua.md`, ASSUMPTIONS mục 38–41.
 
 ## 0. Tóm tắt (đọc 1 phút)
 
-**Đổi so với bảng 07/12: chỉ 1 dòng.** PET đổi NCC từ L'astique sang **Transparant** (FTL, 1 day, payment 8, cam kết 93%). Mọi ô khác giữ nguyên.
+**Bản chốt cuối = bản sáng 09/12 + các cải tiến "bảo hiểm" Antigravity tìm ra (Prompt 3), đã lọc bỏ phần lợi ảo.** Đổi 11 ô so với bản sáng (bảng mục 1, ô in đậm khác bản sáng đánh dấu ★):
+- Squeeze cam kết 90 → **88** + tồn an toàn Orange 3.8 → **4.0** (rẻ hơn mà không kém an toàn).
+- C-power PET production interval **giữ 15 ngày** (không hạ xuống 10) + tăng nhẹ tồn an toàn thành phẩm (Mango 1L 2.2, C-power PET 2.7, Mango PET 2.4), kho TP 1450 → **1465**: ít đổi mã dây chuyền hơn, SL có đệm hơn.
+- Tinh chỉnh SS / lot nguyên liệu: Pack 2.1 / 1.2; Mango 4.6 / 2.6; Vitamin C 4.4 / 2.1.
 
-Lý do: phản biện lần 2 tìm ra lỗi tính phí vận chuyển (C1). Model cũ tính L'astique đi FTL rẻ hơn thật khoảng €29.000. Đã kiểm bằng số game thật: trial R2, Pack đổi Pallet → FTL, model cũ lệch −11,9%, nay +0,6%. Sửa xong, L'astique mất lợi thế, Transparant hơn ở mọi kịch bản.
+**KHÔNG lấy từ Antigravity (lý do có số):**
+- PET cam kết 95% + tồn an toàn 1,2 + kho NL 460: model +0,08 điểm, nhưng nếu Transparant (NCC mới) chỉ giao đúng hạn 60% thì ROI thận trọng rơi còn 9,0% (giữ như bản sáng: 13,4%). Giữ PET 93% / 1,4 / kho NL 500.
+- Intake 3 → 2 ngày: một phần là lợi ảo (model đang cộng intake vào cả hàng giao Tank — sai luật Inbox, nhưng sửa model thì khớp trial R2 kém đi). Giữ 3.
+- Bỏ thí nghiệm Mango: +0,15 nhưng mất thông tin (như trước).
 
-| ROI (model, ước lượng) | **Chốt 09/12** (PET Transparant) | Bảng 07/12 (PET L'astique), cùng model đã sửa | R0 [game] |
+| ROI (model, ước lượng) | **Chốt cuối** | Bản sáng 09/12 | R0 [game] |
 |---|---|---|---|
-| Chính | **18,5%** | 17,8% | −24,1% |
-| Thận trọng | **16,9%** | 16,3% | |
-| SL thật thấp hơn model 1 / 2 / 3 / 4 điểm | 17,7% / 16,6% / 14,6% / 6,1% | 17,1% / 15,9% / – / – | |
-| Tệ nhất khi lật 1 trong 20 giả định chưa kiểm | **14,5%** (độ dốc SL theo năng lực 0,1) | 13,7% | |
-| Bi quan kết hợp (4 giả định xấu cùng lúc) | 13,2% | 12,5% | |
+| Chính | **18,4%** | 18,5% | −24,1% |
+| Thận trọng | **16,9%** | 16,9% | |
+| SL thật thấp hơn model 2 / 3 / 4 điểm | 16,6% / 14,8% / **6,6%** | 16,6% / 14,6% / 6,1% | |
+| Tệ nhất khi lật 1 trong 20 giả định chưa kiểm | **14,7%** | 14,5% | |
+| Bi quan kết hợp (4 giả định xấu cùng lúc) | **13,4%** | 13,2% | |
+| Transparant chỉ giao đúng hạn 60% (thận trọng) | 13,4% | 13,1% | |
 
-Số 07/12 trước đây là 18,6% vì model tính sai phí vận chuyển. Con số thật của bảng 07/12 là 17,8%.
-
-**Cách chọn:** trong các phương án đã thử, chọn bản có ROI **tệ nhất** cao nhất mà ROI chính gần như không thua. Đã chạy lại bộ tối ưu quanh bản mới (3 lượt): chỉnh thêm các ô SS / lot chỉ được ≤ 0,02 điểm, nên không bắt đội đổi thêm ô. Bản "bỏ hết thí nghiệm" cao hơn khoảng 0,15 điểm, nhưng đội mất thông tin cho Round 2 (mục 5, phương án 1).
+**Cách chọn:** ROI chính gần như bằng (−0,02), nhưng mọi kịch bản xấu đều tốt hơn. Đây là bản "chuẩn nhất": không dựa vào chỗ model chưa chắc.
 
 **Toàn bộ thay đổi so với R0 (chi tiết mục 1):**
-- **Operations:**
-  - 3 → 4 ca; PM A little; training, SMED, Increase speed: Yes.
-  - Kho NL 1700 → **500** chỗ, FTE 3 → 2, intake 5 → 3 ngày. Kho TP 1200 → 1450 chỗ, FTE 5 → 3.
-  - RM inspection: **Yes** cho Bio Mango và C Plus Plus.
-  - Máy trộn, dây chuyền giữ nguyên (khóa).
-- **Supply Chain:**
-  - Production interval 15 → 4 / 15 / **6** / 8 / 10 / 10 ngày (thứ tự SKU như trên game).
-  - SS thành phẩm 2.8 / 2 / 2.5 / 2 / 2.5 / **2.3** tuần.
-  - SS / lot nguyên liệu theo bảng; lot Orange **0.5** tuần.
-- **Purchasing:**
-  - Đổi **3** NCC: PET → **Transparant**, Orange → **Squeeze giao bằng Tank**, Vitamin C → C Plus Plus.
-  - Payment term 8 tuần cả 5 NCC.
+- **Operations:** 3 → 4 ca; PM A little; training, SMED, Increase speed: Yes. Kho NL 1700 → **500** chỗ, FTE 3 → 2, intake 5 → 3. Kho TP 1200 → **1465** chỗ, FTE 5 → 3. RM inspection Yes cho Bio Mango và C Plus Plus. Máy trộn, dây chuyền khóa.
+- **Supply Chain:** production interval 4 / 15 / 6 / 8 / **15** / 10 ngày (thứ tự SKU như game); SS thành phẩm 2.8 / 2.2 / 2.5 / 2 / 2.7 / 2.4 tuần; SS / lot nguyên liệu theo bảng.
+- **Purchasing:** đổi 3 NCC (PET → Transparant 93%, Orange → Squeeze giao Tank **88%**, Vitamin C → C Plus Plus). Payment term 8 tuần cả 5 NCC.
 - **Sales:** SL hứa 92% cả 3 khách; shelf life 68%; khách trả tiền sau 1 tuần.
 - **Thí nghiệm giữ 2:** Mango cam kết 98% và Mango quality High.
+- **KPI:** chọn lại 3 KPI mỗi phòng theo mục 11 (không ảnh hưởng điểm, chỉ để lấy thông tin cho Round 2).
 
-**Rủi ro lớn nhất:** ROI dương nhờ SL khách ~95,8% (model). Mắt xích "năng lực dây chuyền → plan adherence → SL" chưa kiểm ở vòng chính thức. SL thật thấp hơn model 4 điểm thì ROI còn ~6%; thấp hơn 5 điểm thì âm (mục 7). Nếu đội tin SL thật sẽ hụt trung bình ≥ 3 điểm so với model thì hứa SAVE 91% có lợi hơn (mục 5, phương án 5).
-
-**Rủi ro riêng của Transparant:** NCC mới, model đoán giao đúng hạn 87,8%. Thực tế 70% thì ROI 18,3% (thận trọng 16,3%), vẫn hơn L'astique. Thực tế ≤ 62% thì thua L'astique. Phí hủy hợp đồng L'astique > €23.600 thì giữ L'astique (mục 9).
+**Rủi ro lớn nhất:** ROI dương nhờ SL khách ~95,8% (model). SL thật thấp hơn model 4 điểm thì ROI còn ~6,6%; thấp hơn 5 điểm thì âm (mục 7). Nếu đội tin SL thật hụt trung bình ≥ 3 điểm thì hứa SAVE 91% có lợi hơn (mục 5, phương án 5).
 
 **Việc đội cần làm:**
-1. Chạy prompt Claude in Chrome ở mục 3 **trước khi nhập**. Mục đích: đo CI đúng bộ điều khoản, xem có phí hủy hợp đồng NCC không, xem dây chuyền có nút Select không.
-2. Nhập theo bảng mục 1, theo checklist mục 2. Ghi CI game hiện ra vào web. ROI web phải ≈ 18,5%.
-3. Muốn họp so sánh thì xem mục 5: 15 phương án khác, mỗi cái đánh đổi gì.
+1. Chạy prompt Claude in Chrome ở mục 3 **trước khi nhập** (đo CI, xem phí hủy hợp đồng).
+2. Nhập theo bảng mục 1, checklist mục 2. Ghi CI game vào web. ROI web phải ≈ 18,4%.
+3. Chọn KPI theo mục 11.
 
 ## 1. Bảng điền game 4 phòng
 
-Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2,5). Không có dấu phân cách hàng nghìn (1450, không phải 1.450). Thứ tự dòng = thứ tự trên màn hình game. "(giữ)" = không đổi so với R0. CI là kỳ vọng của model, cộng dồn từ bảng Negotiate [game].
+Số nhập trong game dùng **dấu chấm thập phân** (2.5, không phải 2,5). Không có dấu phân cách hàng nghìn (1465, không phải 1.465). Thứ tự dòng = thứ tự trên màn hình game. "(giữ)" = không đổi so với R0. CI là kỳ vọng của model, cộng dồn từ bảng Negotiate [game].
 
-So với bảng 07/12 chỉ khác 2 dòng: dòng PET ở bảng Purchasing, và tên NCC ở dòng inspection PET (Transparant, vẫn không tick).
+**Khác bản sáng 09/12 (11 ô):** kho TP 1465; SS / lot Pack 2.1 / 1.2; SS Orange 4; SS / lot Mango 4.6 / 2.6; SS / lot Vitamin C 4.4 / 2.1; SS Fressie Orange/Mango 1 liter 2.2; Fressie Orange/C-power PET interval **15 (giữ)** + SS 2.7; SS Fressie Orange/Mango PET 2.4; Squeeze cam kết 88.
 
 Hai SKU dễ nhầm:
-- *Fressie Orange/Mango 1 liter*: giữ 15 ngày / 2 tuần.
+- *Fressie Orange/Mango 1 liter*: interval giữ 15 ngày, SS 2 → **2.2**.
 - *Fressie Orange/Mango+C 1L*: đổi 6 ngày / 2.5 tuần.
 
 **Operations**
@@ -80,27 +73,27 @@ Hai SKU dễ nhầm:
 | bottling > Line settings | Number of shifts | 3 → **4** |
 | bottling > Line settings | SMED action | No → **Yes (tick)** |
 | bottling > Line settings | Increase speed | No → **Yes (tick)** |
-| outbound > Finished goods warehouse | Number of pallet locations | 1200 → **1450** |
+| outbound > Finished goods warehouse | Number of pallet locations | 1200 → **1465** |
 | outbound > Finished goods warehouse | Number of permanent employees (FTE) | 5 → **3** |
 
 **Supply Chain**
 
 | Màn hình | Safety stock (weeks) | Lot size (weeks) |
 |---|---|---|
-| component > Pack 1L | 3 → **2.4** | 4 → **1.5** |
+| component > Pack 1L | 3 → **2.1** | 4 → **1.2** |
 | component > PET | 3 → **1.4** | 4 → **0.3** |
-| component > Orange | 3 → **3.8** | 4 → **0.5** |
-| component > Mango | 3 → **4.5** | 4 → **3** |
-| component > Vitamin C | 3 → **4.2** | 4 → **2** |
+| component > Orange | 3 → **4** | 4 → **0.5** |
+| component > Mango | 3 → **4.6** | 4 → **2.6** |
+| component > Vitamin C | 3 → **4.4** | 4 → **2.1** |
 
 | Màn hình (thứ tự như game) | Production interval (days) | Safety stock (weeks) |
 |---|---|---|
 | product > Fressie Orange 1 liter | 15 → **4** | 2 → **2.8** |
-| product > Fressie Orange/Mango 1 liter | 15 (giữ) | 2 (giữ) |
+| product > Fressie Orange/Mango 1 liter | 15 (giữ) | 2 → **2.2** |
 | product > Fressie Orange/Mango+C 1L | 15 → **6** | 2 → **2.5** |
 | product > Fressie Orange PET | 15 → **8** | 2 (giữ) |
-| product > Fressie Orange/C-power PET | 15 → **10** | 2 → **2.5** |
-| product > Fressie Orange/Mango PET | 15 → **10** | 2 → **2.3** |
+| product > Fressie Orange/C-power PET | 15 (giữ) | 2 → **2.7** |
+| product > Fressie Orange/Mango PET | 15 → **10** | 2 → **2.4** |
 | production > Frozen period of production (weeks) | 3 (giữ) | |
 
 **Purchasing** (agreements > nguyên liệu > Negotiate)
@@ -109,7 +102,7 @@ Hai SKU dễ nhầm:
 |---|---|---|---|---|---|---|---|---|
 | Pack 1L | Tight (giữ) | High (giữ) | Truck (giữ) | Pallet → **FTL** | 2 days (giữ) | 4 → **8** | 92 → **87** | 0.9804 → **0.9692** |
 | PET | L'astique → **Transparant** (đổi NCC) | High (giữ) | Truck (giữ) | Pallet → **FTL** | 1 day (giữ) | 4 → **8** | 94 → **93** | 0.9520 → **0.9998** |
-| Orange | Laranja Grande → **Squeeze** (đổi NCC) | High (giữ) | Boat (giữ) | IBC → **Tank** | 1 day → **2 days** | 4 → **8** | 98 → **90** | 1.0260 → **0.9601** |
+| Orange | Laranja Grande → **Squeeze** (đổi NCC) | High (giữ) | Boat (giữ) | IBC → **Tank** | 1 day → **2 days** | 4 → **8** | 98 → **88** | 1.0260 → **0.9521** |
 | Mango | Bio Mango (giữ) | Poor → **High** | Boat (giữ) | IBC (giữ) | 1 week (giữ) | 4 → **8** | 96 → **98** | 0.9410 → **0.9891** |
 | Vitamin C | Dose → **C Plus Plus** (đổi NCC) | Middle (giữ) | Truck → **Boat** | Drum → **IBC** | 4 hours → **2 days** | 6 → **8** | 98 → **90** | 1.2192 → **0.7410** |
 
@@ -123,6 +116,7 @@ Hai SKU dễ nhầm:
 
 ord.mgmt > Shortage rule: Proportional (giữ).
 
+
 ## 2. Checklist nhập liệu
 
 **Trước khi nhập**
@@ -130,12 +124,12 @@ ord.mgmt > Shortage rule: Proportional (giữ).
   - Lệch CI kỳ vọng > 0,01: nhập CI game vào web, xem lại ROI.
   - Lệch > 0,03, hoặc ROI web < 14%: dừng, báo lại.
 - [ ] Phí hủy hợp đồng NCC (L'astique, Laranja Grande, Dose): kỳ vọng = 0. Có phí thì so mức hòa vốn ở mục 9.
-- [ ] Mỗi VP nhập phần của phòng mình trên web (bản chung). ROI web ≈ 18,5%, thận trọng ≈ 16,9%.
+- [ ] Mỗi VP nhập phần của phòng mình trên web (bản chung). ROI web ≈ 18,4%, thận trọng ≈ 16,9%.
 
 **Purchasing** (làm trước, vì đổi NCC làm đổi danh sách inspection của Ops)
 - [ ] **Transparant**, **Squeeze** và **C Plus Plus**: supplier market → chọn NCC → Negotiate → sửa đủ 6 ô như bảng → Calculate → CI ≈ kỳ vọng → Deal.
   - Transparant: trade unit **FTL**, window **1 day**, payment **8**, cam kết **93**.
-  - Squeeze: trade unit **Tank**, cam kết **90**.
+  - Squeeze: trade unit **Tank**, cam kết **88**.
 - [ ] Nếu game bắt Terminate hợp đồng cũ (L'astique, Laranja Grande, Dose): đọc cửa sổ xác nhận. Có số phí thì dừng, so mục 9.
 - [ ] **Tight (Pack), Bio Mango (Mango):** KHÔNG đổi NCC. Negotiate ngay trên hợp đồng đang có → sửa → Calculate → Deal.
 - [ ] Trang agreements còn **đúng 5 hợp đồng, mỗi nguyên liệu 1 NCC**: Tight, Transparant, Squeeze, Bio Mango, C Plus Plus. Thiếu NCC cho nguyên liệu nào thì nguyên liệu đó không được giao (Inbox trial).
@@ -144,11 +138,11 @@ ord.mgmt > Shortage rule: Proportional (giữ).
 - [ ] Super, Convi, SAVE: Negotiate → SL 92, shelf life 68, payment 1 → Calculate → CI ≈ kỳ vọng → Deal. Không đổi order deadline, trade unit.
 
 **Supply Chain**
-- [ ] 5 nguyên liệu, 6 sản phẩm theo bảng (dò đúng tên SKU). Frozen 3. Save → thấy **thanh xanh**.
+- [ ] 5 nguyên liệu, 6 sản phẩm theo bảng (dò đúng tên SKU; C-power PET interval **giữ 15**). Frozen 3. Save → thấy **thanh xanh**.
 
 **Operations**
 - [ ] Inspection: tick **Bio Mango** và **C Plus Plus**; Tight, Transparant, Squeeze không tick.
-- [ ] Kho NL **500**, FTE 2, intake 3. Kho TP 1450, FTE 3. PM A little, training, 4 ca, SMED, speed. Save → thanh xanh.
+- [ ] Kho NL **500**, FTE 2, intake 3. Kho TP **1465**, FTE 3. PM A little, training, 4 ca, SMED, speed. Save → thanh xanh.
 
 **Sau khi nhập**
 - [ ] Tải lại từng trang (không thấy thanh xanh là chưa lưu). Đọc lại từng ô so với bảng mục 1.
@@ -167,12 +161,12 @@ A. Purchasing. Với mỗi dòng: mở Negotiate (NCC đang dùng: trang agreeme
    nhập ĐỦ các ô dưới, bấm Calculate, ghi contract index, bấm Cancel. Trong ngoặc là CI kỳ vọng.
    1. Pack 1L — Tight: High, Truck, FTL, 2 days, payment 8, reliability 87 (0.9692)
    2. PET — Transparant (supplier market): High, Truck, FTL, 1 day, payment 8, reliability 93 (0.9998)
-   3. Orange — Squeeze (supplier market): High, Boat, Tank, 2 days, payment 8, reliability 90 (0.9601)
+   3. Orange — Squeeze (supplier market): High, Boat, Tank, 2 days, payment 8, reliability 88 (0.9521)
    4. Mango — Bio Mango: High, Boat, IBC, 1 week, payment 8, reliability 98 (0.9891)
    5. Vitamin C — C Plus Plus (supplier market): Middle, Boat, IBC, 2 days, payment 8, reliability 90 (0.7410)
    Dự phòng (đo thêm nếu còn thời gian):
    6. PET — L'astique (đang dùng): High, Truck, FTL, 1 day, payment 8, reliability 94 (0.9548)
-   7. Orange — Squeeze: High, Boat, IBC, 2 days, payment 8, reliability 88 (0.9561)
+   7. Orange — Squeeze: High, Boat, Tank, 2 days, payment 8, reliability 90 (0.9601)
    8. Orange — Laranja Grande: High, Boat, Tank, 2 days, payment 8, reliability 94 (1.0121)
    9. Vitamin C — Dose: Middle, Truck, IBC, 2 days, payment 8, reliability 93 (1.2034)
    Thêm: ở trang agreements, xem cạnh nút Terminate của L'astique, Laranja Grande và Dose (tooltip, chữ nhỏ)
@@ -195,45 +189,45 @@ Cột "Kỳ vọng" là model (ước lượng). Dòng nào lệch nhiều thì 
 
 | Chỉ số | R0 [game] | Kỳ vọng (model, ROI chính) | Thận trọng / ghi chú |
 |---|---|---|---|
-| ROI | -24,1% | **18,5%** | thận trọng 16,9%; SL trượt 1 / 2 điểm 17,7% / 16,6%; bi quan kết hợp 13,2%; trượt 3 / 4 điểm 14,6% / 6,1% |
-| Operating profit | −€1.034.494 | €672.024 | thận trọng €616.001 |
-| Investment | €4.284.753 | €3.639.451 |  |
-| Realized revenue | €2.664.022 | €3.868.830 | thận trọng €3.812.806 |
+| ROI | -24,1% | **18,4%** | thận trọng 16,9%; SL trượt 1 / 2 điểm 17,7% / 16,6%; bi quan kết hợp 13,4% |
+| Operating profit | −€1.034.494 | €672.152 | thận trọng €616.859 |
+| Investment | €4.284.753 | €3.645.351 |  |
+| Realized revenue | €2.664.022 | €3.870.115 | thận trọng €3.814.821 |
 | Super: SL order lines (hứa) | 87,4% (90,0%) | 95,9% (92,0%) | thận trọng 93,8% |
 | Super: CI hợp đồng | 0.9442 | 0.9318 | bảng Negotiate [game], cộng dồn |
-| Super: phạt (−) / thưởng (+) | −€158.819 | +€28.042 | thận trọng +€15.841 |
-| Convi: SL order lines (hứa) | 88,6% (90,0%) | 95,8% (92,0%) | thận trọng 93,6% |
+| Super: phạt (−) / thưởng (+) | −€158.819 | +€28.323 | thận trọng +€16.287 |
+| Convi: SL order lines (hứa) | 88,6% (90,0%) | 95,8% (92,0%) | thận trọng 93,7% |
 | Convi: CI hợp đồng | 0.9010 | 0.9479 | bảng Negotiate [game], cộng dồn |
-| Convi: phạt (−) / thưởng (+) | −€114.943 | +€35.126 | thận trọng +€19.654 |
-| SAVE: SL order lines (hứa) | 85,9% (90,0%) | 95,8% (92,0%) | thận trọng 93,7% |
+| Convi: phạt (−) / thưởng (+) | −€114.943 | +€35.485 | thận trọng +€20.380 |
+| SAVE: SL order lines (hứa) | 85,9% (90,0%) | 95,9% (92,0%) | thận trọng 93,7% |
 | SAVE: CI hợp đồng | 0.8878 | 0.9253 | bảng Negotiate [game], cộng dồn |
-| SAVE: phạt (−) / thưởng (+) | −€681.982 | +€66.297 | thận trọng +€37.947 |
-| Production plan adherence | 74,0% | 90,1% |  |
-| Dây chuyền: run / changeover / breakdown / unused (giờ/tuần) | 112,1 / 7,3 / 16,8 / 7,9 | 97,6 / 10,3 / 6,1 / 31,7 | báo cáo game gộp giờ PM vào breakdown → ≈ 7,1 |
-| Overtime / thuê ngoài (giờ/tuần) | 19,3 / 4,7 | 2,0 / 0,6 |  |
-| Start-up productivity loss | €5.603 | €10.333 |  |
+| SAVE: phạt (−) / thưởng (+) | −€681.982 | +€66.943 | thận trọng +€38.790 |
+| Production plan adherence | 74,0% | 90,3% |  |
+| Dây chuyền: run / changeover / breakdown / unused (giờ/tuần) | 112,1 / 7,3 / 16,8 / 7,9 | 97,7 / 9,9 / 6,2 / 31,9 | báo cáo game gộp giờ PM vào breakdown → ≈ 7,2 |
+| Overtime / thuê ngoài (giờ/tuần) | 19,3 / 4,7 | 1,9 / 0,5 |  |
+| Start-up productivity loss | €5.603 | €9.665 |  |
 | Fressie Orange 1 liter: obsolete / SL pieces | 12,5% / 90,4% | 8,4% / 96,2% | tuổi tồn tối đa 3,6 / cho phép 6,4 tuần |
-| Fressie Orange/Mango+C 1L: obsolete / SL pieces | 11,4% / 87,8% | 7,1% / 95,5% | tuổi tồn tối đa 3,7 / cho phép 6,4 tuần |
-| Fressie Orange/Mango 1 liter: obsolete / SL pieces | 10,1% / 83,2% | 7,1% / 92,2% | tuổi tồn tối đa 5,0 / cho phép 6,4 tuần |
-| Fressie Orange PET: obsolete / SL pieces | 9,7% / 90,4% | 4,1% / 94,9% | tuổi tồn tối đa 3,6 / cho phép 6,4 tuần |
-| Fressie Orange/C-power PET: obsolete / SL pieces | 7,8% / 88,3% | 3,9% / 94,2% | tuổi tồn tối đa 4,5 / cho phép 6,4 tuần |
-| Fressie Orange/Mango PET: obsolete / SL pieces | 9,9% / 89,2% | 6,0% / 95,9% | tuổi tồn tối đa 4,3 / cho phép 6,4 tuần |
-| Obsolete products (%) (KPI) | 11,0% | 6,4% |  |
-| Pack: availability / reliability thực tế | 100,0% / 91,8% | 100,0% / 81,8% | Tight, FTL, cam kết 87,0%; reliability ước lượng |
+| Fressie Orange/Mango+C 1L: obsolete / SL pieces | 11,4% / 87,8% | 7,2% / 95,5% | tuổi tồn tối đa 3,7 / cho phép 6,4 tuần |
+| Fressie Orange/Mango 1 liter: obsolete / SL pieces | 10,1% / 83,2% | 7,8% / 92,6% | tuổi tồn tối đa 5,2 / cho phép 6,4 tuần |
+| Fressie Orange PET: obsolete / SL pieces | 9,7% / 90,4% | 4,1% / 95,0% | tuổi tồn tối đa 3,6 / cho phép 6,4 tuần |
+| Fressie Orange/C-power PET: obsolete / SL pieces | 7,8% / 88,3% | 6,4% / 94,4% | tuổi tồn tối đa 5,7 / cho phép 6,4 tuần |
+| Fressie Orange/Mango PET: obsolete / SL pieces | 9,9% / 89,2% | 6,3% / 96,0% | tuổi tồn tối đa 4,4 / cho phép 6,4 tuần |
+| Obsolete products (%) (KPI) | 11,0% | 6,5% |  |
+| Pack: availability / reliability thực tế | 100,0% / 91,8% | 99,9% / 81,8% | Tight, FTL, cam kết 87,0%; reliability ước lượng |
 | PET: availability / reliability thực tế | 100,0% / 90,3% | 99,9% / 87,8% | Transparant, FTL, cam kết 93,0%; reliability ước lượng |
-| Orange: availability / reliability thực tế | 99,1% / 98,6% | 99,9% / 86,8% | Squeeze, Tank, cam kết 90,0%; reliability ước lượng |
+| Orange: availability / reliability thực tế | 99,1% / 98,6% | 99,9% / 82,8% | Squeeze, Tank, cam kết 88,0%; reliability ước lượng |
 | Mango: availability / reliability thực tế | 95,3% / 93,5% | 100,0% / 93,5% | Bio Mango, IBC, cam kết 98,0%; reliability ước lượng |
-| Vitamin C: availability / reliability thực tế | 99,7% / 98,0% | 99,6% / 84,8% | C Plus Plus, IBC, cam kết 90,0%; reliability ước lượng |
-| Pack: phí vận chuyển / số chuyến | €8.059 / 5,5 | €7.818 / 8,6 | Tight; gồm 10,5% phí hành chính |
-| PET: phí vận chuyển / số chuyến | €183.507 / 5,5 | €142.310 / 26,0 | Transparant; gồm 10,5% phí hành chính |
-| Orange: phí vận chuyển / số chuyến | €112.584 / 5,6 | €66.027 / 21,3 | Squeeze; gồm 10,5% phí hành chính |
-| Mango: phí vận chuyển / số chuyến | €9.428 / 5,6 | €9.436 / 7,1 | Bio Mango; gồm 10,5% phí hành chính |
-| Vitamin C: phí vận chuyển / số chuyến | €3.941 / 5,5 | €3.069 / 8,9 | C Plus Plus; gồm 10,5% phí hành chính |
-| Kho NL: tồn TB / overflow / phí | 1351 / 0,9% / €4.826 | 413 / 1,8% / €3.030 | 500 chỗ; đỉnh (model) 1057 |
-| Kho NL: giờ công / tuần; thời vụ | 72; €18.051 | 61; €8.844 | 2 FTE |
-| Tank yard thuê ngoài (bồn TB / phí) | 0,0 / €0 | 7,1 / €27.867 | Squeeze giao bằng Tank |
-| Kho TP: tồn TB / overflow / phí | 1119 / 12,2% / €53.212 | 1210 / 0,6% / €2.673 | 1450 chỗ |
-| Kho TP: giờ công / tuần; thời vụ | 144; €37.026 | 118; €32.319 | 3 FTE; giả định dao động R0 (Antigravity) → cao hơn ~€27k |
+| Vitamin C: availability / reliability thực tế | 99,7% / 98,0% | 99,7% / 84,8% | C Plus Plus, IBC, cam kết 90,0%; reliability ước lượng |
+| Pack: phí vận chuyển / số chuyến | €8.059 / 5,5 | €7.822 / 8,6 | Tight; gồm 10,5% phí hành chính |
+| PET: phí vận chuyển / số chuyến | €183.507 / 5,5 | €142.715 / 26,1 | Transparant; gồm 10,5% phí hành chính |
+| Orange: phí vận chuyển / số chuyến | €112.584 / 5,6 | €66.097 / 21,4 | Squeeze; gồm 10,5% phí hành chính |
+| Mango: phí vận chuyển / số chuyến | €9.428 / 5,6 | €9.645 / 8,0 | Bio Mango; gồm 10,5% phí hành chính |
+| Vitamin C: phí vận chuyển / số chuyến | €3.941 / 5,5 | €3.093 / 9,0 | C Plus Plus; gồm 10,5% phí hành chính |
+| Kho NL: tồn TB / overflow / phí | 1351 / 0,9% / €4.826 | 411 / 1,8% / €2.962 | 500 chỗ; đỉnh (model) 1054 |
+| Kho NL: giờ công / tuần; thời vụ | 72; €18.051 | 61; €8.895 | 2 FTE |
+| Tank yard thuê ngoài (bồn TB / phí) | 0,0 / €0 | 7,5 / €28.872 | Squeeze giao bằng Tank |
+| Kho TP: tồn TB / overflow / phí | 1119 / 12,2% / €53.212 | 1220 / 0,5% / €2.550 | 1465 chỗ |
+| Kho TP: giờ công / tuần; thời vụ | 144; €37.026 | 119; €32.362 | 3 FTE; giả định dao động R0 (Antigravity) → cao hơn ~€27k |
 
 **Dòng P&L / Investment đổi nhiều (model; R0 = sheet):**
 
@@ -242,209 +236,208 @@ Cột "Kỳ vọng" là model (ước lượng). Dòng nào lệch nhiều thì 
 | Contracted sales – Super | €751.932 | €742.057 |
 | Contracted sales – Convi | €849.623 | €893.849 |
 | Contracted sales – SAVE | €2.018.211 | €2.103.459 |
-| Penalty service level – Super | −€158.819 | €28.042 |
-| Penalty service level – Convi | −€114.943 | €35.126 |
-| Penalty service level – SAVE | −€681.982 | €66.297 |
-| Tight (Pack) | €140.517 | €133.358 |
+| Penalty service level – Super | −€158.819 | €28.323 |
+| Penalty service level – Convi | −€114.943 | €35.485 |
+| Penalty service level – SAVE | −€681.982 | €66.943 |
+| Tight (Pack) | €140.517 | €133.436 |
 | L'astique (PET) | €386.096 | €0 |
 | Laranja Grande (Orange) | €731.238 | €0 |
-| Bio Mango (Mango) | €131.319 | €132.400 |
+| Bio Mango (Mango) | €131.319 | €132.866 |
 | Dose (Vitamin C) | €95.160 | €0 |
 | Permanent employees (bottling) | €300.000 | €400.000 |
-| Flexible manpower (bottling) | €137.000 | €14.018 |
-| Outsourcing (bottling) | €66.950 | €8.035 |
+| Flexible manpower (bottling) | €137.000 | €13.744 |
+| Outsourcing (bottling) | €66.950 | €7.778 |
 | Mixer variable costs | €185.023 | €188.536 |
 | Energy | €218.537 | €218.537 |
 | Other | €176.343 | €176.343 |
-| Interest on components | €22.166 | €13.966 |
+| Interest on components | €22.166 | €14.170 |
 | Pallet locations raw materials warehouse | €170.000 | €50.000 |
-| Outsourcing tank yard | €0 | €27.867 |
-| Pallet locations finished goods warehouse | €120.000 | €145.000 |
-| Overflow finished goods warehouse | €53.212 | €2.673 |
-| Costs of scrap | €60.384 | €42.175 |
+| Outsourcing tank yard | €0 | €28.872 |
+| Pallet locations finished goods warehouse | €120.000 | €146.500 |
+| Overflow finished goods warehouse | €53.212 | €2.550 |
+| Costs of scrap | €60.384 | €42.940 |
 | Inbound permanent employees | €60.000 | €40.000 |
-| Inbound flexible manpower | €18.051 | €8.844 |
+| Inbound flexible manpower | €18.051 | €8.895 |
 | Outbound permanent employees | €100.000 | €60.000 |
 | Distribution costs | €223.076 | €223.076 |
 | SMED action (dòng mới) | €0 | €10.000 |
 | Increase speed (dòng mới) | €0 | €15.000 |
 | Solve breakdowns training (dòng mới) | €0 | €8.000 |
-| Interest | €31.896 | −€8.566 |
+| Interest | €31.896 | −€8.574 |
 | Fixed | €2.500.000 | €2.500.000 |
-| Stock | €546.970 | €441.167 |
+| Stock | €546.970 | €447.176 |
 | Machines | €812.500 | €812.500 |
-| Payment terms | €425.283 | −€114.216 |
-| Transparant (PET) — thay L'astique | €0 | €344.174 |
-| Squeeze (Orange) — thay Laranja Grande | €0 | €619.226 |
-| C Plus Plus (Vitamin C) — thay Dose | €0 | €56.174 |
+| Payment terms | €425.283 | −€114.325 |
+| Transparant (PET) — thay L'astique | €0 | €345.153 |
+| Squeeze (Orange) — thay Laranja Grande | €0 | €615.268 |
+| C Plus Plus (Vitamin C) — thay Dose | €0 | €56.621 |
 
 ## 5. Các phương án khác để đội họp so sánh
 
-Mọi số là ROI model (%), đo trên **cùng model đã sửa 09/12 (gồm trần phạt 0,30)**. "Tệ nhất" = thấp nhất trong ROI thận trọng và 20 lần lật từng giả định chưa kiểm (mục 6). Mỗi phương án chỉ khác phương án chốt ở đúng điểm ghi trong cột 2. Cột cuối: nếu phí overflow kho NL đúng như mô hình thô (không thu nhỏ theo R0, xem mục 10).
+Mọi số là ROI model (%), cùng model 09/12 (có trần phạt 0,30). "Tệ nhất" = thấp nhất trong ROI thận trọng và 20 lần lật từng giả định chưa kiểm (mục 6). Cột cuối: nếu phí overflow kho NL đúng như mô hình thô (không thu nhỏ theo R0).
 
 | # | Phương án | Khác phương án chốt ở đâu | Chính | Thận trọng | SL trượt 2 | Tệ nhất | Bi quan kết hợp | Overflow thô |
 |---|---|---|---|---|---|---|---|---|
-| ★ | **CHỐT 09/12** | — | **18,46** | **16,93** | **16,61** | **14,53** | **13,23** | 18,08 |
-| 1 | Bỏ 2 thí nghiệm Mango | Mango cam kết 96, quality Poor (như R0) | 18,61 | 17,07 | 16,76 | 14,68 | 13,38 | 18,23 |
-| 2 | Thêm thí nghiệm Convi | Convi shelf life 65 | 18,23 | 16,69 | 16,38 | 14,30 | 13,00 | 17,85 |
-| 3 | Squeeze cam kết 88 | Agreed reliability Squeeze 88 thay 90 | 18,59 | 17,02 | 16,72 | 14,35 | 13,26 | 18,20 |
-| 4 | Hứa SL 91% cả 3 khách | SL hứa 91 | 16,90 | 15,36 | 15,05 | 12,42 | 12,55 | 16,52 |
-| 5 | Chỉ SAVE hứa 91% | SAVE 91, Super / Convi 92 | 17,62 | 16,08 | 15,77 | 13,84 | 13,45 | 17,24 |
-| 6 | Giữ Laranja Grande (Orange) | Không đổi NCC Orange (Tank, 2 days, pay 8, 94%; SS 4.2) | 16,16 | 14,63 | 14,34 | 12,04 | 10,97 | 15,78 |
-| 7 | Giữ Dose (Vitamin C) | Không đổi NCC Vitamin C (IBC, Truck, 2 days, pay 8, 93%; SS 2.2, lot 2.2) | 17,63 | 16,09 | 15,77 | 13,68 | 12,39 | 17,25 |
-| 8 | **Giữ PET L'astique** (bảng 07/12) | Không đổi NCC PET (FTL, 1 day, pay 8, 94%) | 17,82 | 16,25 | 15,94 | 13,71 | 12,53 | 17,43 |
-| 9 | Squeeze giao IBC | IBC, cam kết 88, lot 0.3, SS 3.9; kho NL 750 | 18,12 | 16,59 | 16,27 | 14,21 | 12,90 | 17,82 |
-| 10 | Kho TP 4 FTE | FTE kho TP 4 thay 3 | 18,31 | 16,78 | 16,46 | 14,38 | 13,08 | 17,93 |
-| 11 | 3 ca | 3 ca thay 4 | 19,57 | 17,90 | 16,28 | 13,77 | 9,97 | 19,21 |
-| 12 | 5 ca | 5 ca thay 4 | 16,07 | 14,57 | 14,43 | 12,39 | 11,87 | 15,68 |
-| 13 | Không inspection | Bỏ inspection Bio Mango, C Plus Plus | 18,48 | 16,95 | 16,63 | 14,55 | 13,25 | 18,10 |
-| 14 | Kho rộng hơn | Kho NL 600, kho TP 1550 | 18,10 | 16,56 | 16,25 | 14,17 | 12,86 | 17,91 |
-| 15 | Phương án 03/12 | Bảng điền cũ (Squeeze IBC, kho NL 750, đủ 3 thí nghiệm) | 17,99 | 16,42 | 16,10 | 13,80 | 12,52 | 17,70 |
+| ★ | **CHỐT CUỐI 09/12** | — | **18,44** | **16,92** | **16,62** | **14,71** | **13,44** | 18,06 |
+| 1 | Bỏ 2 thí nghiệm Mango | Mango cam kết 96, quality Poor (như R0) | 18,59 | 17,07 | 16,77 | 14,85 | 13,59 | 18,21 |
+| 2 | Thêm thí nghiệm Convi | Convi shelf life 65 | 18,21 | 16,69 | 16,39 | 14,47 | 13,21 | 17,83 |
+| 3 | Squeeze 90 như bản sáng | Squeeze cam kết 90, SS Orange 3.8 | 18,36 | 16,85 | 16,54 | 14,64 | 13,37 | 17,99 |
+| 4 | Hứa SL 91% cả 3 khách | SL hứa 91 | 16,88 | 15,36 | 15,06 | 12,37 | 12,55 | 16,50 |
+| 5 | Chỉ SAVE hứa 91% | SAVE 91, Super / Convi 92 | 17,60 | 16,08 | 15,78 | 13,83 | 13,51 | 17,22 |
+| 6 | Giữ Laranja Grande (Orange) | Tank, 2 days, pay 8, 94%; SS 4.2 | 16,06 | 14,56 | 14,27 | 12,15 | 11,11 | 15,70 |
+| 7 | Giữ Dose (Vitamin C) | IBC, Truck, 2 days, pay 8, 93%; SS 2.2, lot 2.2 | 17,60 | 16,08 | 15,78 | 13,84 | 12,59 | 17,22 |
+| 8 | Giữ PET L'astique | FTL, 1 day, pay 8, 94% | 17,79 | 16,25 | 15,95 | 13,88 | 12,74 | 17,41 |
+| 9 | Squeeze giao IBC | IBC, cam kết 88, lot 0.3, SS 3.9; kho NL 750 | 18,02 | 16,51 | 16,20 | 14,32 | 13,03 | 17,73 |
+| 10 | Kho TP 4 FTE | FTE kho TP 4 thay 3 | 18,29 | 16,77 | 16,47 | 14,56 | 13,29 | 17,92 |
+| 11 | 3 ca | 3 ca thay 4 | 19,59 | 17,94 | 16,62 | 14,04 | 10,43 | 19,24 |
+| 12 | 5 ca | 5 ca thay 4 | 15,98 | 14,48 | 14,36 | 12,32 | 11,93 | 15,60 |
+| 13 | Không inspection | Bỏ inspection Bio Mango, C Plus Plus | 18,46 | 16,94 | 16,64 | 14,73 | 13,46 | 18,09 |
+| 14 | Kho rộng hơn | Kho NL 600, kho TP 1550 | 18,10 | 16,58 | 16,28 | 14,36 | 13,10 | 17,91 |
+| 15 | Bản sáng 09/12 | Squeeze 90, SS Orange 3.8, C-power PET 10 ngày, SS / lot cũ, kho TP 1450 | 18,46 | 16,93 | 16,61 | 14,53 | 13,23 | 18,08 |
+| 16 | PET kiểu Antigravity | PET cam kết 95, SS 1.2, kho NL 460 | 18,52 | 17,00 | 16,70 | 14,74 | 13,51 | 18,14 |
+| 17 | Antigravity PA3 | PET 98% 4 hours, SS 0.9, kho NL 383, bỏ thí nghiệm | 18,92 | 17,37 | 17,06 | 15,00 | 13,74 | 18,49 |
+| 18 | Antigravity PA5 | 3 ca + hứa 91% cả 3 khách, bỏ thí nghiệm | 18,60 | 16,87 | 15,89 | 14,87 | 13,85 | 18,15 |
 
 **Đánh đổi từng phương án (so với phương án chốt):**
 
-1. **Bỏ 2 thí nghiệm Mango (+0,15 mọi kịch bản).** Được thêm khoảng €5.300 lợi nhuận. Mất 2 thông tin cho Round 2:
-   - Nâng cam kết reliability có làm NCC giao đúng hạn hơn không. Info Center nói không; model đang giả định là không.
-   - Nước trái cây chất lượng High có giảm hàng lỗi không. Mango đang lỗi 8,9% [game R0].
-   Model không tính phần hàng lỗi giảm. Nếu High kéo tỷ lệ lỗi Mango về mức của Orange (1,2%), thí nghiệm này tự hoàn vốn (ước lượng thô ~€9k). **Khuyến nghị giữ.**
-2. **Thêm thí nghiệm Convi shelf life 65 (−0,23).** Kiểm game có giao hàng "già" hơn cho khách đòi shelf life thấp không (Convi chỉ mua PET). Thông tin hữu ích cho các round sau, nhưng là chi phí thật ngay R1.
-3. **Squeeze cam kết 88 thay 90.** ROI chính +0,13 (giá rẻ hơn, CI 0.9521 thay 0.9601), nhưng ROI tệ nhất −0,18. Hạ cam kết 2 điểm làm NCC giao thực tế tệ hơn khoảng 4 điểm. Khi SL đã sát mức hứa, Orange (dùng cho cả 6 SKU) thiếu một chút cũng bị phạt.
-4. **Hứa SL 91% (−1,56).** Bảo hiểm cho trường hợp SL thật thấp hơn model nhiều: hụt 4 điểm thì ROI 9,1% (chốt: 6,1%), hụt 5 điểm thì −2,6% (chốt: −5,7%). Nếu hụt ≤ 3 điểm thì luôn thua 92%.
-5. **Chỉ SAVE hứa 91% (−0,84 chính, nhưng bi quan kết hợp +0,22).** Bảo hiểm riêng khách lớn nhất (58% doanh thu, phạt R0 €682k). Từ khi có trần phạt 0,30 (09/12), SAVE hụt ít bị phạt đủ ×2 nên bảo hiểm này đáng hơn trước: hụt 4 điểm 7,8% (chốt 6,1%). Hòa với chốt khi SL thật hụt trung bình ~3 điểm (mục 7). **Đây là lựa chọn đội nên bàn:** tin model (hụt ≤ 2–3 điểm) → giữ 92; lo hụt nhiều → SAVE 91.
-6. **Giữ Laranja Grande (−2,30).** Hết rủi ro NCC mới cho nguyên liệu dùng ở cả 6 SKU (Laranja giao đúng hạn 98,6% [game R0]) và không phải hủy hợp đồng. Chỉ nên chọn nếu game hiện **phí hủy > €83.900**.
-7. **Giữ Dose (−0,83).** Tương tự, chỉ khi **phí hủy > €30.500**. Dose giao đúng hạn 98% [game R0] nhưng giá CI 1.2034 rất cao.
-8. **Giữ PET L'astique (−0,64 chính, −0,82 tệ nhất).** Đây là bảng 07/12. Sau khi sửa lỗi phí vận chuyển, Transparant rẻ hơn khoảng €26.700 lợi nhuận/round.
-   - L'astique: đã biết giao đúng hạn 90,3% [game R0], không phải hủy hợp đồng; nhưng free capacity chỉ 2%, không certified.
-   - Transparant: certified, free capacity 10%, lead time 5 ngày; nhưng là NCC mới, model đoán giao đúng hạn 87,8%.
-   - Chọn lại L'astique khi: phí hủy L'astique > **€23.600**, hoặc đội tin Transparant giao đúng hạn dưới ~62% (thận trọng: dưới ~70%).
-9. **Squeeze giao IBC (−0,34).** Không phụ thuộc kho bồn thuê ngoài PulpStore (Tank tốn €27.900 thuê bồn mỗi round, model đã tính), ít ô phải đổi hơn. Nhưng IBC chiếm thêm ~190 pallet kho NL, nên phải thuê 750 chỗ thay vì 500.
-10. **Kho TP 4 FTE (−0,15).** Ít phụ thuộc lao động thời vụ hơn. Tính theo cả giả định của Antigravity (dao động giờ kho TP không giảm), 3 FTE vẫn rẻ hơn 4 FTE.
-11. **3 ca (+1,11 chính, nhưng bi quan kết hợp −3,26).** Đặt cược model đúng về năng lực dây chuyền. Nếu SL phản ứng yếu hơn model nghĩ, 3 ca thiếu đệm, rơi nhanh hơn 4 ca (tệ nhất 13,77 so với 14,53).
-12. **5 ca (−2,39).** Chỉ hợp lý nếu dây chuyền thực tế tệ hơn model rất nhiều (changeover / hỏng máy gấp đôi). Lương ca 5 +€100k.
-13. **Không inspection (+0,02).** Tiết kiệm €700. Lợi ích của inspection (loại hàng lỗi trước khi vào sản xuất, Info Center) model chưa tính. Rẻ nên giữ.
-14. **Kho rộng hơn (−0,36).** Đệm nếu ngày cao điểm nhiều pallet hơn model nghĩ. Kể cả khi phí overflow đúng như mô hình thô (cột cuối), kho rộng vẫn thua (17,91 so với 18,08).
-15. **Phương án 03/12 (−0,47 chính, −0,73 tệ nhất).** Squeeze giao IBC + kho NL 750 + thêm thí nghiệm Convi đều thua.
+1. **Bỏ 2 thí nghiệm Mango (+0,15 mọi kịch bản).** Thêm ~€5.400 lợi nhuận, nhưng mất 2 thông tin cho Round 2: nâng cam kết có làm NCC giao tốt hơn không; nước ép High có giảm hàng lỗi không (Mango lỗi 8,9% [game R0]; model chưa tính lợi này). **Khuyến nghị giữ.**
+2. **Thêm thí nghiệm Convi shelf life 65 (−0,23).** Kiểm game có giao hàng "già" hơn cho khách đòi shelf life thấp không. Chi phí thật ngay R1.
+3. **Squeeze 90 như bản sáng (−0,08 mọi kịch bản).** Cam kết 88 rẻ hơn (CI 0.9521 so với 0.9601); SS Orange 4.0 bù phần giao kém hơn. Squeeze chỉ còn 5% công suất trống (chưa mô hình) — rủi ro chung của cả hai bản.
+4. **Hứa SL 91% (−1,56).** Bảo hiểm khi SL thật hụt nhiều: hụt 4 điểm ROI 9,4% (chốt 6,6%), hụt 5 điểm −2,0% (chốt −5,0%). Hụt ≤ 3 điểm thì luôn thua 92%.
+5. **Chỉ SAVE hứa 91% (−0,84 chính; bi quan kết hợp +0,07).** Bảo hiểm riêng khách lớn nhất. Hòa với chốt khi SL thật hụt trung bình ~3 điểm (mục 7). **Lựa chọn đội nên bàn:** tin model → 92; lo SL hụt nhiều → SAVE 91 (chỉ đổi 1 ô).
+6. **Giữ Laranja Grande (−2,38).** Chỉ khi phí hủy hợp đồng Laranja > **€86.700**.
+7. **Giữ Dose (−0,84).** Chỉ khi phí hủy > **€30.700**.
+8. **Giữ PET L'astique (−0,65).** Chỉ khi phí hủy > **€23.700**, hoặc đội tin Transparant giao đúng hạn dưới ~62%.
+9. **Squeeze giao IBC (−0,42).** Không phụ thuộc kho bồn thuê ngoài, nhưng chiếm thêm ~190 pallet kho NL (phải thuê 750 chỗ).
+10. **Kho TP 4 FTE (−0,15).** Ít phụ thuộc thời vụ; kể cả giả định dao động giờ kho TP như R0, 3 FTE vẫn rẻ hơn.
+11. **3 ca (+1,15 chính, nhưng bi quan kết hợp −3,01, tệ nhất −0,67).** Cược model đúng về năng lực dây chuyền. Không khuyến nghị.
+12. **5 ca (−2,46).** Chỉ khi dây chuyền thực tế tệ hơn model rất nhiều.
+13. **Không inspection (+0,02).** Tiết kiệm ~€760; lợi ích của inspection (loại hàng lỗi) model chưa tính. Rẻ nên giữ.
+14. **Kho rộng hơn (−0,34).** Kể cả khi overflow đúng như mô hình thô, vẫn thua (17,91 so với 18,06).
+15. **Bản sáng 09/12 (+0,02 chính, nhưng tệ nhất −0,18, SL trượt 4 điểm −0,47, bi quan kết hợp −0,21).**
+16. **PET kiểu Antigravity (+0,08 chính, +0,03 tệ nhất).** Lời nhỏ, đổi lại nếu Transparant giao đúng hạn 60% thì thận trọng 9,0% (chốt 13,4%); 70%: 15,8% (chốt 16,4%). Không đáng.
+17. **Antigravity PA3 (+0,48 chính, +0,29 tệ nhất).** Hơn trên giấy, nhưng dựa hẳn vào Transparant: cam kết 98%, cửa sổ 4 hours, tồn chai PET chỉ 0,9 tuần, kho NL 383. Transparant giao đúng hạn 70% → thận trọng 11,7%; 60% → 3,2% (số Antigravity). Transparant là NCC mới, chưa có số thật → không cược.
+18. **Antigravity PA5 (3 ca + hứa 91%).** Bi quan kết hợp tốt nhất (13,85) nhưng SL trượt 2 điểm 15,9 và trượt 4 điểm ~0%. Không khuyến nghị.
 
-**Không có trong bảng:**
-- Đổi dây chuyền: khóa, xem phụ lục A6.
-- Đổi máy trộn, SL type, promotion: khóa.
-- Order deadline, frozen period, shortage rule: model chưa tính đủ, giữ R0.
-- Bộ tối ưu chạy lại quanh bản chốt (3 lượt, 09/12): chỉnh nhẹ SS / lot / interval thêm ≤ 0,02 điểm khi giữ thí nghiệm và Squeeze 90. Không đáng đổi thêm ô.
-- Kho TP 1450 chỗ = 1,198 × tồn TB (model 1210); quy tắc an toàn 1,2 × thiếu 2 chỗ. Lên 1460 tốn ~0,01 điểm, không đáng đổi.
+**Không có trong bảng:** đổi dây chuyền, máy trộn, SL type, promotion (khóa); order deadline, frozen period, shortage rule (model chưa tính đủ, giữ R0). Bộ tối ưu chạy lại quanh bản chốt (3 lượt + 20 lượt của Antigravity): phần lời thêm đều đến từ bỏ thí nghiệm, intake 2 ngày (lợi ảo) hoặc cắt mỏng tồn PET — đã loại có lý do ở trên.
 
 ## 6. Độ ổn định: 20 giả định chưa kiểm (ROI chính của phương án chốt, %)
 
 | Lật giả định (model đang dùng → thử) | ROI |
 |---|---|
-| (không lật) | 18,46 |
-| Thưởng phẳng 0,675% (thay ½ độ tăng CI) | 15,60 |
-| Thưởng ⅓ độ tăng CI (mentor) | 17,28 |
-| Phạt cách cũ (mũ 1,25, thưởng phẳng) | 15,60 |
-| Phạt ×2 không neo R0 (SAVE nay neo 1,00 nhờ trần 0,30) | 18,46 |
-| **Độ dốc SL theo năng lực 0,1 (thay 0,5)** | **14,53** |
-| Overtime không tính vào gián đoạn adherence | 17,65 |
-| Overtime tính ½ | 18,28 |
-| Dao động giờ kho TP giữ như R0 (giả định Antigravity) | 17,74 |
-| Changeover mỗi lần +20% | 18,37 |
-| SMED −23% (thay −30%) | 18,38 |
-| Hạ cam kết → thực tế giảm ×3 (thay ×2) | 18,43 |
-| PM / training giảm hỏng ½ mức luật | 18,03 |
-| Hệ số phân tán tuổi tồn 2 (đang 4): obsolete ít hơn | 21,30 |
-| Hệ số phân tán tuổi tồn 8 (đang 4): obsolete nhiều hơn | 15,90 |
-| SL khách theo SL SKU mũ 1,0 (thay 1,4) | 17,39 |
-| Độ dốc SL theo availability NL × 0,33 (thay 0,65) | 18,24 |
-| Delivery window không ảnh hưởng availability | 18,47 |
-| Delivery window ảnh hưởng ×2 | 18,43 |
-| "Payment terms" (Investment) và Interest không được âm | 17,67 |
-| NCC mới: reliability thực tế thấp hơn đoán 10 điểm | 18,32 |
-| **Bi quan kết hợp** | **13,23** |
+| (không lật) | 18,44 |
+| Thưởng phẳng 0,675% (thay ½ độ tăng CI) | 15,54 |
+| Thưởng ⅓ độ tăng CI (mentor) | 17,24 |
+| Phạt cách cũ (mũ 1,25, thưởng phẳng) | 15,54 |
+| Phạt ×2 không neo R0 (SAVE neo 1,00 nhờ trần 0,30) | 18,44 |
+| **Độ dốc SL theo năng lực 0,1 (thay 0,5)** | **14,71** |
+| Overtime không tính vào gián đoạn adherence | 17,70 |
+| Overtime tính ½ | 18,27 |
+| Dao động giờ kho TP giữ như R0 (giả định Antigravity) | 17,72 |
+| Changeover mỗi lần +20% | 18,35 |
+| SMED −23% (thay −30%) | 18,36 |
+| Hạ cam kết → thực tế giảm ×3 (thay ×2) | 18,40 |
+| PM / training giảm hỏng ½ mức luật | 18,02 |
+| Hệ số phân tán tuổi tồn 2 (đang 4): obsolete ít hơn | 21,24 |
+| Hệ số phân tán tuổi tồn 8 (đang 4): obsolete nhiều hơn | 15,95 |
+| SL khách theo SL SKU mũ 1,0 (thay 1,4) | 17,38 |
+| Độ dốc SL theo availability NL × 0,33 (thay 0,65) | 18,22 |
+| Delivery window không ảnh hưởng availability | 18,45 |
+| Delivery window ảnh hưởng ×2 | 18,40 |
+| "Payment terms" (Investment) và Interest không được âm | 17,65 |
+| NCC mới: reliability thực tế thấp hơn đoán 10 điểm | 18,28 |
+| **Bi quan kết hợp** | **13,44** |
 
-Không giả định đơn lẻ nào kéo ROI xuống dưới 14,5%. Nặng nhất: độ dốc SL theo năng lực, thưởng ½, obsolete theo tuổi tồn.
-
-Kiểm thêm NCC mới:
-- Transparant (PET) giao đúng hạn 80% / 70% / 60% (model đoán 87,8%): ROI 18,43 / 18,27 / 17,74; thận trọng 16,83 / 16,33 / 13,12. PET đủ hàng 99,6% / 98,1% / 94,9%.
-- Squeeze chỉ giao đúng hạn 60%: Orange vẫn đủ hàng ~99%, ROI chính giảm ~0,2 điểm, thận trọng ~0,6 điểm, nhờ safety stock 3.8 tuần và giao dày.
-- Model đã hiệu chỉnh trên trial R2: biết Tampa giao đúng hạn 76% thì model ra Mango đủ hàng 94,9%, game ra 94,2%.
+NCC mới giao kém: Transparant (đoán 87,8%) giao đúng hạn 80% / 70% / 60% → ROI 18,41 / 18,25 / 17,76, thận trọng 16,83 / 16,35 / 13,36. Squeeze và C Plus Plus giao 60% vẫn gần như không ảnh hưởng (SS Orange 4.0, Vitamin C 4.4; số Antigravity).
 
 ## 7. Biên SL: SL hứa × SL thật thấp hơn model (ROI chính, %)
 
-"Trượt k" = SL từng SKU thấp hơn model k điểm, chi phí giữ nguyên. SL khách kỳ vọng 95,8–95,9% (thận trọng 93,6–93,8%).
+"Trượt k" = SL từng SKU thấp hơn model k điểm, chi phí giữ nguyên. SL khách kỳ vọng 95,8–95,9% (thận trọng 93,7–93,9%). Có trần phạt 0,30 điểm CI.
 
 | SL hứa | Trượt 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| 90 | 15,05 | 14,29 | 13,20 | 11,55 | 9,25 | 1,03 | −13,87 |
-| 91 | 16,90 | 16,14 | 15,05 | 13,40 | 9,07 | −2,62 | −17,10 |
-| **92 (chốt)** | **18,46** | **17,71** | **16,61** | **14,58** | **6,09** | **−5,70** | **−16,73** |
-| 93 | 19,74 | 18,98 | 17,89 | 12,57 | 3,56 | −8,22 | −15,03 |
-| Chỉ SAVE 91, Super / Convi 92 | 17,62 | 16,86 | 15,77 | 14,12 | 7,82 | −3,98 | −18,45 |
-
-Từ 09/12 bảng tính có trần phạt 0,30 điểm CI: hụt ít thì phạt đủ ×2 (trước đây SAVE được neo nhẹ 0,77), nên cột 4–5 điểm thấp hơn bản cũ (92%: 7,4 → 6,1; −2,8 → −5,7).
+| 90 | 15,03 | 14,28 | 13,21 | 11,60 | 9,33 | 1,69 | −13,07 |
+| 91 | 16,88 | 16,13 | 15,06 | 13,45 | 9,43 | −1,96 | −16,70 |
+| **92 (chốt)** | **18,44** | **17,69** | **16,62** | **14,79** | **6,56** | **−5,03** | **−16,37** |
+| 93 | 19,72 | 18,97 | 17,90 | 12,92 | 4,03 | −7,55 | −15,04 |
+| Chỉ SAVE 91, Super / Convi 92 | 17,60 | 16,85 | 15,78 | 14,17 | 8,28 | −3,32 | −18,05 |
 
 **Kỳ vọng theo mức hụt SL trung bình** (hụt phân bố quanh mức trung bình, lệch chuẩn 1,5–2 điểm; ước lượng):
 
 | Hụt trung bình | 92/92/92 (chốt) | Chỉ SAVE 91 | 91/91/91 |
 |---|---|---|---|
 | ~1 điểm | **16,8** | 16,1 | 15,5 |
-| ~2,3 điểm (kịch bản vừa của Antigravity) | **13,4** | 13,3 | 12,9 |
-| ~3,7 điểm (kịch bản thận trọng của Antigravity) | 6,4 | 6,7 | **6,9** |
+| ~2,3 điểm | **13,6** | 13,4 | 13,0 |
+| ~3,7 điểm | 6,7 | 6,9 | **7,1** |
 
-Điểm hòa: hụt trung bình khoảng **3 điểm**. Hụt ít hơn → 92% hơn; hụt nhiều hơn → hứa 91% hơn.
-
-92% tốt nhất khi SL thật hụt ≤ 3 điểm. Bằng chứng về độ hụt: trial R1 / R2 lúc nộp model đoán SL cao hơn game 2,4–3,5 điểm (trước hiệu chỉnh); sau hiệu chỉnh, dự báo ngoài mẫu trial R2 vẫn lệch SL Dominick's +3,0 điểm (Antigravity). Muốn bảo hiểm thì xem phương án 4 và 5 ở mục 5.
+Điểm hòa ~3 điểm. Bằng chứng về độ hụt: trial lúc nộp model đoán SL cao hơn game 2,4–3,5 điểm (trước hiệu chỉnh); dự báo ngoài mẫu trial R2 vẫn lệch SL Dominick's +3,0 điểm (Antigravity).
 
 ## 8. Thí nghiệm kèm theo
 
 | # | Thí nghiệm | Kiểm giả định gì | Tốn (ROI chính) | Đọc kết quả ở đâu |
 |---|---|---|---|---|
-| E3b | Mango agreed reliability 96 → 98% | Nâng cam kết không tăng thực tế (Info Center; model = 0) | ~0,01 | Reliability Bio Mango (R0 [game] 93,5%). Vẫn ~93,5% → giữ giả định |
-| E6 | Mango quality Poor → High | Quality nước trái cây có giảm hàng lỗi không (model: không) | ~0,14 (có thể tự hoàn vốn) | Rejection Mango (R0 [game] 8,9%) |
-| — | ~~E5 Convi shelf life 65%~~ | Bỏ (07/12): tốn 0,23, thông tin không dùng ngay | — | — |
+| E3b | Mango agreed reliability 96 → 98% | Nâng cam kết không tăng thực tế (Info Center; model = 0) | ~0,01 | Reliability Bio Mango (R0 [game] 93,5%) |
+| E6 | Mango quality Poor → High | Quality nước ép có giảm hàng lỗi không (model: không) | ~0,14 (có thể tự hoàn vốn) | Rejection Mango (R0 [game] 8,9%) |
 
-**Phép thử miễn phí có sẵn trong phương án:**
-- Hạ cam kết ×2: Pack Tight 92 → 87%.
-- Độ tin cậy 3 NCC mới (Transparant, Squeeze, C Plus Plus).
-- Interval khác nhau giữa các SKU → obsolete theo tuổi tồn.
-- Chuỗi năng lực (adherence kỳ vọng 90,1%).
-- Thưởng ½ (cả 3 khách kỳ vọng vượt mức hứa).
-- Phí vận chuyển: FTL tính theo phần xe đã dùng, + 10,5% (Pack và PET đi FTL; kỳ vọng mục 4).
-- Giao bằng Tank + tank yard thuê ngoài.
-- Thời vụ kho TP 3 FTE (giả định Antigravity).
+**Phép thử miễn phí có sẵn trong phương án:** hạ cam kết ×2 (Tight 92 → 87, Squeeze 93 → 88, Transparant 98 → 93); độ tin cậy 3 NCC mới; trần phạt 0,30; thưởng ½; obsolete theo tuổi tồn (C-power PET 15 ngày so với SKU khác 4–10 ngày); chuỗi năng lực (adherence kỳ vọng ~90%); phí vận chuyển FTL; tank yard thuê ngoài; thời vụ kho TP 3 FTE.
 
 ## 9. Đổi NCC: phí hủy hợp đồng
 
-**3** hợp đồng phải hủy: L'astique (PET), Laranja Grande (Orange), Dose (Vitamin C).
-
-**Bằng chứng phí = 0 (chưa chắc 100%):**
-- Info Center official: phí hủy chỉ có với hợp đồng ký **nhiều round**.
-- Form Negotiate official không có ô contract duration.
-- Inbox trial: không có contract duration thì hủy không tốn phí.
-- Trial R2: đội đổi 2 NCC, Finance không có dòng Contract costs.
-- Ngược lại: buổi Q&A nói có phí nặng nếu ký dài hạn; form supplier market có trường ẩn TerminationCosts. → Kiểm trên màn hình (prompt mục 3).
+**3** hợp đồng phải hủy: L'astique (PET), Laranja Grande (Orange), Dose (Vitamin C). Bằng chứng phí = 0 (chưa chắc 100%): Info Center chỉ có phí với hợp đồng nhiều round; form Negotiate không có ô contract duration; Inbox trial: không có duration thì hủy không tốn phí; trial R2 đổi 2 NCC không có dòng Contract costs. Kiểm trên màn hình (prompt mục 3).
 
 | Giữ NCC cũ cho | Điều khoản dự phòng | ROI chính / thận trọng | Phí hòa vốn |
 |---|---|---|---|
-| PET: L'astique | FTL, 1 day, pay 8, 94%, High, Truck; SS 1.4, lot 0.3 | 17,82 / 16,25 | €23.600 |
-| Orange: Laranja Grande | Tank, 2 days, pay 8, 94%, High, Boat; SS 4.2, lot 0.5 | 16,16 / 14,63 | €83.900 |
-| Vitamin C: Dose | IBC, Truck, 2 days, pay 8, 93%, Middle; SS 2.2, lot 2.2 | 17,63 / 16,09 | €30.500 |
-
-Phí hủy 1 hợp đồng lớn hơn mức hòa vốn của nó → giữ NCC cũ đó với điều khoản dự phòng, nhớ Calculate lại CI.
+| PET: L'astique | FTL, 1 day, pay 8, 94%, High, Truck; SS 1.4, lot 0.3 | 17,79 / 16,25 | €23.700 |
+| Orange: Laranja Grande | Tank, 2 days, pay 8, 94%, High, Boat; SS 4.2, lot 0.5 | 16,06 / 14,56 | €86.700 |
+| Vitamin C: Dose | IBC, Truck, 2 days, pay 8, 93%, Middle; SS 2.2, lot 2.2 | 17,60 / 16,08 | €30.700 |
 
 ## 10. Rủi ro chính và nhìn vào đâu trong kết quả R1
 
 | Giả định (model đang dùng) | Nếu sai: ROI phương án chốt | Nhìn vào đâu |
 |---|---|---|
-| Năng lực → plan adherence → SL (độ dốc 0,5) | 0,1: 14,5% | Adherence (kỳ vọng 90,1%), SL SKU |
-| SL model nói chung | Trượt 1 / 2 / 3 / 4 / 5: 17,7 / 16,6 / 14,6 / 6,1 / −5,7% | SL order lines 3 khách (kỳ vọng 95,8–95,9%) |
-| Trần phạt 0,30 điểm CI (suy từ SAVE R0) | Đã tính; nếu không có trần thì kịch bản hụt nặng còn tệ hơn | Attained CI khách nào hụt nặng: dừng ở CI hứa − 0,30? |
-| Thưởng ½ độ tăng CI | Phẳng 0,675%: 15,6%; ⅓: 17,3% | Bonus từng khách (+€28.042 / +€35.126 / +€66.297) |
-| Obsolete theo tuổi tồn | Hệ số 8: 15,9%; hệ số 2: 21,3% | Obsolete từng SKU, KPI 6,4% |
-| Dao động giờ kho TP | Giữ như R0: 17,7% | Outbound flexible manpower (kỳ vọng €32.319) |
-| Phí vận chuyển (FTL theo phần xe, + 10,5%) | Đã tính; khớp game R0 cả 10 NCC ±1,4% | Transport costs từng NCC (mục 4) |
-| Transparant giao đúng hạn (đoán 87,8%) | 70%: 18,3%; 60%: 17,7% (thận trọng 13,1%) | Delivery reliability Transparant, availability PET |
-| Phí overflow kho NL (thu nhỏ theo tỷ lệ R0 ×0,19) | Dùng số thô: 18,1% | Overflow raw materials warehouse (kỳ vọng €3.030; thô €15.600) |
-| "Payment terms" được âm | Sàn 0: 17,7% | Dòng Payment terms (kỳ vọng −€114.216), Interest (−€8.566) |
-| Phí hủy hợp đồng = 0 | Phí F → ROI giảm F ÷ €3,64M (€36.400 ≈ 1 điểm) | Dòng Contract costs |
-| Chưa mô hình | — | Frozen period; order deadline → changeover; free capacity NCC (Squeeze 5%); obsolete làm thiếu hàng thêm |
+| Năng lực → plan adherence → SL (độ dốc 0,5) | 0,1: 14,7% | Adherence (kỳ vọng ~90%), SL SKU |
+| SL model nói chung | Trượt 1 / 2 / 3 / 4 / 5: 17,7 / 16,6 / 14,8 / 6,6 / −5,0% | SL order lines 3 khách (kỳ vọng 95,8–95,9%) |
+| Trần phạt 0,30 điểm CI | Đã tính | Attained CI khách hụt nặng: dừng ở CI hứa − 0,30? |
+| Thưởng ½ độ tăng CI | Phẳng 0,675%: 15,5%; ⅓: 17,2% | Bonus từng khách |
+| Obsolete theo tuổi tồn | Hệ số 8: 16,0%; hệ số 2: 21,2% | Obsolete từng SKU (C-power PET 15 ngày là phép thử) |
+| Dao động giờ kho TP | Giữ như R0: 17,7% | Outbound flexible manpower |
+| Transparant giao đúng hạn (đoán 87,8%) | 70%: 18,3% (thận trọng 16,4%); 60%: 17,8% (13,4%) | Delivery reliability Transparant |
+| Phí overflow kho NL (thu nhỏ ×0,19) | Dùng số thô: 18,1% | Overflow raw materials warehouse |
+| "Payment terms" được âm | Sàn 0: 17,7% | Dòng Payment terms, Interest |
+| Phí hủy hợp đồng = 0 | Phí F → ROI giảm F ÷ €3,65M (€36.500 ≈ 1 điểm) | Dòng Contract costs |
+| Chưa mô hình | — | Frozen period; order deadline; free capacity NCC; thiếu người kho làm trễ; chất lượng nước ép → hàng lỗi |
+
+## 11. KPI 4 phòng (chọn trong game, tab kpis)
+
+**Luật (file official R1, tab `R1_*_kpi` + Inbox "KPIs" + Info Center):**
+- Mỗi phòng tối đa 4 KPI, ROI bắt buộc → **chọn được 3**. Cả 4 phòng dùng **chung 1 danh sách 69 KPI** → đội nên chọn **12 KPI khác nhau**, không trùng giữa các phòng.
+- KPI **không ảnh hưởng điểm** (điểm phòng cố định: Purchasing = CI trung bình; Ops = chi phí sản xuất + kho ÷ doanh thu; Sales = doanh thu; SC = giá trị tồn). Giá trị của KPI = (1) **so với trung bình các đội và đội giỏi nhất** (trang kết quả + cảnh báo trên My Company), (2) biểu đồ xu hướng nhiều round.
+- Đổi KPI thì thông tin mới hiện từ **round sau**.
+
+**Tiêu chí chọn:** KPI phải đo đúng chỗ model đang yếu nhất (mục 6, 10) hoặc là số không có trong báo cáo thường. **Không chọn** KPI mà mình biết trước kết quả từ chính quyết định của mình — đây là lỗi ở vòng trial:
+- Make cycle time, Source cycle time: tính thẳng từ lead time, interval, frozen.
+- Days payable / Days sales outstanding, Cash to cash: tính thẳng từ payment term.
+- Utilization rate tank yard, Tanks overflow: kho bồn thuê ngoài (sức chứa 0) → luôn 0%.
+- Raw material costs (%): biết trước từ CI × lượng mua.
+- Inbound / outbound order lines, deliveries: tính thẳng từ lot size.
+- CO2 (3 KPI): không ảnh hưởng ROI.
+
+| Phòng | KPI chọn (ngoài ROI) | Giữ / đổi so với mặc định | Để làm gì cho Round 2 |
+|---|---|---|---|
+| **Purchasing** | Delivery reliability suppliers (%) | giữ | Kiểm reliability thật của 3 NCC mới (model đoán: Transparant 87,8%, Squeeze 82,8%, C Plus Plus 84,8%) và luật hạ cam kết ×2; so với các đội khác |
+| | Rejection components (%) | giữ | Kiểm thí nghiệm E6 (Mango High) + inspection: hàng lỗi có giảm không (model chưa tính) |
+| | Availability components (%) | **đổi** (thay Raw material costs) | Đo NL có đủ cho sản xuất không → kiểm hệ số trễ giao hàng (reliabilityDelaySpread) |
+| **Operations** | Production plan adherence | giữ | Mắt xích yếu nhất (năng lực → SL, ±4 điểm ROI). Kỳ vọng ~90% |
+| | Capacity loss production (%) | **đổi** (thay Cube utilization RM) | Phần năng lực mất vì changeover + hỏng máy → kiểm SMED −30%, PM, training |
+| | Flexible labor finished goods warehouse (FTE) | **đổi** (thay Cube utilization FG) | Kiểm giả định dao động giờ kho TP (€32k so với €59k) → quyết số FTE kho TP round sau |
+| **Sales** | Service level outbound order lines | giữ | Đúng thước đo của hợp đồng; so với các đội → biết hứa 92% là cao hay thấp |
+| | Obsolete products (%) | giữ | Kiểm obsolete theo tuổi tồn (giả định dao động ROI 16–21%) |
+| | Shelf life customer (%) | **đổi** (thay Gross margin (customer)) | Hàng giao "tươi" bao nhiêu so với mức hứa 68% → kiểm game có giao hàng già cho khách đòi thấp (FEFO) không |
+| **Supply Chain** | Stock products (weeks) | giữ | Điểm phòng SC = giá trị tồn; so với các đội → tồn an toàn đang dư hay thiếu |
+| | Forecast error products (MAPE) | **đổi** (thay Availability components — chuyển sang Purchasing) | Sai số dự báo nhu cầu của game: **không có trong báo cáo thường**; quyết định cần bao nhiêu tồn an toàn thành phẩm |
+| | Forecast error products (Bias) | **đổi** (thay Stock components (weeks)) | Game dự báo lệch lên hay xuống → giải thích tồn / obsolete thừa thiếu |
+
+Gross margin (customer), Cube utilization RM / FG, Stock components (weeks), Raw material costs vẫn xem được trong báo cáo thường (Finance, Warehousing, SC component), nên bỏ khỏi KPI không mất số.
 
 ---
 

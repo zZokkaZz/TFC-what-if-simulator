@@ -1,6 +1,6 @@
 [
  {
-  "name": "R1 chính thức — PHƯƠNG ÁN CHỐT 09/12/2026 (sau phản biện Antigravity lần 2): như 07/12 nhưng PET đổi sang Transparant (FTL, 1 day, pay 8, 93%); Squeeze giao Tank (90%), C Plus Plus; kho NL 500; inspection Bio Mango + C Plus Plus; thí nghiệm E3b + E6",
+  "name": "R1 chính thức — PHƯƠNG ÁN CHỐT CUỐI 09/12/2026 (sau Antigravity lần 2, Prompt 3): giữ hàng PET Transparant 93% / SS 1.4 / kho NL 500 như bản sáng; Squeeze 88% + SS Orange 4.0; C-power PET interval 15 ngày; SS TP + kho TP 1465; SS/lot NL tinh chỉnh; giữ thí nghiệm E3b + E6 + inspection; intake 3",
   "patch": {
    "ops": {
     "rmInspection": {
@@ -15,30 +15,30 @@
     "shifts": 4,
     "smed": true,
     "increaseSpeed": true,
-    "fgPalletLocations": 1450,
+    "fgPalletLocations": 1465,
     "fgFte": 3
    },
    "sc": {
     "components": {
      "Pack": {
-      "safetyStockWeeks": 2.4,
-      "lotSizeWeeks": 1.5
+      "safetyStockWeeks": 2.1,
+      "lotSizeWeeks": 1.2
      },
      "PET": {
       "safetyStockWeeks": 1.4,
       "lotSizeWeeks": 0.3
      },
      "Orange": {
-      "safetyStockWeeks": 3.8,
+      "safetyStockWeeks": 4,
       "lotSizeWeeks": 0.5
      },
      "Mango": {
-      "safetyStockWeeks": 4.5,
-      "lotSizeWeeks": 3
+      "safetyStockWeeks": 4.6,
+      "lotSizeWeeks": 2.6
      },
      "Vitamin C": {
-      "safetyStockWeeks": 4.2,
-      "lotSizeWeeks": 2
+      "safetyStockWeeks": 4.4,
+      "lotSizeWeeks": 2.1
      }
     },
     "products": {
@@ -50,24 +50,26 @@
       "productionIntervalDays": 6,
       "safetyStockWeeks": 2.5
      },
+     "Mango 1L": {
+      "safetyStockWeeks": 2.2
+     },
      "Orange PET": {
       "productionIntervalDays": 8
      },
      "C-power PET": {
-      "productionIntervalDays": 10,
-      "safetyStockWeeks": 2.5
+      "safetyStockWeeks": 2.7
      },
      "Mango PET": {
       "productionIntervalDays": 10,
-      "safetyStockWeeks": 2.3
+      "safetyStockWeeks": 2.4
      }
     }
    },
    "purchasing": {
     "suppliers": {
+     "PET": "Transparant",
      "Orange": "Squeeze",
-     "Vitamin C": "C Plus Plus",
-     "PET": "Transparant"
+     "Vitamin C": "C Plus Plus"
     },
     "terms": {
      "Pack": {
@@ -98,7 +100,7 @@
       "quality": "High",
       "deliveryWindow": "2 days",
       "paymentTermWeeks": 8,
-      "agreedReliability": 0.9,
+      "agreedReliability": 0.88,
       "ciGame": null,
       "reliabilityActual": null,
       "rejectionActual": null
