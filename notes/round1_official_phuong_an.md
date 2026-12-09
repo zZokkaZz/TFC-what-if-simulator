@@ -86,6 +86,19 @@ Hai SKU dễ nhầm:
 | component > Mango | 3 → **4.6** | 4 → **2.6** |
 | component > Vitamin C | 3 → **4.4** | 4 → **2.1** |
 
+**Lot size bị trade unit làm tròn lên — model đã tính sẵn.** Luật game (sheet, tab luật): "lot size NL tính bằng tuần và có thể bị trade unit làm vượt"; trade unit = mức đặt tối thiểu và bội số. Model lấy cỡ đơn = lot + phần cộng thêm hiệu chỉnh R0, tối thiểu 1 trade unit, làm tròn lên bội số. Mọi số của các phòng khác (pallet kho NL, giờ nhận hàng, số chuyến, phí vận chuyển, tank yard) đã tính theo cỡ đơn SAU khi làm tròn, nên **không phòng nào phải chỉnh thêm**. Cỡ đơn model dự kiến:
+
+| NL | Trade unit | Lot nhập | Cỡ đơn thật (model) | Chuyến / round |
+|---|---|---|---|---|
+| Pack 1L | FTL (30 pallet) | 1.2 | 1 xe = ~3,1 tuần | 8,6 |
+| PET | FTL | 0.3 | 6 xe = ~1,0 tuần | 26,1 |
+| Orange | Tank (30.000 L) | 0.5 | 2 bồn = ~1,2 tuần | 21,4 |
+| Mango | IBC | 2.6 | ~14 IBC = ~3,6 tuần | 8,0 |
+| Vitamin C | IBC | 2.1 | 2 IBC = ~3,1 tuần | 9,0 |
+
+Pack: lot 1.2 hay 1.5 đều ra 1 xe đầy, nên khác nhau rất ít. Bằng chứng trial R2: PET lot 0,3 → game giao 30,9 chuyến, cỡ đơn 0,88 tuần (model đoán 36,5 chuyến, 0,74 tuần → model hơi nhiều chuyến hơn thật, tức kho NL thật có thể đầy hơn một chút; kho NL 500 chỗ đã chừa ~1,2 × tồn TB). Khi có kết quả R1: so cột "order size" / số chuyến trong báo cáo Purchasing > component với bảng này.
+
+
 | Màn hình (thứ tự như game) | Production interval (days) | Safety stock (weeks) |
 |---|---|---|
 | product > Fressie Orange 1 liter | 15 → **4** | 2 → **2.8** |
