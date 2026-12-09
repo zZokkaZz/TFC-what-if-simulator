@@ -108,7 +108,7 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
     const better = s.good === 'up' ? v > v0 + 1e-9 : v < v0 - 1e-9, worse = s.good === 'up' ? v < v0 - 1e-9 : v > v0 + 1e-9;
     return `${s.dept} ${f(v)} (${better ? 'tốt hơn' : worse ? 'XẤU HƠN' : '='} gốc)`;
   }).join(' | ');
-  const w = crossWarnings(d, BASE, i, r, baseRes).filter((x: any) => x.severity === 'high' || x.level === 'red' || x.level === 'high').map((x: any) => x.title);
+  const w = crossWarnings(d, BASE, i, r, baseRes).filter((x) => x.severity === 'critical').map((x) => x.title);
   return [
     `=== ${name}`,
     `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}; SL trượt 1 / 2 điểm: ${pct(slipRoi(i, r, 0.01))} / ${pct(slipRoi(i, r, 0.02))}) | ΔROI vs gốc R${BASE_ROUND}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,

@@ -1,4 +1,4 @@
-# Kết quả kiểm lại phản biện Antigravity (07/12/2026)
+# Kết quả kiểm lại phản biện Antigravity — lần 1 (07/12/2026), lần 2 (09/12/2026, ở cuối file)
 
 > Đầu vào: file zip `Review_antigravity_p1.zip` (04_model.md, 05_ket_luan.md, script và log). File 01–03 không có trong zip; nội dung của chúng lấy theo bản tóm tắt người dùng dán trong chat.
 > Mỗi phát hiện được chạy lại bằng số. ROI là của model, ước lượng. "Ô hiện tại" = bảng điền mục 8 của `round1_official_phuong_an.md`.
@@ -62,3 +62,49 @@ Kỳ vọng v3 (model): OP €667.620, Investment €3.625.660, doanh thu €3.8
 - Đổi NCC Orange (Squeeze) và Vitamin C (C Plus Plus): vẫn đáng. Phí hủy hòa vốn ≈ €70.000 (Orange), €30.500 (Vitamin C). Giữ Laranja Grande: ROI 16,05%.
 - Kho TP 3 FTE: tốt nhất dưới mọi giả định đã thử.
 - Hứa SL 92%: vẫn tốt nhất khi SL thật hụt 0–3 điểm (v3: 18,41 / 17,64 / 16,51 / 14,41). Hứa 91% chỉ hơn khi hụt ≥ 4 điểm (9,10% so với 6,76%).
+
+---
+
+# Lần 2 (09/12/2026) — Prompt 1: logic model + test
+
+> Đầu vào: file zip `antigravity2.zip` (`A_model_va_test.md`, script kiểm, log 23 đột biến, 13 test đề xuất). Mỗi phát hiện chạy lại bằng số trên repo. ROI là của model, ước lượng.
+
+## L2.1 Bảng kết luận
+
+| # | Phát hiện | Kết luận | Loại | Đã làm | Ảnh hưởng ROI |
+|---|---|---|---|---|---|
+| C1 | Phí vận chuyển NCC R0 đổi Pallet → FTL bị giảm 2 lần (PET L'astique −16%, Pack Tight −12%) | **Đúng**, kiểm bằng số game: (a) công thức cũ tính đơn Pallet toàn bộ theo giá pallet lẻ, lệch sheet R0 +18,6% (PET official), +19,3% (PET trial), +13% (Pack); game tính **xe đầy giá FTL + phần dư giá pallet** (lệch −0,2…−0,6%). (b) Số đơn vị mỗi chuyến không làm tròn lên (cỡ đơn game là trung bình các chuyến): trial R2 Mono FTL làm tròn +69,9%, liên tục −0,4%; Drum / IBC tương tự. (c) Game thật trial R2: Pack Mono đổi Pallet → FTL, model cũ −11,9%, nay +0,6% | Lỗi code + luật có bằng chứng | **Sửa** `purchasing.ts` transportModel. Sau sửa mô hình thô khớp sheet R0 cả 10 NCC (official + trial) trong ±1,4% | Bảng 07/12: 18,61 → **17,82**. **Đổi PET sang Transparant: 18,46** |
+| C2 | `sales.ts` chụp hệ số COEFFS lúc import | **Đúng.** Chỉ ảnh hưởng script đổi hệ số tạm thời (biến thể robustness), không ảnh hưởng web | Lỗi code (công cụ) | **Sửa** (đọc lúc gọi) | 0 |
+| C3 | Một ô ngoài khoảng bảng CI làm mất cả phần CI của các ô khác | **Đúng một phần.** Có xảy ra, nhưng kết quả đã gắn cờ "ước lượng" / "CI chưa cập nhật" trên web, và bộ tối ưu chế độ an toàn loại các kịch bản này. Phương án chốt: mọi ô nằm trong bảng | Giả định (cách ngoại suy) | Thêm test khóa cờ; **không đổi cách tính** (mục L2.3 cho đội chọn) | 0 |
+| C4 | `drumsPerPallet = 4` trái luật "1 drum = 1 pallet" | **Đúng về luật**: Inbox official "Each IBC or drum requires one pallet location". Nhưng đổi sang 1 làm backtest R1 (cube kho NL) lệch 5,05 điểm, ngưỡng 5 điểm (trước 4,94) | Luật có bằng chứng, vướng ngưỡng test | **Chưa sửa, chờ đội chọn** (mục L2.3) | +0,01 |
+| C5 | 2 chỗ tính điểm phòng Ops ra 2 số (lệch €33k) | **Đúng.** Game R1 xếp SMED / speed / training vào Indirect, không vào Production costs | Lỗi code (hiển thị) | **Sửa**: 1 định nghĩa (`finance.ts` OPS_WAREHOUSE_ROW, `kpi.ts` dùng lại) | 0 |
+| C6 | `scripts/eval.ts` lọc cảnh báo đỏ sai tên mức → luôn in "không" | **Đúng** | Lỗi code (công cụ) | **Sửa** (`critical`) | 0 |
+| I1 | Thời vụ kho sau khi neo tỷ lệ R0: 0 FTE kho NL thấp hơn mức vật lý; 0 FTE kho TP cao hơn mọi giờ đều thời vụ (+30%); ngày vượt giờ cố định 125 / 106 thay vì 130 | **Đúng** (chỉ khi FTE rất thấp) | Bất biến vật lý | **Sửa** `anchor.ts`: cận dưới (giờ cần − giờ cố định) và trần (mọi giờ cần) × €42 × hệ số năng suất; 0 FTE → 130 ngày. Baseline không đổi | 0 (phương án 2 / 3 FTE) |
+| I2 | Overflow kho NL thu nhỏ ×0,19 theo R0 kể cả khi còn chỗ trung bình | **Đúng là giả định.** Phương án: thô €15.628, neo €3.030 | Giả định chưa kiểm | Không đổi; thêm cột "overflow thô" vào bảng phương án | −0,38 nếu thô đúng |
+| I3 | Giờ dây chuyền sau neo không cộng khớp (lệch ≤ 2 giờ/tuần) | Đúng, nhỏ, chỉ hiển thị. Neo từng hạng mục là thiết kế | Hiển thị | Không đổi | ~0 |
+| I4 | Infinity khi số chỗ = 0 / doanh thu = 0 | Đúng ở biên; số chỗ 0 → utilization ∞ là chủ ý (mọi pallet overflow) | — | Chặn ở điểm Ops (doanh thu 0) | 0 |
+| T1 | 7 đột biến sống sót | **Đúng** | Lỗ hổng test | **Thêm test** (neo số game khi có): training €4.000, SMED €10.000, speed €15.000 = P&L trial R1/R2; ưu tiên CI game; tank yard; reliability; fgDailyAmplitudeWeight | — |
+| T2 | `rules.test.ts` không đọc `rules.ts` | **Đúng** | Lỗ hổng test | **Sửa**: đọc số trong chuỗi định mức Excel, so với hằng số code (bắt được €200 → €250, €25 → €35) | — |
+| T3 | Không có test NCC R0 đổi Pallet → FTL | **Đúng** (để lọt C1) | Lỗ hổng test | **Thêm** (trial R2 Mono ±3% game; 10 NCC R0 ±2% sheet) | — |
+| T4 | 3 test luôn xanh | **Đúng**: c2v1 có `if` bỏ qua từ khi hệ số lên 4; calibration so dòng đã neo; purchasing `≤ 1` | Lỗ hổng test | **Sửa** cả 3 (nay so số mô hình thô / kiểm cả hệ số cũ / kiểm giảm thật) | — |
+| O1 | Cảnh báo delivery window ghi "CHƯA đưa vào số" | **Đúng** (đã tính availability từ 28/11) | Chữ trên web | **Sửa** chữ + test | 0 |
+| O2 | Dùng công thức liên tục cho FTL / IBC / Drum | **Đồng ý**, gộp vào C1 | — | Đã làm | — |
+| O3 | Xem lại PET L'astique vs Transparant | **Đồng ý**: sau C1, Transparant hơn ở mọi kịch bản | Quyết định | **Đổi trong phương án chốt 09/12** | +0,64 |
+| O4 | intake days cộng vào lead time của hàng giao bằng Tank | Có thể đúng, nhưng gắn với hệ số hiệu chỉnh trial R2 (bỏ thì 3 test backtest R2 đỏ) | Giả định (cần hiệu chỉnh lại) | Không đổi | +0,01 |
+
+Test đề xuất của Antigravity: dùng ý tưởng, viết lại trong `tests/review-antigravity2.test.ts` (neo số game thay vì số tự tính khi có). Mỗi test của lỗi đã sửa đều đỏ khi bỏ bản sửa, xanh khi có. Tổng: 534 → **554 test**.
+
+## L2.2 Số phương án sau khi sửa (ROI model, %)
+
+| Phương án | Chính | Thận trọng | SL trượt 2 | Tệ nhất | Bi quan kết hợp |
+|---|---|---|---|---|---|
+| Bảng 07/12, model trước sửa | 18,61 | 17,05 | 16,74 | 14,57 | 13,69 |
+| Bảng 07/12 (PET L'astique), model đã sửa | 17,82 | 16,25 | 15,94 | 13,77 | 12,89 |
+| **Chốt 09/12: như 07/12, PET → Transparant** | **18,46** | **16,93** | **16,61** | **14,58** | **13,59** |
+| Bộ tối ưu chạy lại quanh bản chốt (giữ thí nghiệm, Squeeze 90) | 18,46–18,48 | 16,90–16,92 | 16,60–16,63 | 14,21–14,58 | 13,50–13,73 |
+
+## L2.3 Cho đội chọn (giả định chưa chắc, chưa sửa)
+
+1. **C4 — 1 drum = 1 pallet (luật Inbox official).** Phương án dùng IBC cho Vitamin C nên chỉ +0,01 điểm. Sửa thì test backtest R1 "cube kho NL ±5 điểm" lệch 5,05 (đang 4,94). Chọn: (a) sửa luật + nới ngưỡng test đó lên 5,5 điểm, ghi lý do trong test (khuyến nghị); (b) giữ 4 drum/pallet, ghi là sai luật đã biết.
+2. **I2 — overflow kho NL.** Model thu nhỏ phí overflow theo tỷ lệ R0 (sheet €4.826 ÷ model €24.888 ≈ 0,19). Nếu game giống mô hình thô thì phương án mất 0,38 điểm (18,46 → 18,08). Kho rộng hơn (NL 600) vẫn thua kể cả khi đó (17,91). Chọn: (a) giữ (khuyến nghị); (b) bỏ thu nhỏ khi tồn trung bình < số chỗ.
+3. **C3 — ô ngoài bảng CI.** Hiện: rơi về CI R0 + cờ "ước lượng". Chọn: (a) giữ (khuyến nghị, web đã báo); (b) kẹp ô về mức đo gần nhất và giữ phần CI các ô khác (vẫn là ước lượng).

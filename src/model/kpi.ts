@@ -178,9 +178,8 @@ export interface RoleScore { dept: KpiDept; rule: string; r0: number; scenario: 
 export function roleScores(d: Round0Data, res: Results, base: Results): RoleScore[] {
   const rule = d.rules.find((r) => /Điểm từng role/i.test(r.rule))?.rule ?? '';
   const ciR0 = d.purchasing.contracts.reduce((s, c) => s + c.contractIndex, 0) / (d.purchasing.contracts.length || 1);
-  const sum = (r: Results, re: RegExp) => r.finance.rows.filter((x) => !x.isTotal && re.test(x.label)).reduce((s, x) => s + x.value, 0);
-  const whRe = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible)/i;
-  const opsScore = (r: Results) => (r.finance.rows.filter((x) => /sản xuất/i.test(x.group) && !x.isTotal).reduce((s, x) => s + x.value, 0) + sum(r, whRe)) / r.finance.realizedRevenue;
+  // Điểm Ops: dùng đúng số finance.opsScore (một định nghĩa duy nhất, OPS_WAREHOUSE_ROW trong finance.ts)
+  const opsScore = (r: Results) => r.finance.opsScore;
   const stock = (r: Results) => r.finance.rows.find((x) => /^Stock$/i.test(x.label))!.value;
   return [
     { dept: 'Purchasing', rule, r0: ciR0, scenario: res.purchasing.kpi.avgContractIndex, unit: 'index', good: 'down', note: 'Contract index TB đơn giản của 5 hợp đồng (tab 4) — game có thể tính trọng số khác (ước lượng). NCC mới / đổi điều kiện mà chưa nhập CI game → dùng CI trước đàm phán.' },

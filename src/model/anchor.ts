@@ -4,7 +4,7 @@
 //   mô hình chỉ quyết định PHẦN THAY ĐỔI. Số mô hình thô vẫn giữ trong `opsRaw` để đo độ chính xác.
 import type { Round0Data } from '../data/types';
 import type { OpsResults, WarehouseResult } from './types';
-import { WAREHOUSE } from './rules';
+import { ROUND, WAREHOUSE } from './rules';
 
 const cl = (x: number, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, x));
 /** Neo theo TỶ LỆ: R0 × (mô hình mới ÷ mô hình baseline) — giữ đúng các luật dạng % (SMED −30%, PM −50%…).
@@ -31,13 +31,20 @@ const COST_R0: Record<string, RegExp> = {
   outFlex: /^Outbound flexible/i,
 };
 
-export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data): OpsResults {
+export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, flexProductivity = 1): OpsResults {
   const r0 = data.ops.results;
   const fin = (re: RegExp) => data.finance.lines.find((l) => re.test(l.label))?.value;
   const days = data.daily.filter((x) => x.day >= 1);
 
   const wh = (w: WarehouseResult, wb: WarehouseResult, o: { util: number; usage: number; overflow: number; ovfEur: number; hours: number; flexEur: number; peak: number; daysAbove: number }): WarehouseResult => {
-    const flexCost = a(w.flexCost, wb.flexCost, o.flexEur);
+    // Cận dưới vật lý thời vụ (phản biện lần 2 I1, 09/12; cùng cách cận overflow): tổng giờ vượt theo ngày ≥ (giờ công cần − giờ cố định)
+    // cả round (Σ max(0, x) ≥ max(0, Σ x)); giờ cần = số đã neo R0, giờ cố định = FTE × 40 (luật). Neo tỷ lệ (official kho NL 0,86,
+    // kho TP 1,31) có thể kéo xuống dưới mức này khi giảm FTE mạnh. R0 (giờ cần < giờ cố định) → cận = 0, baseline không đổi.
+    const hoursPerWeek = a(w.hoursPerWeek, wb.hoursPerWeek, o.hours);
+    const floorFlexHours = Math.max(0, hoursPerWeek - w.fixedHoursPerWeek) * ROUND.weeks;
+    // Trần: giờ thời vụ không vượt tổng giờ công cần (0 FTE: neo tỷ lệ kho TP official 1,31 từng cho €219k > €168k mọi giờ đều thời vụ)
+    const capFlexHours = hoursPerWeek * ROUND.weeks;
+    const flexCost = Math.min(Math.max(a(w.flexCost, wb.flexCost, o.flexEur), floorFlexHours * flexProductivity * WAREHOUSE.flexPerHour), capFlexHours * flexProductivity * WAREHOUSE.flexPerHour);
     // Sửa 03/12 (lỗi ngoại suy): neo tỷ lệ chia overflow theo (sheet R0 ÷ model R0) — official kho NL: 4.826 ÷ 24.888 ≈ 0,19 —
     // nên khi số chỗ < tồn trung bình, chi phí hiển thị THẤP HƠN mức tối thiểu vật lý. Cận dưới (luật €3/pallet/ngày):
     // pallet-ngày overflow ≥ 130 × max(0, tồn trung bình − số chỗ). R0 (tồn < số chỗ) → cận dưới = 0, baseline không đổi.
@@ -51,11 +58,12 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data): 
       overflowShare: Math.max(a(w.overflowShare, wb.overflowShare, o.overflow, 0, 1), avgPallets > 0 ? floorOverflowPallets / avgPallets : 0),
       overflowCost: Math.max(a(w.overflowCost, wb.overflowCost, o.ovfEur), floorOverflowPallets * WAREHOUSE.overflowPerPalletDay * 130),
       avgOverflowPallets,
-      hoursPerWeek: a(w.hoursPerWeek, wb.hoursPerWeek, o.hours),
+      hoursPerWeek,
       flexCost,
       flexHours: flexCost / WAREHOUSE.flexPerHour,
       peakDayHours: a(w.peakDayHours, wb.peakDayHours, o.peak),
-      daysAboveFixed: Math.round(a(w.daysAboveFixed, wb.daysAboveFixed, o.daysAbove, 0, 130)),
+      // 0 FTE: mọi ngày có việc đều vượt giờ cố định (= số ngày mô hình thô), không co theo tỷ lệ R0 (phản biện lần 2 I1)
+      daysAboveFixed: w.fixedHoursPerWeek <= 1e-9 ? w.daysAboveFixed : Math.round(a(w.daysAboveFixed, wb.daysAboveFixed, o.daysAbove, 0, 130)),
     };
   };
 

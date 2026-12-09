@@ -84,7 +84,8 @@ describe('Reliability / lead time → availability NL', () => {
   it('Mango NO8DO: Truck → Boat → lead time 10 → 25 ngày (tab 4), availability giảm', () => {
     const { r } = run((i) => terms(i, 'Mango', { transport: 'Boat' }));
     expect(pick(r, 'Mango').leadTimeDays).toBe(25);
-    expect(r.sc.components.find((x) => x.key === 'Mango')!.availability).toBeLessThanOrEqual(1);
+    // Trước 09/12 kiểm `≤ 1` (luôn đúng); nay kiểm đúng tên test: availability THẤP HƠN baseline (trial: 1 → 0,9964)
+    expect(r.sc.components.find((x) => x.key === 'Mango')!.availability).toBeLessThan(b.sc.components.find((x) => x.key === 'Mango')!.availability);
     expect(r.sc.components.find((x) => x.key === 'Mango')!.leadTimeWeeks).toBeGreaterThan(b.sc.components.find((x) => x.key === 'Mango')!.leadTimeWeeks);
   });
 });
@@ -106,7 +107,8 @@ describe('Quality bao bì → hỏng dây chuyền (ước lượng); quality n�
     expect(r.sc.components.find((x) => x.key === 'Pack')!.availability).toBeLessThan(b.sc.components.find((x) => x.key === 'Pack')!.availability);
     const w = crossWarnings(d, base, i, r, b).find((x) => x.id === 'pur-window-Pack')!;
     expect(w.severity).toBe('warn');
-    expect(w.detail).toMatch(/CHƯA đưa vào số/);
+    // Chữ cảnh báo cũ "CHƯA đưa vào số" sai từ 28/11 (availability đã tính) — sửa 09/12 theo phản biện Antigravity lần 2 (O1)
+    expect(w.detail).toMatch(/ĐÃ tính vào availability NL/);
   });
   it('đổi điều kiện mà chưa nhập CI game → ciStale + cảnh báo "Chưa nhập số game"; nhập CI → hết', () => {
     const a = run((x) => terms(x, 'Pack', { deliveryWindow: '1 week' }));

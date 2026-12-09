@@ -120,9 +120,9 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
         id: `pur-window-${p.key}`, severity: wider ? 'warn' : 'info', from: 'Purchasing', to: ['Ops', 'SC'],
         title: `${p.key}: delivery window ${pb.deliveryWindow} → ${t.deliveryWindow}`,
         detail: wider
-          ? 'Luật game: window rộng thì rẻ hơn nhưng hàng về lệch ngày nhiều hơn → khó xếp nhân công kho NL, cần safety stock NL cao hơn. CHƯA đưa vào số (game không cho độ lớn); giá chỉ đổi khi nhập CI game.'
-          : 'Window hẹp hơn: hàng về đúng giờ hơn nhưng đắt hơn (nhập CI game). Tác động lên số chưa mô hình.',
-        roi: [notModeled('Availability / safety stock NL', 'delivery window chưa mô hình')],
+          ? 'Luật game: window rộng thì rẻ hơn nhưng hàng về lệch ngày nhiều hơn → cần safety stock NL cao hơn, khó xếp nhân công kho NL. ĐÃ tính vào availability NL (ước lượng: lệch ngày giao theo độ rộng window, COEFFS.deliveryWindowSpread); giờ công kho theo ngày chưa tính. Giá đổi theo bảng CI hoặc CI game nhập.'
+          : 'Window hẹp hơn: hàng về đúng giờ hơn (availability NL tăng — ước lượng) nhưng đắt hơn (bảng CI hoặc CI game nhập).',
+        roi: [notModeled('Giờ công kho NL theo ngày', 'độ lệch ngày giao chưa đưa vào giờ công kho')],
       });
     }
     if ((p.key === 'Pack' || p.key === 'PET') && p.quality !== pb.quality) {

@@ -15,7 +15,7 @@
 - Game The Fresh Connection (TFC), VSCC 2027, Team 48. 4 phòng: Purchasing, Operations, Sales, Supply Chain. Xếp hạng theo **ROI** từng round (26 tuần). Các round không mang hiệu ứng sang nhau.
 - Đã chơi **2 round trial** (dữ liệu `data/TFC_Round0/1/2.xlsx`, kịch bản khách F&G / LAND / Dominick's). Giờ là **vòng chính thức** (`data/official/`, khách Super / Convi / SAVE), Round 0 official ROI **−24,14%** [game], chưa nộp Round 1.
 - Repo là web app what-if: `simulate(inputs, data)` thuần (`src/model/`), neo về R0 (không đổi quyết định → mọi số = đúng sheet).
-- Phương án Round 1 chốt 07/12: `notes/round1_official_phuong_an.md` (patch `notes/round1_official_patch.json`; bản 03/12: `_0312.json`). Model (sau sửa 07/12): ROI 18,61%, thận trọng 17,05%, tệ nhất khi lật 1 giả định 14,57%.
+- Phương án Round 1 chốt 09/12: `notes/round1_official_phuong_an.md` (patch `notes/round1_official_patch.json`; bản 07/12: `_0712.json`; bản 03/12: `_0312.json`). Model (sau sửa 09/12): ROI 18,46%, thận trọng 16,93%, tệ nhất khi lật 1 giả định 14,58%. Khác 07/12 duy nhất: PET đổi sang Transparant (sau khi sửa lỗi phí vận chuyển FTL do Antigravity lần 2 tìm ra).
 - Một bảng tính Excel độc lập của đội (`notes/team_excel/TFC_Model_R0_-_R1.xlsx`) cho **cùng bộ quyết định** ra ROI −19,4%. Chênh chủ yếu ở 1 giả định: SL tăng bao nhiêu khi dây chuyền hết quá tải (mục 5).
 
 ## 3. Bản đồ file
@@ -38,7 +38,7 @@
 npm install
 npm run verify
 ```
-Phải ra 534/534 test xanh + build OK (07/12).
+Phải ra 554/554 test xanh + build OK (09/12).
 
 ```bash
 OFFICIAL=1 npx tsx scripts/eval.ts "$(cat notes/round1_official_patch.json)"

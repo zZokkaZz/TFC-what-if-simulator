@@ -186,3 +186,82 @@ Upload các file `review/antigravity/*.md` (và script trong `review/` nếu có
 ```text
 Đây là phản biện độc lập của Antigravity. Đọc REVIEW_BRIEF.md rồi các file này. Với từng phát hiện: kiểm lại bằng số, nói rõ đồng ý hay không và vì sao. Lỗi chắc chắn thì sửa kèm test, giả định thì hỏi tôi trước. Báo ngắn gọn ROI phương án thay đổi thế nào.
 ```
+
+## E. Lần 2 (09/12) — 2 prompt kiểm sâu, chạy ở 2 cuộc trò chuyện riêng
+
+Lần 1 đã kiểm xong (`notes/phan_bien_antigravity_ketqua.md`); phương án chốt 07/12: `notes/round1_official_patch.json`. Lần 2 không lặp lại việc cũ. Hai prompt độc lập: mở **2 cuộc trò chuyện mới**, mỗi cuộc dán 1 prompt (chạy song song được). Kết quả ghi vào `review/antigravity2/`.
+
+**Chuẩn bị (dán trước, ở 1 cuộc bất kỳ):**
+
+```text
+Chỉ làm đúng các việc sau: (1) git restore dist/index.html docs/index.html src/data (bỏ file tự sinh lần trước; KHÔNG đụng review/ và review_inputs/); (2) git checkout main && git pull; (3) npm install && npm run verify; (4) báo: git log --oneline -1 (phải là ef7245c hoặc mới hơn), số test pass/tổng, có file notes/phan_bien_antigravity_ketqua.md và notes/round1_official_patch.json không. Không sửa gì khác.
+```
+
+### Prompt 1 — Logic model và chất lượng test
+
+```text
+Bạn là người kiểm định độc lập lần 2 cho repo này (web app mô phỏng game The Fresh Connection, vòng chính thức). Trả lời tiếng Việt.
+
+LUẬT: CHỈ ĐỌC repo. Chỉ tạo file trong review/antigravity2/. Không git commit/push, không mở trang game, không chạy file .py trong review_inputs/. Muốn thử sửa code để kiểm thì làm trong bản sao riêng: git worktree add ../tfc-mutants (xong việc: git worktree remove ../tfc-mutants), KHÔNG sửa thư mục chính. Mọi số ghi nguồn [game] (file + tab + dòng), [model] (lệnh đã chạy), [suy luận]. Mỗi kết luận phải có lệnh tái hiện.
+
+Đọc trước: REVIEW_BRIEF.md, notes/phan_bien_antigravity_ketqua.md (phát hiện nào đã sửa / đã bị dữ liệu bác bỏ — không nêu lại trừ khi có bằng chứng MỚI), MODEL_GUIDE.md, ASSUMPTIONS.md mục 30–38, rồi toàn bộ src/model/*.ts và tests/*.ts.
+
+Phần A — Logic từng công thức (src/model/):
+1. Đơn vị: ngày lịch / ngày làm việc (FAQ: 1 tuần = 5 ngày làm việc), tuần, năm → round (× 0,5), giờ/tuần. Dấu (+/−), cộng trùng, bỏ sót dòng P&L.
+2. Bất biến phải đúng — viết script kiểm trong review/antigravity2/:
+   - Baseline official và trial: mọi số = đúng sheet.
+   - P&L: Realized revenue − COGS − Indirect = OP; ROI = OP / Investment, ở ≥ 20 kịch bản ngẫu nhiên hợp lệ.
+   - Phương án chốt (notes/round1_official_patch.json): tính tay lại (không gọi simulate) các dòng theo luật: lương ca, phí chỗ kho, SMED / speed / training, phí vận chuyển từng NCC (có 10,5% phí hành chính), tank yard, Payment terms (phải thu − phải trả), CI cộng dồn từ bảng Negotiate. Lệch > 2% so với model thì báo.
+3. Quét liên tục / đơn điệu: với phương án chốt, quét từng ô quyết định trên toàn khoảng game cho phép. Báo mọi chỗ:
+   - Nhảy bậc bất thường (ROI đổi > 1 điểm giữa 2 giá trị liền kề).
+   - Đổi chiều vô lý (ví dụ thêm chỗ kho mà overflow tăng, thêm FTE mà thời vụ tăng, SS cao hơn mà availability giảm, lead time dài hơn mà rủi ro giảm).
+   - "Lợi không có chi phí" mới.
+4. Neo R0 (anchor.ts, các cell/ratio): tìm chỗ neo tỷ lệ cho kết quả phi vật lý khi quyết định đi xa R0 (giống lỗi overflow đã sửa 03/12).
+
+Phần B — Chất lượng bộ test (tests/):
+1. Mỗi file test: kiểm cái gì, ngưỡng bao nhiêu, ngưỡng có quá rộng không, test nào gần như luôn xanh.
+2. Kiểm đột biến (trong worktree ../tfc-mutants): làm ít nhất 15 đột biến, mỗi lần 1 thay đổi, chạy npx vitest run, ghi test nào bắt được. Ví dụ:
+   - bỏ × 1,105 phí vận chuyển; đổi /7 thành /5 trong componentRisk; đảo dấu thưởng;
+   - bỏ cận dưới overflow; capacitySlopeB 0,5 → 0,4; customerShortageExp 1,4 → 1,2;
+   - salesPenaltyCiMultiplier 2 → 1,8; bỏ neo SAVE; obsoleteAgeSpreadScale 4 → 5;
+   - bỏ fgDailyAmplitudeWeight; bỏ chi phí training; payment term NCC tính theo ngày lịch;
+   - bỏ hệ số flexProductivity; đổi thứ tự ưu tiên ciGame / bảng CI; bỏ vòng sản xuất bù hàng hủy.
+   Đột biến nào KHÔNG test nào bắt → lỗ hổng. Đề xuất test mới: viết mã trong review/antigravity2/ đề xuất, không chép vào tests/.
+
+Phần C — Kết luận:
+- Danh sách lỗi theo nhãn: lỗi code chắc chắn / bất biến sai / lỗ hổng test / ý kiến.
+- Mỗi lỗi: file:dòng, lệnh tái hiện, số đúng vs số model, ảnh hưởng ROI phương án chốt (chạy OFFICIAL=1 npx tsx scripts/eval.ts "$(cat notes/round1_official_patch.json)" trên worktree đã sửa).
+- Ghi vào review/antigravity2/A_model_va_test.md. Không đọc lướt: nếu chưa đủ thời gian cho phần nào, ghi rõ "chưa làm" thay vì đoán.
+```
+
+### Prompt 2 — Chuỗi logic (logic chain) và bài học các round trước
+
+```text
+Bạn là người kiểm định độc lập lần 2 cho repo này (web app mô phỏng game The Fresh Connection, vòng chính thức). Trả lời tiếng Việt.
+
+LUẬT: CHỈ ĐỌC repo. Chỉ tạo file trong review/antigravity2/. Không git commit/push, không mở trang game, không chạy file .py trong review_inputs/. Mọi số ghi nguồn [game] (file + tab + dòng), [model] (lệnh đã chạy), [suy luận]. Không đề xuất gì mà chưa chạy số.
+
+Đọc trước: REVIEW_BRIEF.md, notes/phan_bien_antigravity_ketqua.md (đừng lặp lại phát hiện đã bị bác bỏ trừ khi có bằng chứng MỚI), notes/round1_official_phuong_an.md (mục 0–10), ASSUMPTIONS.md mục 18–38, ROUND1_BACKTEST.md, ROUND2_BACKTEST.md, notes/round2_bien_ban.md, notes/mentor_sharing_phan_tich.md.
+
+Phần A — Bản đồ chuỗi nhân quả:
+Với MỖI ô quyết định của 4 phòng, vẽ (bằng chữ) chuỗi tới từng dòng P&L / Investment / ROI. Mỗi mắt xích gắn 1 nhãn:
+- [luật]: trích nguyên văn Info Center / Inbox trong data/official/*.xlsx (tab *_luat, R0_InfoCenter, GHI_CHU_*).
+- [hiệu chỉnh]: hệ số nào trong src/model/assumptions.ts, hiệu chỉnh trên round nào.
+- [giả định]: chưa có bằng chứng.
+Tìm luật trong Info Center / Inbox official mà model CHƯA dùng (liệt kê kèm trích dẫn, đánh giá ảnh hưởng).
+
+Phần B — Kiểm chuỗi bằng 3 round trial + official R0 (tự đọc Excel trong data/, không chép số từ file .md):
+1. Bảng "hướng tác động": mỗi quyết định đội đã đổi giữa trial R0 → R1 → R2. Game di chuyển KPI theo hướng nào, model dự đoán hướng nào, độ lớn lệch bao nhiêu.
+2. Chạy lại dự báo "lúc nộp" (không biết số NCC thật: round1Inputs / round2Inputs với gameSupplierActuals false) và "biết số thật" (true) cho trial R1, R2. Tách sai số ROI theo từng chuỗi: SL / phạt-thưởng, mua NL, dây chuyền, kho, tồn, Payment terms.
+3. Thử ngoài mẫu: hệ số nào chỉ hiệu chỉnh trên đúng round dùng để kiểm (khớp vì đã chỉnh cho khớp)? Ước lượng sai số thật nếu dự báo round sau.
+4. Official R0: luật phạt ×2 khớp Super / Convi nhưng SAVE cần neo 0,77. Thử tìm giải thích khác cho SAVE (theo đơn hàng / dòng đơn, trần phạt, cơ cấu SKU…) bằng số thật.
+
+Phần C — Áp vào phương án chốt (notes/round1_official_patch.json):
+1. Với 6 chuỗi nặng nhất: năng lực → SL; thưởng ½; obsolete theo tuổi tồn; phí vận chuyển + Tank / tank yard; giờ kho TP 3 FTE; Payment terms âm. Mỗi chuỗi: khoảng giá trị hợp lý theo bằng chứng, ROI tương ứng (chạy scripts/robustness.ts hoặc script riêng đổi COEFFS tạm thời trên structuredClone dữ liệu).
+2. Xác suất SL thật thấp hơn model ≥ 3 và ≥ 4 điểm, kèm lập luận định lượng từ sai số trial.
+3. So với 15 phương án ở mục 5 file phương án: theo đánh giá của bạn, có phương án nào tốt hơn bản chốt không? Chạy OFFICIAL=1 npx tsx scripts/eval.ts và scripts/robustness.ts cho mọi đề xuất. Đề xuất thêm phương án mới nếu có, kèm số.
+
+Phần D — Kết luận: 10 phát hiện quan trọng nhất xếp theo điểm ROI ảnh hưởng, nhãn (bằng chứng ngược / chưa kiểm được / luật bị bỏ sót / ý kiến), khoảng ROI tin cậy cho phương án chốt, và việc cần kiểm trong game trước khi nộp. Ghi vào review/antigravity2/B_logic_chain_va_round_truoc.md. Viết sao cho người không đọc code hiểu được. Phần nào chưa làm kịp: ghi rõ "chưa làm".
+```
+
+**Gửi lại cho Claude Code:** nén thư mục `review/antigravity2` (chuột phải → Compress to ZIP), kéo thả vào chat kèm câu "Antigravity lần 2 xong, kiểm từng phát hiện như lần 1" (effort xhigh).
