@@ -427,13 +427,14 @@ NCC mới giao kém: Transparant (đoán 87,8%) giao đúng hạn 80% / 70% / 60
 - KPI **không ảnh hưởng điểm** (điểm phòng cố định: Purchasing = CI trung bình; Ops = chi phí sản xuất + kho ÷ doanh thu; Sales = doanh thu; SC = giá trị tồn). Giá trị của KPI = (1) **so với trung bình các đội và đội giỏi nhất** (trang kết quả + cảnh báo trên My Company), (2) biểu đồ xu hướng nhiều round.
 - Đổi KPI thì thông tin mới hiện từ **round sau**.
 
-**Tiêu chí chọn:** KPI phải đo đúng chỗ model đang yếu nhất (mục 6, 10) hoặc là số không có trong báo cáo thường. **Không chọn** KPI mà mình biết trước kết quả từ chính quyết định của mình — đây là lỗi ở vòng trial:
+**Tiêu chí chọn:** KPI phải đo đúng chỗ model đang yếu nhất (mục 6, 10). Phần lớn số KPI đã có trong báo cáo thường; giá trị thêm của KPI là so với các đội (dải 80% + đội giỏi nhất) và cảnh báo. **Không chọn** KPI mà mình biết trước kết quả từ chính quyết định của mình — đây là lỗi ở vòng trial:
 - Make cycle time, Source cycle time: tính thẳng từ lead time, interval, frozen.
 - Days payable / Days sales outstanding, Cash to cash: tính thẳng từ payment term.
 - Utilization rate tank yard, Tanks overflow: kho bồn thuê ngoài (sức chứa 0) → luôn 0%.
 - Raw material costs (%): biết trước từ CI × lượng mua.
 - Inbound / outbound order lines, deliveries: tính thẳng từ lot size.
 - CO2 (3 KPI): không ảnh hưởng ROI.
+- Forecast error products (Bias), Forecast error components (Bias), Obsolete components (%): gần 0 hoặc bằng 0.
 
 | Phòng | KPI chọn (ngoài ROI) | Giữ / đổi so với mặc định | Để làm gì cho Round 2 |
 |---|---|---|---|
@@ -446,9 +447,11 @@ NCC mới giao kém: Transparant (đoán 87,8%) giao đúng hạn 80% / 70% / 60
 | **Sales** | Service level outbound order lines | giữ | Đúng thước đo của hợp đồng; so với các đội → biết hứa 92% là cao hay thấp |
 | | Obsolete products (%) | giữ | Kiểm obsolete theo tuổi tồn (giả định dao động ROI 16–21%) |
 | | Shelf life customer (%) | **đổi** (thay Gross margin (customer)) | Hàng giao "tươi" bao nhiêu so với mức hứa 68% → kiểm game có giao hàng già cho khách đòi thấp (FEFO) không |
-| **Supply Chain** | Stock products (weeks) | giữ | Điểm phòng SC = giá trị tồn; so với các đội → tồn an toàn đang dư hay thiếu |
-| | Forecast error products (MAPE) | **đổi** (thay Availability components — chuyển sang Purchasing) | Sai số dự báo nhu cầu của game: **không có trong báo cáo thường**; quyết định cần bao nhiêu tồn an toàn thành phẩm |
-| | Forecast error products (Bias) | **đổi** (thay Stock components (weeks)) | Game dự báo lệch lên hay xuống → giải thích tồn / obsolete thừa thiếu |
+| **Supply Chain** | Stock products (weeks) | giữ | Điểm phòng SC = giá trị tồn; so với các đội → tồn an toàn thành phẩm đang dư hay thiếu |
+| | Stock components (weeks) | giữ | Tồn NL thật sau khi trade unit (FTL / Tank / IBC) làm tròn cỡ đơn (kỳ vọng ~4,0 tuần [model]) |
+| | Overflow raw materials warehouse (%) | **đổi** (thay Availability components — chuyển sang Purchasing) | Kiểm giả định overflow kho NL thu nhỏ ×0,19 theo R0 (rủi ro −0,38 điểm ROI) khi cắt kho NL 1700 → 500 chỗ |
+
+**Sửa 09/12 (Antigravity kiểm lại, đúng):** Forecast error (MAPE) và Bias **đã có sẵn** trong báo cáo Supply Chain > product (tab R0_SC_product: MAPE 45,7–53,4% từng SKU, Bias −0,2…+0,1%), nên không cần làm KPI; Bias gần 0 nên vô dụng. Round 1 promotion bị khóa nên MAPE gần như giống nhau giữa các đội. Thay bằng Overflow raw materials warehouse (%).
 
 Gross margin (customer), Cube utilization RM / FG, Stock components (weeks), Raw material costs vẫn xem được trong báo cáo thường (Finance, Warehousing, SC component), nên bỏ khỏi KPI không mất số.
 
