@@ -728,3 +728,10 @@ Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md` phần "
 
 **Số phương án (model, ước lượng):** bảng 07/12 (PET L'astique) sau sửa: 17,82% / thận trọng 16,25% / tệ nhất 13,77% (trước sửa 18,61 / 17,05 / 14,57). **Chốt 09/12** (`notes/round1_official_patch.json`; bản 07/12: `_0712.json`): như 07/12 nhưng **PET đổi sang Transparant** (FTL, 1 day, pay 8, cam kết 93%): 18,46 / thận trọng 16,93 / tệ nhất 14,58 / bi quan kết hợp 13,59. Transparant là NCC mới: model đoán giao đúng hạn 87,8% (ước lượng); dưới ~62% thì thua L'astique. Phí hủy L'astique hòa vốn €23.600.
 
+## 40. Trần phạt 0,30 điểm CI (phản biện Antigravity lần 2, Prompt 2 — 09/12/2026)
+
+- **Luật (suy từ số game):** thiếu SL → attained CI = CI − min(0,30 ; 2 × độ tụt CI bảng). `COEFFS.salesPenaltyMaxCiDrop` = 0,30. Bằng chứng: official R0 SAVE 0,8878 × 681.982 ÷ 2.018.211 = 0,300000; AN_Customer R−2 → R−1 SL SAVE giảm mà attained CI và doanh thu tuần đứng yên (Super cùng lúc đổi theo SL); trial R0–R2 không khách nào vượt 0,30.
+- Hệ quả: neo R0 của SAVE 0,77 → 1,00 (Super 0,97, Convi 0,96 giữ). Baseline đúng sheet. Khi SL hụt dưới mức hứa nhưng chưa chạm trần, SAVE nay bị phạt đủ ×2 (trước nhẹ hơn ~29%).
+- Phương án chốt 09/12: ROI chính 18,46% không đổi (SL kỳ vọng vượt mức hứa → thưởng, không phạt). Trượt 3 / 4 / 5 điểm: 14,6 / 6,1 / −5,7% (trước 14,7 / 7,4 / −2,8). Bi quan kết hợp 13,2% (trước 13,6%). Tệ nhất 14,5%.
+- Chờ đội chọn: hứa SAVE 91% làm bảo hiểm (hòa chốt khi SL hụt trung bình ~3 điểm); intake time không áp cho Tank (luật Inbox, vướng backtest R2).
+

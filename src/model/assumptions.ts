@@ -94,6 +94,15 @@ export const COEFFS = {
     usedIn: 'src/model/sales.ts (luật attained CI theo bảng)',
     verifyWith: 'Kết quả Round 1 chính thức: attained CI từng khách so với CI bảng tại SL đạt.',
   },
+  salesPenaltyMaxCiDrop: {
+    value: 0.3,
+    label: 'Sales — trần phạt: attained CI tụt tối đa (điểm CI) dưới CI hứa',
+    unit: 'điểm CI',
+    source: 'Suy từ số game (phản biện Antigravity lần 2, 09/12): official R0 SAVE CI 0,8878 × phạt 681.982 ÷ contracted 2.018.211 = 0,300000 (đúng tới 6 chữ số); AN_Customer R−2 → R−1: SL SAVE 86,0 → 85,9% mà attained CI giữ 0,588, doanh thu tuần giữ €51.393 (Super cùng lúc đổi theo SL). Trial R0–R2 không khách nào vượt (cao nhất F&G R0 0,196). Trước 09/12 SAVE cần neo 0,77 vì chưa có trần.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/sales.ts (luật attained CI theo bảng)',
+    verifyWith: 'Kết quả Round 1 chính thức: khách nào thiếu SL nặng, attained CI có dừng ở CI hứa − 0,30 không.',
+  },
   salesBonusCiShare: {
     value: 0.5,
     label: 'Sales — vượt SL hứa: attained CI tăng = tỷ lệ × (CI bảng tại SL đạt − CI hứa)',

@@ -108,3 +108,22 @@ Test đề xuất của Antigravity: dùng ý tưởng, viết lại trong `test
 1. **C4 — 1 drum = 1 pallet (luật Inbox official).** Phương án dùng IBC cho Vitamin C nên chỉ +0,01 điểm. Sửa thì test backtest R1 "cube kho NL ±5 điểm" lệch 5,05 (đang 4,94). Chọn: (a) sửa luật + nới ngưỡng test đó lên 5,5 điểm, ghi lý do trong test (khuyến nghị); (b) giữ 4 drum/pallet, ghi là sai luật đã biết.
 2. **I2 — overflow kho NL.** Model thu nhỏ phí overflow theo tỷ lệ R0 (sheet €4.826 ÷ model €24.888 ≈ 0,19). Nếu game giống mô hình thô thì phương án mất 0,38 điểm (18,46 → 18,08). Kho rộng hơn (NL 600) vẫn thua kể cả khi đó (17,91). Chọn: (a) giữ (khuyến nghị); (b) bỏ thu nhỏ khi tồn trung bình < số chỗ.
 3. **C3 — ô ngoài bảng CI.** Hiện: rơi về CI R0 + cờ "ước lượng". Chọn: (a) giữ (khuyến nghị, web đã báo); (b) kẹp ô về mức đo gần nhất và giữ phần CI các ô khác (vẫn là ước lượng).
+
+---
+
+# Lần 2 (09/12/2026) — Prompt 2: chuỗi logic + bài học round trước
+
+> Đầu vào: `B_logic_chain_va_round_truoc.md` + script. Lưu ý: Antigravity chạy trên commit cũ `ef7245c` (chưa có bản sửa C1), số sau C1 họ quy đổi bằng suy luận; tôi chạy lại trên bản mới. Prompt 3 (tự tối ưu) chưa có kết quả.
+
+| # | Phát hiện | Kết luận | Đã làm | Ảnh hưởng |
+|---|---|---|---|---|
+| P2-1 | **Trần phạt 0,30 điểm CI** (SAVE neo 0,77 là do chạm trần) | **Đúng, bằng chứng chắc:** official R0 SAVE CI × phạt ÷ contracted = 0,300000 (6 chữ số); AN_Customer R−2 → R−1 SL SAVE 86,0 → 85,9% mà attained CI (0,588) và doanh thu tuần (€51.393) không đổi, trong khi Super đổi theo SL; trial R0–R2 không khách nào vượt 0,30 | **Sửa** `sales.ts` (COEFFS.salesPenaltyMaxCiDrop = 0,30), neo SAVE 0,77 → 1,00; 3 test mới + sửa kỳ vọng 1 test (ghi lý do) | ROI chính 0; trượt 4 điểm 7,4 → 6,1; bi quan kết hợp 13,6 → 13,2 |
+| P2-2 | PET → Transparant tốt hơn L'astique | Đúng — đã làm từ trước (chốt 09/12) | — | — |
+| P2-3 | Chỉ SAVE hứa 91% (N3) làm bảo hiểm | **Đáng cân nhắc hơn trước** sau P2-1: bi quan kết hợp 13,45 > chốt 13,23; hòa chốt khi SL hụt trung bình ~3 điểm | Ghi vào file phương án mục 5, 7 để đội chọn | −0,84 chính |
+| P2-4 | Xác suất SL hụt ≥ 3 điểm 32–63%, ≥ 4 điểm 13–44% | Là ước lượng của họ (Monte Carlo trên phân bố hệ số tự đặt), không phải số game. Hướng thì hợp lý: dự báo ngoài mẫu trial R2 lệch SL Dominick's +3,0 | Ghi bảng kỳ vọng theo mức hụt (mục 7) | — |
+| P2-5 | Khớp R1 / R2 chủ yếu là khớp trong mẫu; dự báo ngoài mẫu R2 lệch +1,8 điểm ROI, 95% do chuỗi SL / phạt-thưởng | Hợp lý, trùng rủi ro đã ghi (mắt xích năng lực → SL) | Ghi lại | — |
+| P2-6 | Intake time không áp cho hàng Tank (Inbox: "only applies to the delivery of pallets") | **Đúng luật** (trùng O4 Prompt 1), nhưng sửa thì 3 test backtest R2 đỏ (hệ số hiệu chỉnh R2 gắn với cách cũ) | Chờ đội chọn (cùng nhóm C4) | +0,01 |
+| P2-7 | Luật chưa dùng: chất lượng nước ép → hàng lỗi + lợi của inspection; thiếu nhân lực kho làm trễ; free capacity / certification → reliability NCC mới; market forces ±10% | Đúng là chưa mô hình (không có độ lớn). Chất lượng nước ép đã ghi từ lần 1; thiếu nhân lực kho là rủi ro cho 2 / 3 FTE | Ghi vào rủi ro | ± vài phần mười điểm |
+| P2-8 | Thưởng ½ có thể bị trần ("small bonus") | Đúng là rủi ro, đã có biến thể thưởng phẳng (15,6%) / ⅓ (17,3%) | — | — |
+| P2-9 | Khoảng ROI tin cậy 13,8–16,5% (50%) | Suy luận của họ; dùng tham khảo | — | — |
+

@@ -2,6 +2,7 @@
 // Nguồn: tài liệu mentor VSCC (notes/mentor_sharing_phan_tich.md) — mentor ghi thưởng 1/3, số của đội ra ½.
 // Kiểm luật bằng SL THẬT của game (không qua model SL), rồi kiểm model dùng đúng luật + neo R0.
 import { describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
 import trialJ from '../src/data/round0.json';
 import officialJ from '../src/data/official/round0.json';
 import r1j from '../src/data/round1.json';
@@ -29,6 +30,9 @@ function ciAt(data: Round0Data, customer: string, prom: number, ci: number, sl: 
   return ci + f(sl)! - f(prom)!;
 }
 const ruleAttained = (ci: number, ciSl: number) => (ciSl < ci ? ci - M * (ci - ciSl) : ci + B * (ciSl - ci));
+// 09/12 (phản biện Antigravity lần 2): game có TRẦN phạt — attained CI tụt tối đa CAP điểm (official R0 SAVE đúng 0,300000)
+const CAP = COEFFS.salesPenaltyMaxCiDrop.value;
+const ruleAttainedCapped = (ci: number, ciSl: number) => (ciSl < ci ? ci - Math.min(CAP, M * (ci - ciSl)) : ci + B * (ciSl - ci));
 
 describe('Luật bảng CI khớp game khi dùng SL THẬT (không qua model)', () => {
   it('trial R1 (3 khách VƯỢT SL hứa): thưởng theo ½ độ tăng CI ±€1.500 mỗi khách (contracted × (attained − CI) ÷ CI)', () => {
@@ -55,7 +59,34 @@ describe('Luật bảng CI khớp game khi dùng SL THẬT (không qua model)', 
       const att = ruleAttained(ci, ciAt(off, k.customer, k.serviceLevel, ci, r.slOrderLines));
       if (k.customer === 'SAVE') expect(Math.abs(att - r.attainedContractIndex)).toBeGreaterThan(0.05);
       else expect(Math.abs(att - r.attainedContractIndex), k.customer).toBeLessThan(0.006);
+      // Có trần 0,30: cả 3 khách ±0,006 (SAVE: 0,8878 − 0,30 = 0,5878 vs game 0,588)
+      expect(Math.abs(ruleAttainedCapped(ci, ciAt(off, k.customer, k.serviceLevel, ci, r.slOrderLines)) - r.attainedContractIndex), `${k.customer} có trần`).toBeLessThan(0.006);
     }
+  });
+  it('trần phạt 0,30: SAVE R0 phạt ÷ contracted × CI = 0,3000 (sheet); R−2 → R−1 SL SAVE giảm mà attained CI và doanh thu tuần không đổi (AN_Customer)', () => {
+    const k = off.sales.contracts.find((x) => x.customer === 'SAVE')!;
+    const line = (l: string) => off.finance.lines.find((x) => x.label.normalize('NFC') === l.normalize('NFC'))!.value;
+    expect(k.contractIndex * -line('Penalty service level – SAVE') / line('Contracted sales – SAVE')).toBeCloseTo(CAP, 5);
+    const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(XLSX.readFile('data/official/TFC_Official_R0.xlsx').Sheets.AN_Customer, { header: 1, defval: null });
+    const hdr = rows[1] as string[];
+    const col = (n: string) => hdr.indexOf(n);
+    const get = (round: number, cu: string) => rows.find((x) => x[0] === round && x[1] === cu)!;
+    const sv2 = get(-2, 'SAVE'), sv1 = get(-1, 'SAVE'), su2 = get(-2, 'Super'), su1 = get(-1, 'Super');
+    expect(sv1[col('Service level (order lines)')] as number).toBeLessThan(sv2[col('Service level (order lines)')] as number);
+    expect(sv1[col('Attained contract index')]).toBe(sv2[col('Attained contract index')]);
+    expect(sv1[col('Revenue per week')]).toBe(sv2[col('Revenue per week')]);
+    // đối chứng: Super (dưới trần) SL đổi thì attained CI đổi
+    expect(su1[col('Attained contract index')]).not.toBe(su2[col('Attained contract index')]);
+  });
+  it('trial R0–R2 không khách nào bị trừ quá 0,30 điểm CI (trần không mâu thuẫn dữ liệu cũ)', () => {
+    const line = (l: string) => trial.finance.lines.find((x) => x.label.normalize('NFC') === l.normalize('NFC'))?.value;
+    for (const k of trial.sales.contracts) {
+      const c = line(`Contracted sales – ${k.customer}`), p = line(`Penalty service level – ${k.customer}`);
+      if (c && p) expect(k.contractIndex * -p / c, k.customer).toBeLessThan(CAP);
+    }
+    for (const cu of Object.values(r1.customers)) expect(cu.attainedContractIndex).toBeGreaterThan(0.9);
+    for (const cu of Object.values(r2.customers)) expect(cu.attainedContractIndex).toBeGreaterThan(0.9);
   });
 });
 
@@ -98,7 +129,9 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
       expect(c.penaltyRule, c.customer).toBe('table');
       expect(Math.abs(c.penalty / c.penaltyR0 - 1), c.customer).toBeLessThan(0.06);
       const ciSl = ciAt(off, c.customer, c.promised, c.contractIndex, c.slMeasured);
-      expect(c.penalty).toBeCloseTo(-c.contracted * M * c.penaltyAnchor! * (c.contractIndex - ciSl) / c.contractIndex, 6);
+      // 09/12: có trần CAP (SAVE R0 chạm trần → phạt đứng ở trần; neo SAVE ≈ 1 thay vì 0,77)
+      expect(c.penalty).toBeCloseTo(-c.contracted * Math.min(CAP, M * (c.contractIndex - ciSl)) * c.penaltyAnchor! / c.contractIndex, 6);
+      if (c.customer === 'SAVE') expect(c.penaltyAnchor!).toBeCloseTo(1, 3);
     }
   });
   it('tắt luật bảng → về cách cũ (penaltyRule r0scale, thưởng phẳng)', () => {
@@ -121,7 +154,7 @@ describe('Bảng CI SL official có điểm đo thêm 86%, 95–99%', () => {
       for (const p of [85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]) expect(v, `${cu} ${p}%`).toContain(p);
     }
   });
-  it('SAVE vẫn lệch luật ×2 cả khi có điểm 86% (tỷ lệ thật ≈ 1,55) → giữ neo R0', () => {
+  it('SAVE vẫn lệch luật ×2 KHÔNG trần cả khi có điểm 86% (tỷ lệ thật ≈ 1,55) — giải thích 09/12: chạm trần 0,30', () => {
     const k = off.sales.contracts.find((x) => x.customer === 'SAVE')!, r = off.sales.customerResults.find((x) => x.customer === 'SAVE')!;
     const ci = off.ciTables!.salesBase!.SAVE;
     const drop = ci - ciAt(off, 'SAVE', k.serviceLevel, ci, r.slOrderLines);

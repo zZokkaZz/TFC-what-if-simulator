@@ -198,7 +198,7 @@ Lần 1 và Prompt 1 lần 2 đã kiểm xong (`notes/phan_bien_antigravity_ketq
 **Chuẩn bị (dán trước, ở 1 cuộc bất kỳ):**
 
 ```text
-Chỉ làm đúng các việc sau: (1) git restore dist/index.html docs/index.html src/data (bỏ file tự sinh lần trước; KHÔNG đụng review/ và review_inputs/); (2) git checkout main && git pull; (3) npm install && npm run verify; (4) báo: git log --oneline -3 (phải thấy commit "Sửa phí vận chuyển FTL"), số test pass/tổng (phải 554/554 hoặc hơn), có file notes/round1_official_patch_0712.json không, và dòng "name" đầu tiên trong notes/round1_official_patch.json (phải có "09/12"). Không sửa gì khác.
+Chỉ làm đúng các việc sau: (1) git restore dist/index.html docs/index.html src/data (bỏ file tự sinh lần trước; KHÔNG đụng review/ và review_inputs/); (2) git checkout main && git pull; (3) npm install && npm run verify; (4) báo: git log --oneline -3 (phải thấy commit "Sửa phí vận chuyển FTL"), số test pass/tổng (phải 557/557 hoặc hơn), có file notes/round1_official_patch_0712.json không, và dòng "name" đầu tiên trong notes/round1_official_patch.json (phải có "09/12"). Không sửa gì khác.
 ```
 
 ### Prompt 1 — Logic model và chất lượng test
@@ -301,6 +301,49 @@ Phần D — Kết luận:
 - Bảng top 5, thêm phương án chốt 09/12 làm mốc: ROI chính / thận trọng / trượt 2 / tệ nhất / bi quan kết hợp / số ô khác chốt / danh sách ô khác.
 - Trả lời thẳng: có phương án nào hơn chốt ở CẢ ROI chính LẪN ROI tệ nhất không? Nếu chỉ hơn một mặt, nói rõ đánh đổi.
 - Ghi patch từng đề xuất vào review/antigravity2/C_phuong_an_de_xuat.json, đúng định dạng notes/round1_official_patch.json: [{"name": "...", "patch": {...}}], để Claude Code chạy lại bằng scripts/eval.ts.
+- Báo cáo ở review/antigravity2/C_toi_uu.md, viết cho người không đọc code. Phần nào chưa làm kịp: ghi "chưa làm", không đoán.
+```
+
+### Prompt 3 bản gộp (09/12, chạy 1 lần duy nhất: tự kiểm bản code rồi tối ưu 4 phòng)
+
+Dùng bản này thay Prompt 3 ở trên nếu chạy ở cuộc trò chuyện mới, không cần dán bước chuẩn bị riêng.
+
+```text
+Bạn là người kiểm định độc lập. Nhiệm vụ: TỰ TÍNH phương án Round 1 chính thức tối ưu nhất cho cả 4 phòng (Purchasing, Operations, Supply Chain, Sales) trên model hiện tại, và cố đánh bại phương án chốt 09/12 của Claude Code. Trả lời tiếng Việt.
+
+BƯỚC 0 — KIỂM BẢN CODE (bắt buộc, làm trước mọi việc; sai thì DỪNG và báo):
+(1) git restore dist/index.html docs/index.html src/data (KHÔNG đụng review/ và review_inputs/); (2) git checkout main && git pull; (3) npm install && npm run verify.
+Phải thấy: git log --oneline -5 có commit "Trần phạt 0,30 điểm CI" và "Sửa phí vận chuyển FTL"; test 557/557 (hoặc hơn) xanh; dòng "name" đầu tiên của notes/round1_official_patch.json có "09/12". Ghi kết quả bước này lên đầu báo cáo. Lần trước bạn chạy trên commit cũ ef7245c — lần này không được.
+
+LUẬT: CHỈ ĐỌC repo; KHÔNG sửa src/, tests/, scripts/, notes/. Script của bạn đặt trong review/antigravity2/ (import từ ../../src và ../../scripts). Không git commit/push, không mở trang game, không chạy file .py trong review_inputs/. Mọi số ghi nguồn [game] (file + tab + dòng), [model] (lệnh đã chạy), [suy luận]. PowerShell: đặt $env:OFFICIAL='1' trước npx.
+
+ĐỌC: REVIEW_BRIEF.md; notes/round1_official_phuong_an.md (mục 0–10: phương án chốt, 15 phương án so sánh, 20 giả định, bảng SL hụt); notes/round1_official_patch.json; notes/phan_bien_antigravity_ketqua.md (lần 1, lần 2 Prompt 1 và Prompt 2 — đừng nêu lại cái đã sửa); scripts/eval.ts; scripts/optimize-official.ts (đọc kỹ ràng buộc đầu file); scripts/robustness.ts; ASSUMPTIONS.md mục 30–40.
+
+PHẦN A — RÀNG BUỘC (chế độ an toàn safe=1, margin=1.5 của scripts/optimize-official.ts):
+- Ô khóa giữ R0: máy trộn, dây chuyền, SL type, promotional pressure, promotion horizon. Giữ R0: order deadline, frozen period, shortage rule, trade unit khách.
+- Production interval số nguyên 1–15 ngày; SS TP 0–8 tuần; lot NL ≥ 0,2 tuần.
+- Quality NL không thấp hơn R0; hạ agreed reliability tối đa 5 điểm so với gốc của NCC.
+- CI mọi hợp đồng lấy từ bảng Negotiate (kết quả không có ciBasis "estimate" hay ciStale).
+- Kho NL / TP ≥ 1,2 × tồn trung bình; SL hứa ≤ SL thận trọng − 1,5 điểm.
+Gọi: import { evaluate, patchOf } from '../../scripts/optimize-official' (import không tự chạy tìm kiếm), chạy script của bạn kèm tham số dòng lệnh safe=1 margin=1.5 obj=robust. Bản chốt nằm sát biên kho TP (1450 chỗ, 1,2 × tồn = 1452) nên evaluate loại nó vì thiếu 2 chỗ — khi lấy bản chốt làm mốc, dùng số của robustness().
+Muốn nới ràng buộc nào: đề xuất RIÊNG, có lý do và số.
+
+PHẦN B — TÌM KIẾM THẬT KỸ, TỪNG PHÒNG VÀ CẢ 4 PHÒNG CÙNG LÚC:
+1. Bộ tối ưu có sẵn: OFFICIAL=1 npx tsx scripts/optimize-official.ts obj=<mục tiêu> safe=1 margin=1.5 seed=<n> restarts=30 out=review/antigravity2/opt_<mục tiêu>_<n>.json — ít nhất 8 seed obj=robust, 4 seed obj=cons, 4 seed obj=main; thêm vài lượt start=notes/round1_official_patch.json.
+2. Tối ưu từng phòng khi giữ 3 phòng kia như bản chốt (Purchasing riêng, Ops riêng, SC riêng, Sales riêng), rồi ghép các bản tốt nhất và tối ưu lại cả 4 phòng.
+3. Tự viết thêm cách tìm khác (simulated annealing, quét lưới tổ hợp) để bắt chỗ phải đổi 2–3 ô CÙNG LÚC mới thấy lời (đã từng có: Squeeze giao Tank + hạ kho NL 750 → 500; PET đổi NCC + trade unit).
+4. Quét có hệ thống: mọi NCC từng nguyên liệu × trade unit × transport × window × payment × reliability có trong bảng CI (đổi NCC thì chỉnh lại SS / lot nguyên liệu đó rồi mới so); số ca 3/4/5 × PM × training × SMED × speed × FTE kho; SL hứa 90–93 TỪNG khách (gồm "chỉ SAVE 91%"); shelf life; payment term khách.
+
+PHẦN C — CHỐNG LẠC QUAN, BẮT BUỘC CHO TOP 5:
+1. robustness() (scripts/robustness.ts): ROI chính, thận trọng, SL trượt 1 / 2 / 3 / 4 điểm (slipRoi trong scripts/eval.ts), tệ nhất trong 20 giả định, bi quan kết hợp.
+2. ROI kỳ vọng khi SL hụt trung bình 1 / 2,3 / 3,7 điểm (như bảng mục 7 file phương án) — so với chốt.
+3. Phân rã: trả từng ô (và từng nhóm ô) về giá trị bản chốt, đo ô nào mang lời. Ô nào > 0,3 điểm: chuỗi nhân quả, nhãn [luật] / [hiệu chỉnh] / [giả định], và có phải "lợi ảo" không (do neo R0 — ví dụ overflow kho NL thu nhỏ ×0,19 —, hoặc chỗ model chưa mô hình: order deadline, frozen, quality nước ép, thiếu người kho, free capacity NCC).
+4. NCC mới: thử reliability thực tế thấp hơn model đoán 10 và 20 điểm (terms[c].reliabilityActual). Mỗi hợp đồng NCC phải hủy: phí hủy hòa vốn.
+
+PHẦN D — KẾT LUẬN:
+- Bảng top 5 + bản chốt 09/12 làm mốc: chính / thận trọng / trượt 2 / trượt 4 / tệ nhất / bi quan kết hợp / số ô khác chốt / danh sách ô khác (theo từng phòng).
+- Trả lời thẳng: có phương án nào hơn chốt ở CẢ ROI chính LẪN ROI tệ nhất không? Nếu chỉ hơn một mặt, nói rõ đánh đổi. Riêng câu hỏi SAVE hứa 92% hay 91%: kết luận của bạn kèm số.
+- Ghi patch từng đề xuất vào review/antigravity2/C_phuong_an_de_xuat.json, đúng định dạng notes/round1_official_patch.json: [{"name": "...", "patch": {...}}].
 - Báo cáo ở review/antigravity2/C_toi_uu.md, viết cho người không đọc code. Phần nào chưa làm kịp: ghi "chưa làm", không đoán.
 ```
 
