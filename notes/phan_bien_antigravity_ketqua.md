@@ -127,3 +127,22 @@ Test đề xuất của Antigravity: dùng ý tưởng, viết lại trong `test
 | P2-8 | Thưởng ½ có thể bị trần ("small bonus") | Đúng là rủi ro, đã có biến thể thưởng phẳng (15,6%) / ⅓ (17,3%) | — | — |
 | P2-9 | Khoảng ROI tin cậy 13,8–16,5% (50%) | Suy luận của họ; dùng tham khảo | — | — |
 
+---
+
+# Lần 2 (09/12/2026) — Prompt 3: tự tối ưu 4 phòng
+
+> Đầu vào: `C_toi_uu.md`, `C_phuong_an_de_xuat.json` (5 phương án), 20 lượt bộ tối ưu + tìm kiếm tự viết. Lần này Antigravity chạy đúng bản mới (557 test). Tôi chạy lại 5 phương án bằng `scripts/robustness.ts`: số khớp.
+
+| Đề xuất / phát hiện | Kết luận | Đã làm |
+|---|---|---|
+| PA2 (giữ thí nghiệm) hơn bản sáng ở mọi chỉ số | **Đúng**, nhưng một phần nhờ intake 3 → 2 ngày (lợi ảo: model cộng intake cả vào hàng Tank) và nhờ cắt mỏng tồn PET | Lấy phần lời thật, bỏ 2 phần trên → **chốt cuối** |
+| Squeeze 88% + SS Orange 4.0 | Lời thật, +0,08 mọi kịch bản | **Lấy** |
+| C-power PET giữ 15 ngày + SS TP cao hơn + kho TP 1465 | Bảo hiểm thật: SL trượt 4 điểm +0,5, tệ nhất +0,2 | **Lấy** |
+| PET cam kết 95% + SS 1,2 + kho NL 460 | Lời +0,08 trong model, nhưng Transparant giao 60% → thận trọng 9,0% (giữ 1,4: 13,4%) | **Không lấy** |
+| PA3 (PET 98%, 4 hours, SS 0,9) | +0,48 chính trên giấy; Transparant 70% → thận trọng 11,7%, 60% → 3,2% | **Không lấy** (cược vào NCC chưa có số) |
+| PA4 (chỉ SAVE 91%) | Hòa khi SL hụt trung bình ~2,5–3 điểm | Ghi để đội chọn |
+| PA5 (3 ca + 91%) | SL trượt 4 điểm ~0% | Không lấy |
+| intake time không áp cho Tank (sai luật) | Đúng luật. Sửa model thì khớp trial R2 kém đi (ROI 9,06 → 8,62%, game 9,17%; 3 test đỏ) vì neo R0 trial (Miami cũng giao Tank). Ảnh hưởng phương án ±0,01 | Không sửa model; giữ intake 3 trong phương án để không ăn lợi ảo |
+
+**Chốt cuối 09/12** (`notes/round1_official_patch.json`; bản sáng: `_0912a.json`): ROI 18,44% / thận trọng 16,92% / trượt 4 điểm 6,56% / tệ nhất 14,71% / bi quan kết hợp 13,44% (bản sáng 18,46 / 16,93 / 6,09 / 14,53 / 13,23).
+

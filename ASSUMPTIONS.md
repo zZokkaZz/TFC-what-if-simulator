@@ -735,3 +735,10 @@ Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md` phần "
 - Phương án chốt 09/12: ROI chính 18,46% không đổi (SL kỳ vọng vượt mức hứa → thưởng, không phạt). Trượt 3 / 4 / 5 điểm: 14,6 / 6,1 / −5,7% (trước 14,7 / 7,4 / −2,8). Bi quan kết hợp 13,2% (trước 13,6%). Tệ nhất 14,5%.
 - Chờ đội chọn: hứa SAVE 91% làm bảo hiểm (hòa chốt khi SL hụt trung bình ~3 điểm); intake time không áp cho Tank (luật Inbox, vướng backtest R2).
 
+## 41. Phương án chốt cuối R1 + KPI (Antigravity lần 2, Prompt 3 — 09/12/2026)
+
+- Chốt cuối = bản sáng + Squeeze 88% / SS Orange 4.0 + C-power PET giữ 15 ngày + SS TP và kho TP 1465 + SS / lot NL tinh chỉnh. ROI 18,44%, tệ nhất 14,71%, trượt 4 điểm 6,56%, bi quan kết hợp 13,44%. Patch `notes/round1_official_patch.json`.
+- **Intake time không áp cho Tank** (luật Inbox official): đã thử sửa trong `supplyChain.ts` — khớp trial R2 kém đi (ROI 9,06 → 8,62%, game 9,17%; 3 test backtest R2 đỏ) vì trial R0 cũng giao Orange bằng Tank (neo R0 đổi theo). Ảnh hưởng phương án ±0,01. **Không sửa**; phương án giữ intake 3 để không hưởng lợi từ lỗi này. Xem lại khi có số official R1 (Squeeze Tank).
+- **1 drum = 1 pallet** (Inbox): chưa sửa (ảnh hưởng +0,01, vướng ngưỡng backtest R1 cube kho NL 5,05 điểm).
+- **KPI** (file official R1, tab `R1_*_kpi`): 69 KPI chung cho 4 phòng, mỗi phòng 3 KPI + ROI bắt buộc; KPI không ảnh hưởng điểm, chỉ để so với các đội và cảnh báo; đổi KPI hiện từ round sau. Đề xuất 12 KPI không trùng: file phương án mục 11.
+
