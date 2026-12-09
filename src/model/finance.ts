@@ -61,6 +61,9 @@ const OPS_LINE_MAP: { re: RegExp; ids: string[] }[] = [
   { re: /^Outbound flexible/i, ids: ['outFlex'] },
 ];
 
+/** Dòng chi phí kho trong P&L (cùng định nghĩa cho điểm phòng Ops ở finance và kpi). */
+export const OPS_WAREHOUSE_ROW = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible)/i;
+
 export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResults, pur?: PurchasingResults, sales?: SalesResults): FinanceResults {
   const cost = (id: string) => ops.costs.find((c) => c.id === id)?.value ?? 0;
   const used = new Set<string>();
@@ -156,7 +159,9 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
     rows: [...rows, ...totals],
     realizedRevenue, cogs, grossMargin, indirectCost, operatingProfit, investment,
     roi: operatingProfit / investment,
-    opsScore: (ops.productionCost + ops.warehouseCost) / realizedRevenue,
+    // Điểm Ops (ước lượng) = (Production costs P&L + dòng kho) ÷ realized revenue — tính từ CÙNG các dòng P&L như bảng điểm phòng
+    // (kpi.roleScores); SMED/speed/training game xếp vào Indirect nên không tính (phản biện lần 2 C5: 2 nơi từng lệch €33k)
+    opsScore: realizedRevenue !== 0 ? (production + sum((r) => !r.isTotal && OPS_WAREHOUSE_ROW.test(r.label))) / realizedRevenue : 0,
     breakdown: buildBreakdown(rows, operatingProfit, investment, data),
   };
 }

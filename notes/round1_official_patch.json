@@ -1,6 +1,6 @@
 [
  {
-  "name": "R1 chính thức — PHƯƠNG ÁN CHỐT 07/12/2026 (sau phản biện Antigravity): PET giữ L'astique, Squeeze giao Tank (90%), C Plus Plus; kho NL 500; inspection Bio Mango + C Plus Plus; thí nghiệm E3b + E6",
+  "name": "R1 chính thức — PHƯƠNG ÁN CHỐT 09/12/2026 (sau phản biện Antigravity lần 2): như 07/12 nhưng PET đổi sang Transparant (FTL, 1 day, pay 8, 93%); Squeeze giao Tank (90%), C Plus Plus; kho NL 500; inspection Bio Mango + C Plus Plus; thí nghiệm E3b + E6",
   "patch": {
    "ops": {
     "rmInspection": {
@@ -66,7 +66,8 @@
    "purchasing": {
     "suppliers": {
      "Orange": "Squeeze",
-     "Vitamin C": "C Plus Plus"
+     "Vitamin C": "C Plus Plus",
+     "PET": "Transparant"
     },
     "terms": {
      "Pack": {
@@ -86,7 +87,7 @@
       "quality": "High",
       "deliveryWindow": "1 day",
       "paymentTermWeeks": 8,
-      "agreedReliability": 0.94,
+      "agreedReliability": 0.93,
       "ciGame": null,
       "reliabilityActual": null,
       "rejectionActual": null

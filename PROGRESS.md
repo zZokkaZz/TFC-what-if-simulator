@@ -48,7 +48,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**ROUND 1 CHÍNH THỨC — ĐÃ CHỐT PHƯƠNG ÁN (03/12, lệnh 2):** `notes/round1_official_phuong_an.md`. Chờ đội: chạy prompt Chrome (mục 12 file đó), nhập theo bảng mục 8 + checklist mục 9, nộp. Có kết quả: làm `HANDOFF.md` mục 6.
+**ROUND 1 CHÍNH THỨC — PHƯƠNG ÁN CHỐT 09/12** (thay 07/12, 03/12): `notes/round1_official_phuong_an.md`. Chờ đội: chạy prompt Chrome (mục 3 file đó), nhập theo bảng mục 1 + checklist mục 2, nộp. Chờ đội chọn 3 giả định ở `notes/phan_bien_antigravity_ketqua.md` L2.3. Antigravity lần 2 còn Prompt 2 (logic chain + round trước): có kết quả thì kiểm như lần 1–2. Có kết quả R1: làm `HANDOFF.md` mục 6.
 
 **VÒNG CHÍNH THỨC (02/12):** dữ liệu R0 + bảng CI R1 đã đọc (`scripts/build-data-official.ts` → `src/data/official/round0.json`), model chạy baseline đúng sheet (ROI −24,14%), `tests/official-fidelity.test.ts` 20 test. ASSUMPTIONS mục 30. **Chờ người dùng:**
 1. ~~Đổi web sang dữ liệu chính thức~~ — XONG 02/12 (ASSUMPTIONS mục 31). **Người dùng cần Publish lại `firestore.rules`** (khách Super / Convi / SAVE).
@@ -96,6 +96,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 09/12/2026 — **Kiểm lại phản biện Antigravity lần 2 (Prompt 1: logic model + test)** → `notes/phan_bien_antigravity_ketqua.md` phần Lần 2. Đúng và đã sửa (kèm test): **phí vận chuyển** (Pallet > 1 xe = xe đầy giá FTL + phần dư; không làm tròn lên số xe/IBC/drum mỗi chuyến — khớp sheet R0 10 NCC ±1,4%, trial R2 Mono −11,9% → +0,6%), COEFFS đọc lúc gọi trong sales.ts, điểm phòng Ops 1 định nghĩa, cận/trần vật lý thời vụ kho, eval.ts cảnh báo đỏ, chữ cảnh báo delivery window; thêm test chặn 7 đột biến sống sót, rules.test đọc rules.ts, sửa 3 test luôn xanh. Hệ quả: bảng 07/12 còn 17,82%; **chốt 09/12 chỉ đổi PET sang Transparant**: 18,46% / thận trọng 16,93% / tệ nhất 14,58% (bộ tối ưu chạy lại: chỉnh thêm ≤ 0,02). Chờ đội chọn 3 giả định (drum/pallet, overflow kho NL, ô ngoài bảng CI). Test 554/554. ASSUMPTIONS mục 39.
 
 - 07/12/2026 — **Chốt lại phương án R1** (người dùng: "cái nào tối ưu nhất thì làm"). Chạy lại bộ tối ưu trên model đã sửa + so 16 phương án qua 20 giả định. Chốt: PET giữ L'astique (FTL, pay 8), Squeeze giao Tank 90%, C Plus Plus; kho NL 500; inspection Bio Mango + C Plus Plus; interval C-power 1L 6, SS Mango PET 2.3, SS Pack 2.4, SS Orange 3.8; giữ thí nghiệm E3b + E6, bỏ E5. ROI 18,61% / thận trọng 17,05% / tệ nhất 14,57%. File phương án viết lại: bảng điền, checklist, prompt Chrome, bảng kỳ vọng, mục 5 = 15 phương án thay thế kèm đánh đổi; phân tích 03/12 chuyển xuống phụ lục. Test 534/534.
 

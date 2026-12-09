@@ -67,9 +67,14 @@ describe('C2: tuổi tồn → obsolete → Costs of scrap (ước lượng, hi�
       expect(w.severity).toBe('critical');
       expect(w.roi[0].delta).toBeGreaterThan(0);
     });
-    it('với hệ số đã chọn (phân tán ≤ 2, co giãn scrap = 1): ROI interval 20 < R0 (trước C2 là −3,68% > R0)', () => {
-      // Hệ số người dùng chọn 25/11: obsoleteAgeSpreadScale = 2 → ROI −9,37%. Nới hệ số ra ngoài vùng này thì xem lại kỳ vọng.
-      if (COEFFS.obsoleteAgeSpreadScale.value <= 2 && COEFFS.scrapObsoleteElasticity.value === 1) expect(r.finance.roi).toBeLessThan(b.finance.roi);
+    it('ROI interval 20 < R0 (trước C2 là −3,68% > R0) — với hệ số hiện tại và hệ số chọn 25/11 (phân tán 2)', () => {
+      // Trước 09/12 test này có điều kiện `if (phân tán ≤ 2)` nên từ khi hệ số lên 4 không còn kiểm gì (phản biện Antigravity lần 2, T4).
+      // Nay kiểm cả hai: hệ số hiện tại (phân tán 4: −40,9%) và hệ số 25/11 (phân tán 2: −56,9%), R0 −7,68%.
+      expect(r.finance.roi).toBeLessThan(b.finance.roi);
+      const c = COEFFS.obsoleteAgeSpreadScale as { value: number };
+      const old = c.value;
+      c.value = 2;
+      try { expect(simulate(i, d).finance.roi).toBeLessThan(b.finance.roi); } finally { c.value = old; }
     });
   });
   it('đổi SS / interval làm tuổi tồn ngắn hơn → obsolete giảm, scrap giảm (SS TP 3 → 1, interval 10 → 5)', () => {

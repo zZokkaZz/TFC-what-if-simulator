@@ -91,7 +91,7 @@ Vì vậy đỉnh pallet, số ngày vượt sức chứa, đỉnh giờ và s�
 | Intake time | Cộng vào lead time NL (intake ÷ 5 tuần) → component availability (M2, mục 11); dàn đỉnh giờ nhận hàng (mũ 0,5) | Ước lượng (sửa chữ 26/11 — bản cũ ghi "chưa mô hình" là sai) |
 | Giới hạn thời vụ | Không giới hạn. Cảnh báo khi giờ vượt > 50% tổng giờ công kho | Luật không nêu giới hạn. Với 0 FTE, mô hình tính toàn bộ bằng thời vụ (€42 × 1,30), nên 0 FTE ≈ 5 FTE về chi phí và tối ưu là 2 FTE kho NL. Kết quả có thể quá lạc quan |
 | Gợi ý số pallet location | Hai số: (a) đỉnh mô hình + 10% biên; (b) số chỗ tối ưu theo chi phí (€100/chỗ/round so với €3/pallet/ngày). Nhãn "ước lượng – có thể quá lạc quan" | Đỉnh thật phụ thuộc nhu cầu ngẫu nhiên. Chưa tính giờ chuyển overflow. **Gợi ý cũ "kho TP thừa ~357 chỗ ≈ €35.653" đã bỏ:** đỉnh mới ~1.608 > 1.500, tức kho TP không thừa ở ngày đỉnh |
-| Drum/IBC ra pallet | 4 drum = 1 pallet · 1 IBC = 1 pallet · tank → tank yard | Không có quy đổi |
+| Drum/IBC ra pallet | 4 drum = 1 pallet · 1 IBC = 1 pallet · tank → tank yard | Không có quy đổi. **09/12: Inbox official ghi "Each IBC or drum requires one pallet location" → 4 drum/pallet sai luật; chờ đội chọn sửa (mục 39)** |
 | Chuyển overflow | 6 phút cho mỗi pallet vào overflow | "ra/vào" chưa rõ tính 1 hay 2 lần |
 | Soạn hàng | Phần chẵn soạn theo pallet; mỗi dòng đơn lẻ TB nửa pallet, soạn theo layer/thùng | Nếu tính mọi layer là 1 lần soạn → ~200 giờ/tuần, gấp đôi R0 |
 | Thuê ngoài > 168 giờ | 2 × (công nhân/ca × €42)/giờ | "Gấp 2" không nói gấp 2 của gì |
@@ -212,7 +212,7 @@ KPI giống dashboard game: Purchasing (rejection, raw material costs, delivery 
 
 | Giả định | Đang dùng | Vì sao |
 |---|---|---|
-| Phí vận chuyển | Phí R0 × (mô hình mới ÷ mô hình baseline). Mô hình = số chuyến × (phí mỗi chuyến + phí đơn vị × số đơn vị/chuyến làm tròn lên). Pallet/drum/IBC dùng "phí / Pallet-Drum-IBC"; FTL/tank dùng "phí / FTL-Tank" × số xe/bồn (30 pallet = 1 FTL, đọc từ ghi chú tab 3). Pallet layer (PET) tính như pallet tương đương | Công thức mô hình lệch R0: Pack +3,5%, PET +8,6%, Orange −5,7%, Mango −7,1%, Vitamin C +3,4% → chỉ dùng tỷ lệ |
+| Phí vận chuyển | *(09/12: công thức đã đổi, xem mục 39)* Phí R0 × (mô hình mới ÷ mô hình baseline). Mô hình = số chuyến × (phí mỗi chuyến + phí đơn vị × số đơn vị/chuyến làm tròn lên). Pallet/drum/IBC dùng "phí / Pallet-Drum-IBC"; FTL/tank dùng "phí / FTL-Tank" × số xe/bồn (30 pallet = 1 FTL, đọc từ ghi chú tab 3). Pallet layer (PET) tính như pallet tương đương | Công thức mô hình lệch R0: Pack +3,5%, PET +8,6%, Orange −5,7%, Mango −7,1%, Vitamin C +3,4% → chỉ dùng tỷ lệ |
 | FTL | Mỗi chuyến tính đủ số xe (làm tròn lên). **Sửa 26/11 (mục 22):** cỡ đơn ≥ 1 trade unit; đổi trade unit khác R0 → làm tròn lên bội số (FTL = 30 pallet) | Luật: "lot size có thể bị trade unit làm vượt" — game làm tròn thế nào chưa rõ; cỡ đơn R0 không phải bội số pallet/tank. Hệ quả: Pack lot 4 tuần ≈ 35,9 pallet/chuyến → FTL 2 xe đắt hơn pallet lẻ; lot 3,3 tuần (~30 pallet) → FTL rẻ hơn |
 | Phí đơn hàng nhập | Inbound order lines (€271) và Inbound orders (€1.353) × (tổng số chuyến mới ÷ baseline 27,1) ≈ €10/order line, €50/đơn | Suy ra từ R0, game không công bố đơn giá |
 | Contracted suppliers (€100.000) | Giữ R0 | Luôn 5 NCC (1 NCC/nguyên liệu) |
@@ -704,3 +704,27 @@ Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md`. Test 53
 - **Phát hiện của Antigravity bị dữ liệu bác bỏ:** 4 bồn miễn phí (trial R0: sức chứa 20, dùng 6, vẫn thuê ngoài 29 bồn-ngày/tuần); lot 0,3 tuần → ~80 chuyến (trial R2 lot PET 0,3: game 30,9 chuyến, model 36,5); CI Mango "null" (lấy từ bảng đo); nâng kho TP lên 4 FTE (kém hơn ở mọi giả định).
 
 **Số phương án (model, ước lượng):** ô hiện tại 17,98% / thận trọng 16,42% / tệ nhất 13,87% (trước sửa 18,52 / 16,95 / 14,40). Đề xuất v3: 18,41 / 16,83 / 14,18. **Chốt 07/12** (`notes/round1_official_patch.json`, v3 + tinh chỉnh của bộ tối ưu, bỏ thí nghiệm Convi): 18,61 / thận trọng 17,05 / tệ nhất 14,57 / bi quan kết hợp 13,69.
+
+## 39. Phản biện Antigravity lần 2: sửa phí vận chuyển và 6 chỗ khác; PET đổi sang Transparant (09/12/2026)
+
+Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md` phần "Lần 2". Test 554/554; baseline official và trial đúng sheet; backtest trial giữ ngưỡng.
+
+**Sửa (luật / dữ liệu game có bằng chứng, lỗi code chắc chắn):**
+- **Phí vận chuyển NL** (`purchasing.ts` transportModel):
+  - Giao theo **Pallet** mà mỗi chuyến > 1 xe: **xe đầy tính giá FTL + phần dư tính giá pallet** (phần dư không quá giá 1 xe). Trước: toàn bộ theo giá pallet → mô hình thô lệch sheet R0 +18,6% (PET official), +19,3% (PET trial), +13% (Pack). Sau: ±1,4% cả 10 NCC R0 (official + trial).
+  - Số đơn vị mỗi chuyến (xe FTL, IBC, drum) **không làm tròn lên**: cỡ đơn trong báo cáo game là trung bình các chuyến. Làm tròn lên lệch game tới +69,9% (trial R2 Mono FTL); tính liên tục ≤ 0,8%.
+  - Hệ quả: NCC R0 neo tỷ lệ nay không bị "giảm 2 lần" khi đổi Pallet → FTL. Game thật trial R2 (Mono đổi Pallet → FTL): model cũ −11,9%, nay +0,6%. Test `tests/review-antigravity2.test.ts` (C1).
+- **COEFFS đọc lúc gọi** trong `sales.ts` (hệ số CI theo bậc, mũ penalty, mốc ngoài vùng R0): script thử biến thể nay thấy tác dụng.
+- **Điểm phòng Ops 1 định nghĩa** (Production costs P&L + dòng kho ÷ doanh thu; SMED / speed / training ở Indirect như game R1). Trước: tab Ops và bảng điểm phòng lệch €33k.
+- **Thời vụ kho: cận dưới và trần vật lý** sau khi neo tỷ lệ R0 (`anchor.ts`): cận = (giờ cần − FTE × 40) × 26 × €42 × hệ số năng suất; trần = mọi giờ cần đều thời vụ; 0 FTE → 130 ngày vượt giờ cố định. Chỉ có tác dụng khi FTE rất thấp; baseline, backtest, phương án không đổi.
+- `scripts/eval.ts` in đúng cảnh báo đỏ (`critical`). Chữ cảnh báo delivery window: đã tính vào availability NL (từ 28/11).
+- Test: chặn 7 đột biến từng sống sót (chi phí training / SMED / speed = P&L trial R1/R2; ưu tiên CI game; tank yard; reliability; fgDailyAmplitudeWeight); `rules.test.ts` đọc `rules.ts`; sửa 3 test luôn xanh.
+
+**Chưa sửa, chờ đội chọn (`notes/phan_bien_antigravity_ketqua.md` L2.3):**
+- `EST.drumsPerPallet` 4 → 1 theo Inbox official. Vướng ngưỡng backtest R1 cube kho NL (5,05 điểm so với ngưỡng 5). Ảnh hưởng phương án +0,01.
+- Overflow kho NL thu nhỏ ×0,19 theo R0 kể cả khi tồn TB < số chỗ: nếu sai, phương án −0,38 điểm.
+- Ô ngoài bảng CI rơi về CI R0 / niêm yết (đã gắn cờ ước lượng; bộ tối ưu chế độ an toàn loại).
+- intake days cộng vào lead time hàng Tank (gắn với hệ số hiệu chỉnh trial R2).
+
+**Số phương án (model, ước lượng):** bảng 07/12 (PET L'astique) sau sửa: 17,82% / thận trọng 16,25% / tệ nhất 13,77% (trước sửa 18,61 / 17,05 / 14,57). **Chốt 09/12** (`notes/round1_official_patch.json`; bản 07/12: `_0712.json`): như 07/12 nhưng **PET đổi sang Transparant** (FTL, 1 day, pay 8, cam kết 93%): 18,46 / thận trọng 16,93 / tệ nhất 14,58 / bi quan kết hợp 13,59. Transparant là NCC mới: model đoán giao đúng hạn 87,8% (ước lượng); dưới ~62% thì thua L'astique. Phí hủy L'astique hòa vốn €23.600.
+

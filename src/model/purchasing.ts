@@ -150,8 +150,10 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
 }
 
 /**
- * Phí vận chuyển MÔ HÌNH cả round (ước lượng): mỗi chuyến = phí mỗi chuyến + phí theo đơn vị giao
- * (pallet/drum/IBC: phí / Pallet-Drum-IBC × số đơn vị làm tròn lên; FTL/tank: phí / FTL-Tank × số xe/bồn làm tròn lên),
+ * Phí vận chuyển MÔ HÌNH cả round (ước lượng): mỗi chuyến = phí mỗi chuyến + phí theo đơn vị giao.
+ * Số đơn vị mỗi chuyến KHÔNG làm tròn lên: cỡ đơn trong báo cáo game là trung bình các chuyến, làm tròn lên số trung bình lệch xa game
+ * (trial R2 Mono FTL +69,9%, Philyp +11,7%; trial R0 Seitan Drum +14%; tính liên tục: trong ±0,8%; kiểm 09/12, phản biện lần 2 C1).
+ * Pallet: xe đầy giá FTL + phần dư giá pallet (tối đa giá 1 xe); FTL: phần xe đã dùng × giá FTL; Tank/IBC/Drum: số đơn vị × giá,
  * cộng phí hành chính 10,5% (luật Info Center, TRANSPORT.adminShare). NCC R0 dùng dạng tỷ lệ so với baseline (hệ số 1,105 triệt
  * tiêu); NCC mới dùng số tuyệt đối. Pallet layer (PET) tính như pallet tương đương (ước lượng).
  */
@@ -168,14 +170,20 @@ export function transportModel(data: Round0Data, sup: ActiveSupplier, flow: Comp
   if (comp.unitsPerPallet) {
     const pallets = perDelivery / comp.unitsPerPallet;
     const perFtl = ftlPallets(data, sup.component);
-    if (tu.includes('ftl') && perFtl) unitCost = Math.ceil(pallets / perFtl - 1e-9) * full;
-    else unitCost = Math.ceil(pallets - 1e-9) * small;
+    if (tu.includes('ftl') && perFtl) unitCost = (pallets / perFtl) * full;
+    else if (perFtl) {
+      // Giao theo Pallet nhưng mỗi chuyến > 1 xe: game tính xe đầy giá FTL + phần dư giá pallet (phần dư không quá giá 1 xe).
+      // Khớp game: official R0 L'astique −0,6%, trial R0 Trio −0,3%, Mono −0,8%; tính toàn bộ theo pallet lệch +18,6–19,3% (09/12).
+      const fullTrucks = Math.floor(pallets / perFtl + 1e-9);
+      const rest = Math.max(0, pallets - fullTrucks * perFtl);
+      unitCost = fullTrucks * full + Math.min(full, rest * small);
+    } else unitCost = pallets * small;
   } else {
     const lu = comp.liquidUnits!;
     // Tank: phí theo phần xe bồn đã dùng (không làm tròn lên): R1 game Miami lot 4 → 2 tuần, phí vận chuyển gần như không đổi (35.046 → 35.282)
     if (tu.includes('tank')) unitCost = (perDelivery / lu.tank) * full;
-    else if (tu.includes('ibc')) unitCost = Math.ceil(perDelivery / lu.ibc - 1e-9) * small;
-    else unitCost = Math.ceil(perDelivery / lu.drum - 1e-9) * small;
+    else if (tu.includes('ibc')) unitCost = (perDelivery / lu.ibc) * small;
+    else unitCost = (perDelivery / lu.drum) * small;
   }
   return flow.deliveriesPerRound * (ship + unitCost) * (1 + TRANSPORT.adminShare);
 }

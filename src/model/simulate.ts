@@ -71,7 +71,7 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
     scQty = simulateSupplyChain(inputs, data, opsRaw, base);
   }
   // Số hiển thị neo vào số đề bài: R0 + (mô hình − mô hình baseline)
-  const ops = anchorOps(opsRaw, base, data);
+  const ops = anchorOps(opsRaw, base, data, cal.flexProductivity);
   // M3 Sales: service level TP → penalty → realized revenue
   const sales = simulateSales(data, scQty, inputs);
   const rev = sales.realizedRevenue;

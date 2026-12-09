@@ -142,8 +142,9 @@ export function ciSteps(data: Round0Data, cur: SalesCustomerTerms, r0: SalesCust
   };
 }
 
-/** Hệ số CI (COEFFS) của từng loại bậc — đều = 0 theo người dùng chốt; đọc từ COEFFS, không gõ lại số. */
-const CI_COEF: Record<keyof SalesCiSteps, number> = {
+/** Hệ số CI (COEFFS) của từng loại bậc — đều = 0 theo người dùng chốt; đọc từ COEFFS LÚC GỌI (không chụp lúc import:
+ *  script thử biến thể đổi COEFFS phải thấy tác dụng — phản biện lần 2 C2, 09/12). */
+const ciCoef = (): Record<keyof SalesCiSteps, number> => ({
   tradeUnit: COEFFS.salesCiPerStepTradeUnit.value,
   orderDeadline: COEFFS.salesCiPerStepOrderDeadline.value,
   serviceLevel: COEFFS.salesCiPerPointServiceLevel.value,
@@ -152,9 +153,9 @@ const CI_COEF: Record<keyof SalesCiSteps, number> = {
   paymentTerm: COEFFS.salesCiPerWeekPaymentTerm.value,
   promotionalPressure: COEFFS.salesCiPerStepPromotion.value,
   promotionHorizon: COEFFS.salesCiPerStepPromotionHorizon.value,
-};
+});
 /** Các khóa bậc làm đổi CI (để UI biết ghi chú "giá tăng" hay "giá giảm"). */
-export const CI_STEP_KEYS = Object.keys(CI_COEF) as (keyof SalesCiSteps)[];
+export const CI_STEP_KEYS = Object.keys(ciCoef()) as (keyof SalesCiSteps)[];
 
 /** Điều khoản đang dùng của khách: ô nhập nếu có, ngược lại R0. */
 function termsOf(data: Round0Data, inputs: Inputs | undefined, customer: string): SalesCustomerTerms {
@@ -261,8 +262,6 @@ export function slMeasureOf(type: string): SlMeasure {
  *  - Phải thu (AR) = revenue khách ÷ 26 × payment term khách; Investment "Payment terms" = R0 + Δ AR (ước lượng, neo 365.589).
  */
 // Hệ số ước lượng: chỉ đọc từ COEFFS (src/model/assumptions.ts) — sửa ở đó khi có dữ liệu trial
-const OUT_OF_RANGE_FACTOR = COEFFS.outOfRangeFactor.value;
-const PENALTY_EXP = COEFFS.penaltyShortfallExponent.value;
 let tableRule = true;
 /** Bật/tắt luật phạt/thưởng theo bảng CI (so sánh trong test; mặc định bật). Tắt → cách cũ (mũ phạt + thưởng phẳng). */
 export function setSalesTableRule(on: boolean) { tableRule = on; }
@@ -306,6 +305,7 @@ function attainedRatio(ci: number, revenue: number, contracted: number, ci0: num
 
 export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value): SalesResults {
   const baseTerms = baselineSalesTerms(data);
+  const coef = ciCoef();
   const fin = (label: string) => data.finance.lines.find((l) => l.label.normalize('NFC') === label.normalize('NFC'))?.value ?? null;
   // SL SKU (pieces / order lines): R0 và kịch bản → mức thiếu theo khách co giãn TỶ LỆ (không cộng thẳng):
   // R1 game: F&G order lines 91,2 → 95,9 trong khi TB gia quyền SKU chỉ +2,8 điểm → cộng thẳng đánh giá thấp mức cải thiện.
@@ -328,7 +328,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > R0 × (1 + hệ số COEFFS × bậc)
     const ciTable = t.ciGame === null && termsChanged ? salesCiFromTable(k.customer, t, t0, k.contractIndex, data) : null;
     const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
-    const ci = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + CI_COEF[x] * steps[x], 0));
+    const ci = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + coef[x] * steps[x], 0));
     const ciRatio = k.contractIndex > 0 ? ci / k.contractIndex : 1;
     // Promotion → lượng bán (giá bán từng cặp khách × SKU, tab 6)
     const rows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
@@ -372,7 +372,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const penaltyRaw = usePen ? -contracted * tr!.rate
       : useBonus ? 0
       : Math.abs(shortfall - shortfallR0) < 1e-12 ? penaltyR0Scaled
-      : shortfallR0 > 0 ? penaltyR0Scaled * Math.pow(shortfall / shortfallR0, PENALTY_EXP)
+      : shortfallR0 > 0 ? penaltyR0Scaled * Math.pow(shortfall / shortfallR0, COEFFS.penaltyShortfallExponent.value)
       : -contracted * avgRate * shortfall;
     // Chặn: penalty không vượt contracted → doanh thu khách ≥ 0 (không có dữ liệu R0 cho vùng này)
     const capped = penaltyRaw < -contracted;
@@ -383,11 +383,11 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const penalty = penaltyCapped + bonus === 0 ? 0 : penaltyCapped + bonus; // dương = thưởng; tránh -0
     const revenue = contracted + penalty;
     const revenueR0 = contractedR0 + penaltyR0;
-    // "Ngoài vùng dữ liệu R0": mức thiếu > OUT_OF_RANGE_FACTOR × mức thiếu R0, hoặc R0 không thiếu mà kịch bản thiếu,
+    // "Ngoài vùng dữ liệu R0": mức thiếu > COEFFS.outOfRangeFactor × mức thiếu R0, hoặc R0 không thiếu mà kịch bản thiếu,
     // hoặc đã phải chặn, hoặc đổi SL type mà vẫn thiếu (R0 chỉ có dữ liệu penalty cho loại đo R0)
     // Luật bảng trong khoảng SL đã đo → không phải ngoại suy từ 1 điểm R0 (chỉ còn cờ khi bị chặn)
     const ruled = usePen || useBonus;
-    const outOfRange = capped || (!ruled && ((typeChanged && shortfall > 0) || (shortfallR0 > 0 ? shortfall > OUT_OF_RANGE_FACTOR * shortfallR0 : shortfall > 0)));
+    const outOfRange = capped || (!ruled && ((typeChanged && shortfall > 0) || (shortfallR0 > 0 ? shortfall > COEFFS.outOfRangeFactor.value * shortfallR0 : shortfall > 0)));
     // Phải thu theo CONTRACTED sales (trước phạt/thưởng): R1 game Payment terms +16.523 ≈ chỉ phần NCC; R0 theo realized thì phải trả âm (ROUND1_BACKTEST.md 6.3)
     const arR0 = (contractedR0 / ROUND.weeks) * t0.paymentTermWeeks;
     const ar = Math.abs(contracted - contractedR0) < 1e-9 && t.paymentTermWeeks === t0.paymentTermWeeks ? arR0 : (contracted / ROUND.weeks) * t.paymentTermWeeks;

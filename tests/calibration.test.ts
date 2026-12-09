@@ -15,16 +15,18 @@ describe('Hiệu chỉnh Ops theo Round 0', () => {
     expect(Math.abs(c.model - c.r0), `${c.label}: model ${c.model} vs R0 ${c.r0}`).toBeLessThanOrEqual(tol + 1e-9);
   });
 
-  it('chi phí Ops theo luật khớp P&L R0 (dòng cố định)', () => {
-    const row = (re: RegExp) => res.finance.rows.find((r) => re.test(r.label))!;
-    for (const re of [/^Bottling line fixed/, /^Permanent employees \(bottling\)/, /^Mixer fixed/, /^Pallet locations raw/, /^Pallet locations finished/, /^Inbound permanent/, /^Outbound permanent/, /^Machines$/]) {
-      expect(row(re).value).toBeCloseTo(row(re).r0 as number, 0);
+  // So số MÔ HÌNH THÔ (opsRaw, tính từ luật) với P&L R0 — trước 09/12 so dòng P&L đã neo R0 nên luôn bằng nhau (phản biện lần 2, T4).
+  const raw = (id: string) => res.opsRaw.costs.find((c) => c.id === id)!.value;
+  const r0 = (re: RegExp) => d.finance.lines.find((l) => re.test(l.label))!.value;
+  it('chi phí Ops theo luật khớp P&L R0 (dòng cố định) — số mô hình thô', () => {
+    for (const [id, re] of [['lineFixed', /^Bottling line fixed/], ['linePerm', /^Permanent employees \(bottling\)/], ['mixerFixed', /^Mixer fixed/], ['rmPallets', /^Pallet locations raw/], ['fgPallets', /^Pallet locations finished/], ['inPerm', /^Inbound permanent/], ['outPerm', /^Outbound permanent/]] as const) {
+      expect(raw(id), id).toBeCloseTo(r0(re), 0);
     }
+    expect(res.opsRaw.machinesInvestment).toBeCloseTo(r0(/^Machines$/), 0);
   });
 
-  it('mixer variable cost (€135/giờ chạy kể cả vệ sinh) trong ±5%', () => {
-    const r = res.finance.rows.find((x) => /^Mixer variable/.test(x.label))!;
-    expect(Math.abs(r.value / (r.r0 as number) - 1)).toBeLessThan(0.05);
+  it('mixer variable cost (€135/giờ chạy kể cả vệ sinh) trong ±5% — số mô hình thô', () => {
+    expect(Math.abs(raw('mixerVar') / r0(/^Mixer variable/) - 1)).toBeLessThan(0.05);
   });
 
   it('nhìn ra vấn đề R0: kho NL tràn, kho TP thừa chỗ, dây chuyền quá tải', () => {
