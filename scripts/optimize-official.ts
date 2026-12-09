@@ -176,26 +176,6 @@ function climb(start: Inputs, s0: Scored, fineToo = false): { i: Inputs; s: Scor
   return { i: cur, s: best };
 }
 
-const starts: Inputs[] = [structuredClone(BASE)];
-starts.push(apply({ ops: { shifts: 4, preventiveMaintenance: 'Minimal', breakdownTraining: true, increaseSpeed: true }, sc: { products: Object.fromEntries(S.map((s) => [s, { productionIntervalDays: 10 }])) } }));
-if (START && existsSync(START)) for (const p of JSON.parse(readFileSync(START, 'utf8')) as any[]) starts.push(apply(p.patch ?? p));
-
-const t0 = Date.now();
-let gBest: { i: Inputs; s: Scored } | null = null;
-for (const st of starts) {
-  let { i: cur, s: best } = climb(structuredClone(st), score(st));
-  for (let k = 0; k < RESTARTS; k++) {
-    const t = structuredClone(cur);
-    const n = 2 + Math.floor(rnd() * 6);
-    for (let j = 0; j < n; j++) moves[Math.floor(rnd() * moves.length)].f(t);
-    const s0 = score(t);
-    const res = climb(t, s0.ok ? s0 : { ...s0, obj: -9 });
-    if (res.s.obj > best.obj + 1e-7) { cur = res.i; best = res.s; process.stderr.write(`  [${OBJ} seed ${arg('seed', '1')}] restart ${k}: obj ${(best.obj * 100).toFixed(2)}% (chính ${(best.main * 100).toFixed(2)}, thận trọng ${(best.cons * 100).toFixed(2)}) — ${((Date.now() - t0) / 1000).toFixed(0)}s, ${evals} lần chạy\n`); }
-  }
-  const fine = climb(cur, best, true);
-  if (!gBest || fine.s.obj > gBest.s.obj) gBest = fine;
-}
-
 // ---------- Kết quả ----------
 const diff = (a: any, b: any): any => { if (typeof b !== 'object' || b === null || Array.isArray(b)) return JSON.stringify(a) === JSON.stringify(b) ? undefined : b; const o: any = {}; for (const k of Object.keys(b)) { const v = diff(a?.[k], b[k]); if (v !== undefined) o[k] = v; } return Object.keys(o).length ? o : undefined; };
 export function patchOf(i: Inputs): any {
@@ -204,11 +184,36 @@ export function patchOf(i: Inputs): any {
   if (pp.sales?.customers) for (const cu of Object.keys(pp.sales.customers)) delete pp.sales.customers[cu].ciGame;
   return pp;
 }
-const top = [...pool.values()].sort((a, b) => b.s.obj - a.s.obj);
-const distinct: { i: Inputs; s: Scored }[] = [];
-for (const x of top) { if (distinct.length >= 25) break; if (!distinct.some((y) => Math.abs(y.s.obj - x.s.obj) < 2e-5)) distinct.push(x); }
-const outList = distinct.map((x) => { const s = evaluate(x.i, true); return { obj: OBJ, seed: arg('seed', '1'), main: s.main, cons: s.cons, slip1: s.slip1, slip2: s.slip2, patch: patchOf(x.i) }; });
-console.log(`obj=${OBJ} seed=${arg('seed', '1')} — ${evals} lần chạy, ${((Date.now() - t0) / 1000).toFixed(0)}s, ${moves.length} nước đi`);
-for (const o of outList.slice(0, 5)) console.log(`ROI ${(o.main * 100).toFixed(2)}% | thận trọng ${(o.cons * 100).toFixed(2)}% | SL trượt 1/2: ${(o.slip1 * 100).toFixed(2)} / ${(o.slip2 * 100).toFixed(2)}%`);
-if (gBest) console.log('BEST PATCH=' + JSON.stringify(patchOf(gBest.i)));
-if (OUT) writeFileSync(OUT, JSON.stringify(outList, null, 1));
+
+// Chỉ chạy tìm kiếm khi gọi trực tiếp file này; import (vd lấy evaluate / patchOf để kiểm ràng buộc) thì không chạy.
+// evaluate đọc obj= / safe= / margin= từ dòng lệnh của script đang chạy.
+if (process.argv[1]?.endsWith('optimize-official.ts')) {
+  const starts: Inputs[] = [structuredClone(BASE)];
+  starts.push(apply({ ops: { shifts: 4, preventiveMaintenance: 'Minimal', breakdownTraining: true, increaseSpeed: true }, sc: { products: Object.fromEntries(S.map((s) => [s, { productionIntervalDays: 10 }])) } }));
+  if (START && existsSync(START)) for (const p of JSON.parse(readFileSync(START, 'utf8')) as any[]) starts.push(apply(p.patch ?? p));
+
+  const t0 = Date.now();
+  let gBest: { i: Inputs; s: Scored } | null = null;
+  for (const st of starts) {
+    let { i: cur, s: best } = climb(structuredClone(st), score(st));
+    for (let k = 0; k < RESTARTS; k++) {
+      const t = structuredClone(cur);
+      const n = 2 + Math.floor(rnd() * 6);
+      for (let j = 0; j < n; j++) moves[Math.floor(rnd() * moves.length)].f(t);
+      const s0 = score(t);
+      const res = climb(t, s0.ok ? s0 : { ...s0, obj: -9 });
+      if (res.s.obj > best.obj + 1e-7) { cur = res.i; best = res.s; process.stderr.write(`  [${OBJ} seed ${arg('seed', '1')}] restart ${k}: obj ${(best.obj * 100).toFixed(2)}% (chính ${(best.main * 100).toFixed(2)}, thận trọng ${(best.cons * 100).toFixed(2)}) — ${((Date.now() - t0) / 1000).toFixed(0)}s, ${evals} lần chạy\n`); }
+    }
+    const fine = climb(cur, best, true);
+    if (!gBest || fine.s.obj > gBest.s.obj) gBest = fine;
+  }
+
+  const top = [...pool.values()].sort((a, b) => b.s.obj - a.s.obj);
+  const distinct: { i: Inputs; s: Scored }[] = [];
+  for (const x of top) { if (distinct.length >= 25) break; if (!distinct.some((y) => Math.abs(y.s.obj - x.s.obj) < 2e-5)) distinct.push(x); }
+  const outList = distinct.map((x) => { const s = evaluate(x.i, true); return { obj: OBJ, seed: arg('seed', '1'), main: s.main, cons: s.cons, slip1: s.slip1, slip2: s.slip2, patch: patchOf(x.i) }; });
+  console.log(`obj=${OBJ} seed=${arg('seed', '1')} — ${evals} lần chạy, ${((Date.now() - t0) / 1000).toFixed(0)}s, ${moves.length} nước đi`);
+  for (const o of outList.slice(0, 5)) console.log(`ROI ${(o.main * 100).toFixed(2)}% | thận trọng ${(o.cons * 100).toFixed(2)}% | SL trượt 1/2: ${(o.slip1 * 100).toFixed(2)} / ${(o.slip2 * 100).toFixed(2)}%`);
+  if (gBest) console.log('BEST PATCH=' + JSON.stringify(patchOf(gBest.i)));
+  if (OUT) writeFileSync(OUT, JSON.stringify(outList, null, 1));
+}

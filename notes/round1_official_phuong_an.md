@@ -329,6 +329,7 @@ Mọi số là ROI model (%), đo trên **cùng model đã sửa 09/12**. "Tệ 
 - Đổi máy trộn, SL type, promotion: khóa.
 - Order deadline, frozen period, shortage rule: model chưa tính đủ, giữ R0.
 - Bộ tối ưu chạy lại quanh bản chốt (3 lượt, 09/12): chỉnh nhẹ SS / lot / interval thêm ≤ 0,02 điểm khi giữ thí nghiệm và Squeeze 90. Không đáng đổi thêm ô.
+- Kho TP 1450 chỗ = 1,198 × tồn TB (model 1210); quy tắc an toàn 1,2 × thiếu 2 chỗ. Lên 1460 tốn ~0,01 điểm, không đáng đổi.
 
 ## 6. Độ ổn định: 20 giả định chưa kiểm (ROI chính của phương án chốt, %)
 
