@@ -6,6 +6,7 @@
 ## 1. Thứ tự đọc
 
 1. `HANDOFF.md` (file này).
+   - **Phiên mới sau Round 1 chính thức: đọc ngay `notes/BRIEFING_R1_official.md`** (model + quyết định R1 → ROI + chỗ model đang đoán).
 2. `CLAUDE.md`: luật số 1 KHÔNG BỊA SỐ, kiến trúc.
 3. `ASSUMPTIONS.md` **mục 30–41** (vòng chính thức). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
 4. **`notes/round1_official_phuong_an.md`**: phương án R1 đã chốt, bảng kỳ vọng (mục 7), thí nghiệm (mục 5), rủi ro (mục 6). Patch: `notes/round1_official_patch.json`.
