@@ -48,7 +48,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**ROUND 1 CHÍNH THỨC — PHƯƠNG ÁN CHỐT CUỐI 09/12 tối** (thay bản sáng, 07/12, 03/12): `notes/round1_official_phuong_an.md`. Chờ đội: chạy prompt Chrome (mục 3 file đó), nhập theo bảng mục 1 + checklist mục 2, nộp. Chờ đội chọn 3 giả định ở `notes/phan_bien_antigravity_ketqua.md` L2.3. Antigravity lần 2 (Prompt 1–3) đã kiểm xong. Đội chọn KPI theo mục 11 file phương án. Có kết quả R1: làm `HANDOFF.md` mục 6.
+**ROUND 1 CHÍNH THỨC ĐÃ NỘP, CÓ KẾT QUẢ (ROI 22,5% [game]).** Việc tiếp theo: đội chạy 5 prompt `notes/prompts_trich_xuat_official_R1_KQ.md`, upload `TFC Official R1 KQ.xlsx` + `TFC Official R2.xlsx`; Claude Code làm mục "Sau khi có file" (backtest official R1, hiệu chỉnh, phương án R2). Phương án R1 đã nộp: `notes/round1_official_patch.json`, `notes/round1_official_phuong_an.md`.
 
 **VÒNG CHÍNH THỨC (02/12):** dữ liệu R0 + bảng CI R1 đã đọc (`scripts/build-data-official.ts` → `src/data/official/round0.json`), model chạy baseline đúng sheet (ROI −24,14%), `tests/official-fidelity.test.ts` 20 test. ASSUMPTIONS mục 30. **Chờ người dùng:**
 1. ~~Đổi web sang dữ liệu chính thức~~ — XONG 02/12 (ASSUMPTIONS mục 31). **Người dùng cần Publish lại `firestore.rules`** (khách Super / Convi / SAVE).
@@ -96,6 +96,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 10/12/2026 — **Round 1 chính thức có kết quả** (ROI 22,5% [game, dashboard]; model dự kiến 18,44%). Viết `notes/prompts_trich_xuat_official_R1_KQ.md`: K0 trích toàn bộ kết quả R1 (Sheet "TFC Official R1 KQ"), K1–K4 trích màn hình Round 2 từng phòng (ô mới / mở khóa, đo CI Purchasing + Sales, Production interval tool của SC — 11 nhóm lần chạy), kèm prompt mở chat Claude Code mới và 8 bước sau khi có file. Trước đó (09–10/12): đội kiểm game khớp bảng điền 100%, CI game khớp CI model (Super 0,9319 vs 0,9318), KPI đã tick đúng 12 cái; thêm mục F prompts_antigravity (Antigravity đẩy kết quả lên nhánh review/).
 
 - 09/12/2026 tối — **Kiểm Antigravity lần 2 Prompt 3 (tự tối ưu) + chốt cuối R1 + chọn KPI.** Chạy lại 5 phương án: số khớp. Lấy phần lời thật (Squeeze 88% + SS Orange 4.0; C-power PET 15 ngày + SS TP, kho TP 1465; SS / lot NL), bỏ lợi ảo (intake 2 ngày) và phần cắt mỏng tồn PET (Transparant 60% → thận trọng 9%). Chốt cuối: ROI 18,44%, tệ nhất 14,71%, trượt 4 điểm 6,56%, bi quan kết hợp 13,44%. Thử sửa luật intake không áp Tank: khớp trial R2 kém đi → không sửa. KPI: 12 KPI không trùng (file phương án mục 11). Test 557/557. ASSUMPTIONS mục 41.
 
