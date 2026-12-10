@@ -348,3 +348,24 @@ PHẦN D — KẾT LUẬN:
 ```
 
 **Gửi lại cho Claude Code:** nén thư mục `review/antigravity2` (chuột phải → Compress to ZIP), kéo thả vào chat kèm câu "Antigravity lần 2 xong (Prompt 2 + 3), kiểm từng phát hiện như lần 1, chạy lại các phương án đề xuất" (effort xhigh).
+
+## F. Từ lần 3: Antigravity đẩy kết quả lên GitHub (không gửi zip)
+
+Antigravity chỉ đẩy **thư mục `review/`** lên **nhánh riêng** `review/antigravity-<ngày>`. Không bao giờ đụng `main` hay code. Claude Code đọc thẳng nhánh đó (`git fetch origin review/antigravity-<ngày>`), không cần tải về hay nén zip.
+
+**Cài 1 lần (người dùng, trên GitHub):** Settings → Branches → Add branch protection rule → Branch name pattern `main` → tick "Require a pull request before merging" → Save. Từ đó không ai (kể cả Antigravity) đẩy thẳng lên `main` được.
+
+**Câu dán vào CUỐI mọi prompt Antigravity:**
+
+```text
+KHI XONG — nộp kết quả lên GitHub, KHÔNG sửa gì khác:
+1. git status: ngoài review/ ra KHÔNG được có file nào bị sửa. Có thì git restore file đó (dist/, docs/, src/data/ là file tự sinh khi chạy verify).
+2. git switch -c review/antigravity-<YYYY-MM-DD>   (nếu nhánh đã có: git switch review/antigravity-<YYYY-MM-DD>)
+3. git add review/   (CHỈ thư mục review/; tuyệt đối không git add . hay git add -A; không add review_inputs/)
+4. git commit -m "Antigravity: <tên việc>"
+5. git push -u origin review/antigravity-<YYYY-MM-DD>
+6. git switch main
+Không push lên main, không mở / merge pull request, không xóa nhánh nào. Báo lại tên nhánh và danh sách file đã đẩy.
+```
+
+Gửi Claude Code: "Antigravity xong, kết quả ở nhánh review/antigravity-<ngày>, kiểm như mọi lần".
