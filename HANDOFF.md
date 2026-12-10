@@ -1,6 +1,6 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
-> Cập nhật 03/12/2026: **vòng CHÍNH THỨC, đã chốt phương án Round 1 (lệnh 2), chưa nộp**. Web mặc định dùng dữ liệu chính thức. Mục 5 liệt kê mọi thay đổi model 02–03/12 và lý do. Mục 6 là checklist bắt buộc khi có kết quả Round 1 chính thức.
+> Cập nhật 10/12/2026: **vòng CHÍNH THỨC, Round 1 ĐÃ NỘP và có kết quả (ROI 22,5% [game]); đang Round 2.** Việc trước mắt: dữ liệu R1 + màn hình R2 theo `notes/prompts_trich_xuat_official_R1_KQ.md` (mục "Sau khi có file" là các bước cho Claude Code). Mục 2 là trạng thái mới nhất; mục 6 là checklist khi có kết quả.
 > Người dùng: VP Operations, Team 48 (VSCC 2027). Trao đổi tiếng Việt, câu ngắn. Người dùng không đọc code: giải thích bằng số và hậu quả, không bằng tên hàm.
 
 ## 1. Thứ tự đọc
