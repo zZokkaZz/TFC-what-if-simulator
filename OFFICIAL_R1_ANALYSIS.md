@@ -1,0 +1,123 @@
+# Round 1 CHÍNH THỨC — kết quả thật, model lệch ở đâu, đã sửa gì, rút kinh nghiệm (10/12/2026)
+
+Nguồn số game: `data/official/TFC_Official_R1_KQ.xlsx` → `src/data/official/round1_results.json` (`scripts/build-data-official-r1.ts`, kiểm từng ô bằng `tests/official-r1-data.test.ts`).
+Bộ quyết định đã nộp = `notes/round1_official_patch.json` (test xác nhận khớp file kết quả). Backtest: `tests/backtest-official-r1.test.ts`.
+Ký hiệu: **[game]** = số chép từ file; **[model]** = số model tính.
+
+## 1. Tóm tắt
+
+| | ROI | Operating profit | Investment |
+|---|---|---|---|
+| Game R1 [game] | **22,53%** (hạng 6; hạng 1: 28,4%) | 814.120 | 3.613.122 |
+| Model lúc nộp (09/12, số NCC đoán) | 18,44% | 672.152 (−141.968) | 3.645.351 |
+| Model lúc nộp, nhập số NCC thật | 18,78% | 685.423 (−128.697) | 3.649.222 |
+| **Model sau hiệu chỉnh 10/12, số NCC đoán** | **22,15%** | 808.576 (−5.544) | 3.650.082 |
+| **Model sau hiệu chỉnh, số NCC thật** | **22,38%** | 817.747 (+3.627) | 3.653.686 |
+
+Lệch ROI giảm **4,09 → 0,38 điểm** khi đoán NCC như lúc nộp, và **3,75 → 0,15 điểm** khi nhập số NCC thật. Mọi test trial giữ ngưỡng cũ, 576/576 xanh.
+
+## 2. Trước hiệu chỉnh: model bi quan vì 3 chỗ (số NCC đoán)
+
+| Dòng | Game | Model cũ | Lệch | Nguyên nhân |
+|---|---|---|---|---|
+| Purchase value | 1.221.217 | 1.283.344 | +62.127 | obsolete model 6,5% vs game 1,9% → sản xuất bù nhiều → mua nhiều |
+| Costs of scrap | 12.619 | 42.940 | +30.321 | cùng nguyên nhân |
+| Production costs | 674.976 | 691.308 | +16.332 | sản xuất bù chiếm giờ dây chuyền |
+| Realized revenue (thưởng SL) | 3.910.431 | 3.870.115 | −40.316 | SL khách model 95,8% vs game 96,4–99,1% → thiếu thưởng |
+| Plan adherence | 94,0% | 90,3% | −3,7 điểm | overtime đo nhẹ quá |
+
+Obsolete từng SKU [game]: SKU rút interval 15 ngày → 4 / 6 / 8 / 10 ngày giảm mạnh: Orange 1L 12,5 → 1,3%, C-power 1L 11,4 → 2,6%, Orange PET 9,7 → 0,6%, Mango PET 9,9 → 2,3%. Hai SKU giữ 15 ngày gần như đứng yên: Mango 1L 10,1 → 8,3%, C-power PET 7,8 → 7,3%. Model cũ chỉ cho các SKU rút interval giảm còn 8,5 / 7,2 / 4,2 / 6,4%.
+
+SL pieces từng SKU [game]: 83–90% (R0) → 95–99% (R1) khi plan adherence 72–76% → 93–94%. SL tăng 0,40–0,55 điểm cho mỗi điểm adherence, đã gồm cả phần SS tăng.
+
+## 3. Đã sửa gì (`src/model/supplyChain.ts`, `src/model/assumptions.ts`, ASSUMPTIONS mục 42)
+
+| Sửa | Trước → sau | Bằng chứng |
+|---|---|---|
+| **Obsolete:** độ phân tán tuổi tồn theo chu kỳ, σ × (chu kỳ mới ÷ R0)^mũ (`obsoleteSpreadIntervalExp`) | mũ 0 → **0,35** | Chu kỳ dài = lô lớn bán lâu → tuổi tồn phân tán rộng. RMSE obsolete 6 SKU: official 4,14 → 1,86 điểm, trial R2 1,87 → 1,53, trial R1 không đổi 0,42 |
+| **SL phần capacity:** dạng lũy thừa trên mức thiếu, `(1 − adherence capacity mới) ÷ (1 − R0)` mũ `capacitySlopeB` | bão hòa mũ dốc 0,5 → **lũy thừa mũ 1,1** (thận trọng 0,55) | Official R0 → R1 adherence +18–21 điểm kéo SL lên 95–99%. Dạng cũ chỉ cho ~96% |
+| **Capacity chỉ chữa phần thiếu KHÔNG do nguyên liệu** (cấu trúc mới) | — | Không tách thì trial R0 thêm 1 ca làm C-power (Vitamin C thiếu, availability 83%) tăng 1,3 điểm SL/điểm adherence, gấp 2–3 lần mức official đo được (0,40–0,55) |
+| **Overtime trong plan adherence** (`overtimeDisruptionWeight`) | 1 → **1,25** | Adherence model/game: official 90,6 → 91,3 (game 94,0); trial R2 89,8 → 90,1 (91,1); trial R1 90,2 → 90,4 (89,6) |
+| **σ bảo vệ của SS thành phẩm** (`fgProtectionSigmaScale`) | 1 → **1,1** | SS TP đổi SL mạnh hơn model cũ (official tăng SS, trial R2 giảm SS). Ảnh hưởng nhỏ |
+
+Kết quả gộp, RMSE SL SKU / khách (điểm): official 2,91 / 2,19 → 1,03 / 1,21; trial R1 0,83 / 0,30 → 0,57 / 0,66; trial R2 1,25 / 1,08 → 1,20 / 0,98.
+
+**Không đổi:** `customerShortageExp` 1,4. Official R1 suy ra mũ thấp hơn (0,84 / 0,97 / 1,19), nhưng phần lệch khách lớn nhất (SAVE, Convi) không do mũ này (mục 5).
+
+**3 test cũ sửa kỳ vọng, có ghi lý do trong test:**
+1. `tests/sales.test.ts` cờ "ngoài vùng". Công thức trong test bỏ sót điều kiện "đang dùng luật bảng CI" mà `sales.ts` có từ trước. Trước đây test đúng chỉ vì trùng số. Ngưỡng k = 2 giữ nguyên.
+2. SS 3 → 3,5 TRONG hạn tuổi. SS tăng làm obsolete tăng, phải sản xuất bù, capacity giảm 1 điểm. Khi đó Orange PET (SL đã 97%) mất 0,05 điểm. Test giờ kiểm riêng kênh SS (thiếu do SS giảm ở mọi SKU), SL trung bình tăng và doanh thu tăng.
+3. SS 3 → 3,5 VƯỢT hạn tuổi. Test kiểm thẳng: tỷ lệ thiếu do SS không đổi. Phần SL C-power tăng 0,13 điểm đến từ kênh nguyên liệu (availability Vitamin C 83,3 → 84,6%), test tính riêng phần này.
+
+**Đã xác minh bằng official R1 (không đổi số):**
+- Luật thưởng = ½ × (CI bảng tại SL đạt − CI bảng tại SL hứa) × contracted ÷ CI. Suy ra từ file: Super 0,496, Convi 0,500, SAVE 0,498 (test).
+- Không có phí hủy hợp đồng NCC (Contract costs = 0).
+- Payment terms và Interest được âm (−101.116 / −7.584 [game]); model −102k.
+- Phí vận chuyển NCC mới khớp ±1,3% (PET 138.967 vs 137.249; Orange 63.603 vs 63.924; Mango 8.888 vs 8.894).
+- Changeover 9,9 vs 9,5 giờ/tuần [game]. Mối lo "model thấp hơn game ~20%" không xảy ra ở official.
+
+## 4. Còn lệch sau hiệu chỉnh (số NCC thật)
+
+| Dòng | Game | Model | Lệch | Ghi chú |
+|---|---|---|---|---|
+| Thưởng SAVE | 75.938 | 116.793 | +40.855 | game SL order lines SAVE 96,4% < Super 97,8% < Convi 99,1%; model ~98,2% cả 3 |
+| Thưởng Convi | 60.895 | 51.211 | −9.684 | như trên |
+| Costs of scrap | 12.619 | 29.153 | +16.534 | obsolete KPI model 4,0% vs game 1,9% (mũ bị chặn ở 0,35, mục 6) |
+| Production costs | 674.976 | 687.022 | +12.046 | sản xuất bù obsolete |
+| Overflow kho TP | 13.871 | 2.456 | −11.415 | game overflow 2,8%, model 0,5% |
+| Energy / Water | 199.884 / 33.689 | 218.537 / 18.147 | +18.653 / −15.542 | chưa mô hình (neo R0), gộp lại ≈ +3k |
+| Inbound flex | 13.980 | 8.176 | −5.804 | giờ kho NL/tuần khớp (60,1 vs 59), phần thời vụ theo ngày lệch |
+| Outbound flex | 25.489 | 29.518 | +4.029 | model hơi bi quan |
+| **Stock** (Investment) | 401.738 | 444.974 | +43.236 | Orange NL 4,6 vs 3,7 tuần (cỡ đơn model 60.000 vs game 51.164); giá trị TP/đơn vị cao hơn (Orange 1L 106.912 vs 93.379, cùng 3,3 tuần) |
+| Plan adherence | 94,0% | 91,1% | −2,9 điểm | xem mục 6 |
+
+Các lệch lớn bù nhau một phần: OP chỉ lệch +3.627, nhưng doanh thu lệch +32.909 và chi phí lệch +29.282. **Đừng hiểu ROI khớp là mọi dòng đã khớp.**
+
+## 5. Kiểm từng giả định (checklist HANDOFF mục 6.3)
+
+| Giả định | Kết luận | Số |
+|---|---|---|
+| Overtime → plan adherence | **Sửa** 1 → 1,25 (official muốn ≥ 2, bị trial R1 chặn) | mục 3 |
+| Độ dốc SL theo capacity (`capacitySlopeB`) | **Sửa** dạng + giá trị | mục 3 |
+| Khuếch đại SL khách (`customerShortageExp` 1,4) | Giữ. Official chỉ ra mũ thấp hơn | 0,84 / 0,97 / 1,19 |
+| Độ dốc SL theo availability NL (`materialSlScale`) | **Chưa đủ dữ liệu**: availability NL R1 99,4–100% | — |
+| Thưởng ½ độ tăng CI | **Đã xác minh** | 0,496 / 0,500 / 0,498 |
+| Phạt ×2, neo SAVE | Chưa kiểm: không khách nào dưới SL hứa | — |
+| Nâng agreed reliability cùng NCC → thực tế không tăng (`reliabilityRaiseFactor` 0) | **Mâu thuẫn, CHƯA sửa** (1 điểm dữ liệu): Bio Mango 96 → 98% làm thực tế 93,5 → 96,7% | chờ người dùng quyết |
+| Hạ agreed reliability → thực tế giảm ×2 | Gần đúng: Tight 92 → 87% cam kết, model đoán 81,8%, game 80,6% | |
+| Reliability NCC mới (đoán) | Squeeze model **lạc quan**: 82,8 vs game 78,0%. Transparant 87,8 vs 89,3%, C Plus Plus 84,8 vs 87,2% | dùng số thật cho R2 |
+| Quality High → rejection | Bio Mango High: rejection 8,9 → 1,8% [game]; model (NCC cũ, đổi quality) đoán 8,9% | dùng số thật cho R2 |
+| SMED, changeover | Khớp: changeover 9,9 vs 9,5 giờ/tuần, start-up loss 9.667 vs 8.924 | |
+| Obsolete theo tuổi tồn | **Sửa** (mũ interval) | mục 3 |
+| Thí nghiệm interval khác nhau giữa SKU | Rõ: rút interval giảm obsolete mạnh hơn mọi dự đoán | mục 2 |
+| Outbound flex (`fgDailyAmplitudeWeight`) | Giữ: model +4k, hơi bi quan | |
+| Phí vận chuyển (+10,5% hành chính) | **Đã xác minh** ±1,3% | |
+| Phí hủy NCC (Contract costs) | **Đã xác minh** = 0 | |
+| Cỡ đơn NL (làm tròn trade unit) | **Lệch**: PET 259.200 vs 238.895, Orange 60.000 vs 51.164 → tồn NL model cao | chưa sửa, mục 7 |
+| Intake time với Tank (ASSUMPTIONS 41) | Chưa tách được: inbound flex lệch −5,8k nhưng giờ/tuần khớp | |
+
+## 6. Vì sao chưa khớp 100%: official và trial kéo hệ số về 2 phía
+
+Model dùng 1 bộ hệ số cho cả trial và official, và **không nới ngưỡng test trial nào**. Hai chỗ bị kẹt:
+
+- **Mũ obsolete theo interval.** Từng SKU (official + trial R2) cho thấy 0,75 tốt nhất. Ở 0,75, ROI official ra 23,05%, obsolete KPI 2,0% (game 1,9%). Nhưng trial R2 có C-power PET interval 15 ngày, obsolete game 12,4%, model chỉ 9,6%. Tổng obsolete trial R2 khi đó thấp hơn game 0,65 điểm (ngưỡng 0,6) và Payment terms trial R2 lệch 14% (ngưỡng 10%). Mũ 0,35 là mức cao nhất qua được.
+- **Trọng số overtime.** Official và trial R2 muốn ≥ 2 (adherence official 92,7 vs 94,0). Nhưng trial R1 vốn đã có adherence model cao hơn game, nên trọng số > ~1,3 đẩy tồn kho trial R1 lệch quá 2%.
+
+Nếu người dùng muốn **ưu tiên official** (round đang thi), có thể nâng 2 hệ số này: ROI official ~22,6–23,0%. Đổi lại 2–3 test trial R2 phải nới ngưỡng. **Chưa làm, chờ người dùng quyết.** Official R2 sẽ là phép thử thật: nếu obsolete và adherence game vẫn tốt hơn model thì nâng.
+
+## 7. Rút kinh nghiệm
+
+1. **Lệch lớn nhất nằm ở obsolete, không ở chỗ cả đội lo.** Đội lo SL trượt (rủi ro lạc quan). Thực tế model bi quan vì không thấy rút interval giảm hàng hủy mạnh đến vậy (12,5% → 1,3%). Từ R2: interval ngắn (4–8 ngày) đáng giá hơn model cũ nghĩ, miễn dây chuyền còn giờ (R1: unused 35,8 giờ/tuần).
+2. **Hệ số hiệu chỉnh trên trial không chuyển nguyên sang official.** Official R0 quá tải hơn nhiều (adherence 72–76%). Khi gỡ quá tải, SL bật lên gần 99%. Phần capacity là mắt xích chưa có dữ liệu trước R1; giờ đã có 1 điểm official.
+3. **ROI khớp ≠ từng dòng khớp.** Sau hiệu chỉnh: thưởng SAVE +41k, Convi −10k, scrap +17k, overflow TP −11k, Stock +43k. Lập phương án R2 phải nhìn từng dòng, không chỉ ROI.
+4. **Khách khác nhau thật:** SAVE (giao Pallet, deadline 20.00) nhận SL thấp nhất (96,4%), Convi (Pallet layer, 12.00) cao nhất (99,1%). Model chưa phân biệt, nên với SAVE nó lạc quan khoảng 1,7 điểm SL. Ở R2, đừng hứa SAVE sát mức model đoán.
+5. **Số NCC đoán vs thật:** Squeeze đoán 82,8%, thật 78,0%. NCC "tin cậy theo cam kết" chưa chắc giữ cam kết. Bio Mango nâng cam kết 96 → 98% thì thực tế tăng thật (93,5 → 96,7%), trái với giả định 0 của model.
+6. **Bị kẹt giữa trial và official là tín hiệu:** model còn thiếu biến. Ví dụ: obsolete của C-power PET trial R2 cao bất thường; khách nhận SL khác nhau. Đừng ép hệ số; ghi lại và chờ thêm điểm dữ liệu.
+7. **Quy trình hiệu chỉnh tốt:** quét lưới trong bộ nhớ, tái hiện đúng ngưỡng test trial (`feas`), chọn bộ khả thi gần game nhất. Tránh chỉnh từng hệ số rồi chạy test từng lần.
+
+## 8. Việc tiếp theo
+
+- **Còn thiếu dữ liệu R2:** màn hình Round 2 (ô mới / mở khóa, CI đo thêm) và **Production interval tool** (`notes/prompts_trich_xuat_official_R1_KQ.md` K1–K4). Có file này thì lập phương án R2.
+- Người dùng quyết: (a) `reliabilityRaiseFactor` 0 → ~1 theo Bio Mango? (b) ưu tiên official hơn trial cho 2 hệ số ở mục 6?
+- Ứng viên sửa khi có thêm số: cỡ đơn NL / làm tròn trade unit (Stock +43k), giá trị TP/đơn vị, SL theo khách (trade unit, deadline), overflow kho TP, inbound flex theo ngày (`dailyHours.rm` đã có trong JSON).
+- Lưu ý: file kết quả ghi đội đăng nhập là **Team 102**; repo ghi Team 48. Kiểm lại tài khoản trước khi nộp R2.

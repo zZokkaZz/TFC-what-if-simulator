@@ -5,7 +5,7 @@ import data from '../src/data/round0.json';
 import type { Round0Data } from '../src/data/types';
 import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
-import { adherenceSlSlope } from '../src/model/supplyChain';
+import { adherenceSlSlope, productRisk } from '../src/model/supplyChain';
 import { crossWarnings } from '../src/model/warnings';
 import { COEFFS } from '../src/model/assumptions';
 import { setSalesTableRule } from '../src/model/sales';
@@ -89,16 +89,33 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
   // Sửa 03/12: trial R0 tuổi tồn = SS 3 + chu kỳ 2 = 5 tuần = đúng tuổi cho phép, nên 3 → 3,5 (5,5 tuần) là VƯỢT hạn, không phải
   // "trong hạn dùng" như tên cũ. Inbox game "Shelf life explanation" (đọc 03/12): safety stock quá cao chỉ tốn chi phí, không nâng
   // service level → vượt hạn thì SL không tăng. Kiểm hướng TRONG hạn: interval 10 → 5 ngày (chu kỳ 1 tuần), SS 3 → 3,5 (4,5 tuần).
-  it('tăng safety stock TP 3 → 3,5 TRONG hạn tuổi (interval 5 ngày, tuổi tồn 4,5 ≤ 5 tuần) → SL ↑ → doanh thu ↑', () => {
-    const { r: a } = run((x) => allProd(x, { productionIntervalDays: 5 }));
-    const { r: c } = run((x) => allProd(x, { productionIntervalDays: 5, safetyStockWeeks: 3.5 }));
-    for (const [k, p] of c.sc.products.entries()) expect(p.slPiecesEst).toBeGreaterThan(a.sc.products[k].slPiecesEst);
+  // Sửa 10/12 (hiệu chỉnh official R1, ASSUMPTIONS mục 42): capacity giờ tác động mạnh hơn (official R1: adherence 72–76% → 93–94%
+  // kéo SL lên 95–99%). SS 3,5 làm obsolete 3,4 → 5,8% → sản xuất bù → adherence capacity 76,3 → 75,4% → SKU đã ~97% (Orange PET)
+  // mất 0,05 điểm qua kênh capacity, nhiều hơn phần SS bù thêm. Kiểm riêng KÊNH SS (tỷ lệ thiếu do SS giảm ở mọi SKU), SL không SKU nào
+  // rơi quá 0,1 điểm, SL trung bình và doanh thu vẫn tăng.
+  it('tăng safety stock TP 3 → 3,5 TRONG hạn tuổi (interval 5 ngày, tuổi tồn 4,5 ≤ 5 tuần) → thiếu do SS ↓ → SL TB ↑ → doanh thu ↑', () => {
+    const { i: ia, r: a } = run((x) => allProd(x, { productionIntervalDays: 5 }));
+    const { i: ic, r: c } = run((x) => allProd(x, { productionIntervalDays: 5, safetyStockWeeks: 3.5 }));
+    const ra = productRisk(ia, d, a.opsRaw.production), rc = productRisk(ic, d, a.opsRaw.production);
+    for (const [k, p] of c.sc.products.entries()) {
+      expect(rc[p.sku].shortRate).toBeLessThan(ra[p.sku].shortRate);
+      expect(p.slPiecesEst).toBeGreaterThan(a.sc.products[k].slPiecesEst - 0.001);
+    }
+    const mean = (r: typeof a) => r.sc.products.reduce((s, p) => s + p.slPiecesEst, 0) / r.sc.products.length;
+    expect(mean(c)).toBeGreaterThan(mean(a));
     expect(c.sales.realizedRevenue).toBeGreaterThan(a.sales.realizedRevenue);
   });
   it('tăng safety stock TP 3 → 3,5 VƯỢT hạn tuổi (5,5 > 5 tuần) → phần vượt không chống thiếu hàng: tỷ lệ thiếu do SS giữ nguyên, obsolete ↑', () => {
-    const { r } = run((x) => allProd(x, { safetyStockWeeks: 3.5 }));
+    const { i, r } = run((x) => allProd(x, { safetyStockWeeks: 3.5 }));
+    // Sửa 10/12: kiểm thẳng kênh SS — tỷ lệ thiếu do SS (cùng sản xuất) KHÔNG đổi khi phần SS vượt hạn tuổi. SL chỉ còn đổi qua kênh khác:
+    // capacity (< 0,1 điểm như cũ) và kênh NL (availability Vitamin C 83,3 → 84,6% khi sản xuất bù obsolete kéo lượng mua lên → C-power
+    // +0,13 điểm; trước đây bị kênh capacity che vì capacity "chữa" cả phần thiếu do NL — official R1 cho thấy không phải vậy).
+    const rb = productRisk(base, d, b.opsRaw.production), rr = productRisk(i, d, b.opsRaw.production);
+    const matSlope = adherenceSlSlope(d).slope * COEFFS.materialSlScale.value * b.ops.line.capacityAdherence;
     for (const [k, p] of r.sc.products.entries()) {
-      expect(p.slPiecesEst).toBeLessThan(b.sc.products[k].slPiecesEst + 0.001); // kênh khác (adherence) đổi < 0,1 điểm
+      expect(rr[p.sku].shortRate).toBeCloseTo(rb[p.sku].shortRate, 12);
+      const matGain = Math.max(0, matSlope * (r.opsRaw.production[k].availability - b.opsRaw.production[k].availability));
+      expect(p.slPiecesEst).toBeLessThan(b.sc.products[k].slPiecesEst + matGain + 0.001); // kênh khác (adherence) đổi < 0,1 điểm
       expect(p.obsoleteEst).toBeGreaterThan(b.sc.products[k].obsoleteEst);
     }
   });
@@ -156,14 +173,21 @@ describe('C1: penalty bị chặn — doanh thu từng khách không âm; cờ "
   });
   it('cờ ngoài vùng theo mốc COEFFS.outOfRangeFactor (giá trị hiện tại: SS TP 3 → 2 trong vùng, 3 → 1 ngoài vùng ở F&G)', () => {
     const k = COEFFS.outOfRangeFactor.value;
+    // Sửa 10/12 (hiệu chỉnh official R1): công thức cũ bỏ sót điều kiện "luật bảng CI đang dùng" của sales.ts — khi đã tra bảng CI
+    // (penaltyRule = 'table') model KHÔNG ngoại suy từ 1 điểm R0 nên chỉ gắn cờ khi bị chặn. Trước đây đúng nhờ trùng số
+    // (SS 1: mọi khách bị chặn; SS 2: không khách nào vượt 2× R0); SL mới (capacity tách phần thiếu NL) làm Dominick's SS 2 vượt 2× R0
+    // nhưng vẫn trong bảng CI. Ngưỡng k giữ nguyên; ảnh chụp k = 2 chạy ở cách dự phòng (tắt luật bảng) — nơi mốc k thực sự áp dụng.
     for (const ss of [2, 1]) {
       const r = run((x) => allProd(x, { safetyStockWeeks: ss })).r;
-      for (const c of r.sales.customers) expect(c.outOfRange).toBe(c.capped || c.shortfall > k * c.shortfallR0);
+      for (const c of r.sales.customers) expect(c.outOfRange).toBe(c.capped || (c.penaltyRule !== 'table' && c.shortfall > k * c.shortfallR0));
     }
-    // Ảnh chụp với giá trị hiện tại (k = 2) — đổi k thì kiểm tra lại 2 dòng dưới
+    // Ảnh chụp với giá trị hiện tại (k = 2), cách dự phòng — đổi k thì kiểm tra lại 2 dòng dưới
     if (k === 2) {
-      expect(run((x) => allProd(x, { safetyStockWeeks: 2 })).r.sales.customers.every((c) => !c.outOfRange)).toBe(true);
-      expect(run((x) => allProd(x, { safetyStockWeeks: 1 })).r.sales.customers.find((c) => c.customer === 'Food & Groceries')!.outOfRange).toBe(true);
+      setSalesTableRule(false);
+      try {
+        expect(run((x) => allProd(x, { safetyStockWeeks: 2 })).r.sales.customers.find((c) => c.customer === 'Food & Groceries')!.outOfRange).toBe(false);
+        expect(run((x) => allProd(x, { safetyStockWeeks: 1 })).r.sales.customers.find((c) => c.customer === 'Food & Groceries')!.outOfRange).toBe(true);
+      } finally { setSalesTableRule(true); }
     }
   });
   it('cảnh báo service level ghi "NGOÀI VÙNG DỮ LIỆU R0" khi có khách ngoài vùng', () => {

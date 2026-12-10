@@ -185,7 +185,9 @@ export function productRisk(inputs: Inputs, data: Round0Data, production: SkuPro
     const sigmaWeek = (data.weekly.std[p.sku] ?? 0) * (dR0 > 0 && Math.abs(p.demandUnits - dR0) > 1e-9 * dR0 ? p.demandUnits / dR0 : 1);
     // Frozen period: CHƯA MÔ HÌNH (theo yêu cầu người dùng) → luôn dùng frozen R0, đổi ô này không đổi số nào
     const protectionWeeks = dec.productionIntervalDays / ROUND.daysPerWeek + data.supplyChain.frozenPeriodWeeks;
-    const sigmaProtection = sigmaWeek * Math.sqrt(protectionWeeks);
+    // Official R1 (10/12): σ bảo vệ × COEFFS.fgProtectionSigmaScale (1,1) — bản cũ (× 1) làm SS TP đổi SL yếu hơn game: official R1 tăng SS
+    // (2 → 2,2–2,8) mà SL game tăng nhiều hơn model; trial R2 giảm SS (3 → 2–2,5) mà SL game giảm nhiều hơn model. ASSUMPTIONS mục 42.
+    const sigmaProtection = sigmaWeek * Math.sqrt(protectionWeeks) * COEFFS.fgProtectionSigmaScale.value;
     // SL hứa & shelf life: cao nhất trong các khách mua SKU, theo ô Sales (R0 = tab 6)
     const reqShelf = requiredShelfLife(data, inputs, p.sku);
     const allowedAge = shelf !== null && reqShelf !== null ? shelf * (1 - reqShelf) : null;
@@ -327,8 +329,6 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     };
   });
   const slSlope = adherenceSlSlope(data).slope;
-  // Tỷ lệ thiếu hàng TB R0 (1 − SL pieces, 6 SKU tab 7) — quy độ dốc capacity "tại R0" ra hệ số bão hòa
-  const shortageR0 = data.supplyChain.productStock.reduce((s, p) => s + (1 - p.slPieces), 0) / Math.max(1, data.supplyChain.productStock.length);
   const ageSigma = obsoleteAgeSigma(data);
   const ageA = allowedAge(data); // tuổi cho phép R0 (dùng cho hiệu chỉnh σ)
   const products = ops.production.map((p) => {
@@ -341,14 +341,25 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     // (plan adherence đã gồm availability NL & capacity dây chuyền). Baseline = đúng số sheet.
     // V1: tách Δ plan adherence = phần do availability NL (dMat) + phần do capacity dây chuyền (dCap)
     //  - phần NL: tuyến tính, độ dốc hồi quy 6 SKU R0 (chênh lệch giữa SKU trong R0 chỉ do thiếu Vitamin C);
-    //  - phần capacity: bão hòa mũ trên tỷ lệ thiếu hàng, độ dốc tại R0 = COEFFS.capacitySlopeB (số chính) /
+    //  - phần capacity: mức thiếu × ((1 − adherence năng lực mới) ÷ (1 − baseline))^mũ, mũ = COEFFS.capacitySlopeB (số chính) /
     //    COEFFS.capacitySlopeC; "thận trọng" = SL thấp hơn của 2 phương án (luôn ≤ số chính).
     const capB = baseOps ? baseOps.line.capacityAdherence : ops.line.capacityAdherence;
     const dMat = pb ? capB * (p.availability - pb.availability) : 0;
     const dCap = pb ? p.availability * (ops.line.capacityAdherence - capB) : 0;
     const clip01 = (x: number) => Math.min(1, Math.max(0, x));
     const sl0 = st.slPieces - (r.shortRate - b.shortRate) + slSlope * COEFFS.materialSlScale.value * dMat;
-    const withCap = (slopeAtR0: number) => (Math.abs(dCap) < 1e-12 ? clip01(sl0) : clip01(1 - clip01(1 - sl0) * Math.exp(-(slopeAtR0 / shortageR0) * dCap)));
+    // Official R1 (10/12): dạng LŨY THỪA thay dạng bão hòa mũ — mức thiếu × ((1 − adherence capacity mới) ÷ (1 − baseline))^mũ.
+    // Official R0 → R1: adherence 72–76% → 93–94% kéo SL lên 95–99%; dạng cũ (dốc 0,5) chỉ ra ~96%. ASSUMPTIONS mục 42.
+    // Capacity chỉ chữa phần thiếu KHÔNG do nguyên liệu: phần thiếu do NL (độ dốc R0 × adherence capacity × (1 − availability mới)) giữ nguyên.
+    // Không tách thì trial R0 thêm 1 ca làm C-power (Vitamin C thiếu, availability 83%) tăng SL 1,3 điểm / điểm adherence; official R0 → R1
+    // game chỉ tăng 0,40–0,55 điểm / điểm adherence (6 SKU).
+    const capNew = ops.line.capacityAdherence;
+    const matShort = Math.max(0, slSlope * COEFFS.materialSlScale.value * capB * (1 - p.availability));
+    const withCap = (exponent: number) => {
+      if (Math.abs(dCap) < 1e-12) return clip01(sl0);
+      const short = clip01(1 - sl0), m = Math.min(short, matShort);
+      return clip01(1 - m - (short - m) * (Math.max(1e-6, 1 - capNew) / Math.max(1e-6, 1 - capB)) ** exponent);
+    };
     const slEst = withCap(COEFFS.capacitySlopeB.value);
     const slCons = Math.min(slEst, withCap(COEFFS.capacitySlopeC.value));
     // SL order lines: mức THIẾU co giãn tỷ lệ với mức thiếu pieces (R0 → R1 game: 6 SKU, tỷ số 2 mức thiếu lệch ≤ 0,09 — ROUND1_BACKTEST.md)
@@ -365,7 +376,9 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     const ageNew = r.allowedAgeWeeks;
     if (obsEst !== null && sg0 !== null && sg0 !== undefined && ageA !== null && ageNew !== null && dec0) {
       const sg = sg0 * COEFFS.obsoleteAgeSpreadScale.value;
-      const fNew = overAgeShare(Sss, P, ageNew, sg), fR0 = overAgeShare(dec0.safetyStockWeeks, dec0.productionIntervalDays / ROUND.daysPerWeek, ageA, sg);
+      const P0 = dec0.productionIntervalDays / ROUND.daysPerWeek;
+      const sgNew = sg * (P0 > 1e-9 && P > 1e-9 ? (P / P0) ** COEFFS.obsoleteSpreadIntervalExp.value : 1);
+      const fNew = overAgeShare(Sss, P, ageNew, sgNew), fR0 = overAgeShare(dec0.safetyStockWeeks, P0, ageA, sg);
       obsEst = fR0 > 1e-12 ? Math.min(1, st.obsolete * (fNew / fR0)) : st.obsolete + fNew;
       if (Math.abs(Sss - dec0.safetyStockWeeks) < 1e-12 && Math.abs(P - dec0.productionIntervalDays / ROUND.daysPerWeek) < 1e-12 && Math.abs(ageNew - ageA) < 1e-12) obsEst = st.obsolete;
       // Tồn thực tế ∝ plan adherence (R0 + R1) → hàng quá tuổi cũng vậy: R1 game SKU giữ SS 3 có obsolete tăng theo adherence
