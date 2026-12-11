@@ -2,23 +2,23 @@
 
 Mình: ROI R1 **22,53%**, hạng 6. Đội hạng 1 (Team 13): **28,4%** [game, tab `R1_Ranking`].
 
-## Cách dùng
+## Cách dùng (chỉ 3 bước)
 
-1. Mở Antigravity, mở thư mục repo `TFC-what-if-simulator`. Chưa có repo thì làm theo mục A.3 của `notes/prompts_antigravity.md` (clone 1 lần).
-2. Cài agent:
-   - Gemini mạnh nhất, mức suy nghĩ cao nhất, chế độ Planning.
-   - Terminal để **tự chạy** (auto) hoặc bấm Allow khi nó hỏi. Nó tự lo `git pull`, cài đặt, chạy script.
-3. Dán **đúng 1 prompt** bên dưới. Không cần tự gõ lệnh git nào.
-4. Nó xong thì nhắn Claude Code: *"Antigravity mổ xẻ R1 xong, kết quả ở nhánh review/antigravity-r1-mo-xe"*.
+1. Mở Antigravity → bấm **New Conversation** (góc trên bên trái). Thư mục nào đang mở cũng được; prompt tự tìm, hoặc tự tải repo nếu chưa có.
+2. Chọn model mạnh nhất, mức High. Khi nó xin chạy lệnh thì bấm **Allow** (hoặc để chế độ Auto).
+3. Copy prompt bên dưới → dán → Enter. Xong thì nhắn Claude Code: *"Antigravity mổ xẻ R1 xong"*.
 
-Nếu cuộc trò chuyện quá dài và nó bị đứt giữa chừng: mở cuộc mới, dán lại prompt, thêm câu **"TIẾP TỤC: đọc review/antigravity/r1_mo_xe.md, làm tiếp phần còn dở"**.
+Đứt giữa chừng: mở New Conversation, dán lại prompt, thêm câu **"TIẾP TỤC: đọc review/antigravity/r1_mo_xe.md, làm tiếp phần còn dở"**.
 
 ## Prompt (dán 1 lần)
 
 ```text
 Bạn là người phản biện độc lập cho repo này: web app mô phỏng game The Fresh Connection (TFC), vòng thi chính thức. Round 1 đã có kết quả thật: đội mình ROI 22,53% (hạng 6), đội hạng 1 đạt 28,4%. Nhiệm vụ: mổ xẻ Round 1 để rút kinh nghiệm, và tìm ra đội hạng 1 đã làm gì để đạt 28,4%. Trả lời tiếng Việt, câu ngắn, có số.
 
-========== 0. TỰ ĐỒNG BỘ REPO (tự chạy, không hỏi tôi) ==========
+========== 0. TỰ TÌM REPO + ĐỒNG BỘ (tự chạy, không hỏi tôi) ==========
+Tìm repo TFC-what-if-simulator: thư mục đang mở (hoặc thư mục con của nó) có file HANDOFF.md và package.json tên tfc-* là đúng. Không thấy thì tự tải:
+  git clone https://github.com/zZokkaZz/TFC-what-if-simulator.git
+rồi cd vào thư mục đó. (Repo private: nếu git hỏi đăng nhập thì mở trình duyệt đăng nhập GitHub.) Mọi lệnh sau chạy trong thư mục repo.
 git fetch origin
 git switch main
 git pull --ff-only origin main
