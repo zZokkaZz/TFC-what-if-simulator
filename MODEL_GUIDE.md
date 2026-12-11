@@ -30,8 +30,9 @@ inputs (4 phòng) + data (round0.json)
   ├─ anchorOps (anchor.ts)             → số Ops hiển thị (neo R0)
   ├─ simulateSupplyChain (supplyChain.ts) ← dùng Ops thô
   │    ├─ tồn NL/TP (giá trị, tuần), availability NL hiển thị
-  │    ├─ SL TP dự kiến từng SKU: thiếu hàng (SS, interval) + plan adherence (phần thiếu NL 0,974; phần capacity COEFFS.capacitySlopeB/C)
-  │    └─ obsolete theo tuổi tồn (C2): tuổi cho phép = 20 tuần × (1 − shelf life khách cao nhất)
+  │    ├─ SL TP dự kiến từng SKU: thiếu hàng (SS, interval) + plan adherence (phần thiếu NL: độ dốc hồi quy R0 × 0,65; phần capacity:
+  │    │   mức thiếu KHÔNG do NL × ((1 − adherence capacity mới) ÷ (1 − R0))^COEFFS.capacitySlopeB/C — hiệu chỉnh official R1 10/12)
+  │    └─ obsolete theo tuổi tồn (C2): tuổi cho phép = 20 tuần × (1 − shelf life khách cao nhất); σ tuổi × (chu kỳ ÷ R0)^0,35
   ├─ simulateSales (sales.ts)          ← dùng SL TP từng SKU + ô hợp đồng Sales
   │    ├─ SL khách (pieces / order lines / orders) → mức thiếu so với SL hứa → penalty (neo từng khách, COEFFS.penaltyShortfallExponent)
   │    ├─ contracted = R0 × lượng promotion × CI ÷ CI R0 (CI = số game nhập, hoặc hệ số COEFFS = 0)
@@ -85,8 +86,10 @@ Lệnh: `npm run verify` = đọc Excel → toàn bộ test → build `dist/inde
 
 Viết test tạm trong `tests/zz-*.test.ts` (gọi `baselineInputs`, `simulate`, `defaultTerms`), chạy `npx vitest run tests/zz-x.test.ts`, **xóa khi xong**. Ví dụ bộ quyết định Round 1 đã nộp: xem `ROUND1_ANALYSIS.md` mục 1.
 
-## 7. Giới hạn đã biết (chi tiết ở `ROUND1_BACKTEST.md` mục 9.3)
+## 7. Giới hạn đã biết
 
+- **Official R1 (10/12, `OFFICIAL_R1_ANALYSIS.md`):** backtest ROI 22,38% (số NCC thật) / 22,15% (đoán NCC) vs game 22,53% (`tests/backtest-official-r1.test.ts`). Còn lệch: SL theo khách (SAVE thấp nhất trong game, model không phân biệt → thưởng SAVE +41k), obsolete KPI 4,0 vs 1,9%, adherence 91,1 vs 94,0%, Stock +43k (cỡ đơn NL, giá trị TP/đơn vị), overflow kho TP −11k. Hai hệ số (mũ obsolete theo interval, trọng số overtime) bị trial kẹt — xem phân tích mục 6.
+- Trial (chi tiết ở `ROUND1_BACKTEST.md` mục 9.3):
 - Đã hiệu chỉnh theo 2 điểm (R0 + R1, 27/11): backtest R1 ROI 5,36% (nhập số NCC thật) / 5,12% (đoán NCC) vs game 5,04%. Test: `tests/backtest-r1.test.ts`; dữ liệu R1: `src/data/round1.json` (`scripts/build-data-r1.ts`), bộ quyết định R1: `src/model/round1.ts`.
 - Còn lệch: phí FTL PET (pallet/xe 30 trong sheet vs ≈ 27 suy ra), hỏng máy thấp hơn game, thời vụ kho NL thấp, SL pieces C-power cao.
 - Hệ số mới chỉ có 1–2 điểm dữ liệu: thưởng SL, dao động kho NL, phân tán tuổi tồn.

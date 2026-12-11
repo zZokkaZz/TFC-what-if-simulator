@@ -12,6 +12,7 @@ import { DailyChart } from './charts';
 import { eur, num, pct } from './format';
 import { causesFor } from './trace';
 import { WarningsPanel } from './WarningsPanel';
+import { COEFFS } from '../model/assumptions';
 import { RawTable, HistoryTable } from './RawTable';
 
 interface Props {
@@ -188,7 +189,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
             </table>
           </div>
           <p class="muted">
-            Cột "Start up productivity loss": game ghi "per batch" nhưng 6 SKU cộng lại = {eur(data.supplyChain.productStock.reduce((s, p) => s + p.startupLossEur, 0))} = tổng cả round → là tổng/SKU. Service level (pieces) kịch bản = SL R0 − (tỷ lệ thiếu mới − baseline) <Badge basis="estimate" />, + thay đổi do plan adherence: phần thiếu nguyên liệu × 0,97 (hồi quy 6 SKU R0), phần capacity bão hòa mũ với độ dốc 0,5 tại R0 (thận trọng 0,25) <Badge basis="estimate" />, đã đưa vào penalty/doanh thu (tab Sales). <b>Obsoletes (%) và obsoletes value</b> kịch bản theo tuổi tồn: tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh để khớp obsolete R0; vượt tuổi cho phép (hạn dùng × (1 − shelf life khách đòi)) thì hủy <Badge basis="estimate" /> → Costs of scrap. <b class="warn-text">Chưa mô hình: hàng hủy chưa kéo theo sản xuất bù</b> (giờ dây chuyền, nguyên liệu) và chưa làm giảm hàng bán. Service level (order lines) = số R0 + cùng thay đổi. Plan adherence kịch bản = số R0 × (mô hình mới ÷ mô hình baseline). Tuổi tồn cho phép = hạn dùng {data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life khách đòi).
+            Cột "Start up productivity loss": game ghi "per batch" nhưng 6 SKU cộng lại = {eur(data.supplyChain.productStock.reduce((s, p) => s + p.startupLossEur, 0))} = tổng cả round → là tổng/SKU. Service level (pieces) kịch bản = SL R0 − (tỷ lệ thiếu mới − baseline) <Badge basis="estimate" />, + thay đổi do plan adherence: phần thiếu nguyên liệu × 0,97 (hồi quy 6 SKU R0), phần capacity: mức thiếu không do nguyên liệu × ((1 − adherence capacity mới) ÷ (1 − R0))^{num(COEFFS.capacitySlopeB.value, 2)} (thận trọng ^{num(COEFFS.capacitySlopeC.value, 2)}; hiệu chỉnh official R1) <Badge basis="estimate" />, đã đưa vào penalty/doanh thu (tab Sales). <b>Obsoletes (%) và obsoletes value</b> kịch bản theo tuổi tồn: tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ hiệu chỉnh để khớp obsolete R0, σ × (chu kỳ mới ÷ chu kỳ R0)^{num(COEFFS.obsoleteSpreadIntervalExp.value, 2)} (official R1: rút interval giảm obsolete mạnh); vượt tuổi cho phép (hạn dùng × (1 − shelf life khách đòi)) thì hủy <Badge basis="estimate" /> → Costs of scrap. <b class="warn-text">Chưa mô hình: hàng hủy chưa kéo theo sản xuất bù</b> (giờ dây chuyền, nguyên liệu) và chưa làm giảm hàng bán. Service level (order lines) = số R0 + cùng thay đổi. Plan adherence kịch bản = số R0 × (mô hình mới ÷ mô hình baseline). Tuổi tồn cho phép = hạn dùng {data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life khách đòi).
           </p>
         </Card>
 

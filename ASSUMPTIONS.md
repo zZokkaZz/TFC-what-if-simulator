@@ -742,3 +742,33 @@ Chi tiết từng phát hiện: `notes/phan_bien_antigravity_ketqua.md` phần "
 - **1 drum = 1 pallet** (Inbox): chưa sửa (ảnh hưởng +0,01, vướng ngưỡng backtest R1 cube kho NL 5,05 điểm).
 - **KPI** (file official R1, tab `R1_*_kpi`): 69 KPI chung cho 4 phòng, mỗi phòng 3 KPI + ROI bắt buộc; KPI không ảnh hưởng điểm, chỉ để so với các đội và cảnh báo; đổi KPI hiện từ round sau. Đề xuất 12 KPI không trùng: file phương án mục 11.
 
+
+## 42. Hiệu chỉnh theo kết quả thật Round 1 chính thức (10/12/2026)
+
+Chi tiết + bảng số: `OFFICIAL_R1_ANALYSIS.md`. Dữ liệu: `data/official/TFC_Official_R1_KQ.xlsx` → `src/data/official/round1_results.json` (`scripts/build-data-official-r1.ts`, test `tests/official-r1-data.test.ts`). Backtest: `tests/backtest-official-r1.test.ts`.
+
+- **Lệch lúc nộp:** model 18,44% vs game 22,53%. Model bi quan ở obsolete (6,5% vs 1,9%: purchase +62k, scrap +30k, production +16k), thưởng SL (−40k: SL khách 95,8% vs 96,4–99,1%) và plan adherence (90,3% vs 94,0%).
+- **Sửa 1 — obsolete:** σ tuổi tồn × (chu kỳ mới ÷ chu kỳ R0)^`obsoleteSpreadIntervalExp` (0 → 0,35). Bằng chứng từng SKU nghiêng về 0,75 (RMSE official 0,94 điểm). 0,35 là mức cao nhất giữ được 2 ngưỡng trial R2 (obsolete KPI ±0,6 điểm, Payment terms ±10%). [ước lượng, chưa xác minh]
+- **Sửa 2 — SL phần capacity:** dạng lũy thừa `mức thiếu × ((1 − adherence capacity mới) ÷ (1 − R0))^capacitySlopeB`, B 0,5 (dốc, dạng bão hòa mũ) → **1,1** (mũ), C = ½ B = 0,55. [ước lượng]
+- **Sửa 3 — cấu trúc:** capacity chỉ tác động phần thiếu KHÔNG do nguyên liệu. Phần do NL = độ dốc R0 × `materialSlScale` × adherence capacity × (1 − availability) giữ nguyên. Lý do: official R1 SL tăng 0,40–0,55 điểm/điểm adherence; không tách thì trial R0 thêm 1 ca làm C-power tăng 1,3 (`tests/c2v1.test.ts` bắt được).
+- **Sửa 4:** `overtimeDisruptionWeight` 1 → 1,25. Official muốn ≥ 2; trial R1 (tồn kho ±2%) chặn ở ~1,3. [ước lượng]
+- **Sửa 5:** `fgProtectionSigmaScale` (mới) 1,1: σ bảo vệ SS thành phẩm × 1,1. Ảnh hưởng nhỏ. [ước lượng]
+- **Chọn bộ hệ số:** quét 1.144 bộ trong bộ nhớ, tái hiện ngưỡng các test trial (ROI, OP, SL từng khách, phạt, tồn kho, obsolete KPI, Interest). 12 bộ khả thi với `customerShortageExp` giữ 1,4. Chọn bộ gần ROI official nhất. Không nới ngưỡng test trial nào.
+- **Kết quả:** ROI official 22,15% (số NCC đoán) / 22,38% (số NCC thật) vs game 22,53%. Trial R1 5,41% (game 5,04%), trial R2 9,39% (9,17%). Baseline official / trial vẫn đúng sheet (−24,14% / −7,68%).
+- **3 test sửa kỳ vọng** (`tests/sales.test.ts`, lý do ghi trong test): công thức cờ "ngoài vùng" thiếu điều kiện luật bảng CI; 2 test SS 3 → 3,5 giờ kiểm riêng kênh SS (`productRisk.shortRate`) vì kênh capacity / nguyên liệu nay đủ lớn để lấn 0,05–0,13 điểm.
+- **Đã xác minh bằng official R1:** thưởng = ½ độ tăng CI bảng (0,496 / 0,500 / 0,498); Contract costs = 0; Payment terms / Interest được âm; phí vận chuyển NCC mới ±1,3%; changeover 9,9 vs 9,5 giờ/tuần.
+- **Mâu thuẫn `reliabilityRaiseFactor`:** đã xử lý ở mục 43.
+- **Giới hạn đã biết (có test chặn):**
+  - SL theo khách: game SAVE 96,4% < Super 97,8% < Convi 99,1%; model ~98,2% cả 3, nên thưởng SAVE +41k, Convi −10k.
+  - Obsolete KPI 4,0% vs 1,9%.
+  - Adherence 91,1% vs 94,0%.
+  - Stock +43k: cỡ đơn NL lớn hơn game (Orange 60.000 vs 51.164), giá trị TP/đơn vị cao hơn.
+  - Overflow kho TP −11k.
+  - Energy / Water chưa mô hình (gộp ≈ +3k).
+
+## 43. `reliabilityRaiseFactor` 0 → 1 + giữ ngưỡng trial (11/12/2026)
+
+- **Bằng chứng (official R1):** Bio Mango cùng NCC, nâng agreed reliability 96 → 98% → reliability thực tế 93,5 → 96,7% [game] (tăng 3,2 điểm cho 2 điểm cam kết, ≈ 1,6 lần). Trái với giả định cũ (mục 36: nâng cam kết không làm thực tế tăng).
+- **Sửa:** `COEFFS.reliabilityRaiseFactor` 0 → **1**: nâng cam kết x điểm → thực tế tăng x điểm (trần 100%). Lấy 1, không lấy 1,6, vì mới có 1 điểm dữ liệu; Info Center nói NCC giữ cam kết hay không còn tùy free capacity / certification. Hạ cam kết vẫn × 2 (official: Tight 92 → 87%, model 81,8% vs game 80,6%). [ước lượng, chưa xác minh — kiểm lại bằng official R2]
+- Ảnh hưởng: backtest official với số NCC đoán 22,15 → 22,16% (Bio Mango model 95,5% vs game 96,7%). Số NCC thật không đổi (22,38%). Test [M19] `tests/review-antigravity2.test.ts` sửa kỳ vọng theo hệ số mới (nâng → tăng = up × hệ số; hạ → vẫn giảm).
+- **Giữ ngưỡng trial, không ưu tiên official** cho mũ obsolete theo interval (0,35) và trọng số overtime (1,25): official mới 1 điểm dữ liệu, lệch ROI còn 0,15–0,38 điểm; nâng tiếp = khớp đuổi 1 điểm và làm sai 2 round trial đã khớp. Hệ quả: model vẫn hơi bi quan ở obsolete / adherence với interval ngắn — biên an toàn khi lập phương án R2. Phân tích: `OFFICIAL_R1_ANALYSIS.md` mục 6.
