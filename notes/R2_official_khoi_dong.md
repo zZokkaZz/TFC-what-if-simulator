@@ -16,6 +16,8 @@
 
 Tài khoản game ghi **Team 102**, repo ghi Team 48: **hỏi người dùng kiểm lại trước khi nộp R2.**
 
+> Giải thích dài từng quyết định R1 (vì sao chọn, ảnh hưởng chéo phòng, kết quả thật): `notes/GIAI_THICH_QUYET_DINH_R1.md`.
+
 ## 2. Vì sao đội top hơn ~6 điểm (`OFFICIAL_R1_ANALYSIS.md` mục 9, 9.6)
 
 1. **Hứa SL quá thấp.** Tính bằng số game: chỉ đổi hứa 96% cả 3 khách → ROI 26,2%. Đây là việc lớn nhất (~+3,5 điểm).

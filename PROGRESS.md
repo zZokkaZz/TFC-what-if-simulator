@@ -99,6 +99,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 11/12/2026 (7) — **Giải thích dài toàn bộ quyết định R1** cho người dùng: `notes/GIAI_THICH_QUYET_DINH_R1.md` (5 bệnh R0, chuỗi domino SL, từng quyết định 4 phòng: vì sao / nguồn / ảnh hưởng chéo / kết quả thật, bản đồ ảnh hưởng chéo, cách ra quyết định, đúng / sai, từ điển). Số game chép từ JSON; số model ghi rõ "lúc nộp".
 - 11/12/2026 (6) — **Bàn giao sang chat mới cho Round 2**: `notes/R2_official_khoi_dong.md` (kết quả R1, vì sao đội top 28,4%, model hiện tại + lệch đã biết, option R2 cần kiểm, thứ tự việc khi upload file R2) + 2 prompt mở chat (đọc hiểu → gửi file R2) `notes/prompt_chat_moi_R2.md`. HANDOFF trỏ tới file này.
 - 11/12/2026 (5) — **Sửa 2 mục P0 của Antigravity** (người dùng: "làm gì tối ưu và tốt nhất thì sửa"). Kiểm trên cả 3 round.
   - (A) Giá vốn TP trong tồn: thêm chi phí sản xuất/đv và hàng hủy (trước chỉ giá vật tư). Stock: official +10,8 → +5,6%, trial R1 +2,0 → −0,3%, R2 +4,8 → +0,5%.
