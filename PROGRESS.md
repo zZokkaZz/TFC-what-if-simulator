@@ -48,7 +48,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). Chờ người dùng: (1) merge PR để web chạy bản hiệu chỉnh; (2) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
+**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). Chờ người dùng: (1) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
 
 **ROUND 1 CHÍNH THỨC ĐÃ NỘP, CÓ KẾT QUẢ (ROI 22,5% [game]).** Việc tiếp theo: đội chạy 5 prompt `notes/prompts_trich_xuat_official_R1_KQ.md`, upload `TFC Official R1 KQ.xlsx` + `TFC Official R2.xlsx`; Claude Code làm mục "Sau khi có file" (backtest official R1, hiệu chỉnh, phương án R2). Phương án R1 đã nộp: `notes/round1_official_patch.json`, `notes/round1_official_phuong_an.md`.
 
@@ -98,6 +98,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 11/12/2026 (2) — **Phân tích vì sao đội hạng 1 R1 đạt 28,4%** (`OFFICIAL_R1_ANALYSIS.md` mục 9, `scripts/hindsight-official-r1.mts`). Đội top hơn mình gần như chỉ ở Gross margin (+224k ≈ 5,9 điểm); mình hạng Sales 53. Nguyên nhân chính: hứa SL 92% trong khi đạt 96,4–99,1% (thưởng chỉ ½). Tính bằng số game: hứa 96% → ROI 26,2%. Model: + SS TP thấp hơn → 27,3%. Quy tắc mới: hứa SL tại mức xác suất trượt 1/3 (≈ dự báo − 0,5–1 điểm). Ẩn số: shelf life hứa (68% làm mất ~118k CI). Không đổi model.
 
 - 11/12/2026 — **Chốt 2 việc treo sau hiệu chỉnh official R1** (người dùng giao "làm tối ưu"). `reliabilityRaiseFactor` 0 → 1 theo Bio Mango (cam kết 96 → 98%, thực tế 93,5 → 96,7% [game]); test [M19] sửa kỳ vọng theo hệ số. Giữ ngưỡng trial, không nâng mũ obsolete / trọng số overtime (tránh overfit 1 điểm). Backtest official đoán NCC 22,16%, số NCC thật 22,38% (game 22,53%). Mở PR nháp. ASSUMPTIONS 43.
 
