@@ -123,3 +123,73 @@ Nếu **ưu tiên official**, có thể nâng 2 hệ số này: ROI official ~22
 - Đã quyết 11/12: (a) `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); (b) giữ ngưỡng trial, không ưu tiên official (mục 6).
 - Ứng viên sửa khi có thêm số: cỡ đơn NL / làm tròn trade unit (Stock +43k), giá trị TP/đơn vị, SL theo khách (trade unit, deadline), overflow kho TP, inbound flex theo ngày (`dailyHours.rm` đã có trong JSON).
 - Lưu ý: file kết quả ghi đội đăng nhập là **Team 102**; repo ghi Team 48. Kiểm lại tài khoản trước khi nộp R2.
+
+## 9. Vì sao đội hạng 1 đạt 28,4%? (11/12/2026)
+
+Game không cho xem quyết định của đội khác. Chỉ có: top 5 ROI, hạng 4 phòng của mình, và dải 80% đội cho 15 KPI (tab `R1_Ranking`, `R1_Results_benchmark`). Phần dưới suy luận từ các số đó, cộng luật thưởng/phạt đã xác minh, cộng model đã hiệu chỉnh. Script: `scripts/hindsight-official-r1.mts`.
+
+### 9.1 Đội top thắng ở đâu: Gross margin, không phải chi phí
+
+| | Mình [game] | Đầu dải [game] |
+|---|---|---|
+| Gross margin (customer) | 2.014.237 | **2.237.960** (+224k) |
+| Hạng Sales (contracted sales revenue) | **53** | — |
+| Hạng Purchasing (CI NCC thấp) | 5 | — |
+| SL order lines | 97,81% | 99,36% |
+| Shelf life giao thực tế | 83,33% | 92,62% (mình **dưới** cả dải 84,67%) |
+| Stock products | 3,37 tuần | 2,14 tuần |
+| Delivery reliability NCC | 83,56% | 98,66% (mình dưới cả dải 92,46%) |
+
+Nếu chỉ thêm 224k Gross margin, giữ nguyên chi phí gián tiếp và vốn của mình: ROI = (814.120 + 224k) ÷ 3,61M ≈ **28,7%**, gần đúng 28,4%. Nghĩa là gần như cả khoảng cách nằm ở **doanh thu theo hợp đồng**, không phải ở vận hành. Hạng Sales 53 nói cùng điều đó: doanh thu hợp đồng của mình thấp so với các đội khác.
+
+### 9.2 Nguyên nhân số 1: hứa SL quá thấp (92%) trong khi giao được 96–99%
+
+Luật (đã xác minh trên 3 khách):
+- Giao vượt mức hứa: chỉ được **½** độ tăng CI.
+- Giao dưới mức hứa: bị phạt **2×**.
+
+Tính lại thưởng R1 bằng luật này ra 34,4k / 60,9k / 76,3k. Game ghi 34,2k / 60,9k / 75,9k.
+
+**Tính bằng số game, không dùng model** (giữ nguyên mọi vận hành, chỉ đổi SL hứa):
+
+| SL hứa (cả 3 khách) | OP thêm | ROI |
+|---|---|---|
+| 92% (đã nộp) | 0 | 22,53% |
+| 94% | +85k | 24,85% |
+| 95% | +111k | 25,58% |
+| **96%** | **+134k** | **26,20%** |
+| 97% | +127k | 26,02% (SAVE đạt 96,4% → bị phạt) |
+| 98% | +86k | 24,89% |
+| Biết trước: Super 97 / Convi 99 / SAVE 96 | +160k | 26,92% |
+
+→ **Riêng hứa SL đúng mức đã chiếm 3,7–4,4 trong 5,9 điểm khoảng cách.**
+
+**Quy tắc hứa SL** (suy ra từ ½ và 2×): hứa thêm 1 bậc thì lợi ½ ΔCI nếu đạt, mất 1 ΔCI nếu trượt. Hòa vốn khi xác suất trượt = **1/3**. Vậy hãy hứa ở mức mà khả năng đạt dưới nó khoảng 33%. Với sai số dự báo ~1,5 điểm, mức đó là SL dự báo **− 0,5 đến 1 điểm**. R1 đã hứa thấp hơn dự báo (95,8%) gần 4 điểm, vì sợ SL trượt 3–5 điểm. Trần phạt 0,30 CI (ASSUMPTIONS 40) cũng giới hạn mức thiệt khi trượt.
+
+### 9.3 Nguyên nhân số 2: tồn thành phẩm hơi dày (model, số NCC thật)
+
+| Phương án (model sau hiệu chỉnh) | ROI | ROI nếu SL trượt 1,5 điểm |
+|---|---|---|
+| Đã nộp | 22,38% | 20,95% |
+| Giữ hứa 92%, tối ưu SS TP / interval | 23,13% | 21,89% |
+| Hứa 96 / 97 / 96 + SS TP 1,5–2,5 tuần | 26,74% | 25,30% |
+| Như trên + kho NL 400, kho TP 1.200 | **27,30%** | 25,78% |
+| Như trên nhưng 3 ca | 26,25% | 25,12% |
+
+- SS TP giảm từ 2,2–2,8 tuần xuống 1,5–2,5 tuần thì tồn thấp hơn và hàng tươi hơn. Đội đầu dải chỉ tồn TP 2,14 tuần, so với 3,37 tuần của mình.
+- **3 ca không lợi.** Dây chuyền R1 trống 35,8 giờ/tuần, nhưng bỏ 1 ca làm SL tụt ~2 điểm theo model. Khi đó phải hứa thấp lại, mất nhiều hơn €100k tiết kiệm được.
+- Payment term khách 1 tuần vẫn là tốt nhất. Kéo dài làm CI tăng ít, nhưng Receivables tăng nhiều.
+
+### 9.4 Ẩn số còn lại (~1 điểm): shelf life hứa
+
+- R1 hạ shelf life hứa từ 75% (R0) xuống 68%, mất khoảng **118k CI** (Super −0,063, Convi / SAVE −0,021). Shelf life giao thực tế vẫn 81–84%.
+- Super trả cao nhất cho shelf life: +0,009 CI mỗi điểm %, gấp 3 Convi / SAVE. 68 → 80% chỉ riêng Super ≈ +86k doanh thu, nếu không làm hủy hàng tăng.
+- Model (lấy shelf life cao nhất trong các khách mua SKU) nói nâng shelf life làm hủy hàng tăng mạnh, nên không đáng. Nhưng **chưa có dữ liệu tách được tác động này**: trial luôn để 75%, còn official R1 đổi shelf life cùng lúc với rút interval. Game có thể đẩy hàng già cho khách đòi shelf life thấp hơn; nếu vậy, nâng riêng Super là lợi.
+- Đây là chỗ đội top có thể hơn mình thêm ~1 điểm. **Chưa xác minh, không đưa vào model.**
+
+### 9.5 Bài học cho R2
+
+1. **Hứa SL = dự báo model − 0,5 đến 1 điểm**, riêng từng khách. SAVE thấp hơn model ~1,7 điểm ở R1, nên với SAVE hãy trừ thêm. Đây là việc đáng giá nhất: khoảng +3,5 điểm ROI.
+2. Giảm SS TP xuống ~1,5–2,5 tuần cho SKU nhỏ. Giữ 4 ca, SMED, speed.
+3. Cân nhắc thí nghiệm nhỏ: nâng shelf life **chỉ Super** (ví dụ 68 → 73%). Đọc obsolete từng SKU ở R2 để đo tác động thật.
+4. Đừng tối ưu theo ROI "thận trọng" quá mức: R1 mất ~4 điểm ROI chỉ vì hứa SL quá an toàn.
