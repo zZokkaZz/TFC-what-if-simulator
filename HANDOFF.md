@@ -1,11 +1,11 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
-> Cập nhật 10/12/2026 (chiều): **vòng CHÍNH THỨC, Round 1 có kết quả (ROI 22,53% [game]); model ĐÃ HIỆU CHỈNH theo kết quả này (backtest 22,38% số NCC thật / 22,15% đoán NCC, trước 18,44%) — `OFFICIAL_R1_ANALYSIS.md`.** Đang Round 2. Việc trước mắt: màn hình R2 + Production interval tool (`notes/prompts_trich_xuat_official_R1_KQ.md` K1–K4), rồi lập phương án R2. Mục 2 là trạng thái mới nhất.
+> Cập nhật 11/12/2026 (tối): **Round 1 chính thức xong (ROI 22,53% [game], hạng 6; đội top 28,4%). Model đã hiệu chỉnh theo R1 + sửa 2 mục P0 (backtest 22,39%, 582 test). Bước tiếp: người dùng upload file ROUND 2 (nhiều tính năng mới mở khóa). ĐỌC NGAY `notes/R2_official_khoi_dong.md`** — tóm tắt kết quả R1, bài học, model, hướng R2, thứ tự việc khi có file R2.
 > Người dùng: VP Operations, Team 48 (VSCC 2027). Trao đổi tiếng Việt, câu ngắn. Người dùng không đọc code: giải thích bằng số và hậu quả, không bằng tên hàm.
 
 ## 1. Thứ tự đọc
 
-1. `HANDOFF.md` (file này).
+1. `HANDOFF.md` (file này), rồi **`notes/R2_official_khoi_dong.md`** (khởi động Round 2 chính thức).
    - **Phiên mới sau Round 1 chính thức: đọc ngay `OFFICIAL_R1_ANALYSIS.md`** (kết quả thật R1, model lệch ở đâu, đã sửa gì, rút kinh nghiệm), rồi `notes/BRIEFING_R1_official.md` (model + quyết định R1 lúc nộp).
 2. `CLAUDE.md`: luật số 1 KHÔNG BỊA SỐ, kiến trúc.
 3. `ASSUMPTIONS.md` **mục 30–42** (vòng chính thức; 42 = hiệu chỉnh official R1). Mục 1–29 là lịch sử trial, chỉ đọc khi cần.
@@ -13,7 +13,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (576 test ngày 10/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (582 test ngày 11/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 
