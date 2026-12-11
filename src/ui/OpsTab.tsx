@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { IssuesPanel } from './IssuesPanel';
-import { LOCKS, skuLabel } from './dataset';
+import { LOCKS, MACHINE_NOTE, skuLabel } from './dataset';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
 import type { Est } from '../model/assumptions';
@@ -85,7 +85,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
 
         <fieldset>
           <legend>Mixing</legend>
-          <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : undefined}
+          <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : MACHINE_NOTE.mixer}
             options={data.ops.mixers.map((m) => ({ value: m.name, label: `${m.name} · ${num(m.minBatchL)}–${num(m.maxBatchL)} L · €${num(m.annualFee)}/năm` }))}
             onChange={(v) => setOps({ mixer: v })} />
         </fieldset>
@@ -93,8 +93,8 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
         <fieldset>
           <legend>Bottling</legend>
           <SelectField label="Bottling line" value={o.bottlingLine} disabled={dis || !!LOCKS.bottlingLine} changed={o.bottlingLine !== b.bottlingLine}
-            options={data.ops.lines.map((l) => ({ value: l.name, label: `${l.name} · ${num(l.speedLph)} L/giờ · ${l.tolerance}` }))}
-            hint={LOCKS.bottlingLine ? `🔒 ${LOCKS.bottlingLine}` : undefined}
+            options={data.ops.lines.map((l) => ({ value: l.name, label: `${l.name} · ${num(l.speedLph)} L/giờ · ${num(l.workersPerShift)} người/ca · ${l.tolerance}` }))}
+            hint={LOCKS.bottlingLine ? `🔒 ${LOCKS.bottlingLine}` : MACHINE_NOTE.bottlingLine}
             onChange={(v) => setOps({ bottlingLine: v })} />
           <SelectField label="Number of shifts" value={o.shifts} disabled={dis} changed={o.shifts !== b.shifts}
             options={[1, 2, 3, 4, 5].map((s) => ({ value: s, label: `${s} ca · ${BOTTLING.shiftHours[s]} giờ/tuần` }))}

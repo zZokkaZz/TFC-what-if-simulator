@@ -274,7 +274,7 @@ export interface DailyRow {
 
 /** Bảng CI game của VÒNG CHÍNH THỨC (Negotiate → Calculate, mỗi lần đổi 1 ô; tab R1_Sales_negotiate / R1_Pur_negotiate). */
 export interface OfficialCiTables {
-  sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'shelfLife' | 'orderDeadline' | 'tradeUnit'; value: number | string; ci: number }[];
+  sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'shelfLife' | 'orderDeadline' | 'tradeUnit' | 'promotionalPressure'; value: number | string; ci: number }[];
   purchasing: { component: ComponentKey; supplier: string; field: 'base' | 'tradeUnit' | 'quality' | 'deliveryWindow' | 'paymentTermWeeks' | 'agreedReliability' | 'transport'; value: number | string; ci: number; leadTimeDays: number | null }[];
   /** CI khi Calculate lại hợp đồng gốc (không đổi gì), theo khách — điểm gốc của bảng (có thể lệch 0,0001 với số màn hình) */
   salesBase: Record<string, number>;

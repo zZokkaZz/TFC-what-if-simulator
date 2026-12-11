@@ -34,14 +34,28 @@ const strDelta = (points: Pt[], baseCi: number, v: string): number | null => {
 };
 const hourOf = (s: string) => Number((s.match(/\d{1,2}/) ?? ['NaN'])[0]);
 
-/** CI khách từ bảng game; null nếu có ô đổi chưa đo (hoặc ô không thử được: SL type, promotion, horizon). */
+/**
+ * ΔCI khi đổi Promotional pressure, theo bảng Negotiate (official Round 2: mở khóa, đo từng mức; Super None +0,0105 so với Light).
+ * 0 nếu không đổi; null nếu đổi mà bảng chưa có mức đó (trial, official R1) → model giữ cách cũ.
+ */
+export function promotionCiDelta(customer: string, t: SalesCustomerTerms, t0: SalesCustomerTerms, data?: Round0Data): number | null {
+  if (t.promotionalPressure.toLowerCase() === t0.promotionalPressure.toLowerCase()) return 0;
+  const p = tables(data).sales.find((x) => x.customer === customer && x.field === 'promotionalPressure' && String(x.value).toLowerCase() === t.promotionalPressure.toLowerCase());
+  if (!p) return null;
+  const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined);
+  return tableBase === undefined ? null : p.ci - tableBase;
+}
+
+/** CI khách từ bảng game; null nếu có ô đổi chưa đo (hoặc ô không thử được: SL type, horizon; promotion khi bảng chưa có mức đó). */
 export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: SalesCustomerTerms, baseCi: number, data?: Round0Data): number | null {
   const rows = tables(data).sales.filter((x) => x.customer === customer);
   if (!rows.length) return null;
   // Official: bảng đo từ CI "Calculate lại hợp đồng gốc" (vd Super 0,9443, màn hình 0,9442) → Δ tính so với gốc của bảng, cộng vào CI màn hình
   const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined) ?? baseCi;
-  if (t.serviceLevelType !== t0.serviceLevelType || t.promotionalPressure !== t0.promotionalPressure || t.promotionHorizon !== t0.promotionHorizon) return null;
-  let delta = 0;
+  if (t.serviceLevelType !== t0.serviceLevelType || t.promotionHorizon !== t0.promotionHorizon) return null;
+  const dProm = promotionCiDelta(customer, t, t0, data);
+  if (dProm === null) return null;
+  let delta = dProm;
   const of = (f: string) => rows.filter((x) => x.field === f);
   for (const [f, v, v0] of [['serviceLevel', t.serviceLevel, t0.serviceLevel], ['shelfLife', t.shelfLife, t0.shelfLife], ['paymentTermWeeks', t.paymentTermWeeks, t0.paymentTermWeeks]] as const) {
     if (Math.abs(v - v0) < 1e-9) continue;

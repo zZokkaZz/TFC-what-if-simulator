@@ -88,6 +88,7 @@ Viết test tạm trong `tests/zz-*.test.ts` (gọi `baselineInputs`, `simulate`
 
 ## 7. Giới hạn đã biết
 
+- **Official R2 (11/12, ASSUMPTIONS 46):** bộ R2 đang nhập dựng bằng `src/model/officialR2.ts` (từ `src/data/official/round2.json`). Máy trộn + dây chuyền mở, đổi máy 0 €. **Model chỉ có 1 dây chuyền + 1 máy trộn cho cả 6 SKU** (game cho 3 + gán SKU). Promotion: CI từ bảng Negotiate R2 (`promotionCiDelta` trong `ciLookup.ts`), nhu cầu điểm giữa khoảng [ước lượng], model giả định forecast đổi theo nhu cầu (game không tự đổi → cảnh báo `r2-forecast`). Chưa mô hình: forecasting, cat.mgmt, dual sourcing, nhiều dây chuyền. So tool game: model run/changeover cao hơn ~4%, cùng thứ tự máy (`tests/official-r2-data.test.ts`).
 - **Official R1 (10/12, `OFFICIAL_R1_ANALYSIS.md`):** backtest ROI 22,38% (số NCC thật) / 22,15% (đoán NCC) vs game 22,53% (`tests/backtest-official-r1.test.ts`). Còn lệch: SL theo khách (SAVE thấp nhất trong game, model không phân biệt → thưởng SAVE +41k), obsolete KPI 4,0 vs 1,9%, adherence 91,1 vs 94,0%, Stock +43k (cỡ đơn NL, giá trị TP/đơn vị), overflow kho TP −11k. Hai hệ số (mũ obsolete theo interval, trọng số overtime) bị trial kẹt — xem phân tích mục 6.
 - Trial (chi tiết ở `ROUND1_BACKTEST.md` mục 9.3):
 - Đã hiệu chỉnh theo 2 điểm (R0 + R1, 27/11): backtest R1 ROI 5,36% (nhập số NCC thật) / 5,12% (đoán NCC) vs game 5,04%. Test: `tests/backtest-r1.test.ts`; dữ liệu R1: `src/data/round1.json` (`scripts/build-data-r1.ts`), bộ quyết định R1: `src/model/round1.ts`.

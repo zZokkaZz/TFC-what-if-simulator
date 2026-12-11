@@ -819,3 +819,43 @@ Kiểm trên **cả 3 round** (trial R1, trial R2, official R1; số NCC thật)
 | P1 hứa 97/97/96 | 28,47 / 26,97 |
 | P4 (hứa 98% cả 3) | 28,20 → 28,02 / 23,81 (giờ kém P1, khớp cảnh báo Antigravity) |
 
+
+## 46. Round 2 chính thức: đọc file R2, mở khóa máy, CI promotion (11/12/2026)
+
+Nguồn: `data/official/TFC_Official_R2.xlsx` (49 tab, đội trích, chưa nộp round) → `scripts/build-data-official-r2.ts` → `src/data/official/round2.json`. Phân tích: `notes/R2_official_doc_file.md`. Đội: **Team 102** (người dùng xác nhận 11/12; tài liệu cũ ghi 48 là sai).
+
+**Đã vào model / web**
+- **Bộ R2 đang nhập** (`src/model/officialR2.ts`): đọc tab `R2_*_decisions`. Bằng đúng bộ đã nộp R1 (test kiểm từng ô) → ROI model 22,39% (= backtest R1, NCC thật). CI NCC = CI game R2 (= contract index R1). Nút "Nạp R2 đang nhập".
+- **Mở khóa máy trộn + dây chuyền** (`LOCKS = {}`). Đổi máy = **0 €** theo Info Center R2 (*"no additional costs for switching bottling lines"*). Phí năm, operator, investment theo bảng máy [game].
+- **Model vẫn 1 dây chuyền + 1 máy trộn cho cả 6 SKU** [giới hạn]. Game cho tối đa 3 + gán SKU; model chưa làm. Web ghi rõ ở ô chọn máy.
+- **CI promotion và shelf life dưới mức R1**: thêm 27 điểm từ `R2_Sales_negotiate` vào bảng CI official. Bằng chứng gộp được: bảng R2 (gốc = hợp đồng R1) trùng bảng R1 sau khi quy về cùng gốc (≥ 90 điểm, lệch ≤ 0,0003); model tái tạo CI R2 đang có (Super 0,9318 vs game 0,9319). Promotion cộng dồn như các ô khác (game kiểm tổ hợp lệch 0,0000). **Không thêm SL < 85%.**
+- Sales: promotion đổi được khi bảng có mức đó (`promotionCiDelta`). SL type và promotion horizon vẫn khóa (R2 Negotiate ghi "khóa").
+- Cảnh báo mới: `r2-line`, `r2-mixer`, `r2-forecast`.
+
+**So model với Production interval tool** [game tool vs mô hình, bộ R2, 4 ca, SMED + speed]
+| Dây chuyền | Tool run / CO / tổng | Model run / CO |
+|---|---|---|
+| Swiss Fill 1 | 90,7 / 8,9 / 99,5 | 94,5 / 9,9 |
+| Swiss Fill 2 | 81,0 / 8,9 / 89,8 | 84,4 / 9,9 |
+| TopSpeed 1 | 75,6 / 12,7 / 88,4 | 79,0 / 13,2 |
+| MultiFlex 1 | 189,0 / 4,9 / 193,9 | 192,8 / 6,6 |
+
+Model chạy cao hơn tool ~4%: model cộng giờ start-up loss và sản xuất bù hàng hủy, tool không. Thứ tự các máy giống tool. **Không chỉnh hệ số cho khớp.** Breakdown theo tolerance (TopSpeed 1 = Narrow) vẫn là ước lượng `toleranceMult`.
+
+**Chỉ cảnh báo / chưa mô hình** [ước lượng hoặc thiếu]
+- **Forecasting**: model giả định forecast đổi theo nhu cầu. Game KHÔNG tự tăng forecast khi bật promotion → phải nhập % forecast. Cảnh báo `r2-forecast` gợi ý % gần nhất (bước 5%). Độ lớn tồn / thiếu khi forecast lệch: chưa có.
+- **Nhu cầu promotion**: điểm giữa khoảng game (Light 0,5–1,0%, Middle 1,5–2,0%, Heavy 4,0–5,5%; Value for money và slowmover ×2). σ giữ CV R0 (game nói biến động tăng) → SL khi Heavy có thể lạc quan.
+- **Category management, dual sourcing (€40.000/năm/NCC phụ), nhiều dây chuyền, shortage rule**: chưa mô hình. Hiện ở tab "Round 2 mới" kèm luật [game].
+- NCC đổi niêm yết R2: Laranja Grande (CI 1,026 → 0,982, quality Poor, Tank), Dose (CI 1,2192 → 1,1902, Poor, Tank) — đã đọc vào `round2.json`, chưa đổi thị trường NCC của model.
+
+**Test sửa kỳ vọng (có bằng chứng, ghi trong test)**: `official-web` — máy trộn / dây chuyền không còn khóa (R2_Ops_decisions ghi "MỚI MỞ ở Round 2"); ô Sales khóa còn SL type + promotion horizon (R2_Sales_options: promotion "Mở"). Test mới: `official-r2-data` (19 test). Tổng 601 test.
+
+**Số model các phương án R2** (ROI / SL trượt 1,5 điểm; chưa đổi SL hứa, shelf life):
+| Phương án | ROI |
+|---|---|
+| Bộ R2 đang nhập | 22,39 / 21,23 |
+| Swiss Fill 2, 4 ca | 22,89 / 21,74 |
+| Swiss Fill 2, 3 ca | 24,71 / 23,60 |
+| TopSpeed 1, 3 ca | 25,56 / 24,54 (breakdown ước lượng, rủi ro) |
+| Promotion Heavy cả 3 | 24,31 / 23,09 (ước lượng; phải tăng forecast) |
+| MultiFlex 1 đơn | −118 (không gánh nổi) |

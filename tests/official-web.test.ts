@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import off from '../src/data/official/round0.json';
+import r2j from '../src/data/official/round2.json';
+import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { Round0Data } from '../src/data/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { SALES_CUSTOMERS, SALES_CUSTOMERS_OFFICIAL, validateDept } from '../src/sync/limits';
@@ -10,6 +12,7 @@ import { DATA, DATASET, LOCKS, OFFICIAL_TEAM_SUFFIX, skuLabel, teamPath, withSku
 import { TEAM_CODE_RE } from '../src/sync/types';
 
 const d = off as unknown as Round0Data;
+const r2 = r2j as unknown as OfficialR2Data;
 const base = baselineInputs(d);
 const rules = readFileSync('firestore.rules', 'utf8');
 
@@ -21,16 +24,26 @@ describe('Bộ dữ liệu mặc định của web = chính thức', () => {
   it('giờ thuê ngoài baseline = 4,7 giờ/tuần (Analysis > Bottling line), không phải số mô hình thô', () => {
     expect(simulate(base, d).ops.line.outsourced).toBeCloseTo(d.ops.results.line.outsourcedH, 9);
   });
-  it('máy trộn bị khóa ở vòng chính thức (người dùng báo: game không cho đổi)', () => {
-    expect(LOCKS.mixer).toMatch(/không cho đổi máy trộn/);
+  // Round 1 chính thức khóa máy trộn + dây chuyền (người dùng báo 02/12, đội kiểm 03/12). 11/12/2026: Round 2 MỞ cả hai —
+  // bằng chứng: data/official/TFC_Official_R2.xlsx, tab R2_Ops_decisions, cột "KHÓA hay MỞ" = "MỚI MỞ ở Round 2" cho Mixer và Bottling line.
+  it('Round 2 chính thức: máy trộn và dây chuyền MỞ (file R2 ghi "MỚI MỞ ở Round 2"), máy R0 vẫn là Fruitmix MQ / Swiss Fill 1', () => {
+    expect(LOCKS.mixer).toBeUndefined();
+    expect(LOCKS.bottlingLine).toBeUndefined();
+    const cells = r2.ops.cells.filter((c) => /^(Mixer đang dùng|Bottling line)$/.test(c.field));
+    expect(cells.map((c) => c.status)).toEqual(['MỚI MỞ ở Round 2', 'MỚI MỞ ở Round 2']);
     expect(base.ops.mixer).toBe('Fruitmix MQ');
+    expect(base.ops.bottlingLine).toBe('Swiss Fill 1');
   });
 });
 
 describe('Ô Sales khóa = ô "khóa" trong form Negotiate (không theo màn hình chỉ xem)', () => {
-  it('khóa SL type, promotion, horizon; MỞ shortage rule (người dùng xác nhận 03/12: game đổi được sau khi bấm Edit)', () => {
+  // Round 1: khóa SL type, promotion, horizon. 11/12/2026 Round 2: form Negotiate R2 (R2_Sales_negotiate) chỉ còn "khóa" ở SL type và
+  // horizon — Promotional pressure đo được CI 3 mức (None / Middle / Heavy) → MỞ (R2_Sales_options: "MỚI MỞ KHÓA (Round 1 khóa)").
+  it('Round 2: khóa SL type, horizon; MỞ promotion (form Negotiate R2) và shortage rule', () => {
     const locked = d.sales.options.filter((o) => /khóa/i.test(o.impact)).map((o) => o.key).sort();
-    expect(locked).toEqual(['promotionHorizon', 'promotionalPressure', 'serviceLevelType']);
+    expect(locked).toEqual(['promotionHorizon', 'serviceLevelType']);
+    expect(d.sales.options.find((o) => o.key === 'serviceLevelType')!.impact).toMatch(/Negotiate Round 2/);
+    expect(r2.sales.options.find((o) => o.field === 'Promotional pressure')!.state).toBe('Mở');
   });
 });
 

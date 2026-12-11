@@ -60,6 +60,12 @@ function sheetOf(wb: import('xlsx').WorkBook, name: string): Rows {
 const s0 = (name: string) => sheetOf(wb0, name);
 const s1 = (name: string) => (wb1 ? sheetOf(wb1, name) : fail(`thiếu file R1 (cần tab ${name})`));
 const has1 = (name: string) => !!wb1 && wb1.SheetNames.some((s) => s.normalize('NFC').toLowerCase() === name.toLowerCase());
+/** Round 2 chính thức (trước khi nộp): chỉ lấy bảng CI Negotiate R2 (promotion mở khóa, shelf life thấp) và ô khóa của form Negotiate R2.
+ *  Phần còn lại của file R2 đọc ở scripts/build-data-official-r2.ts → src/data/official/round2.json. */
+const SRC2 = resolve('data/official/TFC_Official_R2.xlsx');
+const wb2 = existsSync(SRC2) ? XLSX.readFile(SRC2) : null;
+const has2 = (name: string) => !!wb2 && wb2.SheetNames.some((s) => s.normalize('NFC').toLowerCase() === name.toLowerCase());
+const s2 = (name: string) => (wb2 ? sheetOf(wb2, name) : fail(`thiếu file R2 (cần tab ${name})`));
 
 /** Bảng có dòng tiêu đề mà ô đầu khớp `head`: trả về cột + các dòng tới dòng trống / dòng "##". */
 function table(rows: Rows, head: RegExp, what: string, from = 0) {
@@ -514,13 +520,15 @@ const optOf = (key: SalesOption['key'], field: string, re: RegExp, kind: 'choice
   return {
     key, field, choicesText: kind === 'choice' ? raw : `${min} – ${max}`, choices: kind === 'choice' ? choices : null,
     range: kind !== 'choice' ? { min: min ?? fail(`${field}: thiếu min`), max: max ?? fail(`${field}: thiếu max`) } : null,
-    r0, impact: disabled ? 'Ô bị khóa trong form Negotiate Round 1 (game disabled)' : '',
+    r0, impact: disabled ? `Ô bị khóa trong form Negotiate Round ${has2('R2_Sales_negotiate') ? 2 : 1} (game disabled)` : '',
     ...(key === 'promotionalPressure' ? { levels } : {}),
   };
 };
 const shortRow = soRow(null, /^Shortage rule/) ?? fail('thiếu Shortage rule');
 /** Ô ghi "khóa" trong cửa sổ Negotiate (đo CI R1) — đây mới là ô game không cho đổi. */
 function negotiateLocked(field: string): boolean {
+  // Round 2 (round đang chơi): ô ghi "khóa" ở cột CI sau Calculate của R2_Sales_negotiate (promotion MỞ từ R2; SL type, horizon vẫn khóa)
+  if (has2('R2_Sales_negotiate')) return s2('R2_Sales_negotiate').some((r) => str(r[1]).startsWith(field) && /^khóa$/i.test(str(r[4])));
   if (!has1('R1_Sales_negotiate')) return false;
   return s1('R1_Sales_negotiate').some((r) => str(r[1]).startsWith(field) && /^khóa$/i.test(str(r[3])));
 }
@@ -741,6 +749,47 @@ if (has1('R1_Sales_negotiate')) {
     console.log(`  + ${added} điểm CI SL đo thêm (R1_Sales_negotiate_them.csv)`);
   }
 }
+// Bảng CI Negotiate ROUND 2 (R2_Sales_negotiate; gốc = hợp đồng R1 đã nộp). Đã kiểm: mọi điểm SL / shelf life / payment R2 nằm trong
+// khoảng đo R1 trùng bảng R1 sau khi quy về cùng gốc (lệch ≤ 0,0003; tests/official-r2-data.test.ts) → CI cộng dồn qua 2 round.
+// Chỉ THÊM điểm R1 chưa có: Promotional pressure (mở khóa ở R2) và Shelf life dưới mức thấp nhất của R1. Quy về gốc bảng R1:
+//   ci (gốc R1) = CI_R1(giá trị gốc R2 của ô đó) + (CI R2 sau Calculate − CI gốc R2).
+// KHÔNG thêm SL < 85% (75% chạm sàn 0,1 — bất thường; ngoài vùng luật phạt đã kiểm) để không đổi neo R0.
+if (has2('R2_Sales_negotiate') && ciTables.sales.length) {
+  const rows = s2('R2_Sales_negotiate');
+  const base2: Record<string, number> = {};
+  for (const r of rows) if (CUSTOMERS.includes(str(r[0])) && str(r[1]) === 'gốc') base2[str(r[0])] = num(r[4], `R2_Sales_negotiate gốc ${str(r[0])}`);
+  for (const cu of CUSTOMERS) if (base2[cu] === undefined) fail(`R2_Sales_negotiate: thiếu dòng gốc của ${cu}`);
+  const k0 = (cu: string) => salesContracts.find((k) => k.customer === cu)!;
+  /** CI theo bảng R1 (nội suy, gốc = hợp đồng R0) tại giá trị v của ô số f. */
+  const r1At = (cu: string, f: 'shelfLife', v: number): number | null => {
+    const k = k0(cu);
+    const pts = [{ x: k[f], y: ciTables.salesBase[cu] }, ...ciTables.sales.filter((x) => x.customer === cu && x.field === f && typeof x.value === 'number' && Math.abs((x.value as number) - k[f]) > 1e-9).map((x) => ({ x: x.value as number, y: x.ci }))].sort((a, b) => a.x - b.x);
+    for (const p of pts) if (Math.abs(p.x - v) < 1e-9) return p.y;
+    for (let i = 0; i + 1 < pts.length; i++) if (v > pts[i].x && v < pts[i + 1].x) return pts[i].y + ((v - pts[i].x) / (pts[i + 1].x - pts[i].x)) * (pts[i + 1].y - pts[i].y);
+    return null;
+  };
+  /** CI gốc R2 quy về bảng R1 với ô promotion: hợp đồng R1 giữ promotion như R0 (Light) → CI_R1(promotion gốc) = gốc bảng R1. */
+  let added = 0;
+  // Mức shelf life thấp nhất đã đo ở R1 (tính TRƯỚC khi thêm điểm R2)
+  const shelfLo = Object.fromEntries(CUSTOMERS.map((cu) => [cu, Math.min(...ciTables.sales.filter((x) => x.customer === cu && x.field === 'shelfLife').map((x) => x.value as number), k0(cu).shelfLife)]));
+  for (const r of rows) {
+    const cu = str(r[0]); if (!CUSTOMERS.includes(cu)) continue;
+    const field = str(r[1]), ci = n(r[4]);
+    if (ci === null) continue; // "khóa"
+    const d2 = ci - base2[cu];
+    if (/^Promotional pressure$/.test(field)) {
+      if (str(r[2]) !== k0(cu).promotionalPressure) fail(`R2_Sales_negotiate: promotion gốc ${cu} = ${str(r[2])}, hợp đồng R0 = ${k0(cu).promotionalPressure} (cần quy đổi khác)`);
+      const value = str(r[3]);
+      if (!ciTables.sales.some((x) => x.customer === cu && x.field === 'promotionalPressure' && x.value === value)) { ciTables.sales.push({ customer: cu, field: 'promotionalPressure', value, ci: ciTables.salesBase[cu] + d2 }); added++; }
+    } else if (/^(\(thêm\) )?Shelf life \(%\)$/.test(field)) {
+      const v = num(r[3], 'R2 shelf life') / 100, v0 = num(r[2], 'R2 shelf life gốc') / 100;
+      if (v >= shelfLo[cu] - 1e-9) continue; // đã có trong khoảng đo R1
+      const at0 = r1At(cu, 'shelfLife', v0) ?? fail(`R2_Sales_negotiate: shelf life gốc ${v0} của ${cu} ngoài bảng R1`);
+      ciTables.sales.push({ customer: cu, field: 'shelfLife', value: v, ci: at0 + d2 }); added++;
+    }
+  }
+  console.log(`  + ${added} điểm CI Round 2 (promotion, shelf life thấp — R2_Sales_negotiate)`);
+}
 if (has1('R1_Pur_negotiate')) {
   for (const r of s1('R1_Pur_negotiate')) {
     const c = compOf2(r[0]); if (!c) continue;
@@ -776,7 +825,7 @@ if (has1('R1_Pur_decisions')) {
 
 const out: Round0Data = {
   meta: {
-    source: 'data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1)', generatedAt: new Date().toISOString(), sheets: wb0.SheetNames,
+    source: `data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1${wb2 ? '; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2' : ''})`, generatedAt: new Date().toISOString(), sheets: wb0.SheetNames,
     dataset: 'official',
     skuNames: Object.fromEntries(products.map((p) => [p.key, p.name])) as Record<SkuKey, string>,
     notes: [

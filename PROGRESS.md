@@ -1,6 +1,6 @@
 # PROGRESS — Dự án đang ở đâu (đọc sau CLAUDE.md)
 
-> Cập nhật: 10/12/2026 (vòng CHÍNH THỨC: Round 1 có kết quả 22,53% [game], model đã hiệu chỉnh — `OFFICIAL_R1_ANALYSIS.md`). 03/12: chốt phương án Round 1 — `notes/round1_official_phuong_an.md`. Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
+> Cập nhật: 11/12/2026 (vòng CHÍNH THỨC, **Team 102**: file Round 2 đã đọc → tab web "Round 2 mới", mở khóa máy trộn/dây chuyền, CI promotion R2 — ASSUMPTIONS 46, `notes/R2_official_doc_file.md`). 10/12: Round 1 có kết quả 22,53% [game], model đã hiệu chỉnh — `OFFICIAL_R1_ANALYSIS.md`. 03/12: chốt phương án Round 1 — `notes/round1_official_phuong_an.md`. Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
 
 ## 0. Đọc theo thứ tự này trước khi làm bất cứ gì
 
@@ -33,6 +33,7 @@
 | M4 Finance | Mọi dòng P&L có nhãn nguồn + lý do (tab Finance); Distribution costs theo pallet giao (neo tab 2, €22,09/pallet R0 — không dùng luật €31); Energy/Water/Other/Interest/Contracted suppliers/Outbound orders/Fixed giữ R0 (người dùng chốt); test đẳng thức P&L/ROI ở 6 kịch bản | `src/model/finance.ts`, `src/ui/OtherTabs.tsx`, `tests/finance-m4.test.ts`, `ASSUMPTIONS.md` mục 21 |
 | Sửa review 26/11 | Availability NL neo lai (hết trần 89%, không nổ khi xấu đi); số tuần tồn ÷ nhu cầu mới; cỡ đơn ≥ 1 trade unit + bội số khi đổi; phải trả theo start payment term; sửa chữ cũ; nhãn P&L khớp ops.ts | `src/model/ops.ts`, `supplyChain.ts`, `purchasing.ts`, `kpi.ts`, `tests/review-fixes.test.ts`, `ASSUMPTIONS.md` mục 22 |
 | Phần chung | Phân rã ROI, bảng kiểm tra dữ liệu Excel (16 phép), bảng nguyên văn Ops & SC từ tab 2/3/5/7/10/11/12/13 | `src/model/finance.ts`, `src/model/dataChecks.ts`, `src/ui/RawTable.tsx` |
+| R2 chính thức (11/12) | Đọc `TFC_Official_R2.xlsx` (tool, 103 lần thử interval, NCC, bảng CI Negotiate R2, forecasting, cat.mgmt, dual sourcing); bộ R2 đang nhập (= R1, ROI 22,39%); mở khóa máy trộn + dây chuyền; CI promotion / shelf life thấp từ bảng R2; cảnh báo đổi máy, forecast; tab "Round 2 mới" | `scripts/build-data-official-r2.ts`, `src/model/officialR2.ts`, `src/ui/Round2Tab.tsx`, ASSUMPTIONS 46 |
 | Hiệu chỉnh R2 (01/12) | Đọc R2 + bảng Analysis −2…2; backtest R2 (9,03% vs 9,17%); Interest = 7,5% × Payment terms; phải trả theo ngày làm việc (được âm); mũ phạt 1,25; hạ reliability → thực tế giảm 2×; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách mũ 1,4; công cụ lập phương án gốc R2 + lịch sử NCC | `scripts/build-data-r2.ts`, `src/model/round2.ts`, `supplierHistory.ts`, `tests/backtest-r2.test.ts`, `ROUND2_BACKTEST.md` |
 
 Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.mjs`), trong đó quan trọng nhất:
@@ -47,6 +48,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - `tests/fixes-review.test.ts` — các chỗ sửa sau phiên tự kiểm tra (câu ROI khi lỗ, cảnh báo lot size, mẻ tối thiểu máy trộn, số game in, định dạng ±0).
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
+
+**11/12 — FILE ROUND 2 CHÍNH THỨC ĐÃ ĐỌC** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Chờ người dùng chọn làm tiếp: (a) ô Forecasting trên web; (b) nhiều dây chuyền / máy trộn + gán SKU; (c) category management; (d) dual sourcing. Mỗi ô mới phải sửa `firestore.rules` → người dùng Publish. Sau đó lập phương án R2 (SL hứa, shelf life, dây chuyền, promotion) bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
 
 **10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). 11/12 (5): sửa 2 mục P0 Antigravity — giá vốn TP trong tồn, SL khách theo order deadline (ASSUMPTIONS 45); backtest ROI 22,39%. Chờ người dùng: (1) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
 
@@ -99,6 +102,11 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 11/12/2026 (8) — **Đọc file Round 2 chính thức + cập nhật web** (người dùng là CEO, Team 102).
+  - Dữ liệu: `data/official/TFC_Official_R2.xlsx` → `src/data/official/round2.json` (đọc theo tiêu đề, không đọc tab inbox). Bộ R2 đang nhập = bộ đã nộp R1 (test từng ô), ROI model 22,39%.
+  - Web: tab "Round 2 mới" (quyết định mới, trạng thái trong model, tác động chéo; tool game vs model; forecasting; CI promotion; cat.mgmt; dual sourcing); nút "Nạp R2 đang nhập"; mở khóa máy trộn + dây chuyền (0 € đổi máy); promotion đổi được, CI từ bảng Negotiate R2 (trùng bảng R1 ≤ 0,0003).
+  - Model vs tool: chạy cao hơn ~4%, cùng thứ tự máy. Swiss Fill 2 4 ca 22,89% / 3 ca 24,71% (model); promotion Heavy 24,31% (ước lượng, phải tăng forecast).
+  - Chưa mô hình: forecasting (chỉ cảnh báo), nhiều dây chuyền, cat.mgmt, dual sourcing. Test 601/601 (thêm 19, sửa 2 kỳ vọng mở khóa có bằng chứng).
 - 11/12/2026 (7) — **Giải thích dài toàn bộ quyết định R1** cho người dùng: `notes/GIAI_THICH_QUYET_DINH_R1.md` (5 bệnh R0, chuỗi domino SL, từng quyết định 4 phòng: vì sao / nguồn / ảnh hưởng chéo / kết quả thật, bản đồ ảnh hưởng chéo, cách ra quyết định, đúng / sai, từ điển). Số game chép từ JSON; số model ghi rõ "lúc nộp".
 - 11/12/2026 (6) — **Bàn giao sang chat mới cho Round 2**: `notes/R2_official_khoi_dong.md` (kết quả R1, vì sao đội top 28,4%, model hiện tại + lệch đã biết, option R2 cần kiểm, thứ tự việc khi upload file R2) + 2 prompt mở chat (đọc hiểu → gửi file R2) `notes/prompt_chat_moi_R2.md`. HANDOFF trỏ tới file này.
 - 11/12/2026 (5) — **Sửa 2 mục P0 của Antigravity** (người dùng: "làm gì tối ưu và tốt nhất thì sửa"). Kiểm trên cả 3 round.

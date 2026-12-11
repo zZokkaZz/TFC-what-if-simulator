@@ -1,7 +1,7 @@
 # Khởi động ROUND 2 CHÍNH THỨC — đọc ngay sau HANDOFF.md
 
 > Viết 11/12/2026 (tối), cuối phiên hiệu chỉnh R1. Chat mới đọc file này để biết: đã làm gì, model đang ở đâu, đội đang nhắm tới đâu, và làm gì khi người dùng upload file Round 2.
-> Người dùng: VP Operations (VSCC 2027). Trao đổi tiếng Việt, câu ngắn, giải thích bằng số và hậu quả. Người dùng **không** muốn tự gõ lệnh git / terminal: Claude tự làm hết.
+> Người dùng: **CEO, Team 102** (VSCC 2027; xác nhận 11/12 khuya, trước ghi VP Operations). Trao đổi tiếng Việt, câu ngắn, giải thích bằng số và hậu quả. Người dùng **không** muốn tự gõ lệnh git / terminal: Claude tự làm hết.
 
 ## 1. Kết quả Round 1 chính thức (số game, `src/data/official/round1_results.json`)
 
@@ -14,7 +14,7 @@
 | Stock products | 3,37 tuần | Đầu dải 2,14 tuần |
 | Dây chuyền | 4 ca, 35,8 giờ/tuần không dùng | |
 
-Tài khoản game ghi **Team 102**, repo ghi Team 48: **hỏi người dùng kiểm lại trước khi nộp R2.**
+Tài khoản game ghi **Team 102**: người dùng **đã xác nhận Team 102** (11/12). Team 48 trong tài liệu cũ là sai.
 
 > Giải thích dài từng quyết định R1 (vì sao chọn, ảnh hưởng chéo phòng, kết quả thật): `notes/GIAI_THICH_QUYET_DINH_R1.md`.
 

@@ -6,7 +6,7 @@ import type { Inputs, SalesCiBasis, SalesCiSteps, SalesCustomerResult, SalesCust
 import { adherenceSlSlope } from './supplyChain';
 import { COEFFS } from './assumptions';
 import { ROUND } from './rules';
-import { salesCiFromTable, salesSlCurve } from './ciLookup';
+import { promotionCiDelta, salesCiFromTable, salesSlCurve } from './ciLookup';
 
 export const SKUS: SkuKey[] = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
 
@@ -292,7 +292,10 @@ export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
 function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: number; contractIndex: number }, t: SalesCustomerTerms, t0: SalesCustomerTerms,
   ci: number, slMeasured: number, slMeasuredR0: number, penaltyRateR0: number): { rate: number; anchor: number } | null {
   if (!tableRule || ci <= 0 || k.contractIndex <= 0) return null;
-  if (normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon)) return null;
+  if (normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon)) return null;
+  // Promotion: CI cộng dồn (game kiểm tổ hợp SL + promotion lệch 0,0000, R2_Sales_negotiate) → đường CI theo SL không đổi hình dạng,
+  // chỉ dịch. Dùng được luật bảng khi bảng CÓ mức promotion đó (official R2); ngược lại giữ cách cũ.
+  if (normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) && promotionCiDelta(k.customer, t, t0, data) === null) return null;
   const f = salesSlCurve(k.customer, k.serviceLevel, k.contractIndex, data);
   if (!f) return null;
   const fProm = f(t.serviceLevel), fAch = f(slMeasured), fAch0 = f(slMeasuredR0);

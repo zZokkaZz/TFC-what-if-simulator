@@ -41,14 +41,20 @@ export const teamPath = (team: string, id: DatasetId = DATASET) => (id === 'offi
 
 /**
  * Ô bị khóa ở round đang chơi — người dùng báo (game không cho đổi), KHÔNG đọc từ file.
- * 02/12/2026: Round 1 chính thức, máy trộn giữ Fruitmix MQ "như round trước".
- * 03/12/2026: dây chuyền đóng chai giữ Swiss Fill 1 (form Edit Line settings không có ô chọn máy).
+ * Lịch sử: Round 1 chính thức khóa máy trộn (Fruitmix MQ, người dùng báo 02/12/2026) và dây chuyền (Swiss Fill 1, đội kiểm 03/12/2026).
+ * 11/12/2026: ROUND 2 chính thức MỞ cả hai (data/official/TFC_Official_R2.xlsx, R2_Ops_decisions: "MỚI MỞ ở Round 2"; Info Center:
+ * "There are no additional costs for switching bottling lines"; thư Mixers and bottling lines: không phí mua / bán khi đổi).
  */
-export const LOCKS: Partial<Record<'mixer' | 'bottlingLine', string>> = DATASET === 'official'
+export const LOCKS: Partial<Record<'mixer' | 'bottlingLine', string>> = {};
+
+/**
+ * Ghi chú khi đổi máy ở vòng chính thức Round 2: model có MỘT dây chuyền và MỘT máy trộn cho cả 6 SKU, nên chọn máy khác ở đây
+ * = trong game: Select máy mới, gán cả 6 SKU sang máy đó, Discard máy cũ. Dùng 2–3 máy cùng lúc: model CHƯA có (xem tab Round 2).
+ */
+export const MACHINE_NOTE: Partial<Record<'mixer' | 'bottlingLine', string>> = DATASET === 'official'
   ? {
-    mixer: 'Round 1 chính thức: game không cho đổi máy trộn (người dùng báo 02/12/2026)',
-    // 03/12/2026: đội kiểm màn hình Operations R1 (Claude in Chrome): form Edit Line settings chỉ có số ca, SMED, Increase speed — không có ô chọn dây chuyền
-    bottlingLine: 'Round 1 chính thức: game không cho đổi dây chuyền đóng chai (đội kiểm màn hình Operations 03/12/2026: chỉ đổi được số ca, SMED, Increase speed)',
+    mixer: 'Round 2 mở: không phí đổi (thư Mixers and bottling lines). Model: 1 máy trộn cho cả 6 SKU = Select máy mới, gán cả 6 SKU, Discard máy cũ. Dùng 2–3 máy trộn: chưa mô hình',
+    bottlingLine: 'Round 2 mở: không phí đổi (Info Center). Model: 1 dây chuyền cho cả 6 SKU = Select dây chuyền mới, gán cả 6 SKU, Discard Swiss Fill 1. Chạy 2–3 dây chuyền: chưa mô hình',
   }
   : {};
 

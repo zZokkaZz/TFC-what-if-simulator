@@ -12,7 +12,7 @@
 
 ## 2. Bối cảnh 30 giây
 
-- Game The Fresh Connection (TFC), VSCC 2027, Team 48. 4 phòng: Purchasing, Operations, Sales, Supply Chain. Xếp hạng theo **ROI** từng round (26 tuần). Các round không mang hiệu ứng sang nhau.
+- Game The Fresh Connection (TFC), VSCC 2027, Team 102 (người dùng xác nhận 11/12; tài liệu cũ ghi Team 48). 4 phòng: Purchasing, Operations, Sales, Supply Chain. Xếp hạng theo **ROI** từng round (26 tuần). Các round không mang hiệu ứng sang nhau.
 - Đã chơi **2 round trial** (dữ liệu `data/TFC_Round0/1/2.xlsx`, kịch bản khách F&G / LAND / Dominick's). Giờ là **vòng chính thức** (`data/official/`, khách Super / Convi / SAVE), Round 0 official ROI **−24,14%** [game], chưa nộp Round 1.
 - Repo là web app what-if: `simulate(inputs, data)` thuần (`src/model/`), neo về R0 (không đổi quyết định → mọi số = đúng sheet).
 - Phương án Round 1 chốt cuối 09/12: `notes/round1_official_phuong_an.md` (patch `notes/round1_official_patch.json`; bản sáng 09/12: `_0912a.json`; 07/12: `_0712.json`; 03/12: `_0312.json`). Model: ROI 18,44%, thận trọng 16,92%, tệ nhất khi lật 1 giả định 14,71%, bi quan kết hợp 13,44%.
