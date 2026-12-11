@@ -1,0 +1,12 @@
+﻿Line,Run time (hours),Changeover time (hours),Breakdown time (hours),Unused capacity (hours),Overtime (hours),Run time (%),Changeover time (%),Breakdown time (%),Unused capacity (%),Overtime (%),Start up productivity loss (value),Production plan adherence (%)
+Swiss Fill 1,93,9.5,6.3,35.8,0.4,0.646,0.066,0.044,0.249,0.003,8924,0.94
+,,,,,,,,,,,,
+Chart Swiss Fill 1,Hours per week,,,,,,,,,,,
+Overtime,0.4,,,,,,,,,,,
+Unutilized,35.8,,,,,,,,,,,
+Breakdown,6.3,,,,,,,,,,,
+Changeover,9.5,,,,,,,,,,,
+Run time,93,,,,,,,,,,,
+,,,,,,,,,,,,
+Mixer,Cleaning time (%),Average lot size (liter),,,,,,,,,,
+Fruitmix MQ,0.138,11022,,,,,,,,,,

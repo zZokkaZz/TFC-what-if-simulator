@@ -1,0 +1,6 @@
+﻿Component,Delivery reliability (%),Stock (pieces or liters),Stock (weeks),Stock value,Economic inventory of components (weeks),Demand per week (pieces or liters),Obsoletes (%),Component availability (%),Bias,Amount purchased (pieces or liters),Order size,Cấp
+Pack 1L,0.806,648026,3.5,16698,5.6,183273,0,1,0,4926133,600000,1
+PET,0.893,391993,1.6,20069,3.5,241530,0,1,0,6473252,238895,1
+Orange,0.78,171354,3.7,82361,9.8,46679,0,0.997,0,1224570,51164,1
+Mango,0.967,22076,5.7,25956,13,3836,0,1,0,101337,12171,1
+Vitamin C,0.872,3347,5.3,10461,13,631,0,0.981,0,17639,2235,1

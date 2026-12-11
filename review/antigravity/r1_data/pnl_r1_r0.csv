@@ -1,0 +1,75 @@
+﻿Round (Finance report),1,0,Difference,Cấp
+ROI,0.2253,-0.2414,0.4667,1
+Realized revenue,3910431,2664023,1246408,1
+Contracted sales revenue,3739445,3619767,119678,2
+Super,742137,751932,-9795,3
+Convi,893849,849623,44226,3
+SAVE,2103459,2018211,85248,3
+Bonus or penalties,170986,-955744,1126730,2
+Service level,170986,-955744,1126730,3
+Super,34153,-158819,192973,4
+Convi,60895,-114943,175838,4
+SAVE,75938,-681982,757919,4
+Gross margin,2014237,409469,1604768,1
+Cost of goods sold,1896193,2254553,-358360,2
+Purchase value,1221217,1484330,-263113,3
+Tight,126935,140517,-13582,4
+Transparant,331408,0,331408,4
+L'astique,0,386096,-386096,4
+Squeeze,588585,0,588585,4
+Laranja Grande,0,731238,-731238,4
+Bio Mango,119150,131319,-12169,4
+C Plus Plus,55139,0,55139,4
+Dose,0,95160,-95160,4
+Production costs,674976,770223,-95247,3
+Bottling lines fixed costs,50000,50000,0,4
+Permanent employees,400000,300000,100000,4
+Flexible manpower,3070,137000,-133930,4
+Outsourcing,1627,66950,-65323,4
+Mixer fixed costs,31250,31250,0,4
+Mixer variable costs,189029,185023,4006,4
+Indirect cost,1200118,1443963,-243846,1
+Overhead costs,413506,413027,480,2
+Energy,199884,218537,-18653,3
+Water,33689,18147,15543,3
+Other,179933,176343,3590,3
+Stock costs,282972,449444,-166472,2
+Interest on stock value,30130,41023,-10892,3
+Interest components,11666,22166,-10500,4
+Interest products,18465,18857,-392,4
+Space,240222,348037,-107815,3
+Pallet locations raw materials warehouse,50000,170000,-120000,4
+Overflow raw materials warehouse,2225,4826,-2601,4
+Outsourcing tank yard,27627,0,27627,4
+Pallet locations finished goods warehouse,146500,120000,26500,4
+Overflow finished goods warehouse,13871,53212,-39341,4
+Risk,12619,60384,-47765,3
+Costs of scrap,12619,60384,-47765,4
+Handling costs,140831,215077,-74245,2
+Inbound handling,55343,78051,-22708,3
+Inbound permanent employees,40000,60000,-20000,4
+Inbound flexible manpower,13980,18051,-4071,4
+Raw materials inspection,1362,0,1362,4
+Outbound handling,85489,137026,-51537,3
+Outbound permanent employees,60000,100000,-40000,4
+Outbound flexible manpower,25489,37026,-11537,4
+Administration costs,114315,111443,2872,2
+Inbound,104528,101655,2872,3
+Inbound order lines,755,276,479,4
+Inbound orders,3773,1379,2393,4
+Contracted suppliers,100000,100000,0,4
+Outbound,9788,9788,0,3
+Outbound order lines,1068,1068,0,4
+Outbound orders,8719,8719,0,4
+Distribution costs,223076,223076,0,2
+Project costs,33000,0,33000,2
+Solve breakdowns training,8000,0,8000,3
+SMED,10000,0,10000,3
+Increase speed,15000,0,15000,3
+Interest,-7584,31896,-39480,2
+Operating profit,814120,-1034494,1848614,1
+Investment,3613122,4284753,-671631,1
+Fixed,2500000,2500000,0,2
+Stock,401738,546970,-145232,2
+Machines,812500,812500,0,2
+Payment terms,-101116,425283,-526399,2

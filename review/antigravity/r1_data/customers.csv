@@ -1,0 +1,4 @@
+﻿Customer,Attained contract index,Service level (pieces),Service level (order lines),Service level (orders),OSA,Revenue,Gross margin per week,Shipments per week,Order lines per week,Pallets per week,Days in warehouse,Attained shelf life (%),Distribution costs,Cấp
+Super,0.975,0.986,0.978,0.962,0.961,776290,15379,5,6.9,77.2,17.4,0.822,46495,1
+Convi,1.012,0.989,0.991,0.989,0.92,954744,19517,3,7.1,50.1,16,0.834,35380,1
+SAVE,0.959,0.975,0.964,0.941,0.957,2179397,42575,11,6.5,255.5,15.6,0.837,141202,1

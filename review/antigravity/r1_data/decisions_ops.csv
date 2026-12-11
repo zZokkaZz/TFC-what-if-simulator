@@ -1,0 +1,20 @@
+﻿Section,Item,Value 1
+Per supplier,,Raw materials inspection
+Per supplier,Bio Mango,True
+Per supplier,Tight,False
+Per supplier,C Plus Plus,True
+Per supplier,Squeeze,False
+Per supplier,Transparant,False
+Raw materials warehouse,Number of pallet locations,500
+Raw materials warehouse,Number of permanent employees (FTE),2
+Raw materials warehouse,Intake time (days),3
+Mixers available,Fruitmix MQ,
+General settings,Preventive maintenance,A little
+General settings,Solve breakdowns training,Yes
+Line settings,Bottling line,Swiss Fill 1
+Line settings,Number of shifts,4
+Line settings,SMED action,True
+Line settings,Increase speed,True
+Finished goods warehouse,,DC Netherlands
+Finished goods warehouse,Number of pallet locations,1465
+Finished goods warehouse,Number of permanent employees (FTE),3

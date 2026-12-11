@@ -1,0 +1,16 @@
+﻿Section,Item,Value 1,Value 2
+Stock management components,,Safety stock (weeks),Lot size (weeks)
+Stock management components,Pack 1L,2.1,1.2
+Stock management components,PET,1.4,0.3
+Stock management components,Orange,4,0.5
+Stock management components,Mango,4.6,2.6
+Stock management components,Vitamin C,4.4,2.1
+Production management,Frozen period of production (weeks),3,
+Stock management finished goods,,Production interval (days),Safety stock (weeks)
+Stock management finished goods,,,DC Netherlands
+Stock management finished goods,Fressie Orange 1 liter,4,2.8
+Stock management finished goods,Fressie Orange/Mango 1 liter,15,2.2
+Stock management finished goods,Fressie Orange/Mango+C 1L,6,2.5
+Stock management finished goods,Fressie Orange PET,8,2
+Stock management finished goods,Fressie Orange/C-power PET,15,2.7
+Stock management finished goods,Fressie Orange/Mango PET,10,2.4

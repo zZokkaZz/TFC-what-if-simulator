@@ -1,0 +1,37 @@
+﻿Section,Item,Value 1,Value 2,Value 3
+Order management,Shortage rule,Proportional,,
+Category management,Customer,,,
+Category management,,Super,Convi,SAVE
+Category management,Fressie Orange 1 liter,True,False,True
+Category management,Fressie Orange/Mango 1 liter,True,False,True
+Category management,Fressie Orange/Mango+C 1L,True,False,True
+Category management,Fressie Orange PET,True,True,True
+Category management,Fressie Orange/C-power PET,True,True,True
+Category management,Fressie Orange/Mango PET,True,True,True
+Super,Contract index,0.9319,,
+Super,Service level type,Order lines,,
+Super,Service level (%),92,,
+Super,Shelf life (%),68,,
+Super,Order deadline,17.00 pm,,
+Super,Trade unit,Box,,
+Super,Payment term (weeks),1,,
+Super,Promotional pressure,Light,,
+Super,Promotion horizon,Middle,,
+Convi,Contract index,0.9479,,
+Convi,Service level type,Order lines,,
+Convi,Service level (%),92,,
+Convi,Shelf life (%),68,,
+Convi,Order deadline,12.00 pm,,
+Convi,Trade unit,Pallet layer,,
+Convi,Payment term (weeks),1,,
+Convi,Promotional pressure,Light,,
+Convi,Promotion horizon,Middle,,
+SAVE,Contract index,0.9253,,
+SAVE,Service level type,Order lines,,
+SAVE,Service level (%),92,,
+SAVE,Shelf life (%),68,,
+SAVE,Order deadline,20.00 pm,,
+SAVE,Trade unit,Pallet,,
+SAVE,Payment term (weeks),1,,
+SAVE,Promotional pressure,Light,,
+SAVE,Promotion horizon,Long,,

@@ -1,0 +1,88 @@
+﻿Department,KPI (đang tick),Round -2,Round -1,Round 0,Round 1,Range start Round 1,Range end Round 1
+Purchasing,ROI (%),-24.04,-24.14,-24.14,22.53,-15.38,28.4
+Purchasing,Rejection components (%),2.96,3.13,3.13,2.05,3.49,1.64
+Purchasing,Availability components (%),99.28,99.14,99.14,99.75,97.36,100
+Purchasing,Delivery reliability suppliers (%),95.5,95.32,95.32,83.56,92.46,98.66
+Operations,ROI (%),-24.04,-24.14,-24.14,22.53,-15.38,28.4
+Operations,Flexible labor finished goods warehouse,0.84,0.85,0.85,0.58,2.9042,0.0953
+Operations,Production plan adherence,74.07,74,74,93.98,75.4,97.06
+Operations,Capacity loss production,0.2,0.2,0.2,0.11,0.2264,0.1059
+Sales,ROI (%),-24.04,-24.14,-24.14,22.53,-15.38,28.4
+Sales,Obsolete products (%),10.75,11,11,1.9,42.2,1.57
+Sales,Shelf life customer (%),86.85,86.82,86.82,83.33,84.67,92.62
+Sales,Service level outbound order lines,87.35,87.37,87.37,97.81,87.32,99.36
+Supply Chain,ROI (%),-24.04,-24.14,-24.14,22.53,-15.38,28.4
+Supply Chain,Overflow raw materials warehouse (%),0.83,0.92,0.92,1.72,22.04,0
+Supply Chain,Stock components (weeks),5.32,5.32,5.32,3.37,5.8597,2.8939
+Supply Chain,Stock products (weeks),2.87,2.89,2.89,3.37,3.962,2.1416
+,,,,,,,
+KPI (toàn danh sách),Purchasing,Operations,Sales,Supply Chain,,,
+ROI (%),True,True,True,True,,,
+Cost of Goods (%),False,False,False,False,,,
+Distribution costs (%),False,False,False,False,,,
+Handling costs (%),False,False,False,False,,,
+Raw material costs (%),False,False,False,False,,,
+Overhead costs (%),False,False,False,False,,,
+Production costs (%),False,False,False,False,,,
+Stock costs (%),False,False,False,False,,,
+Profit (%),False,False,False,False,,,
+Rejection components (%),True,False,False,False,,,
+Availability components (%),True,False,False,False,,,
+Delivery reliability suppliers (%),True,False,False,False,,,
+Inbound order lines,False,False,False,False,,,
+Inbound deliveries,False,False,False,False,,,
+Utilization rate bottling lines,False,False,False,False,,,
+Cube utilization raw materials warehouse,False,False,False,False,,,
+Utilization rate tank yard,False,False,False,False,,,
+Cube utilization finished goods warehouse,False,False,False,False,,,
+Change over capacity loss,False,False,False,False,,,
+Breakdown capacity loss,False,False,False,False,,,
+Flexible labor raw materials warehouse,False,False,False,False,,,
+Flexible labor bottling lines,False,False,False,False,,,
+Flexible labor finished goods warehouse,False,True,False,False,,,
+Pallets in stock,False,False,False,False,,,
+Overflow raw materials warehouse (%),False,False,False,True,,,
+Overflow finished goods warehouse (%),False,False,False,False,,,
+Overtime production (%),False,False,False,False,,,
+Production plan adherence,False,True,False,False,,,
+Tanks overflow (%),False,False,False,False,,,
+Capacity loss production,False,True,False,False,,,
+Obsolete components (%),False,False,False,False,,,
+Obsolete components (value),False,False,False,False,,,
+Obsolete products (%),False,False,True,False,,,
+Obsolete products (value),False,False,False,False,,,
+Forecast error products (MAPE),False,False,False,False,,,
+Forecast error products (Bias),False,False,False,False,,,
+Forecast error components (Bias),False,False,False,False,,,
+Stock components (value),False,False,False,False,,,
+Stock components (weeks),False,False,False,True,,,
+Stock products (value),False,False,False,False,,,
+Stock products (weeks),False,False,False,True,,,
+Economic inventory of products (weeks),False,False,False,False,,,
+Economic inventory of components (weeks),False,False,False,False,,,
+Assignable Contribution Rate,False,False,False,False,,,
+Revenue (pallets),False,False,False,False,,,
+Gross margin (product),False,False,False,False,,,
+Gross margin (customer),False,False,False,False,,,
+Revenue (product ),False,False,False,False,,,
+Revenue (customer),False,False,False,False,,,
+Shelf life customer (%),False,False,True,False,,,
+Service level outbound order lines,False,False,True,False,,,
+Service level outbound orders,False,False,False,False,,,
+Service level outbound units,False,False,False,False,,,
+OSA per product (%),False,False,False,False,,,
+OSA per customer (%),False,False,False,False,,,
+Outbound order lines,False,False,False,False,,,
+Outbound deliveries,False,False,False,False,,,
+Source cycle time (weeks),False,False,False,False,,,
+Make cycle time (weeks),False,False,False,False,,,
+Days sales outstanding,False,False,False,False,,,
+Days payable outstanding,False,False,False,False,,,
+Cash to cash cycle (days),False,False,False,False,,,
+Return on fixed assets (%),False,False,False,False,,,
+Return on working capital (%),False,False,False,False,,,
+OEE (Overall Equipment Effectiveness),False,False,False,False,,,
+TEEP (Total Effective Equipment Performance),False,False,False,False,,,
+Carbon footprint,False,False,False,False,,,
+Total CO2 emission,False,False,False,False,,,
+CO2 emission/turnover ratio,False,False,False,False,,,

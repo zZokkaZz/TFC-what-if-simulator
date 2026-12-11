@@ -1,0 +1,7 @@
+﻿Product,Demand per week (pieces),Demand value per week,Unit price,Gross margin per piece,Service level (pieces),Service level (order lines),OSA,Order lines per week,Assignable Contribution Rate,Bias,Obsoletes (%),Obsoletes value per week,Cấp
+Fressie Orange 1 liter,125891,60546,0.481,0.256,0.98,0.979,0.94,3,828,0,0.013,353,1
+Fressie Orange/Mango 1 liter,11009,5507,0.5,0.205,0.95,0.938,0.985,2,711,-0.001,0.083,271,1
+Fressie Orange/Mango+C 1L,41877,24169,0.577,0.275,0.971,0.968,0.963,3,881,0.001,0.026,329,1
+Fressie Orange PET,166053,39618,0.239,0.125,0.987,0.986,0.93,6,1171,0,0.006,113,1
+Fressie Orange/C-power PET,18042,6277,0.348,0.185,0.984,0.98,0.979,3,1740,-0.002,0.073,213,1
+Fressie Orange/Mango PET,51313,14284,0.278,0.144,0.989,0.989,0.975,4,1344,0,0.023,157,1

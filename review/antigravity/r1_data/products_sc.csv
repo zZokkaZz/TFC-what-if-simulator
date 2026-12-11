@@ -1,0 +1,8 @@
+﻿Warehouse,Product,Demand per week (pieces),Service level (pieces),Service level (order lines),Stock (weeks),Stock value,Economic inventory of products (weeks),Floating Stock value,Obsoletes (%),Obsoletes value per week,Forecast error (MAPE),Bias,Production batches,Start up productivity loss per batch (value),Rejects (value),Production plan adherence (%),Cấp
+DC Netherlands,,,,,,,,,,,,,,,,,1
+,Fressie Orange 1 liter,125891,0.98,0.979,3.3,93379,7,0,0.013,353,0.496,0,30.5,1889,1357,0.943,2
+,Fressie Orange/Mango 1 liter,11009,0.95,0.938,3.6,11830,7.5,0,0.083,271,0.61,-0.001,8.6,701,479,0.942,2
+,Fressie Orange/Mango+C 1L,41877,0.971,0.968,3.4,43523,7.2,0,0.026,329,0.534,0.001,21,1746,772,0.933,2
+,Fressie Orange PET,166053,0.987,0.986,3.2,59951,6.8,0,0.006,113,0.457,0,16.2,1690,1231,0.943,2
+,Fressie Orange/C-power PET,18042,0.984,0.98,4,11827,8,0,0.073,213,0.523,-0.002,8.6,1295,756,0.934,2
+,Fressie Orange/Mango PET,51313,0.989,0.989,3.7,25684,7.4,0,0.023,157,0.493,0,13,1603,1561,0.942,2

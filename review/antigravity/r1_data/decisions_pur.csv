@@ -1,0 +1,61 @@
+﻿Section,Item,Value 1
+Pack,,Tight
+Pack,Contract index,0.9692
+Pack,Quality,High
+Pack,Lead time (days),5
+Pack,Certification,False
+Pack,Country,The Netherlands
+Pack,Transport mode,Truck
+Pack,Free capacity,0.11
+Pack,Payment term (weeks),8
+Pack,Trade unit,FTL
+Pack,Agreed delivery reliability (%),0.87
+Pack,Delivery window,2 days
+PET,,Transparant
+PET,Contract index,0.9998
+PET,Quality,High
+PET,Lead time (days),5
+PET,Certification,True
+PET,Country,Luxembourg
+PET,Transport mode,Truck
+PET,Free capacity,0.1
+PET,Payment term (weeks),8
+PET,Trade unit,FTL
+PET,Agreed delivery reliability (%),0.93
+PET,Delivery window,1 day
+Orange,,Squeeze
+Orange,Contract index,0.9521
+Orange,Quality,High
+Orange,Lead time (days),25
+Orange,Certification,True
+Orange,Country,United States
+Orange,Transport mode,Boat
+Orange,Free capacity,0.05
+Orange,Payment term (weeks),8
+Orange,Trade unit,Tank
+Orange,Agreed delivery reliability (%),0.88
+Orange,Delivery window,2 days
+Mango,,Bio Mango
+Mango,Contract index,0.9891
+Mango,Quality,High
+Mango,Lead time (days),30
+Mango,Certification,False
+Mango,Country,Burkina Faso
+Mango,Transport mode,Boat
+Mango,Free capacity,0.03
+Mango,Payment term (weeks),8
+Mango,Trade unit,IBC
+Mango,Agreed delivery reliability (%),0.98
+Mango,Delivery window,1 week
+Vitamin C,,C Plus Plus
+Vitamin C,Contract index,0.741
+Vitamin C,Quality,Middle
+Vitamin C,Lead time (days),30
+Vitamin C,Certification,True
+Vitamin C,Country,India
+Vitamin C,Transport mode,Boat
+Vitamin C,Free capacity,0.25
+Vitamin C,Payment term (weeks),8
+Vitamin C,Trade unit,IBC
+Vitamin C,Agreed delivery reliability (%),0.9
+Vitamin C,Delivery window,2 days

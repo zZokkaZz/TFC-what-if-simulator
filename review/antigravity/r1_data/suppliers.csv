@@ -1,0 +1,11 @@
+﻿Supplier/Component,Delivery reliability (%),Rejection (%),Deliveries,Order lines,Purchase value,Transport costs,Demand per week (piece or liter),Amount purchased (pieces or liters),Purchase price (per piece or liter),Order size (pieces or liters),Cấp
+Tight,0.806,0.035,8.2,8.2,126935,7575,,,,,1
+Pack 1L,,0.035,,8.2,126935,7575,183273,4926133,0.0258,600000,2
+Transparant,0.893,0.028,27.1,27.1,331408,137249,,,,,1
+PET,,0.028,,27.1,331408,137249,241530,6473252,0.0512,238895,2
+Squeeze,0.78,0.009,23.9,23.9,588585,63924,,,,,1
+Orange,,0.009,,23.9,588585,63924,46679,1224570,0.4806,51164,2
+Bio Mango,0.967,0.018,8.3,8.3,119150,8894,,,,,1
+Mango,,0.018,,8.3,119150,8894,3836,101337,1.1758,12171,2
+C Plus Plus,0.872,0.074,7.9,7.9,55139,2857,,,,,1
+Vitamin C,,0.074,,7.9,55139,2857,631,17639,3.126,2235,2

@@ -1,0 +1,5 @@
+﻿Inbound/Outbound,Capacity,Usage,Cube utilization (%),Overflow (%),Order lines per week,Pallets/tanks per week,Hours per week,Flexible manpower (FTE),Outsourcing tank yard (tank-days per week),Cấp
+Raw materials warehouse,500,332,0.664,0.017,2.8,186.7,59,0.3,,1
+Outsourcing tank yard,,,,,,,,,31,1
+DC Netherlands,,,,,,,,,,1
+Finished goods warehouse,1465,1277,0.871,0.028,20.5,382.8,115,0.6,,2

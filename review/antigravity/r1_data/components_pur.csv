@@ -1,0 +1,6 @@
+﻿Component/Supplier,Delivery reliability (%),Rejection (%),Purchases,Purchase value,Transport costs,Demand per week (pieces or liters),Purchase price (per piece or liter),Order size (pieces or liters),Cấp
+Pack 1L,0.806,0.035,8.2,126935,7575,183273,0.0258,600000,1
+PET,0.893,0.028,27.1,331408,137249,241530,0.0512,238895,1
+Orange,0.78,0.009,23.9,588585,63924,46679,0.4806,51164,1
+Mango,0.967,0.018,8.3,119150,8894,3836,1.1758,12171,1
+Vitamin C,0.872,0.074,7.9,55139,2857,631,3.126,2235,1
