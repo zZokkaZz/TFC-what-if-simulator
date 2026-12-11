@@ -1,7 +1,7 @@
 {
  "meta": {
-  "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1)",
-  "generatedAt": "2026-12-10T14:17:35.600Z",
+  "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
+  "generatedAt": "2026-12-11T17:22:12.709Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -2427,7 +2427,7 @@
      "Convi": "Order lines",
      "SAVE": "Order lines"
     },
-    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)"
+    "impact": "Ô bị khóa trong form Negotiate Round 2 (game disabled)"
    },
    {
     "key": "serviceLevel",
@@ -2528,7 +2528,7 @@
      "Convi": "Light",
      "SAVE": "Light"
     },
-    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)",
+    "impact": "",
     "levels": {
      "None": {
       "min": 0,
@@ -2563,7 +2563,7 @@
      "Convi": "Middle",
      "SAVE": "Long"
     },
-    "impact": "Ô bị khóa trong form Negotiate Round 1 (game disabled)"
+    "impact": "Ô bị khóa trong form Negotiate Round 2 (game disabled)"
    },
    {
     "key": "shortageRule",
@@ -12866,6 +12866,168 @@
     "field": "serviceLevel",
     "value": 0.99,
     "ci": 1.0748
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.6,
+    "ci": 0.8093000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.62,
+    "ci": 0.8273000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.64,
+    "ci": 0.8453000000000002
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.4,
+    "ci": 0.6293000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.5,
+    "ci": 0.7193000000000002
+   },
+   {
+    "customer": "Super",
+    "field": "shelfLife",
+    "value": 0.55,
+    "ci": 0.7643000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "promotionalPressure",
+    "value": "None",
+    "ci": 0.9548000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "promotionalPressure",
+    "value": "Middle",
+    "ci": 0.9373000000000001
+   },
+   {
+    "customer": "Super",
+    "field": "promotionalPressure",
+    "value": "Heavy",
+    "ci": 0.9338000000000001
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.6,
+    "ci": 0.8560000000000001
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.62,
+    "ci": 0.862
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.64,
+    "ci": 0.868
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.4,
+    "ci": 0.796
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.5,
+    "ci": 0.8260000000000001
+   },
+   {
+    "customer": "Convi",
+    "field": "shelfLife",
+    "value": 0.55,
+    "ci": 0.8410000000000001
+   },
+   {
+    "customer": "Convi",
+    "field": "promotionalPressure",
+    "value": "None",
+    "ci": 0.9055000000000001
+   },
+   {
+    "customer": "Convi",
+    "field": "promotionalPressure",
+    "value": "Middle",
+    "ci": 0.898
+   },
+   {
+    "customer": "Convi",
+    "field": "promotionalPressure",
+    "value": "Heavy",
+    "ci": 0.8965000000000001
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.6,
+    "ci": 0.8428
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.62,
+    "ci": 0.8488
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.64,
+    "ci": 0.8548
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.4,
+    "ci": 0.7828
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.5,
+    "ci": 0.8128
+   },
+   {
+    "customer": "SAVE",
+    "field": "shelfLife",
+    "value": 0.55,
+    "ci": 0.8278
+   },
+   {
+    "customer": "SAVE",
+    "field": "promotionalPressure",
+    "value": "None",
+    "ci": 0.8938
+   },
+   {
+    "customer": "SAVE",
+    "field": "promotionalPressure",
+    "value": "Middle",
+    "ci": 0.8848
+   },
+   {
+    "customer": "SAVE",
+    "field": "promotionalPressure",
+    "value": "Heavy",
+    "ci": 0.8833
    }
   ],
   "purchasing": [

@@ -26,11 +26,21 @@ import { round2Inputs } from '../model/round2';
 import { TeamTab, statusText, ago } from './TeamTab';
 import { Gate } from './Gate';
 import { DATA, DATASET, DATASET_LABEL, LOCKS, switchDataset, type DatasetId } from './dataset';
+import r2offRaw from '../data/official/round2.json';
+import r1resRaw from '../data/official/round1_results.json';
+import type { OfficialR2Data } from '../data/officialR2Types';
+import type { OfficialR1Results } from '../data/officialR1Types';
+import { officialR2StartInputs } from '../model/officialR2';
+import { Round2Tab } from './Round2Tab';
 
 const data: Round0Data = DATA;
 const BASE = baselineInputs(data);
 /** TRIAL: bộ quyết định Round 2 đội đã nộp (decision log game) + số NCC thật — data/TFC_Round2.xlsx. Vòng chính thức: không có. */
 const R2_SUBMITTED = DATASET === 'trial' ? round2Inputs(data, r2Raw as unknown as Round2Data) : null;
+/** CHÍNH THỨC: bộ quyết định ĐANG NHẬP ở Round 2 (= bộ đã nộp Round 1; file data/official/TFC_Official_R2.xlsx) + số NCC thật. */
+const R2_OFF = r2offRaw as unknown as OfficialR2Data;
+const R1_RES = r1resRaw as unknown as OfficialR1Results;
+const R2_START = DATASET === 'official' ? officialR2StartInputs(data, R2_OFF, R1_RES) : null;
 /** Ô bị khóa ở round đang chơi (dataset.ts LOCKS): model luôn dùng giá trị R0 của ô đó. */
 const applyLocks = (i: Inputs): Inputs => {
   let o = i.ops;
@@ -46,6 +56,7 @@ const TABS = [
   { id: 'pur', label: 'Purchasing' },
   { id: 'sales', label: 'Sales' },
   { id: 'fin', label: 'Finance' },
+  { id: 'r2', label: 'Round 2 mới' },
   { id: 'team', label: 'Nhóm' },
   { id: 'info', label: 'Giả định & R0' },
 ] as const;
@@ -105,9 +116,11 @@ export function App() {
   };
   // Nạp bộ quyết định R2 đã nộp: một mình → thay toàn bộ; nhóm → vào KỊCH BẢN RIÊNG (mỗi vai trò chỉ đẩy được phần phòng mình lên bản chung)
   const loadR2 = () => {
-    if (!R2_SUBMITTED) return;
-    if (!team) { if (confirm('Thay mọi quyết định bằng bộ ĐÃ NỘP Round 2 (kèm CI, reliability, rejection thật của game)?')) setSolo(structuredClone(R2_SUBMITTED)); return; }
-    team.ctl.editLocal(structuredClone(R2_SUBMITTED));
+    const src = R2_SUBMITTED ?? R2_START;
+    if (!src) return;
+    const what = R2_SUBMITTED ? 'bộ ĐÃ NỘP Round 2 (kèm CI, reliability, rejection thật của game)' : 'bộ ĐANG NHẬP ở Round 2 chính thức (= bộ đã nộp Round 1; CI NCC của game, reliability / rejection thực tế Round 1)';
+    if (!team) { if (confirm(`Thay mọi quyết định bằng ${what}?`)) setSolo(structuredClone(src)); return; }
+    team.ctl.editLocal(structuredClone(src));
   };
   const push = async () => {
     if (!team) return;
@@ -168,12 +181,13 @@ export function App() {
           )}
           {!team && <button class="chip" onClick={() => setGateOpen(true)}>Vào nhóm…</button>}
           {changed.length > 0 && <span class="chg">{changed.length} ô khác R0</span>}
+          {R2_START && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật)'}>Nạp R2 đang nhập</button>}
           {R2_SUBMITTED && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>}
           <button class="btn" disabled={!canReset} onClick={resetAll} title={team && !isLocal ? 'Chỉ đặt lại phần của vai trò bạn' : 'Đặt lại mọi quyết định'}>Reset về R0</button>
         </div>
       </header>
       <nav class="tabs" role="tablist">
-        {TABS.filter((t) => t.id !== 'team' || team).map((t) => (
+        {TABS.filter((t) => (t.id !== 'team' || team) && (t.id !== 'r2' || R2_START)).map((t) => (
           <button role="tab" aria-selected={tab === t.id} class={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>
         ))}
       </nav>
@@ -218,6 +232,7 @@ export function App() {
         {tab === 'pur' && <PurchasingTab data={data} inputs={inputs} base={BASE} res={res} baseRes={baseRes} changed={changed} setPur={(v) => setDept('purchasing', v)} editable={editable('purchasing')} lockReason={team && !editable('purchasing') ? `Bạn đang ở vai trò ${ROLE_LABEL[team.state.role]}: ô của Purchasing chỉ xem. Bấm "Tách kịch bản riêng" để thử số trên máy mình.` : undefined} warnings={warnings} />}
         {tab === 'sales' && <SalesTab data={data} inputs={inputs} base={BASE} res={res} baseRes={baseRes} changed={changed} setSales={(v) => setDept('sales', v)} editable={editable('sales')} lockReason={team && !editable('sales') ? `Bạn đang ở vai trò ${ROLE_LABEL[team.state.role]}: ô của Sales chỉ xem. Bấm "Tách kịch bản riêng" để thử số trên máy mình.` : undefined} warnings={warnings} />}
         {tab === 'fin' && <FinanceTab data={data} res={res} baseRes={baseRes} roiR0={data.finance.totals.roi} />}
+        {tab === 'r2' && R2_START && <Round2Tab data={data} r2={R2_OFF} r1={R1_RES} start={R2_START} inputs={inputs} res={res} est={est} />}
         {tab === 'team' && team && <TeamTab data={data} est={est} ctl={team.ctl} state={team.state} res={res} />}
         {tab === 'info' && <AssumptionsTab data={data} estOver={estOver} setEstOver={setEstOver} />}
       </main>

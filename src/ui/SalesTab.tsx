@@ -55,7 +55,10 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
   const optSLT = salesOption(data, 'serviceLevelType'), optPromo = salesOption(data, 'promotionalPressure'), optHz = salesOption(data, 'promotionHorizon');
   // Ô game khóa ở round đang chơi (vòng chính thức: file R0_Sales_options ghi "disabled") → khóa trên web, giữ R0
   const lockedOpt = (o: ReturnType<typeof salesOption>) => !!o && /bị khóa/i.test(o.impact);
-  const LOCK_HINT = '🔒 Game khóa ô này trong form Negotiate Round 1';
+  const LOCK_HINT = `🔒 ${optSLT?.impact || 'Game khóa ô này trong form Negotiate'}`;
+  const promoHint = data.ciTables?.sales.some((x) => x.field === 'promotionalPressure')
+    ? '→ nhu cầu (ước lượng: điểm giữa khoảng %) + CI theo bảng Negotiate R2 (số game). Game KHÔNG tự tăng forecast: phải tăng % ở màn hình forecasting'
+    : '→ nhu cầu (ước lượng)';
   const promoLabel = (x: string) => { const lv = optPromo?.levels?.[x]; return !lv ? x : lv.min === lv.max ? `${x} (+${num(lv.min * 100, 1)}%)` : `${x} (+${num(lv.min * 100, 1)}–${num(lv.max * 100, 1)}%)`; };
   const pctLimit = (l: typeof SALES_LIMITS.serviceLevel) => ({ ...l, min: Math.round(l.min * 100), max: Math.round(l.max * 100) });
   const opts = (xs: string[] | null | undefined, cur: string, r0: string) => [...new Set([...(xs ?? []), cur])].map((x) => ({ value: x, label: `${x}${x === r0 ? ' (R0)' : ''}` }));
@@ -104,7 +107,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
                 <NumberField label="Service level" unit="%" value={Math.round(t.serviceLevel * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.serviceLevel)} step={1} disabled={dis} changed={Math.abs(t.serviceLevel - tb.serviceLevel) > 1e-9} onChange={(v) => setCust(k.customer, { serviceLevel: v / 100 })} hint="→ mốc penalty (ước lượng)" />
                 <NumberField label="Shelf life" unit="%" value={Math.round(t.shelfLife * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.shelfLife)} step={1} disabled={dis} changed={Math.abs(t.shelfLife - tb.shelfLife) > 1e-9} onChange={(v) => setCust(k.customer, { shelfLife: v / 100 })} hint={`→ tuổi tồn cho phép ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life) → obsolete`} />
                 <NumberField label="Payment term" unit="tuần" value={t.paymentTermWeeks} limit={SALES_LIMITS.paymentTermWeeks} step={1} disabled={dis} changed={t.paymentTermWeeks !== tb.paymentTermWeeks} onChange={(v) => setCust(k.customer, { paymentTermWeeks: v })} hint="→ phải thu (AR) → Investment" />
-                <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis || lockedOpt(optPromo)} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint="→ nhu cầu (ước lượng)" />
+                <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis || lockedOpt(optPromo)} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint={promoHint} />
                 <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || lockedOpt(optHz)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint="Chưa mô hình vào số — chỉ cảnh báo" />
               </div>
               {(() => {

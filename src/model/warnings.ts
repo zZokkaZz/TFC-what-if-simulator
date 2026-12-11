@@ -395,6 +395,43 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       roi: [notModeled('Penalty service level (3 khách)', 'hệ số trial = 0% → không đổi; xem trường hợp xấu nhất')],
     });
   }
+  // --- ROUND 2 chính thức: đổi dây chuyền / máy trộn (mở từ R2, không phí đổi) ---
+  if (cur.ops.bottlingLine !== base.ops.bottlingLine) {
+    const L = data.ops.lines.find((x) => x.name === cur.ops.bottlingLine), L0 = data.ops.lines.find((x) => x.name === base.ops.bottlingLine);
+    const tolNote = L && L0 && L.tolerance !== L0.tolerance
+      ? ` Tolerances ${L0.tolerance} → ${L.tolerance}: ${/narrow/i.test(L.tolerance) ? 'dây chuyền kén bao bì, NL chất lượng kém làm hỏng nhiều hơn' : 'dung sai rộng hơn, ít hỏng vì NL'} (độ lớn: ước lượng).`
+      : '';
+    out.push({
+      id: 'r2-line', severity: o.line.planAdherence < ob.line.planAdherence - 0.005 || o.line.outsourced > ob.line.outsourced + 0.5 ? 'warn' : 'info', from: 'Ops', to: ['SC', 'Sales', 'Finance'],
+      title: `Dây chuyền ${base.ops.bottlingLine} → ${cur.ops.bottlingLine} (cả 6 SKU)`,
+      detail: `Không phí đổi (Info Center). ${L ? `${L.name}: ${n0(L.speedLph)} L/giờ, ${L.workersPerShift} người/ca, changeover formula ${L.formulaChangeoverH} giờ + size ${L.sizeChangeoverH} giờ, start-up loss ${pct(L.startupLoss, 0)}, phí năm €${n0(L.annualFee)}, investment €${n0(L.investment)}.` : ''} Giờ/tuần: chạy ${n1(ob.line.run)} → ${n1(o.line.run)}, changeover ${n1(ob.line.changeover)} → ${n1(o.line.changeover)}, breakdown ${n1(ob.line.breakdown)} → ${n1(o.line.breakdown)}, overtime ${n1(ob.line.overtime)} → ${n1(o.line.overtime)}, thuê ngoài ${n1(ob.line.outsourced)} → ${n1(o.line.outsourced)}. Plan adherence ${pct(ob.line.planAdherence)} → ${pct(o.line.planAdherence)} → kéo SL từng SKU (SC) → SL khách và phạt (Sales).${tolNote} Số người/ca đổi thì lương ca và phí training đổi theo. SC: so giờ với Production interval tool của game (tab Round 2). Chạy 2–3 dây chuyền cùng lúc: CHƯA mô hình.`,
+      roi: [imp('Permanent employees (bottling)', /^Permanent employees \(bottling\)/), imp('Bottling line fixed costs', /^Bottling line fixed costs/), imp('Flexible manpower + outsourcing (bottling)', /^(Flexible manpower|Outsourcing) \(bottling\)/), imp('Penalty service level (3 khách)', PEN), imp('Investment: Machines', /^Machines$/)],
+    });
+  }
+  if (cur.ops.mixer !== base.ops.mixer) {
+    const M = data.ops.mixers.find((x) => x.name === cur.ops.mixer);
+    out.push({
+      id: 'r2-mixer', severity: o.mixer.bottleneck || o.mixer.excessLitersPerWeek > ob.mixer.excessLitersPerWeek + 1 ? 'warn' : 'info', from: 'Ops', to: ['SC', 'Finance'],
+      title: `Máy trộn ${base.ops.mixer} → ${cur.ops.mixer} (cả 6 SKU)`,
+      detail: `Không phí đổi (thư Mixers and bottling lines). ${M ? `${M.name}: mẻ ${n0(M.minBatchL)}–${n0(M.maxBatchL)} L, phí năm €${n0(M.annualFee)}, investment €${n0(M.investment)}.` : ''} Lô TB ${n0(ob.mixer.avgLotL)} → ${n0(o.mixer.avgLotL)} L, utilization ${pct(ob.mixer.utilization)} → ${pct(o.mixer.utilization)}, dư do mẻ tối thiểu ${n0(ob.mixer.excessLitersPerWeek)} → ${n0(o.mixer.excessLitersPerWeek)} L/tuần. Mẻ tối thiểu lớn + interval ngắn → sản xuất thừa, tồn và hủy tăng (SC). Model: máy trộn không làm đổi plan adherence (chỉ cờ quá tải). Dùng 2–3 máy trộn: CHƯA mô hình.`,
+      roi: [imp('Mixer fixed + variable costs', /^Mixer (fixed|variable) costs/), imp('Investment: Machines', /^Machines$/), imp('Investment: Stock', /^Stock$/)],
+    });
+  }
+  // --- ROUND 2: promotion → forecast. Game KHÔNG tự tăng forecast; SS và lot size tính theo tuần FORECAST (R2_SC_moi, R2_Sales_moi) ---
+  const promoChanged = res.sales.customers.some((c) => c.terms.promotionalPressure !== c.termsR0.promotionalPressure);
+  if (promoChanged && data.ciTables?.sales.some((x) => x.field === 'promotionalPressure')) {
+    const rows = o.production.map((p) => {
+      const b = ob.production.find((x) => x.sku === p.sku);
+      const ch = b && b.demandUnits > 0 ? p.demandUnits / b.demandUnits - 1 : 0;
+      return { sku: p.sku, ch, step: Math.round(ch / 0.05) * 5 };
+    });
+    out.push({
+      id: 'r2-forecast', severity: 'warn', from: 'Sales', to: ['SC', 'Ops', 'Purchasing'],
+      title: 'Đổi promotion → phải chỉnh forecast (game không tự chỉnh)',
+      detail: `Nhu cầu model đổi theo SKU: ${rows.map((r) => `${r.sku} ${r.ch >= 0 ? '+' : '−'}${pct(Math.abs(r.ch))}`).join(', ')} (ước lượng: điểm giữa khoảng %). Model đang GIẢ ĐỊNH forecast đổi đúng bằng nhu cầu, tức safety stock / lot size (tính theo tuần forecast) vẫn đủ. Trong game: Sales > forecasting, ô Increase or decrease (%), bước 5% — gần nhất: ${rows.map((r) => `${r.sku} ${r.step >= 0 ? '+' : ''}${r.step}%`).join(', ')}. Không chỉnh: forecast thấp hơn nhu cầu → safety stock thực tế mỏng hơn → thiếu hàng (bias âm); chỉnh quá tay → tồn và hủy (bias dương). Forecasting chưa là ô của web: chỉ cảnh báo.`,
+      roi: [notModeled('Service level khi forecast lệch nhu cầu', 'forecasting chưa mô hình')],
+    });
+  }
   // --- Tồn kho → Finance ---
   const dStock = res.sc.stockValue.total - baseRes.sc.stockValue.total;
   if (Math.abs(dStock) > 500) {

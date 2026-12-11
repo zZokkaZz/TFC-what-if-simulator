@@ -122,7 +122,7 @@ Nếu **ưu tiên official**, có thể nâng 2 hệ số này: ROI official ~22
 - **Còn thiếu dữ liệu R2:** màn hình Round 2 (ô mới / mở khóa, CI đo thêm) và **Production interval tool** (`notes/prompts_trich_xuat_official_R1_KQ.md` K1–K4). Có file này thì lập phương án R2.
 - Đã quyết 11/12: (a) `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); (b) giữ ngưỡng trial, không ưu tiên official (mục 6).
 - Ứng viên sửa khi có thêm số: cỡ đơn NL / làm tròn trade unit (Stock +43k), giá trị TP/đơn vị, SL theo khách (trade unit, deadline), overflow kho TP, inbound flex theo ngày (`dailyHours.rm` đã có trong JSON).
-- Lưu ý: file kết quả ghi đội đăng nhập là **Team 102**; repo ghi Team 48. Kiểm lại tài khoản trước khi nộp R2.
+- Lưu ý: file kết quả ghi đội đăng nhập là **Team 102**; repo ghi Team 48. → Người dùng xác nhận **Team 102** (11/12).
 
 ## 9. Vì sao đội hạng 1 đạt 28,4%? (11/12/2026)
 
