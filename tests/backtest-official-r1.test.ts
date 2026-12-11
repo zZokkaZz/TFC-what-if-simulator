@@ -38,7 +38,7 @@ const gk = (l: string) => (g.kpis.find((k) => k.kpi === l)!.rounds['1'] ?? NaN) 
 const rmse = (xs: number[]) => Math.sqrt(xs.reduce((s, x) => s + x * x, 0) / xs.length);
 
 describe('Backtest official R1 (số NCC thật)', () => {
-  it('ROI ±0,5 điểm (model 22,38% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44% với số NCC ước lượng); OP ±€20k; doanh thu ±1,5%', () => {
+  it('ROI ±0,5 điểm (model 22,39% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44% với số NCC ước lượng); OP ±€20k; doanh thu ±1,5%', () => {
     expect(Math.abs(r.finance.roi - g.ranking.roi)).toBeLessThan(0.005);
     expect(Math.abs(r.finance.operatingProfit - gf('Operating profit'))).toBeLessThan(20000);
     expect(Math.abs(r.finance.realizedRevenue / gf('Realized revenue') - 1)).toBeLessThan(0.015);
@@ -46,9 +46,9 @@ describe('Backtest official R1 (số NCC thật)', () => {
   it('Purchase value ±2% (obsolete thấp hơn → mua ít hơn; trước hiệu chỉnh +5%)', () => {
     expect(Math.abs(fin(r, 'Purchase value') / gf('Purchase value') - 1)).toBeLessThan(0.02);
   });
-  it('Service level: RMSE SL pieces 6 SKU < 1,3 điểm, SL order lines 3 khách < 1,5 điểm (trước: 2,9 / 2,2), KPI SL order lines ±1 điểm', () => {
+  it('Service level: RMSE SL pieces 6 SKU < 1,3 điểm, SL order lines 3 khách < 1,0 điểm (10/12: 2,9 / 2,2 → 1,1 / 1,2; 11/12 thêm phần deadline: 0,8), KPI SL order lines ±1 điểm', () => {
     expect(rmse(r.sc.products.map((p) => p.slPiecesEst - g.products[p.sku].slPieces))).toBeLessThan(0.013);
-    expect(rmse(r.sales.customers.map((c) => c.slOrderLines - (g.customers as any)[c.customer].slOrderLines))).toBeLessThan(0.015);
+    expect(rmse(r.sales.customers.map((c) => c.slOrderLines - (g.customers as any)[c.customer].slOrderLines))).toBeLessThan(0.01);
     expect(Math.abs(kpi(r, 'Service level outbound order lines') - gk('Service level outbound order lines'))).toBeLessThan(0.01);
   });
   it('Obsolete: RMSE 6 SKU < 2,2 điểm (trước 4,1); KPI model 4,0% vs game 1,9% — giới hạn đã biết: model vẫn CAO hơn game, < 4,5%', () => {
@@ -61,13 +61,23 @@ describe('Backtest official R1 (số NCC thật)', () => {
     expect(r.ops.line.planAdherence).toBeLessThan(g.line.adherence);
     expect(g.line.adherence - r.ops.line.planAdherence).toBeLessThan(0.035);
   });
-  it('Giới hạn đã biết: Stock model cao hơn game 5–15% (Orange tồn 4,6 vs 3,7 tuần; giá trị TP/đơn vị cao) → Investment cao hơn ≤ 1,5%', () => {
+  it('Giới hạn đã biết: Stock model cao hơn game 3–8% (Orange tồn 4,6 vs 3,7 tuần do làm tròn cỡ đơn 60.000 L) → Investment cao hơn ≤ 1%; trước 11/12: +10,8% (giá vốn TP chỉ theo giá vật tư)', () => {
     const k = fin(r, 'Stock') / gf('Stock') - 1;
-    expect(k).toBeGreaterThan(0.05);
-    expect(k).toBeLessThan(0.15);
-    expect(Math.abs(r.finance.investment / gf('Investment') - 1)).toBeLessThan(0.015);
+    expect(k).toBeGreaterThan(0.03);
+    expect(k).toBeLessThan(0.08);
+    expect(Math.abs(r.finance.investment / gf('Investment') - 1)).toBeLessThan(0.01);
   });
-  it('Giới hạn đã biết: SAVE (giao theo pallet) game SL order lines 96,4% < model; Convi game 99,1% > model', () => {
+  it('Giá vốn TP/đv trong tồn (giá trị ÷ (tuần tồn × nhu cầu)): 6 SKU model/game trong ±7%, tổng giá trị tồn TP ±5% (11/12; trước: +6…+15%, tổng +5,8%)', () => {
+    let tm = 0, tg = 0;
+    for (const p of r.sc.products) {
+      const q = g.products[p.sku];
+      const k = (p.stockValue / p.sheet.stockWeeks.value!) / (q.stockValue / q.stockWeeks);
+      expect(Math.abs(k - 1), p.sku).toBeLessThan(0.07);
+      tm += p.stockValue; tg += q.stockValue;
+    }
+    expect(Math.abs(tm / tg - 1)).toBeLessThan(0.05);
+  });
+  it('Giới hạn đã biết: SAVE (giao theo pallet, 20.00) game SL order lines 96,4% < model 97,7% (trước 11/12: 98,1%); Convi game 99,1% > model', () => {
     const sl = (cu: string) => r.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
     expect(sl('SAVE')).toBeGreaterThan((g.customers as any).SAVE.slOrderLines);
     expect(sl('Convi')).toBeLessThan((g.customers as any).Convi.slOrderLines);

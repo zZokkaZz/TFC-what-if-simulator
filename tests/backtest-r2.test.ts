@@ -11,6 +11,7 @@ import type { Round1Data } from '../src/data/round1Types';
 import type { HistoryData, Round2Data } from '../src/data/round2Types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
+import { deadlineShortage } from '../src/model/sales';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
 import { COEFFS } from '../src/model/assumptions';
@@ -92,10 +93,10 @@ describe('Backtest R2: model ≈ game (biết số NCC thật)', () => {
     expect(Math.abs(r.ops.rm.overflowShare - r2.warehouse.rm.overflow)).toBeLessThan(0.01);
     expect(Math.abs(fin(/tank yard/i) / g2(/tank yard/i) - 1)).toBeLessThan(0.03);
   });
-  it('Finance: Interest ±10%; Payment terms ±10%; Stock ±5%; Costs of scrap ±12%; phí vận chuyển PET (27 pallet/FTL) ±1%', () => {
+  it('Finance: Interest ±10%; Payment terms ±10%; Stock ±2% (11/12: +0,5%, trước +4,8%); Costs of scrap ±12%; phí vận chuyển PET (27 pallet/FTL) ±1%', () => {
     expect(Math.abs(fin(/^Interest$/) / r2.finance.interest.r2 - 1)).toBeLessThan(0.1);
     expect(Math.abs(fin(/^Payment terms$/) / r2.finance.paymentTerms.r2 - 1)).toBeLessThan(0.1);
-    expect(Math.abs(fin(/^Stock$/) / r2.finance.stock - 1)).toBeLessThan(0.05);
+    expect(Math.abs(fin(/^Stock$/) / r2.finance.stock - 1)).toBeLessThan(0.02);
     expect(Math.abs(fin(/^Costs of scrap$/) / g2(/^Costs of scrap$/) - 1)).toBeLessThan(0.12);
     expect(Math.abs(r.purchasing.components.find((c) => c.key === 'PET')!.transportCost / r2.suppliers.PET.transportCosts - 1)).toBeLessThan(0.01);
   });
@@ -143,7 +144,7 @@ describe('Công thức / hệ số xác minh bằng R2 suy ra đúng từ file',
     const f = (['PET', 'Vitamin C', 'Pack'] as ComponentKey[]).map((c) => (r1.suppliers[c].reliability - r2.suppliers[c].reliability) / (r1.decisions.purchasing[c].agreedReliability - r2.decisions.purchasing[c].agreedReliability)).sort((a, x) => a - x);
     expect(Math.abs(COEFFS.reliabilityCutFactor.value - f[1])).toBeLessThan(0.1);
   });
-  it('customerShortageExp: TB mũ (thiếu khách ÷ R0) theo (thiếu SKU gia quyền ÷ R0) của R1, R2 từ bảng Analysis (bỏ Dom R2) trong ±0,1', () => {
+  it('customerShortageExp: TB mũ (thiếu khách − phần deadline) ÷ R0 theo (thiếu SKU gia quyền ÷ R0) của R1, R2 từ bảng Analysis (bỏ Dom R2) trong ±0,1 (11/12: 1,71 với deadlineShortagePerHour 0,0015)', () => {
     const prod = H.tables['Product'], cu = H.tables['Customer'];
     const keyOf = (n: unknown) => d.products.find((p) => p.name.toLowerCase() === String(n).toLowerCase())!.key;
     const short = (rd: number, c: string) => {
@@ -151,8 +152,10 @@ describe('Công thức / hệ số xác minh bằng R2 suy ra đúng từ file',
       const sku = rows.reduce((s, x) => s + x.demandPerWeek * Number(prod.find((p) => p.Round === rd && keyOf(p.Product) === x.sku)!['Service level (order lines)']), 0) / w;
       return { s: 1 - sku, c: 1 - Number(cu.find((x) => x.Round === rd && x.Customer === c)!['Service level (order lines)']) };
     };
+    // Phần thiếu do order deadline (cộng thẳng, không co theo SKU) — deadline từng round lấy từ quyết định đã nộp
+    const dlOf = (rd: number, c: string) => deadlineShortage(rd === 0 ? d.sales.contracts.find((k) => k.customer === c)!.orderDeadline : (rd === 1 ? r1 : r2).decisions.sales.customers[c].orderDeadline);
     const es: number[] = [];
-    for (const c of CUST) { const z = short(0, c); for (const rd of [1, 2]) { if (rd === 2 && c === "Dominick's") continue; const y = short(rd, c); es.push(Math.log(y.c / z.c) / Math.log(y.s / z.s)); } }
+    for (const c of CUST) { const z = short(0, c); for (const rd of [1, 2]) { if (rd === 2 && c === "Dominick's") continue; const y = short(rd, c); es.push(Math.log((y.c - dlOf(rd, c)) / (z.c - dlOf(0, c))) / Math.log(y.s / z.s)); } }
     expect(Math.abs(COEFFS.customerShortageExp.value - es.reduce((a, x) => a + x, 0) / es.length)).toBeLessThan(0.1);
   });
   it('reliabilityDelaySpread: giá trị hiện tại cho availability Mango + Pack R2 sát game hơn 1 (cũ) và 4', () => {
@@ -187,5 +190,15 @@ describe('Lịch sử NCC cho lập phương án (src/model/supplierHistory.ts �
     const o = latestSupplierObservation('PET', 'Philyp Jones Plastics')!;
     expect(expectedReliability(o, o.agreedReliability)).toBe(o.reliability);
     expect(expectedReliability(o, o.agreedReliability - 0.02)).toBeCloseTo(o.reliability - 0.02 * COEFFS.reliabilityCutFactor.value, 12);
+  });
+});
+
+describe('Giá vốn TP/đv trong tồn (11/12: theo giá vật tư + chi phí sản xuất/đv + hàng hủy)', () => {
+  it('6 SKU: (giá trị tồn ÷ tuần tồn) model/game trong ±4% (trước 11/12: chỉ theo giá vật tư, cao hơn game tới +9,5%)', () => {
+    const res = simulate(round2Inputs(d, r2), d);
+    for (const p of res.sc.products) {
+      const q = r2.products[p.sku];
+      expect(Math.abs((p.stockValue / p.sheet.stockWeeks.value!) / (q.stockValue / q.stockWeeks) - 1), p.sku).toBeLessThan(0.04);
+    }
   });
 });

@@ -51,6 +51,15 @@ export function deadlineMinutes(v: string): number | null {
 }
 
 
+/** Order deadline muộn → thiếu SL thêm (cộng thẳng): COEFFS.deadlineShortagePerHour × số giờ sau 12.00 (ước lượng, ASSUMPTIONS mục 45). */
+export function deadlineShortage(v: string): number {
+  const m = String(v).match(/(\d{1,2})[.:h](\d{2})/);
+  if (!m) return 0;
+  let h = Number(m[1]) + Number(m[2]) / 60;
+  if (/pm/i.test(String(v)) && h < 12) h += 12;
+  return COEFFS.deadlineShortagePerHour.value * Math.max(0, h - 12);
+}
+
 /** Lựa chọn của sheet trùng với giá trị hợp đồng R0 (so theo nghĩa: giờ theo phút, chữ không phân biệt hoa thường). */
 function matchChoice(key: SalesOptionKey, choices: string[] | null | undefined, v: string): string | null {
   if (!choices) return null;
@@ -355,11 +364,19 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const shortP0 = 1 - wAvgSku((v) => v.p0), shortP = 1 - wAvgSku((v) => v.p);
     const shortL0 = 1 - wAvgSku((v) => v.ol0), shortL = 1 - wAvgSku((v) => v.ol);
     const clip = (x: number) => Math.min(1, Math.max(0, x));
-    // Mức thiếu của khách = mức thiếu R0 × (mức thiếu SKU gia quyền mới ÷ R0)^mũ (COEFFS.customerShortageExp, hiệu chỉnh R1 + R2)
-    const scaled = (r0v: number, s0: number, s1: number) => (Math.abs(s1 - s0) < 1e-12 ? r0v : s0 > 1e-9 ? clip(1 - (1 - r0v) * Math.pow(s1 / s0, COEFFS.customerShortageExp.value)) : clip(r0v - (s1 - s0)));
-    const slPieces = scaled(r.slPieces, shortP0, shortP);
-    const slOrderLines = scaled(r.slOrderLines, shortL0, shortL);
-    const slOrders = scaled(r.slOrders, shortL0, shortL);
+    // Mức thiếu của khách = phần do order deadline (cộng thẳng, không co) + phần còn lại của R0 × (mức thiếu SKU gia quyền mới ÷ R0)^mũ
+    // (COEFFS.customerShortageExp, COEFFS.deadlineShortagePerHour). Phần deadline đo theo order lines; pieces / orders theo tỷ lệ thiếu R0 của khách.
+    const dl0 = deadlineShortage(t0.orderDeadline), dl1 = deadlineShortage(t.orderDeadline);
+    const scaled = (r0v: number, s0: number, s1: number, ol0: number) => {
+      const m = 1 - ol0 > 1e-9 ? (1 - r0v) / (1 - ol0) : 1; // phần deadline của thước đo này
+      const d0 = Math.min(1 - r0v, dl0 * m), d1 = dl1 * m;
+      if (Math.abs(s1 - s0) < 1e-12 && Math.abs(d1 - d0) < 1e-12) return r0v;
+      const rest = 1 - r0v - d0;
+      return s0 > 1e-9 ? clip(1 - d1 - rest * Math.pow(s1 / s0, COEFFS.customerShortageExp.value)) : clip(r0v - (s1 - s0) - (d1 - d0));
+    };
+    const slPieces = scaled(r.slPieces, shortP0, shortP, r.slOrderLines);
+    const slOrderLines = scaled(r.slOrderLines, shortL0, shortL, r.slOrderLines);
+    const slOrders = scaled(r.slOrders, shortL0, shortL, r.slOrderLines);
     const typeChanged = slMeasureOf(t.serviceLevelType) !== slMeasureOf(k.serviceLevelType);
     const slMeasuredR0 = slOf(r, k.serviceLevelType);
     const slMeasured = slOf({ slPieces, slOrderLines, slOrders }, t.serviceLevelType);

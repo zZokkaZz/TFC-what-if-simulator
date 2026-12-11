@@ -217,8 +217,8 @@ Báo cáo: nhánh `review/antigravity-r1-mo-xe`, file `review/antigravity/r1_mo_
 
 | Ưu tiên | Sửa gì | Bằng chứng [game] |
 |---|---|---|
-| P0 | SL theo khách (order deadline / trade unit) | 5/5 khách deadline 20.00 bị model đoán cao; SAVE thưởng model +40,9k |
-| P0 | Giá trị tồn TP tính cả chi phí sản xuất / đơn vị giảm | Inv–Stock model +43k (TP +29,8k) |
+| P0 ✅ 11/12 | SL theo khách (order deadline / trade unit) | 5/5 khách deadline 20.00 bị model đoán cao; SAVE thưởng model +40,9k. **Đã sửa:** phần thiếu do deadline (0,15 điểm/giờ sau 12.00, không co) + mũ 1,7. RMSE SL khách 3 round 0,95 → 0,70 điểm; SAVE 98,1 → 97,7% (game 96,4%). Trade unit chưa tách. ASSUMPTIONS 45 |
+| P0 ✅ 11/12 | Giá trị tồn TP tính cả chi phí sản xuất / đơn vị giảm | Inv–Stock model +43k (TP +29,8k). **Đã sửa:** giá vốn/đv = vật tư + phần sản xuất × chi phí sản xuất/đv ÷ R0 × hàng hủy. Stock official +10,8 → +5,6%, trial R1 +2,0 → −0,3%, R2 +4,8 → +0,5%. ASSUMPTIONS 45 |
 | P1 | Cỡ đơn Orange Tank (model 60.000 L vs game 51.164 L) | Tồn Orange +23k |
 | P1 | Overflow kho TP (model 2,5k vs game 13,9k) | Dao động tồn TP theo ngày bị ép phẳng |
 | P1 | Water theo giờ rửa máy trộn, Energy theo giờ chạy | Water ×1,856 khớp cleaning ×1,840 |

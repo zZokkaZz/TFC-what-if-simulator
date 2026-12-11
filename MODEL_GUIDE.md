@@ -56,7 +56,7 @@ inputs (4 phòng) + data (round0.json)
 | Sales: shelf life | `requiredShelfLife` | tuổi tồn cho phép → obsolete |
 | Sales: SL hứa / SL type | `simulateSales` | penalty; gợi ý SS TP (SC) |
 | Sales: payment term | `simulateSales` (AR) | Investment |
-| Sales: trade unit, deadline | `customerPicking`; cảnh báo | giờ soạn hàng kho TP (deadline: chỉ cảnh báo) |
+| Sales: trade unit, deadline | `customerPicking`; cảnh báo | giờ soạn hàng kho TP (deadline: chỉ cảnh báo); deadline → SL khách (`deadlineShortage`, 0,15 điểm/giờ sau 12.00, ước lượng — ASSUMPTIONS 45) |
 | Sales: shortage rule | — | **chưa mô hình** (chỉ ghi nhận + cảnh báo) |
 
 - Nhãn "← do SC đổi lot size" trên giao diện: bảng `DRIVERS` trong `src/ui/trace.ts`.
