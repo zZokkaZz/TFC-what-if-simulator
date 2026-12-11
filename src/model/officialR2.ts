@@ -63,5 +63,7 @@ export function officialR2StartInputs(data: Round0Data, r2: OfficialR2Data, r1?:
   const rule = sr.find((x) => x.toLowerCase() === r2.sales.shortageRule.value.toLowerCase());
   if (!rule) throw new Error(`Shortage rule "${r2.sales.shortageRule.value}" lạ`);
   i.sales.shortageRule = rule;
+  // Sales > forecasting: % đang nhập từng SKU (R2_Sales_forecasting)
+  for (const f of r2.sales.forecasting) i.sales.forecastPct[f.sku] = f.pct;
   return i;
 }

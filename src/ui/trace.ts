@@ -44,6 +44,7 @@ const LABELS: [RegExp, Dept, string][] = [
   [/^sales\.customers\..*\.promotionHorizon$/, 'Sales', 'promotion horizon'],
   [/^sales\.shortageRule$/, 'Sales', 'shortage rule'],
   [/^sales\.customerPriority\./, 'Sales', 'thứ tự ưu tiên khách'],
+  [/^sales\.forecastPct\./, 'Sales', 'forecast'],
 ];
 
 const INTERVAL = /^sc\.products\..*\.productionIntervalDays$/;
@@ -52,13 +53,15 @@ const PUR = /^purchasing\./;
 const PUR_QUALITY = /^purchasing\.(suppliers\.(Pack|PET)|terms\.(Pack|PET)\.quality)$/;
 const BREAKDOWN = [...LINE_BASE, /^ops\.preventiveMaintenance$/, /^ops\.breakdownTraining$/, /^ops\.rmInspection\.(Pack|PET)$/, PUR_QUALITY];
 const LINE_ALL = [...BREAKDOWN, /^ops\.smed$/, /^ops\.shifts$/];
-const RM_STOCK = [/^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/];
+const RM_STOCK = [/^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/, /^sales\.forecastPct\./];
 const RM_HOURS = [...RM_STOCK, /^ops\.rmInspection\./, /^ops\.intakeDays$/, INTERVAL];
-const FG_STOCK = [/^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/];
+const FG_STOCK = [/^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/, /^sales\.forecastPct\./];
 const SALES_TU = /^sales\.customers\..*\.tradeUnit$/;
 const SALES_CI = /^sales\.customers\./;
 const SALES_PROMO = /^sales\.customers\..*\.promotionalPressure$/;
 const SALES_SHELF = /^sales\.customers\..*\.shelfLife$/;
+/** R2: forecast → SS / lot size hiệu dụng (SC) → tồn, availability NL, SL */
+const FORECAST = /^sales\.forecastPct\./;
 
 export const DRIVERS: Record<string, RegExp[]> = {
   run: LINE_BASE,
@@ -66,9 +69,9 @@ export const DRIVERS: Record<string, RegExp[]> = {
   breakdown: BREAKDOWN,
   maintenance: [/^ops\.preventiveMaintenance$/],
   lineLoad: LINE_ALL,
-  adherence: [...LINE_ALL, /^sc\.components\./, /^ops\.intakeDays$/, PUR],
-  avail: [/^sc\.components\./, /^ops\.intakeDays$/, PUR],
-  scStock: [/^sc\.(components|products)\./, /^ops\.mixer$/, PUR, SALES_PROMO, SALES_SHELF],
+  adherence: [...LINE_ALL, /^sc\.components\./, /^ops\.intakeDays$/, PUR, FORECAST],
+  avail: [/^sc\.components\./, /^ops\.intakeDays$/, PUR, FORECAST],
+  scStock: [/^sc\.(components|products)\./, /^ops\.mixer$/, PUR, SALES_PROMO, SALES_SHELF, FORECAST],
   startup: [/^ops\.bottlingLine$/, /^ops\.increaseSpeed$/, INTERVAL],
   mixer: [/^ops\.mixer$/, INTERVAL],
   rmStock: RM_STOCK,
@@ -82,7 +85,7 @@ export const DRIVERS: Record<string, RegExp[]> = {
   purchase: [PUR, /^sc\.components\./, /^ops\.mixer$/, INTERVAL, SALES_PROMO],
   trips: [/^sc\.components\..*\.lotSizeWeeks$/, PUR, /^ops\.mixer$/, INTERVAL],
   // M3 Sales: SL dự kiến ← safety stock TP, interval (SC) + plan adherence (Ops, NL, NCC); frozen period chưa mô hình
-  sales: [/^sc\.(components|products)\./, ...LINE_ALL, /^ops\.intakeDays$/, PUR, SALES_CI],
+  sales: [/^sc\.(components|products)\./, ...LINE_ALL, /^ops\.intakeDays$/, PUR, SALES_CI, FORECAST],
   // Sales mục 1: contract index khách ← điều khoản hợp đồng (ước lượng) hoặc CI game
   salesCi: [SALES_CI],
   payterm: [/^purchasing\.terms\..*\.paymentTermWeeks$/, PUR, /^sc\.components\./, /^sales\.customers\./],

@@ -51,6 +51,10 @@ export const SALES_TEXT = ['tradeUnit', 'orderDeadline', 'serviceLevelType', 'pr
 export const SALES_TEXT_MAX = 20;
 /** Shortage rule ("First come, first served" = 23 ký tự) — khớp firestore.rules */
 export const SALES_SHORTAGE_MAX = 30;
+/** Sales > forecasting (Round 2 chính thức): % từng SKU dạng tỷ lệ. Game: thấp nhất −100%, đã bấm tới +305% chưa chạm trần
+ *  (R2_Sales_ket_luan_thu) → web cho −100% … +305%. Khớp firestore.rules (validForecast). */
+export const SALES_FORECAST: NumLimit = { min: -1, max: 3.05, label: 'Forecast (Increase or decrease %)' };
+export const SALES_FORECAST_SKUS = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'] as const;
 
 export interface Issue { path: string; label: string; value: string; message: string }
 
@@ -100,6 +104,14 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     if (d.customerPriority !== undefined) {
       const p = d.customerPriority as unknown;
       if (!Array.isArray(p) || p.length > SALES_CUSTOMERS.length || !p.every((x) => ALL_CUSTOMERS.includes(x as string))) add('sales.customerPriority', 'Thứ tự ưu tiên khách', p, 'phải là danh sách tên khách hợp lệ');
+    }
+    if (d.forecastPct !== undefined) {
+      const f = d.forecastPct as Record<string, unknown>;
+      if (!f || typeof f !== 'object' || Array.isArray(f)) add('sales.forecastPct', 'Forecast', f, 'không hợp lệ');
+      else for (const [k, v] of Object.entries(f)) {
+        if (!(SALES_FORECAST_SKUS as readonly string[]).includes(k)) add(`sales.forecastPct.${k}`, `Forecast ${k}`, k, 'SKU không hợp lệ');
+        else add(`sales.forecastPct.${k}`, `${SALES_FORECAST.label} (${k})`, v, checkNumber(v, SALES_FORECAST));
+      }
     }
     for (const [c, t] of Object.entries((d.customers ?? {}) as Record<string, Record<string, unknown>>)) {
       if (!ALL_CUSTOMERS.includes(c)) { add(`sales.customers.${c}`, `Khách ${c}`, c, 'khách hàng không hợp lệ'); continue; }

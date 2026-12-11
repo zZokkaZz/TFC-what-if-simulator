@@ -90,6 +90,15 @@ await t('official: đủ 9 trường × 3 khách Super / Convi / SAVE, điền C
 await t('official: thứ tự ưu tiên Super > Convi > SAVE hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: { SAVE: fullOff }, shortageRule: 'Proportional', customerPriority: ['Super', 'Convi', 'SAVE'] }))));
 await t('official: SL hứa 0,7 của SAVE bị chặn', assertFails(setDoc(salesOff, sal({ SAVE: { ...fullOff, serviceLevel: 0.7 } }))));
 await t('official: thứ tự ưu tiên 4 khách bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, customerPriority: ['Super', 'Convi', 'SAVE', 'LAND Market'] }))));
+// Round 2 (11/12/2026): Sales > forecasting — % từng SKU (tỷ lệ), −100% … +305%
+const fc6 = { 'Orange 1L': 0.05, 'C-power 1L': 0.05, 'Mango 1L': 0.1, 'Orange PET': -0.05, 'C-power PET': 0, 'Mango PET': 3.05 };
+await t('official R2: forecast 6 SKU + 9 trường × 3 khách + CI game + shortage + ưu tiên (ca tốn biểu thức nhất) hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: { Super: { ...fullOff, ciGame: 0.95 }, Convi: { ...fullOff, ciGame: 0.9 }, SAVE: { ...fullOff, ciGame: 0.89 } }, shortageRule: 'Customer priority', customerPriority: ['Super', 'Convi', 'SAVE'], forecastPct: fc6 }))));
+await t('official R2: forecast −100% hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: { 'Orange 1L': -1 } }))));
+await t('official R2: forecast −105% bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: { 'Orange 1L': -1.05 } }))));
+await t('official R2: forecast +310% bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: { 'Mango PET': 3.1 } }))));
+await t('official R2: forecast SKU lạ bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: { 'Apple 1L': 0 } }))));
+await t('official R2: forecast là chuỗi bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: { 'Orange 1L': '5' } }))));
+await t('official R2: forecast không phải map bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, forecastPct: 0.05 }))));
 await t('official: mã đội quá dài (> 64 ký tự sau hậu tố) bị chặn', assertFails(setDoc(doc(alice, 'teams', `${'a'.repeat(56)}-official`, 'decisions', 'ops'), decision('alice', 'ops', ops))));
 await t('không xóa được decisions', assertFails(deleteDoc(doc(alice, 'teams', TEAM, 'decisions', 'ops'))));
 const log = { uid: 'alice', role: 'ops', dept: 'ops', summary: 'Ops đổi số ca 2 → 3', changes: [{ path: 'ops.shifts', label: 'số ca', from: '2', to: '3' }], at: serverTimestamp() };

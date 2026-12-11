@@ -107,9 +107,23 @@ service cloud.firestore {
         && (!('Convi' in m) || validCust(m['Convi']))
         && (!('SAVE' in m) || validCust(m['SAVE']));
     }
+    // Round 2: Sales > forecasting — % từng SKU (tỷ lệ), −100% … +305% (khớp SALES_FORECAST, SALES_FORECAST_SKUS)
+    function fc(v) {
+      return v >= -1 && v <= 3.05;
+    }
+    function validForecast(m) {
+      return m.keys().hasOnly(['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'])
+        && (!('Orange 1L' in m) || fc(m['Orange 1L']))
+        && (!('C-power 1L' in m) || fc(m['C-power 1L']))
+        && (!('Mango 1L' in m) || fc(m['Mango 1L']))
+        && (!('Orange PET' in m) || fc(m['Orange PET']))
+        && (!('C-power PET' in m) || fc(m['C-power PET']))
+        && (!('Mango PET' in m) || fc(m['Mango PET']));
+    }
     // ord.mgmt (chung 3 khách): shortage rule + thứ tự ưu tiên khách (khớp SALES_SHORTAGE_MAX, SALES_CUSTOMERS)
     function validSales(d) {
-      return d.keys().hasOnly(['customers', 'shortageRule', 'customerPriority'])
+      return d.keys().hasOnly(['customers', 'shortageRule', 'customerPriority', 'forecastPct'])
+        && (!('forecastPct' in d) || (d.forecastPct is map && validForecast(d.forecastPct)))
         && (!('customers' in d) || validCustMap(d.customers))
         && (!('shortageRule' in d) || d.shortageRule.size() <= 30)
         && (!('customerPriority' in d) || (d.customerPriority is list && d.customerPriority.size() <= 3

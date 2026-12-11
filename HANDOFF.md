@@ -1,6 +1,6 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
-> Cập nhật 11/12/2026 (khuya): **File ROUND 2 chính thức đã đọc** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Web có tab "Round 2 mới", nút "Nạp R2 đang nhập" (ROI model 22,39%), máy trộn + dây chuyền đã mở khóa, promotion đổi được (CI bảng Negotiate R2). Chưa mô hình: forecasting (chỉ cảnh báo), nhiều dây chuyền, cat.mgmt, dual sourcing. 601 test. Chờ người dùng chọn làm tiếp phần nào.
+> Cập nhật 11/12/2026 (khuya): **File ROUND 2 chính thức đã đọc** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Web có tab "Round 2 mới", nút "Nạp R2 đang nhập" (ROI model 22,39%), máy trộn + dây chuyền đã mở khóa, promotion đổi được (CI bảng Negotiate R2). **Ô Forecast đã thêm** (tab Sales, `src/model/forecast.ts`, ASSUMPTIONS 47; rules `forecastPct` → người dùng Publish). Chưa mô hình: nhiều dây chuyền, cat.mgmt, dual sourcing. 623 test. Chờ người dùng chọn làm tiếp phần nào.
 > (Trước đó) Cập nhật 11/12/2026 (tối): **Round 1 chính thức xong (ROI 22,53% [game], hạng 6; đội top 28,4%). Model đã hiệu chỉnh theo R1 + sửa 2 mục P0 (backtest 22,39%, 582 test). Bước tiếp: người dùng upload file ROUND 2 (nhiều tính năng mới mở khóa). ĐỌC NGAY `notes/R2_official_khoi_dong.md`** — tóm tắt kết quả R1, bài học, model, hướng R2, thứ tự việc khi có file R2.
 > Người dùng: **CEO, Team 102** (VSCC 2027; xác nhận 11/12 — tài liệu cũ ghi "VP Operations, Team 48" là cũ). Trao đổi tiếng Việt, câu ngắn. Người dùng không đọc code: giải thích bằng số và hậu quả, không bằng tên hàm.
 
@@ -14,7 +14,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (601 test, 11/12 khuya) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (623 test, 11/12 khuya) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

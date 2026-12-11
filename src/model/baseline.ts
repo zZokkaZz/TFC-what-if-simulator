@@ -31,6 +31,7 @@ export function baselineInputs(data: Round0Data): Inputs {
       suppliers: Object.fromEntries(data.purchasing.contracts.map((c) => [c.component, c.supplier])) as Record<ComponentKey, string>,
       terms: Object.fromEntries(data.purchasing.contracts.map((c) => [c.component, defaultTerms(data, c.component, c.supplier)])) as Inputs['purchasing']['terms'],
     },
-    sales: { customers: baselineSalesTerms(data), ...baselineOrderMgmt(data) },
+    // forecastPct: 0% = forecast đúng nhu cầu baseline (R0, R1: game tự forecast; R2: ô Sales > forecasting, R2_Sales_forecasting)
+    sales: { customers: baselineSalesTerms(data), ...baselineOrderMgmt(data), forecastPct: Object.fromEntries(data.products.map((p) => [p.key, 0])) as Record<SkuKey, number> },
   };
 }

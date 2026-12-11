@@ -56,7 +56,7 @@ Chia 2 dây chuyền (tool, chưa tính phí máy, lương): rẻ nhất **1L tr
 | Đổi 1 dây chuyền / 1 máy trộn (thay thế) | **Có cấu trúc** (tốc độ, changeover, start-up loss, số operator, phí năm, investment; mẻ min/max, giờ rửa). Web đang khóa | Thông số máy [game]; không phí đổi [Info Center] | Breakdown theo tolerance (hệ số `toleranceMult` ước lượng); chưa kiểm model với tool |
 | Nhiều dây chuyền / máy trộn + gán SKU | **Chưa có** (model 1 dây chuyền, 1 máy trộn) | Luật phí, investment | Cần cấu trúc mới: giờ, ca, SMED/speed, adherence theo từng dây chuyền; SL SKU theo dây chuyền của nó |
 | Promotion | Có từ trial: nhu cầu × % (điểm giữa khoảng, neo R0 từng cặp) | Khoảng % [game]; ΔCI đã đo [game] | σ nhu cầu giữ CV R0 (game nói promotion làm cầu biến động hơn); CI phải nạp từ bảng R2 |
-| Forecasting | **Chưa có** | Công thức Forecast [game] | Bias → tồn / thiếu: chưa có độ lớn |
+| Forecasting | **Có từ 11/12 khuya** (ô tab Sales, `src/model/forecast.ts`) | Công thức Forecast [game] | Bias → SS hiệu dụng: ước lượng (ASSUMPTIONS 47) |
 | Category management | **Chưa có** (dữ liệu khách × SKU có sẵn) | Luật [game] | Ảnh hưởng CI khi bỏ SKU: chưa đo |
 | Shortage rule | Có hook, hệ số = 0 | | Chưa có dữ liệu |
 | Dual sourcing | **Chưa có** (1 NCC / NL) | Phí €40k/năm [game] | Lợi ích availability: chưa có độ lớn |
@@ -107,3 +107,8 @@ Model cao hơn ~4% (có giờ start-up loss + sản xuất bù hàng hủy; tool
 | MultiFlex 1 một mình | −118 (không gánh nổi) |
 
 Lưu ý: R1 thật cho thấy bớt ca làm SL tụt hơn model nghĩ. 3 ca chỉ chốt khi đã tính cả SL hứa mới và trượt SL.
+
+## 7. Ô Forecast (11/12 khuya)
+
+Ô ở tab Sales, 6 SKU, bước 5%. Model [ước lượng]: SS hiệu dụng = SS × r − (1 − r) × (interval + frozen), r = forecast ÷ nhu cầu model. Số: ASSUMPTIONS 47.
+Kết luận: giữ forecast ≈ nhu cầu (web gợi ý %). Bật promotion thì tăng forecast theo gợi ý. Muốn bớt tồn thì giảm safety stock ở SC, không hạ forecast.

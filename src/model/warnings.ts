@@ -1,6 +1,6 @@
 // Cảnh báo liên phòng ban: so kết quả kịch bản với baseline (và với giới hạn tuyệt đối),
 // mỗi cảnh báo nói rõ phòng gây ra → phòng bị ảnh hưởng, và dòng nào của bảng ROI đổi bao nhiêu.
-import type { Round0Data } from '../data/types';
+import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results } from './types';
 import { COEFFS } from './assumptions';
 import { deadlineShortage, simulateSales } from './sales';
@@ -417,19 +417,22 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       roi: [imp('Mixer fixed + variable costs', /^Mixer (fixed|variable) costs/), imp('Investment: Machines', /^Machines$/), imp('Investment: Stock', /^Stock$/)],
     });
   }
-  // --- ROUND 2: promotion → forecast. Game KHÔNG tự tăng forecast; SS và lot size tính theo tuần FORECAST (R2_SC_moi, R2_Sales_moi) ---
-  const promoChanged = res.sales.customers.some((c) => c.terms.promotionalPressure !== c.termsR0.promotionalPressure);
-  if (promoChanged && data.ciTables?.sales.some((x) => x.field === 'promotionalPressure')) {
-    const rows = o.production.map((p) => {
-      const b = ob.production.find((x) => x.sku === p.sku);
-      const ch = b && b.demandUnits > 0 ? p.demandUnits / b.demandUnits - 1 : 0;
-      return { sku: p.sku, ch, step: Math.round(ch / 0.05) * 5 };
-    });
+  // --- ROUND 2: forecast (Sales > forecasting) lệch nhu cầu model. Game KHÔNG tự chỉnh forecast khi promotion đổi;
+  // SS và lot size tính theo tuần FORECAST (R2_SC_moi, R2_Sales_ket_luan_thu). Mô hình: src/model/forecast.ts (ước lượng).
+  const fx = res.forecast;
+  const off = fx.enabled ? fx.products.filter((p) => Math.abs(p.ratio - 1) > 0.005) : [];
+  if (off.length) {
+    const low = off.filter((p) => p.ratio < 1), high = off.filter((p) => p.ratio > 1);
+    const sgn = (x: number) => `${x >= 0 ? '+' : '−'}${pct(Math.abs(x))}`;
+    const promoChanged = res.sales.customers.some((c) => c.terms.promotionalPressure !== c.termsR0.promotionalPressure);
+    const sl = (k: SkuKey) => { const a = res.sc.products.find((x) => x.sku === k), b = baseRes.sc.products.find((x) => x.sku === k); return a && b ? ` SL pieces ${pct(b.slPiecesEst)} → ${pct(a.slPiecesEst)}.` : ''; };
     out.push({
-      id: 'r2-forecast', severity: 'warn', from: 'Sales', to: ['SC', 'Ops', 'Purchasing'],
-      title: 'Đổi promotion → phải chỉnh forecast (game không tự chỉnh)',
-      detail: `Nhu cầu model đổi theo SKU: ${rows.map((r) => `${r.sku} ${r.ch >= 0 ? '+' : '−'}${pct(Math.abs(r.ch))}`).join(', ')} (ước lượng: điểm giữa khoảng %). Model đang GIẢ ĐỊNH forecast đổi đúng bằng nhu cầu, tức safety stock / lot size (tính theo tuần forecast) vẫn đủ. Trong game: Sales > forecasting, ô Increase or decrease (%), bước 5% — gần nhất: ${rows.map((r) => `${r.sku} ${r.step >= 0 ? '+' : ''}${r.step}%`).join(', ')}. Không chỉnh: forecast thấp hơn nhu cầu → safety stock thực tế mỏng hơn → thiếu hàng (bias âm); chỉnh quá tay → tồn và hủy (bias dương). Forecasting chưa là ô của web: chỉ cảnh báo.`,
-      roi: [notModeled('Service level khi forecast lệch nhu cầu', 'forecasting chưa mô hình')],
+      id: 'r2-forecast', severity: off.some((p) => Math.abs(p.ratio - 1) >= 0.025) ? 'warn' : 'info', from: 'Sales', to: ['SC', 'Ops', 'Purchasing'],
+      title: `Forecast lệch nhu cầu model: ${low.length ? `${low.length} SKU thấp hơn (thiếu hàng)` : ''}${low.length && high.length ? ', ' : ''}${high.length ? `${high.length} SKU cao hơn (tồn, hủy)` : ''}`,
+      detail: `${off.map((p) => `${p.sku}: forecast ${sgn(p.pct)}, nhu cầu ${sgn(p.demand / p.demandBase - 1)} → lệch ${sgn(p.ratio - 1)}; safety stock ${n1(p.ssDecision)} tuần forecast ≈ ${n1(p.ssEffective)} tuần nhu cầu thật.${sl(p.sku)} Gợi ý ${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%`).join('. ')}. `
+        + `${promoChanged ? 'Promotion đã đổi: game KHÔNG tự tăng forecast. ' : ''}Luật game: safety stock và lot size tính theo tuần FORECAST → forecast thấp hơn nhu cầu = đệm mỏng hơn (thiếu hàng), cao hơn = tồn và hủy nhiều hơn. `
+        + `Độ lớn là ƯỚC LƯỢNG: SS hiệu dụng = SS × r − (1 − r) × (interval + frozen) (r = forecast ÷ nhu cầu). Hạ forecast dưới nhu cầu ≈ giảm safety stock: muốn bớt tồn thì giảm SS ở tab SC cho rõ ràng, giữ forecast ≈ nhu cầu.`,
+      roi: [imp('Penalty service level (3 khách)', PEN), imp('Investment: Stock', /^Stock$/), imp('Interest on products', /^Interest on products/), imp('Costs of scrap (ước lượng)', /^Costs of scrap$/)],
     });
   }
   // --- Tồn kho → Finance ---

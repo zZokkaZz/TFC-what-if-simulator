@@ -10,6 +10,7 @@ import { simulateSales, unitCostBySku } from './sales';
 import { baselineInputs } from './baseline';
 import { anchorOps } from './anchor';
 import { activeSupplier, COMPONENTS, simulatePurchasing, type ActiveSupplier } from './purchasing';
+import { forecastEffect } from './forecast';
 import type { ComponentKey, SkuKey } from '../data/types';
 
 export { baselineInputs } from './baseline';
@@ -58,8 +59,10 @@ function basePurchasing(data: Round0Data, est: Est) {
 export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Results {
   const cal = getCalibration(data);
   const base = baseOps(data, est);
-  let opsRaw = simulateOps(inputs, data, cal, est);
-  let scQty = simulateSupplyChain(inputs, data, opsRaw, base);
+  // R2: ô forecast (Sales) → SS / lot size hiệu dụng cho SC + Ops (SS, lot tính theo tuần FORECAST). Không lệch → mi = inputs.
+  const { modelInputs: mi, ...forecast } = forecastEffect(inputs, data);
+  let opsRaw = simulateOps(mi, data, cal, est);
+  let scQty = simulateSupplyChain(mi, data, opsRaw, base);
   // Sản xuất bù hàng hủy (luật: hàng hết hạn → hủy + sản xuất lại). Obsolete (% nhu cầu) khác R0 → sản lượng × (1 + Δobsolete);
   // R0 đã nằm trong hệ số sản lượng/nhu cầu (prodFactor). Một vòng lặp điểm bất động; baseline: Δ = 0 → không đổi.
   const prodMult: Partial<Record<SkuKey, number>> = {};
@@ -67,9 +70,15 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   if (Object.values(prodMult).some((m) => Math.abs((m ?? 1) - 1) > 1e-9)) {
     const obsRatio: Partial<Record<SkuKey, number>> = {};
     for (const p of scQty.products) obsRatio[p.sku] = p.obsoleteR0 > 0 ? p.obsoleteEst / p.obsoleteR0 : 1;
-    opsRaw = simulateOps(inputs, data, cal, est, prodMult, obsRatio);
-    scQty = simulateSupplyChain(inputs, data, opsRaw, base);
+    opsRaw = simulateOps(mi, data, cal, est, prodMult, obsRatio);
+    scQty = simulateSupplyChain(mi, data, opsRaw, base);
   }
+  // Bảng SC hiện ô QUYẾT ĐỊNH (tuần forecast), không phải SS / lot hiệu dụng (xem results.forecast)
+  if (forecast.active) scQty = {
+    ...scQty,
+    products: scQty.products.map((p) => ({ ...p, safetyStockWeeks: inputs.sc.products[p.sku].safetyStockWeeks })),
+    components: scQty.components.map((c) => ({ ...c, safetyStockWeeks: inputs.sc.components[c.key].safetyStockWeeks, lotSizeWeeks: inputs.sc.components[c.key].lotSizeWeeks })),
+  };
   // Số hiển thị neo vào số đề bài: R0 + (mô hình − mô hình baseline)
   const ops = anchorOps(opsRaw, base, data, cal.flexProductivity);
   // M3 Sales: service level TP → penalty → realized revenue
@@ -94,5 +103,5 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const salesCons = simulateSales(data, { ...sc, products: sc.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons, sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: p.slOrderLinesEstCons } } })) }, inputs);
   const opCons = finance.operatingProfit - (sales.realizedRevenue - salesCons.realizedRevenue);
   const conservative = { sales: salesCons, realizedRevenue: salesCons.realizedRevenue, operatingProfit: opCons, roi: opCons / finance.investment };
-  return { ops, opsRaw, sc, purchasing, sales, finance, conservative };
+  return { ops, opsRaw, sc, purchasing, sales, finance, conservative, forecast };
 }
