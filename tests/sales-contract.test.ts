@@ -7,7 +7,7 @@ import type { Round0Data } from '../src/data/types';
 import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { COEFFS } from '../src/model/assumptions';
-import { ciSteps, customerPicking, deadlineMinutes, salesOption, salesOptionChecks } from '../src/model/sales';
+import { ciSteps, customerPicking, deadlineMinutes, deadlineShortage, salesOption, salesOptionChecks } from '../src/model/sales';
 import { crossWarnings } from '../src/model/warnings';
 import { causesFor, describePath } from '../src/ui/trace';
 import { makeSanitizer } from '../src/sync/sanitize';
@@ -86,14 +86,27 @@ describe('Trade unit → giờ soạn hàng kho TP (Ops) → thời vụ → ROI
   });
 });
 
-describe('Order deadline: chưa mô hình vào giờ công / service level; CI theo COEFFS', () => {
+describe('Order deadline: chưa mô hình vào giờ công; service level theo COEFFS.deadlineShortagePerHour (ước lượng); CI theo COEFFS', () => {
   const early = [...DL].sort((a, z) => deadlineMinutes(a)! - deadlineMinutes(z)!)[0];
   const { i, r } = run((x) => { x.sales.customers['Food & Groceries'].orderDeadline = early; });
   const cu = r.sales.customers.find((x) => x.customer === 'Food & Groceries')!;
-  it('giờ kho TP, thời vụ, service level không đổi', () => {
+  it('giờ kho TP, thời vụ không đổi; service level order lines + đúng phần thiếu do deadline (deadline sớm hơn → thiếu ít hơn)', () => {
     expect(r.ops.fg.hoursPerWeek).toBe(b.ops.fg.hoursPerWeek);
     expect(r.ops.fg.flexCost).toBe(b.ops.fg.flexCost);
-    expect(cu.slOrderLines).toBe(cu.slOrderLinesR0);
+    const k0 = d.sales.contracts.find((x) => x.customer === 'Food & Groceries')!;
+    expect(deadlineShortage(early)).toBeLessThan(deadlineShortage(k0.orderDeadline));
+    expect(cu.slOrderLines).toBeCloseTo(cu.slOrderLinesR0 + deadlineShortage(k0.orderDeadline) - deadlineShortage(early), 12);
+  });
+  it('deadline muộn hơn R0 → SL thấp hơn R0; 12.00 → không thiếu thêm; "20.00 pm" đọc như 20:00', () => {
+    const late = [...DL].sort((a, z) => deadlineMinutes(z)! - deadlineMinutes(a)!)[0];
+    const c = 'LAND Market';
+    const { r: rl } = run((x) => { x.sales.customers[c].orderDeadline = late; });
+    const cl = rl.sales.customers.find((x) => x.customer === c)!;
+    expect(deadlineMinutes(late)!).toBeGreaterThan(deadlineMinutes(d.sales.contracts.find((x) => x.customer === c)!.orderDeadline)!);
+    expect(cl.slOrderLines).toBeLessThan(cl.slOrderLinesR0);
+    expect(deadlineShortage('12:00')).toBe(0);
+    expect(deadlineShortage('20.00 pm')).toBeCloseTo(8 * COEFFS.deadlineShortagePerHour.value, 12);
+    expect(deadlineShortage('20:00')).toBeCloseTo(deadlineShortage('20.00 pm'), 12);
   });
   it('sớm hơn R0 → bậc âm; CI = R0 × (1 + hệ số × bậc); cờ "chưa nhập CI game"', () => {
     expect(cu.ciSteps.orderDeadline).toBeLessThan(0);

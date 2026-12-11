@@ -780,5 +780,42 @@ Chi tiết: `OFFICIAL_R1_ANALYSIS.md` mục 9.6. Không đổi hệ số model.
 - Thí nghiệm R2 đề xuất: shelf life 72/72/72% hoặc 74/72/72% (thay "chỉ Super 73%").
 - SL model cao hơn game ở khách deadline 20.00 (5/5 lần, +0,76–2,61 điểm) [ước lượng, 9 điểm dữ liệu]: khử lệch từng khách trước khi áp quy tắc hứa SL.
 - Sửa dữ liệu: `round1_results.json` bỏ 70 dòng KPI rác (bảng "toàn danh sách" dính liền tab R1_KPI). Sửa script hindsight chạy trên Windows.
-- Đề xuất sửa model P0–P3 (SL theo khách, giá trị tồn TP, cỡ đơn Orange, overflow kho TP, Water/Energy, quality → rejection, mũ obsolete): **chờ người dùng quyết**.
+- Đề xuất sửa model P0–P3 (SL theo khách, giá trị tồn TP, cỡ đơn Orange, overflow kho TP, Water/Energy, quality → rejection, mũ obsolete): 2 mục P0 đã làm (mục 45); P1–P3 chờ kết quả official R2.
+
+## 45. Sửa 2 mục P0 của Antigravity (11/12/2026) — người dùng giao "làm tối ưu"
+
+Kiểm trên **cả 3 round** (trial R1, trial R2, official R1; số NCC thật), không chỉ official.
+
+**A. Giá vốn TP trong tồn kho** (`repriceStock`, `src/model/supplyChain.ts`; `src/model/simulate.ts`)
+- Game định giá tồn TP theo giá vốn: R0 giá trị ÷ (tuần tồn × nhu cầu) = giá vốn/đv tab Sales (Orange 1L 0,272 vs 0,269) [game].
+- Cũ: giá vốn/đv = R0 + Σ BOM × Δ giá vật tư. Bỏ qua chi phí sản xuất và hàng hủy → model cao hơn game: official +6…+15%/SKU, trial R1 +2…+7%, R2 +7…+10%.
+- Mới: giá vốn/đv = vật tư (BOM × giá mới) + phần còn lại R0 (giá vốn R0 − vật tư R0) × (chi phí sản xuất/đv nhu cầu mới ÷ R0) × (1 − obsolete R0) ÷ (1 − obsolete mới). Ý nghĩa: chi phí hàng hủy dồn vào hàng tốt. Không thêm hệ số hiệu chỉnh nào. [ước lượng — công thức game chưa công bố]
+- Kết quả (model ÷ game, từng SKU): official −3…+6%, trial R1 −1…+3%, trial R2 −2…+3%. Stock: official +10,8 → +5,6% (phần còn lại do cỡ đơn Orange 60.000 L, P1), trial R1 +2,0 → −0,3%, trial R2 +4,8 → +0,5%. Test siết lại: official 3–8%, trial ±1% / ±2%; thêm test giá vốn/đv từng SKU (±7% official, ±4% trial).
+- Còn lại: Costs of scrap vẫn tính theo giá trị obsolete R0 (chưa định giá lại).
+
+**B. SL khách theo order deadline** (`COEFFS.deadlineShortagePerHour` = 0,0015 mới; `customerShortageExp` 1,4 → 1,7; `src/model/sales.ts`)
+- Bằng chứng: R0 cả 2 bộ dữ liệu, khách deadline muộn thiếu nhiều hơn (12.00 < 17.00 < 20.00). Khoảng chênh KHÔNG co khi SL tăng: official R1 SAVE 20.00 vẫn thấp hơn Convi 12.00 2,7 điểm, như R0. Model cũ co tỷ lệ cả phần này → 5/5 khách 20.00 bị đoán cao [game].
+- Mới: thiếu khách = phần deadline (0,15 điểm SL × số giờ sau 12.00, cộng thẳng) + phần còn lại R0 × (thiếu SKU ÷ R0)^1,7. Ví dụ: 17.00 → 0,75 điểm; 20.00 → 1,2 điểm. Pieces / orders: cùng phần, nhân tỷ lệ thiếu R0 của khách. Đổi deadline giờ có tác động vào SL (trước đây chỉ có CI).
+- Dò 2 hệ số trên 9 cặp khách × round. Bộ (1,7; 0,0015) tốt hơn bộ cũ (1,4; 0) ở cả 3 thước đo:
+  - RMSE SL order lines: 0,95 → 0,70 điểm;
+  - RMSE doanh thu khách: €16,3k → €12,3k;
+  - |ΔROI| trung bình: 0,22 → 0,17 điểm (trial R1 / R2 / official: +0,36 / 0,00 / −0,14).
+  Mũ suy thẳng từ bảng Analysis với phần deadline = 1,71 (test `backtest-r2` kiểm ±0,1).
+- Official R1 (số NCC thật): SAVE model 98,1 → 97,7% (game 96,4%), Super 97,8 → 98,1% (game 97,8%), Convi 98,2 → 98,8% (game 99,1%); ROI 22,38 → 22,39%.
+- **Chưa chắc** [ước lượng]:
+  - Chưa tách được trade unit Pallet khỏi deadline 20.00.
+  - LAND trial R2 đổi 17.00 → 20.00 nhưng SL game gần như không giảm, nên bằng chứng về việc ĐỔI deadline còn yếu.
+  - F&G trial R2 model giờ thấp hơn game −0,9 điểm.
+  - SAVE vẫn cao hơn game +1,3 điểm: khi hứa SL cho SAVE vẫn trừ thêm ~1 điểm.
+- Cảnh báo chéo phòng "Order deadline" sửa lời: SL có mô hình (ước lượng), giờ kho TP vẫn CHƯA MÔ HÌNH.
+- Test sửa kỳ vọng theo luật mới (không nới): `sales-contract` (deadline sớm hơn → SL + đúng phần deadline; muộn hơn → SL giảm), `backtest-r2` (suy mũ trừ phần deadline).
+
+**Ảnh hưởng tới phương án** (official R1, model, ROI / trượt SL 1,5 điểm):
+
+| Phương án | ROI / trượt SL 1,5 điểm |
+|---|---|
+| Đã nộp | 22,39 / 21,23 |
+| P1 Antigravity | 28,08 → **28,24 / 26,91** |
+| P1 hứa 97/97/96 | 28,47 / 26,97 |
+| P4 (hứa 98% cả 3) | 28,20 → 28,02 / 23,81 (giờ kém P1, khớp cảnh báo Antigravity) |
 

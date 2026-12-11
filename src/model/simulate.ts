@@ -80,7 +80,13 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0);
   // Định giá lại tồn theo giá mua mới (R1: PET Philyp rẻ hơn Trio → tồn NL, Interest components, tồn TP, start-up loss giảm)
   const priceOf = (p: typeof purchasing) => Object.fromEntries(p.components.map((c) => [c.key, c.pricePaid])) as Record<ComponentKey, number>;
-  const { sc, materialRatio } = repriceStock(scQty, data, priceOf(purchasing), priceOf(basePurchasing(data, est)), unitCostBySku(data));
+  // Giá vốn TP còn theo chi phí sản xuất / đv nhu cầu (ca, tăng ca, thuê ngoài, máy trộn…) so với R0 — game định giá tồn TP theo giá vốn
+  const prodCost = simulateFinance(data, ops).rows.find((r) => r.id === 't-prod')!.value;
+  const demandUnits = (o: typeof opsRaw) => o.production.reduce((s, p) => s + p.demandUnits, 0);
+  const prodR0 = data.finance.totals.productionCosts, dBase = demandUnits(base), dNow = demandUnits(opsRaw);
+  const pcr = prodR0 > 0 && dNow > 0 && dBase > 0 ? (prodCost / dNow) / (prodR0 / dBase) : 1;
+  const prodCostRatio = Math.abs(pcr - 1) < 1e-9 ? 1 : pcr;
+  const { sc, materialRatio } = repriceStock(scQty, data, priceOf(purchasing), priceOf(basePurchasing(data, est)), unitCostBySku(data), prodCostRatio);
   const skuLoss = (o: typeof ops) => o.production.reduce((s, p) => s + p.startupLossEur * (materialRatio[p.sku] ?? 1), 0);
   if (Object.values(materialRatio).some((r) => Math.abs(r - 1) > 1e-12)) ops.line = { ...ops.line, startupLossEur: ops.line.startupLossEur * (skuLoss(opsRaw) / Math.max(1e-9, opsRaw.line.startupLossEur)) };
   const finance = simulateFinance(data, ops, sc, purchasing, sales);

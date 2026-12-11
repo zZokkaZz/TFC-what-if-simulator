@@ -78,8 +78,8 @@ describe('Backtest R1: model ≈ game', () => {
     expect(Math.abs(kpi('Stock products (weeks)') - r1.kpi['Stock products (weeks)'])).toBeLessThan(0.25);
     expect(Math.abs(kpi('Stock components (weeks)') - r1.kpi['Stock components (weeks)'])).toBeLessThan(0.25);
   });
-  it('Finance: Stock ±2%, Payment terms ±1%, Interest on components/products ±5%, Costs of scrap ±5%', () => {
-    expect(Math.abs(fin(/^Stock$/) / r1.finance.stock - 1)).toBeLessThan(0.02);
+  it('Finance: Stock ±1% (11/12: −0,3%, trước +2,0% — giá vốn TP theo chi phí sản xuất + hàng hủy), Payment terms ±1%, Interest on components/products ±5%, Costs of scrap ±5%', () => {
+    expect(Math.abs(fin(/^Stock$/) / r1.finance.stock - 1)).toBeLessThan(0.01);
     expect(Math.abs(fin(/^Payment terms$/) / r1.finance.paymentTerms.r1 - 1)).toBeLessThan(0.01);
     expect(Math.abs(fin(/^Interest on components$/) / g(/^Interest components$/) - 1)).toBeLessThan(0.05);
     expect(Math.abs(fin(/^Interest on products$/) / g(/^Interest products$/) - 1)).toBeLessThan(0.05);
@@ -131,5 +131,15 @@ describe('Hệ số "đã xác minh" bằng R1 suy ra đúng từ file', () => {
     const v = COEFFS.rmLotDispersionExp.value;
     expect(ovf(v)).toBeLessThan(ovf(1));
     expect(ovf(v)).toBeLessThan(ovf(0));
+  });
+});
+
+describe('Giá vốn TP/đv trong tồn (11/12: theo giá vật tư + chi phí sản xuất/đv + hàng hủy)', () => {
+  it('6 SKU: (giá trị tồn ÷ tuần tồn) model/game trong ±4% (trước 11/12: chỉ theo giá vật tư, cao hơn game tới +7,3%)', () => {
+    const res = simulate(round1Inputs(d, r1), d);
+    for (const p of res.sc.products) {
+      const q = r1.products[p.sku];
+      expect(Math.abs((p.stockValue / p.sheet.stockWeeks.value!) / (q.stockValue / q.stockWeeks) - 1), p.sku).toBeLessThan(0.04);
+    }
   });
 });

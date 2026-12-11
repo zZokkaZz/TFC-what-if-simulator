@@ -450,10 +450,14 @@ function baselineFromOps(data: Round0Data): Inputs {
 /**
  * Định giá lại tồn theo GIÁ MUA MỚI (gồm vận chuyển) — game định giá tồn NL theo giá mua TB, tồn TP theo giá vốn (tab 7 popup).
  * R1 game: PET Philyp €0,0479 vs Trio €0,0547 → giá trị tồn NL R1 = 0,821 × R0 và Interest components cũng 0,821 × R0.
- * NL: giá trị × (giá mua mới ÷ giá mua baseline mô hình). TP: giá vốn/đv R0 + Σ BOM × Δ giá NL. Start-up loss (vật tư hao hụt): × tỷ lệ chi phí vật tư.
- * Không đổi NCC / điều kiện → tỷ lệ = 1 → đúng số sheet.
+ * NL: giá trị × (giá mua mới ÷ giá mua baseline mô hình). Start-up loss (vật tư hao hụt): × tỷ lệ chi phí vật tư.
+ * TP: giá vốn/đv = vật tư (Σ BOM × giá mới) + phần còn lại R0 (giá vốn R0 − vật tư R0: chi phí sản xuất + hao hụt) × `prodCostRatio`
+ *     × (1 − obsolete R0) ÷ (1 − obsolete mới). Phần còn lại co giãn theo chi phí sản xuất/đv nhu cầu và theo hàng hủy (chi phí
+ *     hàng hủy dồn vào hàng tốt). Đo trên game (đơn giá = giá trị tồn ÷ (tuần tồn × nhu cầu)): official R1 game giảm 10–18%/SKU;
+ *     chỉ tính giá vật tư (cách cũ) → model cao hơn game +12,9%, công thức này +2,3% (phản biện Antigravity 11/12, ASSUMPTIONS mục 45).
+ * Không đổi NCC / điều kiện, chi phí sản xuất và obsolete như R0 → tỷ lệ = 1 → đúng số sheet.
  */
-export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<ComponentKey, number>, priceBase: Record<ComponentKey, number>, unitCostR0: Record<SkuKey, number>): { sc: ScResults; materialRatio: Record<SkuKey, number> } {
+export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<ComponentKey, number>, priceBase: Record<ComponentKey, number>, unitCostR0: Record<SkuKey, number>, prodCostRatio = 1): { sc: ScResults; materialRatio: Record<SkuKey, number> } {
   const k = Object.fromEntries(COMPONENTS.map((c) => [c, priceBase[c] > 0 ? priceNow[c] / priceBase[c] : 1])) as Record<ComponentKey, number>;
   const p0 = Object.fromEntries(COMPONENTS.map((c) => [c, data.purchasing.results.find((r) => r.component === c)?.pricePaid ?? 0])) as Record<ComponentKey, number>;
   const same = COMPONENTS.every((c) => Math.abs(k[c] - 1) < 1e-12);
@@ -463,23 +467,32 @@ export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<C
     const m1 = COMPONENTS.reduce((s, c) => s + p.bom[c] * p0[c] * k[c], 0);
     materialRatio[p.key] = m0 > 0 ? m1 / m0 : 1;
   }
-  if (same) return { sc, materialRatio };
-  const components = sc.components.map((c) => {
+  // Hệ số giá vốn TP từng SKU (1 = như R0)
+  const fgFactor = {} as Record<SkuKey, number>;
+  for (const p of sc.products) {
+    const prod = data.products.find((x) => x.key === p.sku)!;
+    const u0 = unitCostR0[p.sku];
+    const m0 = COMPONENTS.reduce((s, c) => s + prod.bom[c] * p0[c], 0);
+    const m1 = COMPONENTS.reduce((s, c) => s + prod.bom[c] * p0[c] * k[c], 0);
+    const waste = Math.abs(p.obsoleteEst - p.obsoleteR0) < 1e-12 ? 1 : (1 - p.obsoleteR0) / Math.max(0.05, 1 - p.obsoleteEst);
+    const rest = Math.max(0, u0 - m0) * prodCostRatio * waste;
+    fgFactor[p.sku] = u0 > 0 ? (u0 - Math.max(0, u0 - m0) + (m1 - m0) + rest) / u0 : 1;
+  }
+  const fgSame = Object.values(fgFactor).every((f) => Math.abs(f - 1) < 1e-12);
+  if (same && fgSame) return { sc, materialRatio };
+  const components = same ? sc.components : sc.components.map((c) => {
     const f = k[c.key];
     return { ...c, stockValue: c.stockValue * f, sheet: { ...c.sheet, stockValue: { ...c.sheet.stockValue, value: c.sheet.stockValue.value === null ? null : c.sheet.stockValue.value * f, basis: 'model' as const } } };
   });
   const products = sc.products.map((p) => {
-    const prod = data.products.find((x) => x.key === p.sku)!;
-    const u0 = unitCostR0[p.sku];
-    const du = COMPONENTS.reduce((s, c) => s + prod.bom[c] * p0[c] * (k[c] - 1), 0);
-    const f = u0 > 0 ? (u0 + du) / u0 : 1;
+    const f = fgFactor[p.sku];
     const sl = p.sheet.startupLoss;
     return {
       ...p, stockValue: p.stockValue * f,
       sheet: {
         ...p.sheet,
         stockValue: { ...p.sheet.stockValue, value: p.sheet.stockValue.value === null ? null : p.sheet.stockValue.value * f, basis: 'model' as const },
-        startupLoss: { ...sl, value: sl.value === null ? null : sl.value * materialRatio[p.sku], basis: 'model' as const },
+        startupLoss: same ? sl : { ...sl, value: sl.value === null ? null : sl.value * materialRatio[p.sku], basis: 'model' as const },
       },
     };
   });

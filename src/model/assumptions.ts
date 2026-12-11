@@ -169,13 +169,23 @@ export const COEFFS = {
   },
 
   customerShortageExp: {
-    value: 1.4,
+    value: 1.7,
     label: 'Mức thiếu SL của khách theo mức thiếu SL SKU (gia quyền nhu cầu khách): mũ của tỷ số so với R0',
     unit: 'mũ',
-    source: 'Hiệu chỉnh R1 + R2 (01/12) từ bảng Analysis của game (Customer, Product): thiếu khách ÷ thiếu SKU gia quyền = 1,45 / 1,23 / 1,53 (R0) nhưng 1,27 / 0,97 / 1,07 (R1), 1,12 / 1,09 / 1,26 (R2) → tỷ lệ thuận neo R0 phóng đại thiếu khách. Thiếu khách = thiếu R0 × (thiếu SKU mới ÷ R0)^mũ; mũ từng điểm: F&G 1,21 / 1,66, LAND 1,38 / 1,26, Dom R1 1,63 (Dom R2 = 5,2 bất thường: Dom ưu tiên cuối khi thiếu Mango) → trung bình 1,43, lấy 1,4.',
+    source: '11/12: 1,4 → 1,7 khi tách phần thiếu do order deadline (COEFFS.deadlineShortagePerHour, cộng thẳng, không co): mũ suy từ bảng Analysis trên phần còn lại = 1,53 / 2,06 (F&G), 1,63 / 1,72 (LAND), 1,62 (Dom R1) → TB 1,71; dò trên 3 round (gồm official R1) cũng ra 1,7. Trước đó — Hiệu chỉnh R1 + R2 (01/12) từ bảng Analysis của game (Customer, Product): thiếu khách ÷ thiếu SKU gia quyền = 1,45 / 1,23 / 1,53 (R0) nhưng 1,27 / 0,97 / 1,07 (R1), 1,12 / 1,09 / 1,26 (R2) → tỷ lệ thuận neo R0 phóng đại thiếu khách. Thiếu khách = thiếu R0 × (thiếu SKU mới ÷ R0)^mũ; mũ từng điểm: F&G 1,21 / 1,66, LAND 1,38 / 1,26, Dom R1 1,63 (Dom R2 = 5,2 bất thường: Dom ưu tiên cuối khi thiếu Mango) → trung bình 1,43, lấy 1,4.',
     status: 'đã xác minh',
     usedIn: 'src/model/sales.ts (SL khách → penalty)',
     verifyWith: 'Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick\'s khi có thiếu NL (ưu tiên cuối).',
+  },
+
+  deadlineShortagePerHour: {
+    value: 0.0015,
+    label: 'Order deadline muộn → khách thiếu thêm (điểm SL tuyệt đối) mỗi giờ sau 12.00, không co theo mức thiếu SKU',
+    unit: 'điểm SL / giờ',
+    source: 'Hiệu chỉnh 11/12 trên 3 round (trial R1, trial R2, official R1; 9 cặp khách × round, số NCC thật). R0 cả 2 bộ dữ liệu: khách deadline muộn thiếu nhiều hơn (12.00 < 17.00 < 20.00: trial 6,8 / 7,9 / 8,8%; official 11,4 / 12,6 / 14,1%) và khoảng chênh KHÔNG co khi SL tăng (official R1: SAVE 20.00 vẫn thấp hơn Convi 12.00 2,7 điểm như R0). Model cũ co tỷ lệ cả phần này → 5/5 khách 20.00 bị đoán cao +0,76…+2,61 điểm (phản biện Antigravity). 0,0015 (12.00 → 0; 17.00 → 0,75; 20.00 → 1,2 điểm) cùng customerShortageExp 1,7: RMSE SL order lines 9 khách 0,95 → 0,70 điểm, RMSE doanh thu khách €16,3k → €12,3k, |ΔROI| TB 0,22 → 0,17 điểm. Mũ suy thẳng từ bảng Analysis với phần deadline này = 1,71 (khớp). Chưa tách được trade unit (Pallet) khỏi deadline; LAND trial R2 đổi 17.00 → 20.00 nhưng game SL gần như không giảm — bằng chứng về THAY ĐỔI deadline còn yếu.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/sales.ts (SL khách → penalty / thưởng)',
+    verifyWith: 'Round sau: khách đổi order deadline; chênh SL giữa khách deadline 12.00 / 17.00 / 20.00.',
   },
 
   shortagePriorityShare: {

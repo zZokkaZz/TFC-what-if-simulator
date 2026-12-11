@@ -3,7 +3,7 @@
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results } from './types';
 import { COEFFS } from './assumptions';
-import { simulateSales } from './sales';
+import { deadlineShortage, simulateSales } from './sales';
 
 export type WDept = 'Ops' | 'SC' | 'Purchasing' | 'Sales' | 'Finance';
 
@@ -314,8 +314,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-dl-${name}`, severity: cu.ciSteps.orderDeadline > 0 || cu.ciStale ? 'warn' : 'info', from: 'Sales', to: ['Ops', 'Finance'],
         title: `Order deadline ${name}: ${cu.orderDeadlineR0} → ${cu.orderDeadline}`,
-        detail: `Info Center: ${optImpact('orderDeadline')} CHƯA MÔ HÌNH vào số: giờ công kho TP và service level KHÔNG đổi theo deadline (luật không cho độ lớn, không cho mốc "quá muộn"). Ops xem giờ kho TP hiện tại: đỉnh ${n1(o.fg.peakDayHours)} giờ/ngày, ${o.fg.daysAboveFixed} ngày vượt giờ cố định. ${ciNote(cu)}`,
-        roi: [imp(`Contracted sales – ${name}`, new RegExp(`^Contracted sales – ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)), notModeled('Outbound flexible manpower / service level', 'order deadline chưa mô hình')],
+        detail: `Info Center: ${optImpact('orderDeadline')} Service level: model trừ ${n1(Math.abs(deadlineShortage(cu.orderDeadline) - deadlineShortage(cu.orderDeadlineR0)) * 100)} điểm SL ${deadlineShortage(cu.orderDeadline) > deadlineShortage(cu.orderDeadlineR0) ? 'thiếu thêm' : 'thiếu bớt'} (ước lượng ${n1(COEFFS.deadlineShortagePerHour.value * 100)} điểm/giờ sau 12.00, hiệu chỉnh 3 round). Giờ công kho TP CHƯA MÔ HÌNH: KHÔNG đổi theo deadline (luật không cho độ lớn, không cho mốc "quá muộn"). Ops xem giờ kho TP hiện tại: đỉnh ${n1(o.fg.peakDayHours)} giờ/ngày, ${o.fg.daysAboveFixed} ngày vượt giờ cố định. ${ciNote(cu)}`,
+        roi: [imp(`Contracted sales – ${name}`, new RegExp(`^Contracted sales – ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)), notModeled('Outbound flexible manpower', 'order deadline chưa mô hình vào giờ kho TP')],
       });
     }
     const t = cu.terms, t0 = cu.termsR0;

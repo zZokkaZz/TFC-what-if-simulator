@@ -48,7 +48,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). Chờ người dùng: (1) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
+**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). 11/12 (5): sửa 2 mục P0 Antigravity — giá vốn TP trong tồn, SL khách theo order deadline (ASSUMPTIONS 45); backtest ROI 22,39%. Chờ người dùng: (1) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
 
 **ROUND 1 CHÍNH THỨC ĐÃ NỘP, CÓ KẾT QUẢ (ROI 22,5% [game]).** Việc tiếp theo: đội chạy 5 prompt `notes/prompts_trich_xuat_official_R1_KQ.md`, upload `TFC Official R1 KQ.xlsx` + `TFC Official R2.xlsx`; Claude Code làm mục "Sau khi có file" (backtest official R1, hiệu chỉnh, phương án R2). Phương án R1 đã nộp: `notes/round1_official_patch.json`, `notes/round1_official_phuong_an.md`.
 
@@ -98,6 +98,11 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 11/12/2026 (5) — **Sửa 2 mục P0 của Antigravity** (người dùng: "làm gì tối ưu và tốt nhất thì sửa"). Kiểm trên cả 3 round.
+  - (A) Giá vốn TP trong tồn: thêm chi phí sản xuất/đv và hàng hủy (trước chỉ giá vật tư). Stock: official +10,8 → +5,6%, trial R1 +2,0 → −0,3%, R2 +4,8 → +0,5%.
+  - (B) SL khách theo order deadline: `deadlineShortagePerHour` 0,0015 mới; `customerShortageExp` 1,4 → 1,7. RMSE SL khách 0,95 → 0,70 điểm, doanh thu khách €16,3k → €12,3k. SAVE model 98,1 → 97,7% (game 96,4%).
+  - Backtest ROI official 22,39% (game 22,53%). P1 Antigravity 28,24% / trượt 26,91%. Test siết ngưỡng Stock, thêm test giá vốn TP/đv. 582/582. ASSUMPTIONS 45.
 
 - 11/12/2026 (4) — **Kiểm báo cáo Antigravity mổ xẻ R1** (nhánh `review/antigravity-r1-mo-xe`). Tự chạy lại script của Antigravity: P1 28,08% / trượt 26,55% tái tạo đúng; shelf life đồng bộ 72% + SS TP thấp lời +0,57 điểm (hindsight cũ kẹt 68%). Nhận: thí nghiệm 72/72/72 thay "chỉ Super", khử lệch SL theo khách (deadline 20.00). Sửa 2 lỗi: 70 dòng KPI rác (`build-data-official-r1.ts` + test), hindsight chạy Windows + nước đi shelf life đồng bộ. Đề xuất sửa model P0–P3: chờ người dùng. `OFFICIAL_R1_ANALYSIS.md` mục 9.6, ASSUMPTIONS 44.
 
