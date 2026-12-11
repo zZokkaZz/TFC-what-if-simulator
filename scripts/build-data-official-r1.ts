@@ -228,7 +228,12 @@ const dailyStockWeeks = {
 
 // ======================= KPI, xếp hạng =======================
 const tK = table(sheet('R1_KPI'), /^Department$/, 'R1_KPI');
-const kpis: OfficialR1Kpi[] = tK.body.map((r) => ({
+// Tab R1_KPI có 2 bảng xếp dọc; bảng 2 ("KPI (toàn danh sách)", ô True/False) có thể dính liền bảng 1 → chỉ giữ dòng của 4 phòng.
+const DEPTS = new Set(['Purchasing', 'Operations', 'Sales', 'Supply Chain']);
+const kpiEnd = tK.body.findIndex((r) => !DEPTS.has(str(r[0])));
+const kpiRows = kpiEnd < 0 ? tK.body : tK.body.slice(0, kpiEnd);
+if (kpiRows.length === 0) fail('R1_KPI: không có dòng KPI nào của 4 phòng');
+const kpis: OfficialR1Kpi[] = kpiRows.map((r) => ({
   department: str(r[0]), kpi: str(r[1]),
   rounds: Object.fromEntries(['-2', '-1', '0', '1'].map((rd) => [rd, n(r[tK.c(new RegExp(`^Round ${rd.replace('-', '\\-')}$`))])])),
   rangeStart: n(r[tK.c(/^Range start/)]), rangeEnd: n(r[tK.c(/^Range end/)]),
