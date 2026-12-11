@@ -2,9 +2,11 @@
 // Chạy từ gốc repo: OFFICIAL=1 npx tsx scripts/hindsight-official-r1.mts <main|slip|mix> <trượt SL, vd 0.015> [lockSL] [ops] [s3]
 // Kết quả và giải thích: OFFICIAL_R1_ANALYSIS.md mục 9.
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 const R = process.cwd() + '/';
-const { apply, slipRoi } = await import(R + 'scripts/eval.ts');
-const { simulate } = await import(R + 'src/model/simulate.ts');
+// pathToFileURL: import() đường dẫn tuyệt đối Windows (G:\...) phải là URL file:// (lỗi ERR_UNSUPPORTED_ESM_URL_SCHEME — Antigravity 11/12).
+const { apply, slipRoi } = await import(pathToFileURL(R + 'scripts/eval.ts').href);
+const { simulate } = await import(pathToFileURL(R + 'src/model/simulate.ts').href);
 const d = JSON.parse(readFileSync(R + 'src/data/official/round0.json', 'utf8'));
 const g = JSON.parse(readFileSync(R + 'src/data/official/round1_results.json', 'utf8'));
 const patch = JSON.parse(readFileSync(R + 'notes/round1_official_patch.json', 'utf8'))[0].patch;
@@ -18,13 +20,16 @@ const lockSL = process.argv[4] === 'lockSL';
 const score = (p: any) => { const i = apply(p); const r = simulate(i, d); return { main: r.finance.roi, slip: slipRoi(i, r, SLIP), r }; };
 const obj = (s: any) => OBJ === 'main' ? s.main : OBJ === 'slip' ? s.slip : (s.main + s.slip) / 2;
 const CUS = ['Super', 'Convi', 'SAVE'], SKUS = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
-const get = (o: any, path: string[]) => path.reduce((a, k) => a?.[k], o);
-const set = (o: any, path: string[], v: any) => { let a = o; for (const k of path.slice(0, -1)) a = a[k] ??= {}; a[path[path.length - 1]] = v; };
+// Ô giả '__shelfAll': đổi shelf life cả 3 khách CÙNG LÚC. Model lấy shelf life cao nhất trong các khách mua SKU, nên đổi
+// từng khách một bị kẹt ở 68% (Antigravity 11/12: đồng bộ 72% + SS TP thấp lời thêm ~0,5 điểm).
+const get = (o: any, path: string[]) => path[0] === '__shelfAll' ? o.sales.customers.Super.shelfLife : path.reduce((a, k) => a?.[k], o);
+const set = (o: any, path: string[], v: any) => { if (path[0] === '__shelfAll') { for (const c of CUS) o.sales.customers[c].shelfLife = v; return; } let a = o; for (const k of path.slice(0, -1)) a = a[k] ??= {}; a[path[path.length - 1]] = v; };
 const dims: { path: string[]; vals: any[] }[] = [];
 for (const c of CUS) {
   if (!lockSL) dims.push({ path: ['sales', 'customers', c, 'serviceLevel'], vals: [0.9, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99] });
   dims.push({ path: ['sales', 'customers', c, 'shelfLife'], vals: [0.65, 0.68, 0.7, 0.73, 0.75, 0.77, 0.8, 0.85] });
 }
+dims.push({ path: ['__shelfAll'], vals: [0.65, 0.68, 0.7, 0.72, 0.73, 0.75, 0.77, 0.8] });
 for (const s of SKUS) {
   dims.push({ path: ['sc', 'products', s, 'productionIntervalDays'], vals: [2, 3, 4, 5, 6, 7, 8, 10, 12, 15] });
   dims.push({ path: ['sc', 'products', s, 'safetyStockWeeks'], vals: [0.5, 1, 1.5, 2, 2.2, 2.5, 2.8, 3, 3.5] });

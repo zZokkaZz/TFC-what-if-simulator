@@ -99,6 +99,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 11/12/2026 (4) — **Kiểm báo cáo Antigravity mổ xẻ R1** (nhánh `review/antigravity-r1-mo-xe`). Tự chạy lại script của Antigravity: P1 28,08% / trượt 26,55% tái tạo đúng; shelf life đồng bộ 72% + SS TP thấp lời +0,57 điểm (hindsight cũ kẹt 68%). Nhận: thí nghiệm 72/72/72 thay "chỉ Super", khử lệch SL theo khách (deadline 20.00). Sửa 2 lỗi: 70 dòng KPI rác (`build-data-official-r1.ts` + test), hindsight chạy Windows + nước đi shelf life đồng bộ. Đề xuất sửa model P0–P3: chờ người dùng. `OFFICIAL_R1_ANALYSIS.md` mục 9.6, ASSUMPTIONS 44.
+
 - 11/12/2026 (3) — **Prompt Antigravity mổ xẻ R1 + tìm cách đội top đạt 28,4%**: `notes/prompts_antigravity_R1_mo_xe.md`, **1 prompt duy nhất**. Agent tự `git pull` main, tự trích dữ liệu, mổ xẻ, phân tích đội top, phản biện mục 9, rút bài học R2, rồi tự đẩy `review/` lên nhánh `review/antigravity-r1-mo-xe`. Phụ lục tùy chọn K5 (Claude in Chrome): chép Info Center về shelf life / SL / CI.
 
 - 11/12/2026 (2) — **Phân tích vì sao đội hạng 1 R1 đạt 28,4%** (`OFFICIAL_R1_ANALYSIS.md` mục 9, `scripts/hindsight-official-r1.mts`). Đội top hơn mình gần như chỉ ở Gross margin (+224k ≈ 5,9 điểm); mình hạng Sales 53. Nguyên nhân chính: hứa SL 92% trong khi đạt 96,4–99,1% (thưởng chỉ ½). Tính bằng số game: hứa 96% → ROI 26,2%. Model: + SS TP thấp hơn → 27,3%. Quy tắc mới: hứa SL tại mức xác suất trượt 1/3 (≈ dự báo − 0,5–1 điểm). Ẩn số: shelf life hứa (68% làm mất ~118k CI). Không đổi model.

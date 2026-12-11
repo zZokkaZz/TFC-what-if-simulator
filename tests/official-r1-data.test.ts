@@ -84,3 +84,12 @@ describe('Quyết định trong file kết quả = bộ quyết định đã n�
     }
   });
 });
+
+describe('KPI R1 (tab R1_KPI)', () => {
+  it('chỉ có KPI của 4 phòng, không lẫn bảng "toàn danh sách" True/False (Antigravity 11/12: 70 dòng rác)', () => {
+    const k16 = (gj as unknown as OfficialR1Results).kpis;
+    expect(k16.length).toBe(16);
+    expect(k16.every((k) => ['Purchasing', 'Operations', 'Sales', 'Supply Chain'].includes(k.department))).toBe(true);
+    expect(k16.every((k) => k.kpi !== 'True' && k.kpi !== 'False')).toBe(true);
+  });
+});

@@ -772,3 +772,13 @@ Chi tiết + bảng số: `OFFICIAL_R1_ANALYSIS.md`. Dữ liệu: `data/official
 - **Sửa:** `COEFFS.reliabilityRaiseFactor` 0 → **1**: nâng cam kết x điểm → thực tế tăng x điểm (trần 100%). Lấy 1, không lấy 1,6, vì mới có 1 điểm dữ liệu; Info Center nói NCC giữ cam kết hay không còn tùy free capacity / certification. Hạ cam kết vẫn × 2 (official: Tight 92 → 87%, model 81,8% vs game 80,6%). [ước lượng, chưa xác minh — kiểm lại bằng official R2]
 - Ảnh hưởng: backtest official với số NCC đoán 22,15 → 22,16% (Bio Mango model 95,5% vs game 96,7%). Số NCC thật không đổi (22,38%). Test [M19] `tests/review-antigravity2.test.ts` sửa kỳ vọng theo hệ số mới (nâng → tăng = up × hệ số; hạ → vẫn giảm).
 - **Giữ ngưỡng trial, không ưu tiên official** cho mũ obsolete theo interval (0,35) và trọng số overtime (1,25): official mới 1 điểm dữ liệu, lệch ROI còn 0,15–0,38 điểm; nâng tiếp = khớp đuổi 1 điểm và làm sai 2 round trial đã khớp. Hệ quả: model vẫn hơi bi quan ở obsolete / adherence với interval ngắn — biên an toàn khi lập phương án R2. Phân tích: `OFFICIAL_R1_ANALYSIS.md` mục 6.
+
+## 44. Antigravity phản biện R1 (11/12/2026) — đã kiểm lại
+
+Chi tiết: `OFFICIAL_R1_ANALYSIS.md` mục 9.6. Không đổi hệ số model.
+- Shelf life đồng bộ 72% + SS TP thấp: +0,57 điểm trên model hiện tại. Bộ P1 28,08% (SL trượt 1,5 điểm: 26,55%).
+- Thí nghiệm R2 đề xuất: shelf life 72/72/72% hoặc 74/72/72% (thay "chỉ Super 73%").
+- SL model cao hơn game ở khách deadline 20.00 (5/5 lần, +0,76–2,61 điểm) [ước lượng, 9 điểm dữ liệu]: khử lệch từng khách trước khi áp quy tắc hứa SL.
+- Sửa dữ liệu: `round1_results.json` bỏ 70 dòng KPI rác (bảng "toàn danh sách" dính liền tab R1_KPI). Sửa script hindsight chạy trên Windows.
+- Đề xuất sửa model P0–P3 (SL theo khách, giá trị tồn TP, cỡ đơn Orange, overflow kho TP, Water/Energy, quality → rejection, mũ obsolete): **chờ người dùng quyết**.
+

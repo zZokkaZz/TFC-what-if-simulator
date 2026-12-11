@@ -6,7 +6,7 @@ Mình: ROI R1 **22,53%**, hạng 6. Đội hạng 1 (Team 13): **28,4%** [game, 
 
 1. Mở Antigravity → bấm **New Conversation** (góc trên bên trái). Thư mục nào đang mở cũng được; prompt tự tìm, hoặc tự tải repo nếu chưa có.
 2. Chọn model mạnh nhất, mức High. Khi nó xin chạy lệnh thì bấm **Allow** (hoặc để chế độ Auto).
-3. Copy prompt bên dưới → dán → Enter. Xong thì nhắn Claude Code: *"Antigravity mổ xẻ R1 xong"*.
+3. Copy prompt bên dưới → dán → Enter. Xong thì kéo file `review/antigravity/r1_mo_xe.md` (nó báo đường dẫn) vào chat Claude Code. Không cần GitHub.
 
 Đứt giữa chừng: mở New Conversation, dán lại prompt, thêm câu **"TIẾP TỤC: đọc review/antigravity/r1_mo_xe.md, làm tiếp phần còn dở"**.
 
@@ -26,6 +26,11 @@ Nếu git báo có file bị sửa cục bộ chặn pull: git stash, rồi pull
 Rồi: npm install, npm run verify. Báo số test pass / tổng. Sau verify: git restore dist/ docs/ src/data/ (file tự sinh).
 
 ========== LUẬT ==========
+- CHỐNG TREO (bắt buộc):
+  - Trước mọi lệnh git: đặt biến môi trường GIT_TERMINAL_PROMPT=0 (PowerShell: $env:GIT_TERMINAL_PROMPT=0) để git báo lỗi ngay thay vì chờ đăng nhập. Git lỗi đăng nhập → bỏ qua bước đó, ghi vào báo cáo, làm tiếp.
+  - KHÔNG chạy lệnh ở chế độ nền (background) trừ khi bắt buộc. Lệnh nào cũng có giới hạn: tối đa 10 phút; script tìm kiếm / tối ưu phải in tiến độ ít nhất mỗi 30 giây và tự dừng sau 10 phút, ghi kết quả tốt nhất đến lúc đó.
+  - Lệnh 2 phút không in gì → coi như treo: dừng nó, giảm khối lượng (ít vòng lặp / ít phương án hơn), chạy lại.
+  - Không lệnh nào được chờ người nhập (không mở trình soạn thảo, không hỏi y/n; dùng cờ --yes / -y / --no-edit).
 - CHỈ ĐỌC code và dữ liệu. Chỉ tạo file trong review/antigravity/ (script, CSV, báo cáo). Không sửa src/, tests/, data/, notes/, scripts/. Không mở trang game.
 - Mỗi số ghi nguồn: [game] = file Excel + tab + dòng/cột; [model] = lệnh đã chạy + kết quả; [suy luận] = công thức bạn tự tính. Thiếu số → "thiếu dữ liệu". Không đoán, không lấy từ trí nhớ.
 - Kết luận về đội khác luôn là [suy luận], ghi độ chắc chắn (cao / vừa / thấp) + bằng chứng.
@@ -82,14 +87,8 @@ Giờ mới đọc OFFICIAL_R1_ANALYSIS.md (nhất là mục 9).
 ========== KẾT QUẢ ==========
 Ghi 1 file review/antigravity/r1_mo_xe.md, đủ 5 phần trên, mở đầu bằng tóm tắt 10 dòng cho cả đội. Ghi dần sau mỗi phần (để đứt phiên không mất).
 
-========== NỘP BÀI (tự chạy khi xong, không hỏi tôi) ==========
-1. git status: ngoài review/ KHÔNG được có file nào bị sửa; có thì git restore.
-2. git switch -c review/antigravity-r1-mo-xe   (nhánh đã có thì: git switch review/antigravity-r1-mo-xe)
-3. git add review/   (CHỈ review/; không git add . hay -A; không add review_inputs/)
-4. git commit -m "Antigravity: mổ xẻ R1 + đội top 28,4%"
-5. git push -u origin review/antigravity-r1-mo-xe
-6. git switch main
-Không push lên main, không mở / merge pull request, không xóa nhánh. Báo tên nhánh + danh sách file đã đẩy.
+========== KHI XONG ==========
+KHÔNG git commit, KHÔNG git push (push cần đăng nhập GitHub → treo). Chỉ: git status, git restore mọi file ngoài review/ bị sửa, rồi báo đường dẫn đầy đủ của file review/antigravity/r1_mo_xe.md để tôi gửi cho Claude Code.
 ```
 
 ---

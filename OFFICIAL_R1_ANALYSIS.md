@@ -191,5 +191,37 @@ Tính lại thưởng R1 bằng luật này ra 34,4k / 60,9k / 76,3k. Game ghi 3
 
 1. **Hứa SL = dự báo model − 0,5 đến 1 điểm**, riêng từng khách. SAVE thấp hơn model ~1,7 điểm ở R1, nên với SAVE hãy trừ thêm. Đây là việc đáng giá nhất: khoảng +3,5 điểm ROI.
 2. Giảm SS TP xuống ~1,5–2,5 tuần cho SKU nhỏ. Giữ 4 ca, SMED, speed.
-3. Cân nhắc thí nghiệm nhỏ: nâng shelf life **chỉ Super** (ví dụ 68 → 73%). Đọc obsolete từng SKU ở R2 để đo tác động thật.
+3. ~~Thí nghiệm nâng shelf life chỉ Super 68 → 73%~~ → **thay bằng 72/72/72% hoặc 74/72/72%** (mục 9.6: Super đơn lẻ lỗ nếu luật "shelf life cao nhất" đúng).
 4. Đừng tối ưu theo ROI "thận trọng" quá mức: R1 mất ~4 điểm ROI chỉ vì hứa SL quá an toàn.
+
+### 9.6 Antigravity phản biện (11/12) — Claude Code đã chạy lại từng số
+
+Báo cáo: nhánh `review/antigravity-r1-mo-xe`, file `review/antigravity/r1_mo_xe.md`. Mọi số dưới đây Claude Code đã tự chạy lại bằng script của Antigravity trên model hiện tại.
+
+**Antigravity ĐÚNG, đã nhận:**
+- **Model đạt ~28% chứ không dừng ở 27,3%.** Script `hindsight` leo từng ô một nên kẹt shelf life 68%. Khi hạ SS TP các SKU phụ xuống 1,2–1,5 tuần, nâng shelf life **đồng bộ 3 khách** 68 → 72% lời **+0,57 điểm** ngay trên model đang bi quan về hủy hàng. Bộ P1 của Antigravity:
+  - hứa SL 96% cả 3 khách, shelf life 72%;
+  - 4 ca, kho NL 350, kho TP 1.100;
+  - SS TP 1,2–2,5 tuần.
+
+  Kết quả: **28,08%**, SL trượt 1,5 điểm còn **26,55%**. Intake 1 ngày trong P1 chỉ đóng góp 0,02 điểm (lợi ảo không đáng kể). Kết luận: **model giải thích được gần trọn 28,4% của đội top.**
+- **Thí nghiệm "chỉ Super 73%" là rủi ro.** Nếu game dùng shelf life cao nhất trong các khách mua SKU (như model), Super đơn lẻ làm cả 6 SKU phải tươi hơn mà chỉ thu CI của 1 khách: model −1,31 điểm. **Thay bằng 72/72/72%** (không lỗ ở mọi giả định đã thử) **hoặc 74/72/72%** (tách được luật "cao nhất" và luật "từng khách").
+- **SL model lệch theo khách.** Ở 3 backtest (trial R1, trial R2, official R1), 5/5 khách có order deadline 20.00 bị model đoán **cao hơn game 0,76–2,61 điểm** (SAVE R1 +1,74). Khách deadline 12.00 thì ngược lại. Quy tắc hứa SL (mục 9.2) phải **khử lệch từng khách trước**, rồi mới trừ biên. Chỉ 9 điểm dữ liệu → [ước lượng].
+- **Quy tắc 1/3 đúng về đại số.** Trần phạt gần như không đổi nghiệm. Lực cản AR làm xác suất trượt tối ưu còn ~32%. Đỉnh lợi kỳ vọng rất phẳng, nên với SAVE (56% doanh thu) **hạ thêm 1 điểm** (trượt ~15–25%) gần như không mất tiền mà giảm rủi ro nhiều.
+- **2 lỗi kỹ thuật, đã sửa:**
+  - `round1_results.json` có 70 dòng KPI rác: đã sửa `scripts/build-data-official-r1.ts`, thêm test.
+  - `scripts/hindsight-official-r1.mts` không chạy được trên Windows: đã dùng `pathToFileURL`, thêm nước đi "shelf life cả 3 khách".
+- **Dòng "giữ 92% → 23,13% / 21,89%" ở mục 9.3** chạy với mục tiêu ROI chính, không phải mục tiêu "SL trượt". Chạy mục tiêu "SL trượt" ra 23,41% / 22,32%. Kết luận không đổi: khóa SL 92% thì kẹt ~23%.
+
+**Antigravity đề xuất sửa model. CHƯA làm, chờ người dùng quyết từng mục:**
+
+| Ưu tiên | Sửa gì | Bằng chứng [game] |
+|---|---|---|
+| P0 | SL theo khách (order deadline / trade unit) | 5/5 khách deadline 20.00 bị model đoán cao; SAVE thưởng model +40,9k |
+| P0 | Giá trị tồn TP tính cả chi phí sản xuất / đơn vị giảm | Inv–Stock model +43k (TP +29,8k) |
+| P1 | Cỡ đơn Orange Tank (model 60.000 L vs game 51.164 L) | Tồn Orange +23k |
+| P1 | Overflow kho TP (model 2,5k vs game 13,9k) | Dao động tồn TP theo ngày bị ép phẳng |
+| P1 | Water theo giờ rửa máy trộn, Energy theo giờ chạy | Water ×1,856 khớp cleaning ×1,840 |
+| P2 | Quality High → rejection (Bio Mango 8,9 → 1,8%) | 1 điểm dữ liệu |
+| P3 | Mũ obsolete 0,35 → 0,6–0,75 | Chờ official R2 (tránh overfit) |
+
