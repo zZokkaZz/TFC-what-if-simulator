@@ -11,10 +11,10 @@ Ký hiệu: **[game]** = số chép từ file; **[model]** = số model tính.
 | Game R1 [game] | **22,53%** (hạng 6; hạng 1: 28,4%) | 814.120 | 3.613.122 |
 | Model lúc nộp (09/12, số NCC đoán) | 18,44% | 672.152 (−141.968) | 3.645.351 |
 | Model lúc nộp, nhập số NCC thật | 18,78% | 685.423 (−128.697) | 3.649.222 |
-| **Model sau hiệu chỉnh 10/12, số NCC đoán** | **22,15%** | 808.576 (−5.544) | 3.650.082 |
+| **Model sau hiệu chỉnh 10–11/12, số NCC đoán** | **22,16%** | 808.681 (−5.439) | 3.650.097 |
 | **Model sau hiệu chỉnh, số NCC thật** | **22,38%** | 817.747 (+3.627) | 3.653.686 |
 
-Lệch ROI giảm **4,09 → 0,38 điểm** khi đoán NCC như lúc nộp, và **3,75 → 0,15 điểm** khi nhập số NCC thật. Mọi test trial giữ ngưỡng cũ, 576/576 xanh.
+Lệch ROI giảm **4,09 → 0,37 điểm** khi đoán NCC như lúc nộp, và **3,75 → 0,15 điểm** khi nhập số NCC thật. Mọi test trial giữ ngưỡng cũ, 576/576 xanh.
 
 ## 2. Trước hiệu chỉnh: model bi quan vì 3 chỗ (số NCC đoán)
 
@@ -83,7 +83,7 @@ Các lệch lớn bù nhau một phần: OP chỉ lệch +3.627, nhưng doanh th
 | Độ dốc SL theo availability NL (`materialSlScale`) | **Chưa đủ dữ liệu**: availability NL R1 99,4–100% | — |
 | Thưởng ½ độ tăng CI | **Đã xác minh** | 0,496 / 0,500 / 0,498 |
 | Phạt ×2, neo SAVE | Chưa kiểm: không khách nào dưới SL hứa | — |
-| Nâng agreed reliability cùng NCC → thực tế không tăng (`reliabilityRaiseFactor` 0) | **Mâu thuẫn, CHƯA sửa** (1 điểm dữ liệu): Bio Mango 96 → 98% làm thực tế 93,5 → 96,7% | chờ người dùng quyết |
+| Nâng agreed reliability cùng NCC → thực tế không tăng (`reliabilityRaiseFactor` 0) | **Sửa 0 → 1** (11/12, 1 điểm dữ liệu): Bio Mango 96 → 98% làm thực tế 93,5 → 96,7% [game]; model nay 95,5% | ASSUMPTIONS 43 |
 | Hạ agreed reliability → thực tế giảm ×2 | Gần đúng: Tight 92 → 87% cam kết, model đoán 81,8%, game 80,6% | |
 | Reliability NCC mới (đoán) | Squeeze model **lạc quan**: 82,8 vs game 78,0%. Transparant 87,8 vs 89,3%, C Plus Plus 84,8 vs 87,2% | dùng số thật cho R2 |
 | Quality High → rejection | Bio Mango High: rejection 8,9 → 1,8% [game]; model (NCC cũ, đổi quality) đoán 8,9% | dùng số thật cho R2 |
@@ -103,7 +103,9 @@ Model dùng 1 bộ hệ số cho cả trial và official, và **không nới ng�
 - **Mũ obsolete theo interval.** Từng SKU (official + trial R2) cho thấy 0,75 tốt nhất. Ở 0,75, ROI official ra 23,05%, obsolete KPI 2,0% (game 1,9%). Nhưng trial R2 có C-power PET interval 15 ngày, obsolete game 12,4%, model chỉ 9,6%. Tổng obsolete trial R2 khi đó thấp hơn game 0,65 điểm (ngưỡng 0,6) và Payment terms trial R2 lệch 14% (ngưỡng 10%). Mũ 0,35 là mức cao nhất qua được.
 - **Trọng số overtime.** Official và trial R2 muốn ≥ 2 (adherence official 92,7 vs 94,0). Nhưng trial R1 vốn đã có adherence model cao hơn game, nên trọng số > ~1,3 đẩy tồn kho trial R1 lệch quá 2%.
 
-Nếu người dùng muốn **ưu tiên official** (round đang thi), có thể nâng 2 hệ số này: ROI official ~22,6–23,0%. Đổi lại 2–3 test trial R2 phải nới ngưỡng. **Chưa làm, chờ người dùng quyết.** Official R2 sẽ là phép thử thật: nếu obsolete và adherence game vẫn tốt hơn model thì nâng.
+Nếu **ưu tiên official**, có thể nâng 2 hệ số này: ROI official ~22,6–23,0%. Đổi lại 2–3 test trial R2 phải nới ngưỡng.
+
+**Quyết định 11/12 (người dùng giao "làm tối ưu"): KHÔNG ưu tiên official, giữ ngưỡng trial.** Lý do: official mới có 1 round (1 điểm dữ liệu); lệch còn lại chỉ 0,15–0,38 điểm ROI; nâng tiếp là khớp đuổi theo 1 điểm (overfit) và làm model sai ở 2 round trial đã khớp. Model hiện vẫn hơi bi quan ở obsolete / adherence, tức lập phương án R2 có biên an toàn. Official R2 là phép thử: nếu obsolete và adherence game vẫn tốt hơn model thì nâng.
 
 ## 7. Rút kinh nghiệm
 
@@ -111,13 +113,13 @@ Nếu người dùng muốn **ưu tiên official** (round đang thi), có thể 
 2. **Hệ số hiệu chỉnh trên trial không chuyển nguyên sang official.** Official R0 quá tải hơn nhiều (adherence 72–76%). Khi gỡ quá tải, SL bật lên gần 99%. Phần capacity là mắt xích chưa có dữ liệu trước R1; giờ đã có 1 điểm official.
 3. **ROI khớp ≠ từng dòng khớp.** Sau hiệu chỉnh: thưởng SAVE +41k, Convi −10k, scrap +17k, overflow TP −11k, Stock +43k. Lập phương án R2 phải nhìn từng dòng, không chỉ ROI.
 4. **Khách khác nhau thật:** SAVE (giao Pallet, deadline 20.00) nhận SL thấp nhất (96,4%), Convi (Pallet layer, 12.00) cao nhất (99,1%). Model chưa phân biệt, nên với SAVE nó lạc quan khoảng 1,7 điểm SL. Ở R2, đừng hứa SAVE sát mức model đoán.
-5. **Số NCC đoán vs thật:** Squeeze đoán 82,8%, thật 78,0%. NCC "tin cậy theo cam kết" chưa chắc giữ cam kết. Bio Mango nâng cam kết 96 → 98% thì thực tế tăng thật (93,5 → 96,7%), trái với giả định 0 của model.
+5. **Số NCC đoán vs thật:** Squeeze đoán 82,8%, thật 78,0%. NCC "tin cậy theo cam kết" chưa chắc giữ cam kết. Bio Mango nâng cam kết 96 → 98% thì thực tế tăng thật (93,5 → 96,7%), trái với giả định 0 của model cũ → đã sửa thành 1 (11/12).
 6. **Bị kẹt giữa trial và official là tín hiệu:** model còn thiếu biến. Ví dụ: obsolete của C-power PET trial R2 cao bất thường; khách nhận SL khác nhau. Đừng ép hệ số; ghi lại và chờ thêm điểm dữ liệu.
 7. **Quy trình hiệu chỉnh tốt:** quét lưới trong bộ nhớ, tái hiện đúng ngưỡng test trial (`feas`), chọn bộ khả thi gần game nhất. Tránh chỉnh từng hệ số rồi chạy test từng lần.
 
 ## 8. Việc tiếp theo
 
 - **Còn thiếu dữ liệu R2:** màn hình Round 2 (ô mới / mở khóa, CI đo thêm) và **Production interval tool** (`notes/prompts_trich_xuat_official_R1_KQ.md` K1–K4). Có file này thì lập phương án R2.
-- Người dùng quyết: (a) `reliabilityRaiseFactor` 0 → ~1 theo Bio Mango? (b) ưu tiên official hơn trial cho 2 hệ số ở mục 6?
+- Đã quyết 11/12: (a) `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); (b) giữ ngưỡng trial, không ưu tiên official (mục 6).
 - Ứng viên sửa khi có thêm số: cỡ đơn NL / làm tròn trade unit (Stock +43k), giá trị TP/đơn vị, SL theo khách (trade unit, deadline), overflow kho TP, inbound flex theo ngày (`dailyHours.rm` đã có trong JSON).
 - Lưu ý: file kết quả ghi đội đăng nhập là **Team 102**; repo ghi Team 48. Kiểm lại tài khoản trước khi nộp R2.

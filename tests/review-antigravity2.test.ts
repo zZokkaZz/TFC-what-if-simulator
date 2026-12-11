@@ -180,12 +180,15 @@ describe('T1 — chặn các đột biến từng sống sót (M10, M11, M14, M1
     expect(g.contractIndex).toBeCloseTo(1.0777, 12);
   });
 
-  it('[M19] giả định đã chốt: nâng agreed reliability KHÔNG tự nâng reliability thực tế (reliabilityRaiseFactor = 0)', () => {
+  // Sửa 11/12: official R1 Bio Mango nâng cam kết 96 → 98% → thực tế 93,5 → 96,7% [game] → reliabilityRaiseFactor 0 → 1 (ASSUMPTIONS 43).
+  // Kiểm: nâng cam kết 3 điểm → thực tế tăng đúng 3 × hệ số (không vượt 100%); hạ cam kết vẫn giảm mạnh hơn (× reliabilityCutFactor).
+  it('[M19] nâng agreed reliability → reliability thực tế tăng × COEFFS.reliabilityRaiseFactor (official R1 Bio Mango); hạ thì × reliabilityCutFactor', () => {
     const b = simulate(baselineInputs(o), o).purchasing.components.find((c) => c.key === 'Mango')!;
     const i = structuredClone(baselineInputs(o));
-    i.purchasing.terms.Mango.agreedReliability = Math.min(1, i.purchasing.terms.Mango.agreedReliability + 0.03);
+    const up = Math.min(1, i.purchasing.terms.Mango.agreedReliability + 0.03) - i.purchasing.terms.Mango.agreedReliability;
+    i.purchasing.terms.Mango.agreedReliability += up;
     const m = simulate(i, o).purchasing.components.find((c) => c.key === 'Mango')!;
-    expect(m.reliability).toBeCloseTo(b.reliability, 12);
+    expect(m.reliability).toBeCloseTo(Math.min(1, b.reliability + up * COEFFS.reliabilityRaiseFactor.value), 12);
     // ngược lại: hạ cam kết thì thực tế giảm (reliabilityCutFactor) — hai chiều không đối xứng là chủ ý
     const j = structuredClone(baselineInputs(o));
     j.purchasing.terms.Mango.agreedReliability -= 0.05;

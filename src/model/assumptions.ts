@@ -198,13 +198,13 @@ export const COEFFS = {
     verifyWith: 'Round có NCC nâng cam kết, hoặc hạ cam kết ở mức khác 5 điểm.',
   },
   reliabilityRaiseFactor: {
-    value: 0,
+    value: 1,
     label: 'Nâng agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC tăng bao nhiêu điểm',
     unit: 'lần',
-    source: 'Info Center official (đội đọc bằng Claude in Chrome 03/12): "Agreed delivery reliability… whether the supplier keeps it depends on free capacity and certification"; "delivery reliability is only a promise" (Entities > Suppliers); Inbox "Explanation on negotiations": không có gì đảm bảo NCC giữ thỏa thuận. Bản Info Center năm trước trong tài liệu mentor ghi giống hệt. Trial: thực tế luôn thấp hơn cam kết 1–15 điểm, chưa lần nào nâng cam kết với cùng NCC. → nâng cam kết chỉ tăng giá, không tăng độ tin cậy (trước 03/12 model cho +1:1, chưa có dữ liệu). Hạ cam kết vẫn × reliabilityCutFactor (đã kiểm trial).',
+    source: 'Official R1 (11/12), 0 → 1: Bio Mango cùng NCC, nâng cam kết 96 → 98% → reliability thực tế 93,5 → 96,7% [game] (tăng 3,2 điểm cho 2 điểm cam kết = 1,6 lần). Lấy 1 (thấp hơn mức đo, = giá trị trước 03/12) vì mới có 1 điểm dữ liệu và thực tế vẫn dưới cam kết. Bản 03/12 đặt 0 theo Info Center ("delivery reliability is only a promise", giữ hay không tùy free capacity / certification) khi chưa có số; trial chưa lần nào nâng cam kết cùng NCC nên backtest trial không đổi. Hạ cam kết vẫn × reliabilityCutFactor (đã kiểm trial; official R1 Tight 92 → 87%: model 81,8% vs game 80,6%).',
     status: 'chưa xác minh',
     usedIn: 'src/model/purchasing.ts (reliabilityShift)',
-    verifyWith: 'Round chính thức có nâng agreed reliability với cùng NCC: so reliability thực tế trước–sau.',
+    verifyWith: 'Official R2: NCC giữ nguyên mà đổi agreed reliability (lên hoặc xuống) — so reliability thực tế trước–sau.',
   },
   overtimeDisruptionWeight: {
     value: 1.25,

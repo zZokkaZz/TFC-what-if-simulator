@@ -48,7 +48,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,15% (đoán NCC) vs game 22,53% (trước 18,44%). Chờ người dùng: (1) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2; (2) quyết `reliabilityRaiseFactor` (Bio Mango nâng cam kết 96 → 98% → thực tế 93,5 → 96,7%); (3) có ưu tiên official hơn trial cho mũ obsolete / trọng số overtime không (phân tích mục 6).
+**10/12 — ĐÃ HIỆU CHỈNH THEO KẾT QUẢ OFFICIAL R1** (`OFFICIAL_R1_ANALYSIS.md`): backtest ROI 22,38% (số NCC thật) / 22,16% (đoán NCC) vs game 22,53% (trước 18,44%). 11/12: `reliabilityRaiseFactor` 0 → 1 (ASSUMPTIONS 43); giữ ngưỡng trial (không ưu tiên official). Chờ người dùng: (1) merge PR để web chạy bản hiệu chỉnh; (2) upload màn hình R2 + Production interval tool (K1–K4) để lập phương án R2.
 
 **ROUND 1 CHÍNH THỨC ĐÃ NỘP, CÓ KẾT QUẢ (ROI 22,5% [game]).** Việc tiếp theo: đội chạy 5 prompt `notes/prompts_trich_xuat_official_R1_KQ.md`, upload `TFC Official R1 KQ.xlsx` + `TFC Official R2.xlsx`; Claude Code làm mục "Sau khi có file" (backtest official R1, hiệu chỉnh, phương án R2). Phương án R1 đã nộp: `notes/round1_official_patch.json`, `notes/round1_official_phuong_an.md`.
 
@@ -98,6 +98,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - Giữ và gửi mã đội cho đồng đội qua kênh riêng.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
+
+- 11/12/2026 — **Chốt 2 việc treo sau hiệu chỉnh official R1** (người dùng giao "làm tối ưu"). `reliabilityRaiseFactor` 0 → 1 theo Bio Mango (cam kết 96 → 98%, thực tế 93,5 → 96,7% [game]); test [M19] sửa kỳ vọng theo hệ số. Giữ ngưỡng trial, không nâng mũ obsolete / trọng số overtime (tránh overfit 1 điểm). Backtest official đoán NCC 22,16%, số NCC thật 22,38% (game 22,53%). Mở PR nháp. ASSUMPTIONS 43.
 
 - 10/12/2026 chiều — **Đọc kết quả thật Round 1 chính thức + hiệu chỉnh model.** `git mv` file vào `data/official/TFC_Official_R1_KQ.xlsx`; `scripts/build-data-official-r1.ts` (đọc theo tiêu đề 20 tab R1_* / AN_*) → `src/data/official/round1_results.json`; `tests/official-r1-data.test.ts` (JSON = Excel, quyết định = patch đã nộp). Model lúc nộp bi quan 4,09 điểm: obsolete (rút interval giảm hủy mạnh hơn model nghĩ), SL / thưởng, plan adherence. Sửa: σ tuổi tồn theo interval (mũ 0,35), SL capacity dạng lũy thừa mũ 1,1 chỉ trên phần thiếu không do NL, overtime 1,25, σ SS TP × 1,1; chọn bằng quét 1.144 bộ hệ số tái hiện ngưỡng test trial (không nới ngưỡng nào). Backtest official: 22,38% / 22,15% vs 22,53% (`tests/backtest-official-r1.test.ts`). Xác minh: thưởng ½ độ tăng CI, phí hủy NCC = 0, PT âm, phí vận chuyển ±1,3%. 3 test `sales.test.ts` sửa kỳ vọng (lý do trong test). Test 576/576. `OFFICIAL_R1_ANALYSIS.md`, ASSUMPTIONS mục 42.
 
