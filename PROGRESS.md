@@ -51,6 +51,8 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**12/12 (5) — TỐI ƯU R2:** chạy 4 vòng trong `notes/prompts_toi_uu_R2.md` (Claude Code phiên mới + Antigravity song song → phản biện chéo → chốt `notes/round2_official_phuong_an.md`). Trọng tài: `OFFICIAL_R2=1 npx tsx scripts/eval.ts`. Model sửa còn chờ (OFFICIAL_R1_ANALYSIS 9.6, P1–P3): cỡ đơn Orange Tank, overflow kho TP, Water/Energy, quality → rejection, mũ obsolete.
+
 **12/12 (2) — ĐÃ ĐỦ CÁC QUYẾT ĐỊNH MỚI R2** (ASSUMPTIONS 49): nhiều dây chuyền / máy trộn + gán SKU (tab Ops), category management (tab Sales), dual sourcing (tab Purchasing). Người dùng phải **Publish `firestore.rules`** (ops `extraLines/extraMixers/skuLine/skuMixer`, sales `catMgmtOff`, purchasing `secondary`). Tiếp theo (chờ lệnh): lập phương án R2 bằng model.
 
 **11/12 khuya — ĐÃ THÊM Ô FORECAST** (ASSUMPTIONS 47). Người dùng phải **Publish `firestore.rules`** (sales thêm `forecastPct`). Còn: nhiều dây chuyền / máy trộn, cat.mgmt, dual sourcing.
@@ -109,6 +111,7 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (5) — Người dùng đã Publish rules + merge PR #60. Chuẩn bị tối ưu R2: `scripts/eval.ts` thêm `OFFICIAL_R2=1` (gốc = bộ R2 đang nhập, 22,39%) làm trọng tài chung; viết `notes/prompts_toi_uu_R2.md` (Prompt A Claude Code, B Antigravity, C phản biện chéo, D chốt). Thử nhanh bài học R1 (SL 96%, shelf life 72%, SS TP thấp): 26,0–26,8% [model]. Model không đổi.
 - 12/12/2026 (4) — **Kiểm phản biện Antigravity R2** (18 lỗi + 3 nghi ngờ + fuzz 500 bộ; người dùng giao "check, rút kinh nghiệm và sửa"). Kết luận: 16 đúng, 2 một phần, 0 sai (`notes/phan_bien_antigravity_r2.md`, ASSUMPTIONS 50).
   - Số: bảng CI R2 đủ dòng (Tight 100% 22,35 → 15,38; Super SL 80% 21,81 → 8,38); trần phạt 0,30 áp cả nhánh dự phòng + CI ≥ 0 (kịch bản cực đoan bớt sụp: 1 ca −91,6 → −19,6%); dual sourcing không tính trùng vận chuyển, đơn phụ vào giờ kho NL; không còn NaN/Infinity (277 bộ lỗi chạy lại: 0).
   - Changeover: tái tạo tool game 158/158 dòng (tab Round 2), model **không đổi** (5 round thật khớp model hơn tool trên trial; chính thức chưa phân biệt được).

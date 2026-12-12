@@ -10,6 +10,8 @@
  *  - đổi sang NCC đã từng dùng ở R1/R2 → reliability / rejection thực tế theo quan sát gần nhất (src/model/supplierHistory.ts).
  * In: ROI, ROI thận trọng, OP, Investment, điểm 4 phòng (luật tab luật), KPI chính, cảnh báo chéo phòng.
  *
+ * ROUND 2 CHÍNH THỨC: OFFICIAL_R2=1 npx tsx scripts/eval.ts '[...]' → gốc = bộ R2 đang nhập (officialR2StartInputs, ROI 22,39%);
+ * patch ghi đè lên bộ đó. Mảng (extraLines, extraMixers, catMgmtOff) bị THAY cả mảng. Đổi điều khoản mà không ghi ciGame → bỏ CI ghim.
  * VÒNG CHÍNH THỨC: OFFICIAL=1 npx tsx scripts/eval.ts '[...]' → dữ liệu src/data/official/round0.json, gốc = quyết định R0
  * (= quyết định Round 1 đang nhập trong game, đội chưa sửa). Không dùng lịch sử NCC trial. Khóa SKU nội bộ: 'C-power 1L' =
  * Fressie Orange/Mango+C 1L, 'Mango 1L' = Fressie Orange/Mango 1 liter (meta.skuNames).
@@ -19,6 +21,11 @@ import trialData from '../src/data/round0.json';
 import officialData from '../src/data/official/round0.json';
 import r1j from '../src/data/round1.json';
 import r2j from '../src/data/round2.json';
+import offR2j from '../src/data/official/round2.json';
+import offR1j from '../src/data/official/round1_results.json';
+import type { OfficialR2Data } from '../src/data/officialR2Types';
+import type { OfficialR1Results } from '../src/data/officialR1Types';
+import { officialR2StartInputs } from '../src/model/officialR2';
 import type { ComponentKey, Round0Data } from '../src/data/types';
 import type { Round1Data } from '../src/data/round1Types';
 import type { Round2Data } from '../src/data/round2Types';
@@ -32,7 +39,9 @@ import { expectedReliability, latestSupplierObservation } from '../src/model/sup
 import { roleScores, buildKpis } from '../src/model/kpi';
 import { crossWarnings } from '../src/model/warnings';
 
-export const OFFICIAL = process.env.OFFICIAL === '1';
+/** OFFICIAL_R2=1 (12/12): vòng chính thức, gốc = bộ Round 2 đang nhập trong game (= quyết định R1 đã nộp, ROI model 22,39%). */
+export const OFFICIAL_R2 = process.env.OFFICIAL_R2 === '1';
+export const OFFICIAL = process.env.OFFICIAL === '1' || OFFICIAL_R2;
 const d = (OFFICIAL ? officialData : trialData) as unknown as Round0Data;
 const r1 = r1j as unknown as Round1Data;
 const r2 = r2j as unknown as Round2Data;
@@ -41,7 +50,8 @@ export const R1 = round1Inputs(trialD, r1);
 export const R2 = round2Inputs(trialD, r2);
 export const BASE_ROUND = OFFICIAL ? 0 : process.env.BASE_ROUND === '1' ? 1 : 2;
 /** Bộ quyết định gốc (trial: round gần nhất, số NCC thật; official: R0 = Round 1 đang nhập). */
-export const BASE = OFFICIAL ? baselineInputs(d) : BASE_ROUND === 1 ? R1 : R2;
+export const BASE = OFFICIAL_R2 ? officialR2StartInputs(d, offR2j as unknown as OfficialR2Data, offR1j as unknown as OfficialR1Results)
+  : OFFICIAL ? baselineInputs(d) : BASE_ROUND === 1 ? R1 : R2;
 const baseRes = simulate(BASE, d);
 const r0Res = simulate(baselineInputs(d), d); // KPI / điểm phòng neo theo R0 (số sheet) như trên web
 
@@ -122,6 +132,6 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
 if (process.argv[1]?.endsWith("eval.ts") && process.argv[2]) {
   const arg = process.argv[2];
   const list = JSON.parse(existsSync(arg) ? readFileSync(arg, 'utf8') : arg);
-  console.log(report(OFFICIAL ? 'GỐC = OFFICIAL R0 (= Round 1 đang nhập, chưa sửa)' : `GỐC = quyết định Round ${BASE_ROUND} (model, số NCC thật)`, BASE, baseRes));
+  console.log(report(OFFICIAL_R2 ? 'GỐC = OFFICIAL R2 đang nhập (= quyết định R1 đã nộp)' : OFFICIAL ? 'GỐC = OFFICIAL R0 (= Round 1 đang nhập, chưa sửa)' : `GỐC = quyết định Round ${BASE_ROUND} (model, số NCC thật)`, BASE, baseRes));
   for (const s of Array.isArray(list) ? list : [list]) console.log(report(s.name ?? 'kịch bản', apply(s.patch ?? s)));
 }
