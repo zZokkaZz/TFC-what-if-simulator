@@ -57,12 +57,17 @@ describe('Mô hình đọc đúng giá trị từ COEFFS (không gõ lại số)
     ['2 → 1 ca', (i) => { i.ops.shifts = 1; }],
   ];
   // 03/12: luật bảng CI là mặc định; cờ ngoài vùng + mũ phạt chỉ áp cho cách dự phòng (penaltyRule 'r0scale') → bỏ khách đang theo luật bảng.
-  it.each(scenarios)('%s: cờ ngoài vùng = mức thiếu > outOfRangeFactor × R0 (hoặc bị chặn); penalty = R0 × (tỷ lệ thiếu)^mũ (chặn ở contracted)', (_n, f) => {
+  // Trần phạt game [đã xác minh, COEFFS.salesPenaltyMaxCiDrop]: attained CI tụt tối đa 0,30 điểm → phạt ≤ contracted × min(1; 0,30 ÷ CI)
+  // (official R0 SAVE tụt đúng 0,300000; SAVE official R−2 → R−1 giữ 0,588; trial R0–R2 không khách nào tụt quá 0,196 → không mâu thuẫn).
+  // Sửa 12/12 (fuzz Antigravity R2): cách dự phòng trước đây KHÔNG có trần → ngoại suy lũy thừa ra phạt tới 100% doanh thu
+  // (192/500 bộ quyết định hợp lệ có doanh thu 0). Kỳ vọng cũ "= R0 × (tỷ lệ thiếu)^mũ, chặn ở contracted" → nay chặn ở trần game.
+  it.each(scenarios)('%s: cờ ngoài vùng = mức thiếu > outOfRangeFactor × R0 (hoặc bị chặn); penalty = R0 × (tỷ lệ thiếu)^mũ (chặn ở trần game)', (_n, f) => {
     const r = run(f);
     for (const c of r.sales.customers.filter((x) => x.penaltyRule === 'r0scale')) {
       expect(c.outOfRange).toBe(c.capped || (c.shortfallR0 > 0 ? c.shortfall > k * c.shortfallR0 : c.shortfall > 0));
       const raw = c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, e);
-      expect(c.penalty).toBeCloseTo(Math.max(raw, -c.contracted), 6);
+      const cap = -c.contracted * Math.min(1, COEFFS.salesPenaltyMaxCiDrop.value / c.contractIndex);
+      expect(c.penalty).toBeCloseTo(Math.max(raw, cap), 6);
     }
   });
   it('baseline không phụ thuộc các hệ số (tỷ lệ = 1): không khách nào ngoài vùng, penalty = đúng tab 2', () => {

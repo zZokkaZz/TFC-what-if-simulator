@@ -16,6 +16,11 @@ const base = baselineInputs(d);
 const b = simulate(base, d);
 const run = (f: (i: Inputs) => void) => { const i: Inputs = structuredClone(base); f(i); return { i, r: simulate(i, d) }; };
 const allProd = (i: Inputs, patch: object) => { for (const k of Object.keys(i.sc.products)) Object.assign((i.sc.products as Record<string, object>)[k], patch); };
+// Trần phạt game [đã xác minh, COEFFS.salesPenaltyMaxCiDrop]: attained CI tụt tối đa 0,30 điểm → phạt ≤ contracted × min(1; 0,30 ÷ CI)
+// (official R0 SAVE tụt đúng 0,300000; trial R0–R2 không khách nào tụt quá 0,196 → không mâu thuẫn). Sửa 12/12 (fuzz Antigravity R2):
+// cách dự phòng trước đây KHÔNG có trần → ngoại suy ra phạt tới 100% doanh thu (192/500 bộ hợp lệ có doanh thu 0).
+const gameCap = (c: { contracted: number; contractIndex: number }) =>
+  c.contractIndex > 0 ? -c.contracted * Math.min(1, COEFFS.salesPenaltyMaxCiDrop.value / c.contractIndex) : -c.contracted;
 
 describe('BẮT BUỘC: giảm safety stock TP 3 → 1 tuần làm ROI XẤU đi', () => {
   const { i, r } = run((x) => allProd(x, { safetyStockWeeks: 1 }));
@@ -126,11 +131,17 @@ describe('Service level ← availability NL + plan adherence + safety stock TP',
     expect(r.sales.realizedRevenue).toBeLessThan(b.sales.realizedRevenue);
   });
   // 03/12: cách "R0 × (thiếu ÷ thiếu R0)^mũ" là dự phòng (luật bảng CI tắt / SL ngoài bảng) → kiểm khi tắt luật bảng.
-  it('penalty tỷ lệ với mức thiếu SL của từng khách (neo R0) — cách dự phòng', () => {
+  it('penalty tỷ lệ với mức thiếu SL của từng khách (neo R0), chặn ở trần game — cách dự phòng', () => {
     setSalesTableRule(false);
     try {
       const { r } = run((x) => allProd(x, { safetyStockWeeks: 2 }));
-      for (const c of r.sales.customers) expect(c.penalty).toBeCloseTo(c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value), 6);
+      let underCap = 0;
+      for (const c of r.sales.customers) {
+        const law = c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value);
+        expect(c.penalty).toBeCloseTo(Math.max(law, gameCap(c)), 6);
+        if (law > gameCap(c)) underCap++;
+      }
+      expect(underCap).toBeGreaterThan(0); // vẫn còn khách đi theo luật tỷ lệ (không phải mọi khách đều chạm trần)
     } finally { setSalesTableRule(true); }
   });
   it('Contracted sales giữ R0 (nhu cầu, giá chưa mô hình)', () => {
@@ -158,17 +169,21 @@ describe('C1: penalty bị chặn — doanh thu từng khách không âm; cờ "
   it('baseline: không khách nào ngoài vùng, không bị chặn', () => {
     for (const c of b.sales.customers) { expect(c.outOfRange).toBe(false); expect(c.capped).toBe(false); }
   });
-  it('2 → 1 ca (SL rơi ~30 điểm): doanh thu mỗi khách ≥ 0, attained CI ≥ 0, khách vượt trần bị chặn đúng ở −contracted', () => {
+  it('2 → 1 ca (SL rơi ~30 điểm): doanh thu mỗi khách ≥ 0, attained CI ≥ 0, phạt không vượt trần game (attained CI tụt ≤ 0,30)', () => {
     const { r } = run((x) => { x.ops.shifts = 1; });
-    expect(r.sales.realizedRevenue).toBeGreaterThanOrEqual(0);
+    expect(r.sales.realizedRevenue).toBeGreaterThan(0);
     for (const c of r.sales.customers) {
       expect(c.revenue).toBeGreaterThanOrEqual(0);
       expect(c.attainedCi).toBeGreaterThanOrEqual(0);
       expect(c.penalty).toBeGreaterThanOrEqual(-c.contracted);
+      expect(c.penalty).toBeGreaterThanOrEqual(gameCap(c) - 1e-6);
       expect(c.outOfRange).toBe(true);
       if (c.capped) expect(c.revenue).toBe(0);
     }
-    expect(r.sales.customers.some((c) => c.capped)).toBe(true); // F&G: ngoại suy tuyến tính vượt contracted
+    // F&G: trước 12/12 ngoại suy vượt contracted → doanh thu 0; nay dừng đúng ở trần game (doanh thu > 0)
+    const fg = r.sales.customers.find((c) => c.customer === 'Food & Groceries')!;
+    expect(fg.penalty).toBeCloseTo(gameCap(fg), 6);
+    expect(fg.revenue).toBeGreaterThan(0);
     expect(r.finance.realizedRevenue).toBeCloseTo(r.sales.realizedRevenue, 6);
   });
   it('cờ ngoài vùng theo mốc COEFFS.outOfRangeFactor (giá trị hiện tại: SS TP 3 → 2 trong vùng, 3 → 1 ngoài vùng ở F&G)', () => {

@@ -140,11 +140,15 @@ describe('2. Promotional pressure → nhu cầu → sản xuất, tồn kho, ser
 });
 
 describe('3. Service level hứa + SL type → mốc penalty (neo từng khách đã chốt)', () => {
-  it('SL hứa F&G 95 → 98%: mức thiếu ↑, penalty = penalty R0 × (thiếu mới ÷ thiếu R0)^mũ, ROI ↓', () => {
+  // Sửa 12/12: kỳ vọng cũ không có trần phạt game (COEFFS.salesPenaltyMaxCiDrop, đã xác minh official R0 SAVE 0,300000).
+  // F&G 98%: luật tỷ lệ cho −523.149 €, vượt trần contracted × 0,30 ÷ CI → game dừng ở trần.
+  it('SL hứa F&G 95 → 98%: mức thiếu ↑, penalty = penalty R0 × (thiếu mới ÷ thiếu R0)^mũ, chặn ở trần game, ROI ↓', () => {
     const { r } = run((i) => { i.sales.customers[F].serviceLevel = 0.98; });
     const c = cust(r, F);
     expect(c.shortfall).toBeCloseTo(0.98 - c.slOrderLines, 12);
-    expect(c.penalty).toBeCloseTo(c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value), 6);
+    const law = c.penaltyR0 * Math.pow(c.shortfall / c.shortfallR0, COEFFS.penaltyShortfallExponent.value);
+    const cap = -c.contracted * Math.min(1, COEFFS.salesPenaltyMaxCiDrop.value / c.contractIndex);
+    expect(c.penalty).toBeCloseTo(Math.max(law, cap), 6);
     expect(c.penalty).toBeLessThan(c.penaltyR0);
     expect(r.finance.roi).toBeLessThan(b.finance.roi);
   });

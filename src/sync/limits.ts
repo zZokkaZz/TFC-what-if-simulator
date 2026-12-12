@@ -4,13 +4,17 @@ import type { Dept } from './types';
 
 export interface NumLimit { min: number; max: number; int?: boolean; label: string; unit?: string }
 
+/** Ops — khoảng GAME cho phép (official R2, R2_Ops_o_nhap_thu: đội bấm thử từng ô; test tests/limits-game.test.ts đọc thẳng file):
+ *  pallet 0–10.000 (10.001 bị chặn), FTE 0–50 số nguyên (51 và 2,5 bị chặn), intake 1–20 (0 bị chặn; (i) ghi tối đa 15 nhưng
+ *  game vẫn lưu 16 và 20; chặn ở đâu đó giữa 21 và 31 → web lấy 20, mức đã thấy game nhận). Trước 12/12: pallet ≤ 100.000,
+ *  FTE ≤ 200 số lẻ, intake ≤ 60 → tính được ROI cho bộ quyết định không nhập được vào game (Antigravity R2 #14). Khớp firestore.rules. */
 export const OPS_LIMITS: Record<string, NumLimit> = {
-  rmPalletLocations: { min: 0, max: 100_000, int: true, label: 'Pallet locations kho NL', unit: 'pallet' },
-  rmFte: { min: 0, max: 200, label: 'FTE kho NL', unit: 'FTE' },
-  intakeDays: { min: 1, max: 60, int: true, label: 'Intake time', unit: 'ngày' },
+  rmPalletLocations: { min: 0, max: 10_000, int: true, label: 'Pallet locations kho NL', unit: 'pallet' },
+  rmFte: { min: 0, max: 50, int: true, label: 'FTE kho NL', unit: 'FTE' },
+  intakeDays: { min: 1, max: 20, int: true, label: 'Intake time', unit: 'ngày' },
   shifts: { min: 1, max: 5, int: true, label: 'Số ca' },
-  fgPalletLocations: { min: 0, max: 100_000, int: true, label: 'Pallet locations kho TP', unit: 'pallet' },
-  fgFte: { min: 0, max: 200, label: 'FTE kho TP', unit: 'FTE' },
+  fgPalletLocations: { min: 0, max: 10_000, int: true, label: 'Pallet locations kho TP', unit: 'pallet' },
+  fgFte: { min: 0, max: 50, int: true, label: 'FTE kho TP', unit: 'FTE' },
 };
 
 /** Supply Chain — khoảng GAME cho phép (Round 2 chính thức: R2_SC_thu_o_nhap thử nhập + GHI_CHU_i_SC chú thích (i)):
@@ -29,11 +33,13 @@ export const SC_LIMITS = {
   productionIntervalDays: { min: 1, max: 25, int: true, label: 'Production interval', unit: 'ngày' } as NumLimit,
 };
 
-/** Purchasing — giới hạn chống nhập nhầm (không phải luật game). Tỷ lệ lưu dạng 0–1. Khớp firestore.rules. */
+/** Purchasing. Payment term = khoảng GAME (R2_Pur_options: "Số nguyên từ 1 đến 8", cả 5 NL; trước 12/12 web cho 0–52).
+ *  CI game: chống nhập nhầm nhưng phải chứa mọi số game đã đo — R2_Pur_negotiate có CI tới 3,2735 (agreed reliability 100% nhảy ~+2),
+ *  trước 12/12 web chặn > 2 → không nhập được CI game cho các ô đó. Còn lại: chống nhập nhầm. Tỷ lệ lưu dạng 0–1. Khớp firestore.rules. */
 export const PUR_LIMITS = {
-  paymentTermWeeks: { min: 0, max: 52, int: true, label: 'Payment term', unit: 'tuần' } as NumLimit,
+  paymentTermWeeks: { min: 1, max: 8, int: true, label: 'Payment term', unit: 'tuần' } as NumLimit,
   agreedReliability: { min: 0.5, max: 1, label: 'Agreed delivery reliability' } as NumLimit,
-  ciGame: { min: 0.5, max: 2, label: 'Contract index (game hiển thị)' } as NumLimit,
+  ciGame: { min: 0.5, max: 4, label: 'Contract index (game hiển thị)' } as NumLimit,
   reliabilityActual: { min: 0, max: 1, label: 'Reliability thực tế' } as NumLimit,
   rejectionActual: { min: 0, max: 0.5, label: 'Rejection thực tế' } as NumLimit,
 };
@@ -53,7 +59,8 @@ export const SALES_CUSTOMERS_OFFICIAL = ['Super', 'Convi', 'SAVE'] as const;
 /** Khách hợp lệ khi ghi Firebase: cả 2 bộ dữ liệu (bản chung trial và chính thức nằm ở 2 mã đội khác nhau). */
 const ALL_CUSTOMERS: readonly string[] = [...SALES_CUSTOMERS, ...SALES_CUSTOMERS_OFFICIAL];
 export const SALES_LIMITS = {
-  ciGame: { min: 0.5, max: 2, label: 'Contract index khách (game hiển thị)' } as NumLimit,
+  // CI khách game đo thấp tới 0,123 (SL hứa 75%, R2_Sales_negotiate); trước 12/12 web chặn < 0,5 → không nhập được số game
+  ciGame: { min: 0, max: 2, label: 'Contract index khách (game hiển thị)' } as NumLimit,
   serviceLevel: { min: 0.75, max: 1, label: 'Service level hứa' } as NumLimit,
   shelfLife: { min: 0.4, max: 0.85, label: 'Shelf life yêu cầu' } as NumLimit,
   paymentTermWeeks: { min: 1, max: 8, int: true, label: 'Payment term khách', unit: 'tuần' } as NumLimit,
@@ -146,15 +153,16 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     if (d.forecastPct !== undefined) {
       const f = d.forecastPct as Record<string, unknown>;
       if (!f || typeof f !== 'object' || Array.isArray(f)) add('sales.forecastPct', 'Forecast', f, 'không hợp lệ');
-    // R2 cat.mgmt: danh sách "Khách|SKU" bỏ tick (≤ 18 ô; khớp rules validSales)
-    const cm = d.catMgmtOff;
-    if (cm !== undefined && (!Array.isArray(cm) || cm.length > SALES_CATMGMT_MAX || !cm.every((x) => typeof x === 'string' && x.length <= 40 && ALL_CUSTOMERS.includes(x.split('|')[0]) && (OPS_SKUS as readonly string[]).includes(x.split('|')[1]))))
-      add('sales.catMgmtOff', 'Category management', cm, 'không hợp lệ');
       else for (const [k, v] of Object.entries(f)) {
         if (!(SALES_FORECAST_SKUS as readonly string[]).includes(k)) add(`sales.forecastPct.${k}`, `Forecast ${k}`, k, 'SKU không hợp lệ');
         else add(`sales.forecastPct.${k}`, `${SALES_FORECAST.label} (${k})`, v, checkNumber(v, SALES_FORECAST));
       }
     }
+    // R2 cat.mgmt: danh sách "Khách|SKU" bỏ tick (≤ 18 ô; khớp rules validSales). Kiểm ĐỘC LẬP với forecastPct
+    // (trước 12/12 khối này bị dán chen vào giữa if/else của forecastPct — Antigravity R2 #5).
+    const cm = d.catMgmtOff;
+    if (cm !== undefined && (!Array.isArray(cm) || cm.length > SALES_CATMGMT_MAX || !cm.every((x) => typeof x === 'string' && x.length <= 40 && ALL_CUSTOMERS.includes(x.split('|')[0]) && (OPS_SKUS as readonly string[]).includes(x.split('|')[1]))))
+      add('sales.catMgmtOff', 'Category management', cm, 'không hợp lệ');
     for (const [c, t] of Object.entries((d.customers ?? {}) as Record<string, Record<string, unknown>>)) {
       if (!ALL_CUSTOMERS.includes(c)) { add(`sales.customers.${c}`, `Khách ${c}`, c, 'khách hàng không hợp lệ'); continue; }
       for (const k of SALES_TEXT) if (typeof t?.[k] !== 'string' || (t[k] as string).length > SALES_TEXT_MAX) add(`sales.customers.${c}.${k}`, `${k} (${c})`, t?.[k], 'giá trị không hợp lệ');

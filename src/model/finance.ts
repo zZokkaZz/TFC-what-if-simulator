@@ -24,7 +24,7 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   { re: /^Interest on (components|products)$/i, basis: 'model', why: 'R0 × (giá trị tồn NL/TP mô hình ÷ baseline)' },
   { re: /^Stock$/i, basis: 'model', why: 'Giá trị tồn R0 (tab 7) × (tồn mô hình ÷ baseline)' },
   { re: /^Machines$/i, basis: 'rule', why: 'Giá máy trộn + dây chuyền đang chọn (tab 5)' },
-  { re: /^Payment terms$/i, basis: 'model', why: 'R0 365.589 + Δ phải thu khách (contracted/tuần × payment term) − Δ phải trả NCC (purchase value/tuần × (payment term − lead time ÷ 5 nếu "When ordering", được âm)) — khớp KPI DSO/DPO của game R1, R2' },
+  { re: /^Payment terms$/i, basis: 'model', why: 'R0 (tab 2) + Δ phải thu khách (contracted/tuần × payment term) − Δ phải trả NCC (purchase value/tuần × (payment term − lead time ÷ 5 nếu "When ordering", được âm)) — khớp KPI DSO/DPO của game R1, R2' },
   { re: /^Costs of scrap$/i, basis: 'estimate', why: 'R0 × (giá trị obsolete/tuần mới ÷ R0) — obsolete theo tuổi tồn (C2)' },
   { re: /^Inbound order(s| lines)$/i, basis: 'estimate', why: 'R0 × (số chuyến giao NL mới ÷ baseline)' },
   { re: /^Distribution costs$/i, basis: 'estimate', why: 'R0 (tab 2) × (Σ phí phân phối khách tab 6 × pallet giao mới ÷ baseline) — theo €/pallet thực tế R0 (≈ €22,09), KHÔNG theo luật €31' },

@@ -8,6 +8,7 @@ import type { OfficialR1Results } from '../data/officialR1Types';
 import type { Inputs, Results } from '../model/types';
 import type { Est } from '../model/assumptions';
 import { simulate } from '../model/simulate';
+import { productionTool } from '../model/productionTool';
 import { Badge, Card, Table } from './components';
 import { eur, num, pct } from './format';
 import { skuLabel } from './dataset';
@@ -43,8 +44,16 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
     return r2.ops.lineTries.find((t) => t.line === line && t.smed === smed && t.increaseSpeed === speed && t.intervals === key) ?? null;
   };
   const curKey = intervalKey(inputs.sc.products);
-  const curGame = gameRow(inputs.ops.bottlingLine, inputs.ops.smed, inputs.ops.increaseSpeed, curKey);
+  // Dòng tool game là 1 dây chuyền gánh cả 6 SKU → chỉ so khi bộ đang xem cũng chạy 1 dây chuyền (không so tổng 2 dây chuyền với tool 1 dây chuyền)
+  const oneLine = res.ops.lines.length === 1;
+  const curGame = oneLine ? gameRow(inputs.ops.bottlingLine, inputs.ops.smed, inputs.ops.increaseSpeed, curKey) : null;
   const L = res.ops.line;
+  // Tool game tính lại cho bộ đang xem (công thức tool, tests/production-tool.test.ts): forecast từng SKU; SKU không sản xuất = 0
+  const toolUnits = Object.fromEntries(res.forecast.products.map((p) => {
+    const on = (res.opsRaw.production.find((q) => q.sku === p.sku)?.batchesPerWeek ?? 0) > 0;
+    return [p.sku, on ? p.forecast ?? p.demand : 0];
+  })) as Partial<Record<SkuKey, number>>;
+  const toolLines = productionTool(inputs, data, toolUnits);
   const promoOpt = data.sales.options.find((o) => o.key === 'promotionalPressure');
   const promoRows = r2.sales.negotiate.filter((x) => x.item === 'Promotional pressure');
   const ds = r2.purchasing.dualSourcing;
@@ -76,10 +85,21 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
 
       <Card title="2. Production interval tool CỦA GAME so với model">
         <p class="muted">Tool game không tính breakdown, hàng hủy, lương, phí máy. Model "chạy" gồm giờ start-up loss và phần sản xuất bù hàng hủy / phế phẩm, nên thường cao hơn tool vài %.</p>
+        <p><b>Tool game tính lại cho bộ đang xem</b> (từng dây chuyền). Công thức của tool: chạy = forecast lít ÷ tốc độ; formula = Σ(5 ÷ interval) × giờ formula; size = 2 × 5 ÷ max(interval nhỏ nhất 1L, PET) × giờ size; SMED ÷ 1,3. Khớp <b>158/158</b> lần game đã tính thử [công thức tool game].
+          Changeover <b>thật</b> của game ≈ 0,96–1,22 × số tool (5 round đã nộp); model hiệu chỉnh theo số thật nên khác tool — xem ASSUMPTIONS mục 50.</p>
+        <Table head={['Dây chuyền', 'SKU', 'Ca', 'Tool: chạy', 'Tool: formula + size', 'Tool: tổng', 'Tool: utilization', 'Model: chạy', 'Model: changeover', 'Model: breakdown']}
+          rows={toolLines.map((t) => {
+            const m = res.ops.lines.find((l) => l.name === t.name);
+            return [t.name, t.skus.map((k) => skuLabel(k, data)).join(', ') || '—', t.shifts, num(t.runH, 1), `${num(t.formulaChangeoverH, 1)} + ${num(t.sizeChangeoverH, 1)}`, <b>{num(t.totalH, 1)}</b>,
+              <span class={t.utilization > 0.85 ? 'warn-text' : ''}>{pct(t.utilization)}</span>,
+              m ? num(m.run, 1) : '—', m ? num(m.changeover, 1) : '—', m ? num(m.breakdown, 1) : '—'];
+          })} />
         <p>Quyết định đang xem trên web: <b>{inputs.ops.bottlingLine}</b>, {inputs.ops.shifts} ca, SMED {inputs.ops.smed ? 'có' : 'không'}, speed {inputs.ops.increaseSpeed ? 'có' : 'không'}, interval {curKey}.{' '}
           {curGame
             ? <>Game đã tính thử đúng tổ hợp này: chạy <b>{num(curGame.runH, 1)}</b>, changeover <b>{num(curGame.formulaChangeoverH + curGame.sizeChangeoverH, 1)}</b> giờ/tuần [game] · model chạy {num(L.run, 1)}, changeover {num(L.changeover, 1)}, breakdown {num(L.breakdown, 1)} giờ/tuần.</>
-            : <span class="warn-text">Game chưa tính thử tổ hợp này — SC bấm Production interval tool trong game để có số thật.</span>}</p>
+            : oneLine
+              ? <span class="warn-text">Game chưa tính thử tổ hợp này — số tool ở bảng trên là công thức tool tính lại; SC bấm Production interval tool trong game để kiểm.</span>
+              : <span class="muted">Đang chạy {res.ops.lines.length} dây chuyền: so từng dây chuyền ở bảng trên.</span>}</p>
         <Table head={['Dây chuyền (cả 6 SKU, 4 ca, SMED + speed, interval R2)', 'Tool: chạy [game]', 'Tool: changeover [game]', 'Tool: tổng giờ [game]', 'Model: chạy', 'Model: changeover', 'Model: breakdown', 'Model: plan adherence', 'Model: ROI']}
           rows={perLine.map(({ l, r }) => {
             const g = gameRow(l.name, true, true, startKey);
@@ -89,7 +109,7 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
               num(r.ops.line.run, 1), num(r.ops.line.changeover, 1), num(r.ops.line.breakdown, 1), pct(r.ops.line.planAdherence),
               <span class={over ? 'ko' : ''}>{pct(r.finance.roi, 2)}{over ? ' (thuê ngoài)' : ''}</span>];
           })} />
-        <p class="muted">Cách chia 2 dây chuyền game đã tính thử (tool, giờ/tuần [game]; model chưa có 2 dây chuyền):</p>
+        <p class="muted">Cách chia 2 dây chuyền game đã tính thử (tool, giờ/tuần [game]). Muốn so với model: thêm dây chuyền + gán SKU ở tab Ops, rồi xem bảng "Tool game tính lại" ở trên.</p>
         <Table head={['Cách chia', 'Dây chuyền', 'SKU / interval', 'Chạy', 'Changeover (formula + size)', 'Tổng', 'Chi phí tool / năm']}
           rows={r2.ops.lineTries.filter((t) => /^Chia/.test(t.scenario)).map((t) => [t.scenario.replace(/:.*/, ''), t.line, t.intervals, num(t.runH, 1), `${num(t.formulaChangeoverH, 1)} + ${num(t.sizeChangeoverH, 1)}`, num(t.totalH, 1), eur(t.totalCosts)])} />
       </Card>
@@ -135,12 +155,12 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
             const o = r1.components[c];
             return [c, o?.supplier ?? '', o ? pct(o.availability) : 'thiếu dữ liệu', o ? pct(o.reliability) : 'thiếu dữ liệu', ds.components.includes(c) ? (inputs.purchasing.secondary?.[c] ? `NCC phụ: ${inputs.purchasing.secondary[c]}` : `được phép (${fee}/năm) — chọn ở tab Purchasing`) : 'không cho'];
           })} />
-        {changedListing.length > 0 && <p class="warn-text">Điều khoản niêm yết đổi ở Round 2 (model vẫn dùng số Round 0 cho các NCC này — chọn thì nhập "CI game hiển thị"): {changedListing.map((m) => `${m.supplier}: ${m.changeNote.replace(/^CÓ \([^)]*\):\s*/, '')}`).join(' · ')}</p>}
+        {changedListing.length > 0 && <p class="warn-text">Điều khoản niêm yết đổi ở Round 2 (model dùng điều khoản + CI niêm yết Round 2 của các NCC này, R2_Pur_market; đàm phán lại thì tra bảng CI R2 hoặc nhập "CI game hiển thị"): {changedListing.map((m) => `${m.supplier}: ${m.changeNote.replace(/^CÓ \([^)]*\):\s*/, '')}`).join(' · ')}</p>}
       </Card>
 
       <Card title="7. Chuỗi tác động cần thống nhất giữa 4 phòng">
         <ul>
-          <li><b>Promotion ↑</b> (Sales) → nhu cầu ↑ → Sales phải tăng <b>forecast</b> → SC: SS / lot theo tuần forecast → Ops: giờ dây chuyền ↑, có thể cần thêm ca → plan adherence ↓ → SL ↓. CI giảm (bảng 4). Model: có nhu cầu + CI; giả định forecast đã chỉnh.</li>
+          <li><b>Promotion ↑</b> (Sales) → nhu cầu ↑ → Sales phải tăng <b>forecast</b> → SC: SS / lot theo tuần forecast → Ops: giờ dây chuyền ↑, có thể cần thêm ca → plan adherence ↓ → SL ↓. CI giảm (bảng 4). Model: có nhu cầu + CI + forecast — forecast KHÔNG tự tăng theo promotion (giống game): không chỉnh thì SS hiệu dụng mỏng đi, xem bảng Forecast.</li>
           <li><b>Đổi dây chuyền</b> (Ops) → giờ / tuần (bảng 2) → số ca tối thiểu → lương ca; dây chuyền kén bao bì (Narrow) + NL chất lượng kém (Purchasing) → hỏng nhiều. Interval (SC) quyết định số lần changeover.</li>
           <li><b>Forecast</b> (Sales) → cả SC (SS, lot), Ops (tool, ca), Purchasing (đơn NCC phụ = 1 tuần forecast). Lệch dương: tồn + hủy; lệch âm: thiếu hàng + phạt.</li>
           <li><b>Bỏ SKU</b> (Sales cat.mgmt) → SC giảm forecast / SS; Ops bớt changeover; Purchasing Terminate NCC nếu NL không còn dùng.</li>

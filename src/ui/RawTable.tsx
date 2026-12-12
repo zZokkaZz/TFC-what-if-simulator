@@ -15,9 +15,16 @@ export function fmtCell(header: string, v: string | number | null, isPct?: boole
   return v.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
 }
 
+/** Bộ dữ liệu không có bảng nguyên văn nào (official: build-data-official chưa sinh rawTables) → MỘT dòng "thiếu dữ liệu"
+ *  thay vì mỗi bảng một dòng kèm ghi chú số của bộ trial (Antigravity R2 #17h). */
+export function RawMissing({ data }: { data: Round0Data }) {
+  if (data.rawTables.length) return null;
+  return <p class="muted">Thiếu dữ liệu: bộ dữ liệu này (<code>{data.meta.source}</code>) chưa có bảng nguyên văn từ sheet — các bảng nguyên văn chỉ có ở bộ trial. Số game model dùng vẫn đọc thẳng từ file (xem các thẻ phía trên).</p>;
+}
+
 export function RawTable({ data, id, note }: { data: Round0Data; id: string; note?: string }) {
   const t = data.rawTables.find((x) => x.id === id);
-  if (!t) return <p class="muted">Thiếu dữ liệu: file không có bảng "{id}".</p>;
+  if (!t) return data.rawTables.length ? <p class="muted">Thiếu dữ liệu: file không có bảng "{id}".</p> : null;
   return (
     <div class="raw">
       <h4>{t.title} <span class="src">— tab {t.sheet}</span></h4>

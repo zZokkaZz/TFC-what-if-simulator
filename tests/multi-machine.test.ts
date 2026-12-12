@@ -13,9 +13,10 @@ import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
-import { lineSettings, mixerNames } from '../src/model/machines';
+import { lineSettings, mixerNames, primaryLinePatch, primaryMixerPatch } from '../src/model/machines';
 import { merge } from '../src/sync/sanitize';
 import { validateDept } from '../src/sync/limits';
+import { changedPaths, describePath } from '../src/ui/trace';
 
 const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
 const wb = XLSX.readFile('data/official/TFC_Official_R2.xlsx');
@@ -119,6 +120,33 @@ describe('Chi phí và investment theo từng máy (luật game)', () => {
   });
 });
 
+// Antigravity R2 #11 (12/12): đổi máy chính sang máy đang là máy thêm → trước đây extraLines / extraMixers giữ bản ghi ma.
+describe('Đổi máy chính sang máy đang là máy thêm: không để bản ghi ma', () => {
+  it('dây chuyền: MultiFlex 1 (thêm, 3 PET) lên làm máy chính → bỏ khỏi extraLines, giữ số ca của nó, ô gán SKU sạch', () => {
+    const x = split(start, 'Swiss Fill 1', 'MultiFlex 1', PET, 3);
+    const o = { ...x.ops, ...primaryLinePatch(x.ops, 'MultiFlex 1') };
+    expect(o.bottlingLine).toBe('MultiFlex 1');
+    expect(o.extraLines).toEqual([]);
+    expect(o.shifts).toBe(3);
+    expect(Object.values(o.skuLine ?? {}).every((v) => v === 'MultiFlex 1')).toBe(true);
+    expect(lineSettings(o, d).map((l) => l.name)).toEqual(['MultiFlex 1']);
+    // đổi máy chính về lại Swiss Fill 1: MultiFlex 1 KHÔNG "sống lại"
+    const back = { ...o, ...primaryLinePatch(o, 'Swiss Fill 1') };
+    expect(lineSettings(back, d).map((l) => l.name)).toEqual(['Swiss Fill 1']);
+    expect(validateDept('ops', back)).toEqual([]);
+  });
+  it('máy trộn: máy thêm lên làm máy chính → bỏ khỏi extraMixers; máy không phải máy thêm → chỉ đổi tên', () => {
+    const extra = d.ops.mixers.find((m) => m.name !== start.ops.mixer)!.name;
+    const x = structuredClone(start); x.ops.extraMixers = [extra]; x.ops.skuMixer = Object.fromEntries(PET.map((s) => [s, extra]));
+    const o = { ...x.ops, ...primaryMixerPatch(x.ops, extra) };
+    expect(o.mixer).toBe(extra);
+    expect(o.extraMixers).toEqual([]);
+    expect(mixerNames(o, d)).toEqual([extra]);
+    expect(primaryMixerPatch(start.ops, extra)).toEqual({ mixer: extra });
+    expect(primaryLinePatch(start.ops, 'MultiFlex 1')).toEqual({ bottlingLine: 'MultiFlex 1' });
+  });
+});
+
 describe('Đồng bộ nhóm: giữ ô máy thêm khi tải lại; kiểm tra trước khi ghi', () => {
   it('merge giữ extraLines / skuLine, bản cũ không có ô → rỗng', () => {
     const x = split(start, 'Swiss Fill 1', 'MultiFlex 1', PET);
@@ -134,5 +162,25 @@ describe('Đồng bộ nhóm: giữ ô máy thêm khi tải lại; kiểm tra tr
     expect(validateDept('ops', { ...start.ops, extraLines: [l, l, l] }).length).toBeGreaterThan(0);
     expect(validateDept('ops', { ...start.ops, extraLines: [{ ...l, shifts: 6 }] }).length).toBeGreaterThan(0);
     expect(validateDept('ops', { ...start.ops, skuLine: { 'Apple 1L': 'TopSpeed 1' } }).length).toBeGreaterThan(0);
+  });
+});
+
+// Antigravity R2 #16 (12/12): changedPaths chỉ duyệt khóa của bản hiện tại → xóa khóa (bỏ máy thêm, bỏ NCC phụ…) không được ghi nhận.
+describe('Truy vết đổi ô: thấy cả khóa bị XÓA so với baseline; nhãn tiếng Việt', () => {
+  it('baseline có máy thêm + NCC phụ + cat.mgmt + forecast; bản hiện tại xóa hết → đủ đường dẫn bị xóa', () => {
+    const rich = split(start, 'Swiss Fill 1', 'MultiFlex 1', PET, 3);
+    rich.ops.extraMixers = ['FMM 4000']; rich.ops.skuMixer = { 'Orange PET': 'FMM 4000' };
+    rich.purchasing.secondary = { 'Vitamin C': 'Caro' };
+    rich.sales.catMgmtOff = ['Super|Mango PET'];
+    const ch = changedPaths(rich, start);
+    for (const p of ['ops.extraLines.0.name', 'ops.extraLines.0.shifts', 'ops.extraMixers.0', 'ops.skuMixer.Orange PET', 'purchasing.secondary.Vitamin C', 'sales.catMgmtOff.0'])
+      expect(ch, p).toContain(p);
+    for (const s of PET) expect(ch).toContain(`ops.skuLine.${s}`);
+    expect(changedPaths(start, start)).toEqual([]);
+  });
+  it('describePath: forecast có tên SKU; trường dây chuyền thêm bằng tiếng Việt', () => {
+    expect(describePath('sales.forecastPct.Orange 1L')).toEqual({ dept: 'Sales', label: 'forecast (Orange 1L)' });
+    expect(describePath('ops.extraLines.0.shifts')).toEqual({ dept: 'Ops', label: 'dây chuyền thêm (thứ 2, số ca)' });
+    expect(describePath('ops.extraLines.1.increaseSpeed')).toEqual({ dept: 'Ops', label: 'dây chuyền thêm (thứ 3, increase speed)' });
   });
 });

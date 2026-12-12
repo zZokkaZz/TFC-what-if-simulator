@@ -11,7 +11,7 @@ import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField } f
 import { eur, num, pct } from './format';
 import { causesFor } from './trace';
 import { WarningsPanel } from './WarningsPanel';
-import { RawTable } from './RawTable';
+import { RawMissing, RawTable } from './RawTable';
 
 interface Props {
   data: Round0Data;
@@ -103,7 +103,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
               </div>
               <div class="pur-grid pur-game">
                 <OptNumberField label="CI game hiển thị" value={t.ciGame} limit={PUR_LIMITS.ciGame} disabled={dis} changed={t.ciGame !== tb.ciGame}
-                  placeholder={`trống = ${num(blank.contractIndex, 4)}`} hint="Trống: CI trước đàm phán (tab 4)"
+                  placeholder={`trống = ${num(blank.contractIndex, 4)}`} hint={blank.ciBasis === 'table' ? 'Trống: bảng CI game (Negotiate)' : 'Trống: CI trước đàm phán (tab 4)'}
                   onChange={(v) => setTerms(k, { ciGame: v })} />
                 <OptNumberField label="Reliability thực tế" unit="%" scale={100} value={t.reliabilityActual} limit={PUR_LIMITS.reliabilityActual} disabled={dis} changed={t.reliabilityActual !== tb.reliabilityActual}
                   placeholder={`trống = ${pct(blank.reliability)}`} hint={blank.reliabilityBasis === 'sheet' ? 'Trống: số R0 tab 4' : 'Trống: ước lượng'}
@@ -125,6 +125,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
                     {pc.secondary.leadTimeDays >= pc.leadTimeDays && <span class="warn-text"> — chậm hơn hoặc bằng NCC chính ({num(pc.leadTimeDays)} ngày): gần như không bù được thiếu hàng, vẫn trả phí</span>}</p>}
                 </div>
               )}
+              {pc.ciGameVsTable !== null && <p class="warn-text small-text">⚠ CI game đang nhập {num(pc.contractIndex, 4)} khác bảng CI game cho điều khoản hiện tại ({num(pc.ciGameVsTable, 4)}). Vừa đổi điều khoản? Xóa ô CI game để dùng bảng, hoặc nhập số game mới.</p>}
               {(pc.ciStale || (!pc.isR0Supplier && pc.ciBasis !== 'game' && pc.ciBasis !== 'table')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
             </fieldset>
           );
@@ -207,6 +208,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
         )}
 
         <Card title="Toàn bộ số liệu Purchasing trong sheet (tab 4, nguyên văn)">
+          <RawMissing data={data} />
           <RawTable data={data} id="pur-contracts" />
           <RawTable data={data} id="pur-results" />
           <RawTable data={data} id="pur-market" />

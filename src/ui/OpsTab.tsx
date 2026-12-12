@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { IssuesPanel } from './IssuesPanel';
 import { LOCKS, MACHINE_NOTE, MULTI_MACHINE, skuLabel } from './dataset';
 import { ExtraLineFields, ExtraMixerFields } from './MachinesFields';
+import { primaryLinePatch, primaryMixerPatch } from '../model/machines';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
 import type { Est } from '../model/assumptions';
@@ -9,7 +10,7 @@ import { simulate } from '../model/simulate';
 import { useMemo } from 'preact/hooks';
 import type { Warning } from '../model/warnings';
 import { WarningsPanel } from './WarningsPanel';
-import { RawTable, HistoryTable } from './RawTable';
+import { RawMissing, RawTable, HistoryTable } from './RawTable';
 import { opsChecks } from '../model/acceptance';
 import { BOTTLING } from '../model/rules';
 import { COMPONENTS } from '../model/purchasing';
@@ -88,7 +89,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <legend>Mixing</legend>
           <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : MACHINE_NOTE.mixer}
             options={data.ops.mixers.map((m) => ({ value: m.name, label: `${m.name} · ${num(m.minBatchL)}–${num(m.maxBatchL)} L · €${num(m.annualFee)}/năm` }))}
-            onChange={(v) => setOps({ mixer: v })} />
+            onChange={(v) => setOps(primaryMixerPatch(o, v))} />
           {MULTI_MACHINE && <ExtraMixerFields data={data} o={o} b={b} dis={dis} setOps={setOps} />}
         </fieldset>
 
@@ -97,7 +98,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <SelectField label="Bottling line" value={o.bottlingLine} disabled={dis || !!LOCKS.bottlingLine} changed={o.bottlingLine !== b.bottlingLine}
             options={data.ops.lines.map((l) => ({ value: l.name, label: `${l.name} · ${num(l.speedLph)} L/giờ · ${num(l.workersPerShift)} người/ca · ${l.tolerance}` }))}
             hint={LOCKS.bottlingLine ? `🔒 ${LOCKS.bottlingLine}` : MACHINE_NOTE.bottlingLine}
-            onChange={(v) => setOps({ bottlingLine: v })} />
+            onChange={(v) => setOps(primaryLinePatch(o, v))} />
           <SelectField label={MULTI_MACHINE ? `Number of shifts (${o.bottlingLine})` : 'Number of shifts'} value={o.shifts} disabled={dis} changed={o.shifts !== b.shifts}
             options={[1, 2, 3, 4, 5].map((s) => ({ value: s, label: `${s} ca · ${BOTTLING.shiftHours[s]} giờ/tuần` }))}
             onChange={(v) => setOps({ shifts: v })} />
@@ -145,7 +146,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
                   num(m.lotsPerWeek, 1), num(m.avgLotL), num(m.mixHours + m.cleanHours, 1), <span class={m.bottleneck ? 'warn-text' : ''}>{pct(m.utilization)}</span>, num(m.excessLitersPerWeek),
                 ])} />
             )}
-            <p class="muted">Giờ/tuần, cùng tỷ lệ neo R0 với số tổng bên dưới. Model so với Production interval tool của game (tab Round 2): chia 1L Swiss Fill 1 / PET MultiFlex 1 run 67,1 / 56,1 giờ vs tool 65,0 / 53,5. Breakdown theo tolerance từng máy là ước lượng.</p>
+            <p class="muted">Giờ/tuần, cùng tỷ lệ neo R0 với số tổng bên dưới. So với Production interval tool của game: tab Round 2, bảng "Tool game tính lại" (đúng công thức tool, từng dây chuyền). Breakdown theo tolerance từng máy là ước lượng.</p>
           </Card>
         )}
         <Card title={`Dây chuyền đóng chai — ${R.line.name}`} alert={R.line.bottleneck}
@@ -163,7 +164,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
             <Metric label="Overtime" value={`${num(R.line.overtime, 1)} giờ/tuần`} raw={R.line.overtime} base={B.line.overtime} deltaKind="num" good="down" r0={num(r0.line.overtime, 1)} basis="calibrated" alert={R.line.overtime > 0.1 * R.line.regularHours} causes={c('lineLoad')} />
             <Metric label="Production plan adherence" value={pct(R.line.planAdherence)} raw={R.line.planAdherence} base={B.line.planAdherence} deltaKind="pt" good="up" r0={pct(r0.line.planAdherence)} basis="calibrated" alert={R.line.planAdherence < 0.85} causes={c('adherence')} hint="Ảnh hưởng service level: +0,97 điểm SL / điểm adherence (hồi quy 6 SKU R0, ước lượng) → penalty → doanh thu (tab Sales)" />
             <Metric label="Start-up productivity loss" value={eur(R.line.startupLossEur)} raw={R.line.startupLossEur} base={B.line.startupLossEur} deltaKind="eur" good="down" r0={eur(r0.line.startupLossEur)} causes={c('startup')} hint="Số mẻ × (tỷ lệ start-up loss × tốc độ × 1 giờ) × giá vốn/đv" />
-            <Metric label="Giờ tải TB / còn trống tới 168 giờ" value={`${num(R.line.needHours, 1)} / ${num(R.line.freeHours, 1)} giờ`} raw={R.line.needHours} base={B.line.needHours} deltaKind="num" good="down" causes={c('lineLoad')} hint="Còn trống = 168 − giờ tải trung bình (kể cả overtime)" />
+            <Metric label={`Giờ tải TB / còn trống tới ${R.lines.length > 1 ? `${R.lines.length} × ` : ''}168 giờ`} value={`${num(R.line.needHours, 1)} / ${num(R.line.freeHours, 1)} giờ`} raw={R.line.needHours} base={B.line.needHours} deltaKind="num" good="down" causes={c('lineLoad')} hint={`Còn trống = ${R.lines.length > 1 ? `168 × ${R.lines.length} dây chuyền` : '168'} − giờ tải trung bình (kể cả overtime)`} />
             {R.line.outsourced > 0.05 && <Metric label="Thuê ngoài (> 168 giờ)" value={`${num(R.line.outsourced, 1)} giờ/tuần`} basis="estimate" alert />}
           </Grid>
           <details>
@@ -210,6 +211,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
         <CostCard res={res} baseRes={baseRes} />
 
         <Card title="Toàn bộ số liệu Ops trong sheet (nguyên văn, đúng thứ tự cột)">
+          <RawMissing data={data} />
           <p class="muted">Chép <b>y như file</b> <code>{data.meta.source}</code>, không tính toán. Số "R0 thật" ở các thẻ phía trên đều lấy từ các bảng này.</p>
           <RawTable data={data} id="ops-dec" />
           <RawTable data={data} id="ops-res" />

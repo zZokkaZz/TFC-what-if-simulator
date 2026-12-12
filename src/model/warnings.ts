@@ -22,6 +22,7 @@ export interface Warning {
 const pct = (x: number, d = 1) => `${(x * 100).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d })}%`;
 const n0 = (x: number) => Math.round(x).toLocaleString('vi-VN');
 const n1 = (x: number) => x.toLocaleString('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const n2 = (x: number) => x.toLocaleString('vi-VN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 /** Chênh lệch điểm % có dấu, dấu theo số đã làm tròn (không ra "−0,00"). */
 const pt2 = (x: number) => {
   const a = Math.abs(x * 100);
@@ -106,6 +107,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     // Giá / purchase value
     const missing: string[] = [];
     if (p.ciBasis !== 'game' && p.ciBasis !== 'table' && (p.ciStale || !p.isR0Supplier)) missing.push(`contract index (đang dùng ${p.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} ${p.isR0Supplier ? 'của hợp đồng R0' : 'niêm yết thị trường'}, trước đàm phán)`);
+    if (p.ciGameVsTable !== null) missing.push(`CI game đang nhập ${p.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} khác bảng CI game cho điều khoản hiện tại (${p.ciGameVsTable.toLocaleString('vi-VN', { maximumFractionDigits: 4 })}) — nếu vừa đổi điều khoản thì ô CI game là của điều khoản cũ: xóa ô (model dùng bảng) hoặc nhập số game mới; nếu đúng là số game vừa Calculate thì bỏ qua`);
     if (!p.isR0Supplier && t.reliabilityActual === null) missing.push(`reliability thực tế (ước lượng ${pct(p.reliability)} = cam kết − chênh lệch TB R0)`);
     if (!p.isR0Supplier && t.rejectionActual === null) missing.push(`rejection (ước lượng ${pct(p.rejection)} = mức R0 của ${p.key})`);
     out.push({
@@ -196,7 +198,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       roi: [imp('Flexible manpower (bottling)', /^Flexible manpower \(bottling\)/), imp('Mixer variable costs', /^Mixer variable/), imp('Investment: Stock', /^Stock$/)],
     });
   }
-  if (o.mixer.excessLitersPerWeek > 0) {
+  if (o.mixer.excessLitersPerWeek > 1) { // > 1 L/tuần: tránh cảnh báo "dư 0 L" do sai số làm tròn (Antigravity R2 #17e)
     // Lít dư vẫn phải trộn & đóng chai → tiêu thụ NL tăng → cỡ đơn (lot size tuần × lượng dùng) và tồn NL tăng.
     const rmUp = res.opsRaw.components
       .map((f) => { const fb = baseRes.opsRaw.components.find((x) => x.key === f.key)!; return { key: f.key, k: fb.usagePerWeek > 0 ? f.usagePerWeek / fb.usagePerWeek - 1 : 0 }; })
@@ -233,12 +235,13 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     const cb = baseRes.sales.customers.find((x) => x.customer === c.customer)!;
     return `${c.customer} ${pct(cb.slOrderLines)} → ${pct(c.slOrderLines)} (hứa ${pct(c.promised, 0)}), penalty −€${n0(-cb.penalty)} → −€${n0(-c.penalty)}`;
   }).join('; ');
-  const slNote = 'SL dự kiến = SL R0 − thay đổi thiếu hàng (safety stock TP, interval) + 0,97 × thay đổi plan adherence (hồi quy 6 SKU R0); penalty = penalty R0 từng khách × (mức thiếu mới ÷ mức thiếu R0) — ước lượng, game không công bố công thức.';
+  const slNote = `SL dự kiến = SL R0 − thay đổi thiếu hàng (safety stock TP, interval) + ${n2(res.sales.adherenceSlope.slope)} × thay đổi plan adherence (hồi quy 6 SKU R0). `
+    + 'Penalty: SL đạt trong khoảng bảng CI game → attained CI = CI − 2 × (CI − CI bảng tại SL đạt), tụt tối đa 0,30 điểm CI (đã xác minh); ngoài khoảng bảng → penalty R0 × (mức thiếu mới ÷ R0)^mũ, cũng chặn ở trần 0,30. Đạt / vượt SL hứa → hết phạt, có thưởng nhỏ — ước lượng, neo từng khách.';
   const slDrop = res.sc.products.filter((p) => { const b = baseRes.sc.products.find((x) => x.sku === p.sku)!; return p.slPiecesEst < b.slPiecesEst - 0.005; });
   if (slDrop.length) {
     out.push({
       id: 'sc-sl', severity: 'critical', from: slFrom, to: ['Sales', 'Finance'],
-      title: `Service level TP dự kiến giảm ở ${slDrop.length} SKU → penalty tăng €${n0(-row(PEN))}`,
+      title: `Service level TP dự kiến giảm ở ${slDrop.length} SKU → penalty ${row(PEN) <= 0 ? 'tăng' : 'giảm'} €${n0(Math.abs(row(PEN)))}`, // không in "€-" (Antigravity R2 #17d)
       detail: `${slLine(slDrop)}. Theo khách (order lines): ${custLine}. ${slNote}${res.sales.customers.some((c) => c.outOfRange) ? ` ⚠ NGOÀI VÙNG DỮ LIỆU R0 (${res.sales.customers.filter((c) => c.outOfRange).map((c) => c.customer + (c.capped ? ' — penalty đã chặn, doanh thu 0' : '')).join('; ')}): chỉ đọc chiều hướng.` : ''}`,
       roi: [imp('Penalty service level (3 khách)', PEN), notModeled('Contracted sales', 'giữ R0 — nhu cầu, giá chưa mô hình')],
     });
@@ -247,8 +250,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
   if (slUp.length && !slDrop.length) {
     out.push({
       id: 'sc-sl-up', severity: 'info', from: slFrom, to: ['Sales', 'Finance'],
-      title: `Service level TP dự kiến tăng ở ${slUp.length} SKU → penalty giảm €${n0(row(PEN))}`,
-      detail: `${slLine(slUp)}. Theo khách (order lines): ${custLine}. Đạt SL hứa thì penalty = 0; thưởng khi vượt (luật: "thưởng nhỏ") CHƯA tính. ${slNote}`,
+      title: `Service level TP dự kiến tăng ở ${slUp.length} SKU → penalty ${row(PEN) >= 0 ? 'giảm' : 'tăng'} €${n0(Math.abs(row(PEN)))}`,
+      detail: `${slLine(slUp)}. Theo khách (order lines): ${custLine}. ${slNote}`,
       roi: [imp('Penalty service level (3 khách)', PEN)],
     });
   }
@@ -297,9 +300,14 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
   }
   // --- Sales mục 1: trade unit / order deadline khách → kho TP (Ops), contract index (Finance) ---
   const optImpact = (key: 'tradeUnit' | 'orderDeadline') => data.sales.options.find((x) => x.key === key)?.impact ?? '';
-  const ciNote = (cu: Results['sales']['customers'][number]) => cu.ciBasis === 'game'
-    ? `Contract index dùng số game đội nhập: ${cu.contractIndexR0.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} → ${cu.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })}.`
-    : `Chưa nhập CI game: contract index ước lượng ${cu.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} (= R0 × (1 + hệ số × bậc), hệ số trong COEFFS, chưa xác minh) — game không công bố công thức, bấm Calculate trong game rồi nhập "CI game hiển thị".`;
+  // Theo nguồn CI thật của khách (Antigravity R2 #17c: trước luôn in "Chưa nhập CI game: ước lượng" kể cả khi đã tra bảng CI game)
+  const ciNote = (cu: Results['sales']['customers'][number]) => {
+    const f = (x: number) => x.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
+    if (cu.ciBasis === 'game') return `Contract index dùng số game đội nhập: ${f(cu.contractIndexR0)} → ${f(cu.contractIndex)}.`;
+    if (cu.ciBasis === 'table') return `Contract index tra bảng CI game (Negotiate → Calculate từng ô, cộng dồn): ${f(cu.contractIndexR0)} → ${f(cu.contractIndex)}.`;
+    if (cu.ciBasis === 'sheet') return `Contract index giữ hợp đồng R0: ${f(cu.contractIndex)}.`;
+    return `Chưa nhập CI game: contract index ước lượng ${f(cu.contractIndex)} (ngoài khoảng bảng CI game; = R0 × (1 + hệ số × bậc), hệ số trong COEFFS, chưa xác minh) — bấm Calculate trong game rồi nhập "CI game hiển thị".`;
+  };
   for (const cu of res.sales.customers) {
     const name = cu.customer;
     if (cu.tradeUnit !== cu.tradeUnitR0) {
@@ -328,8 +336,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-sl-${name}`, severity: cu.shortfall > cu.shortfallR0 || cu.outOfRange ? 'warn' : 'info', from: 'Sales', to: ['SC', 'Ops', 'Finance'],
         title: `Service level hứa ${name}: ${pct(t0.serviceLevel, 0)} ${t0.serviceLevelType} → ${pct(t.serviceLevel, 0)} ${t.serviceLevelType}`,
-        detail: `SL theo loại đo đang hứa ${pct(cu.slMeasured)} (R0 ${pct(cu.slMeasuredR0)} ${t0.serviceLevelType}) → mức thiếu ${n1(cu.shortfall * 100)} điểm (R0 ${n1(cu.shortfallR0 * 100)}). Penalty = penalty R0 × (mức thiếu mới ÷ R0) — ước lượng, neo từng khách.${t.serviceLevelType !== t0.serviceLevelType ? ' Đổi SL type: R0 chỉ có penalty cho loại đo R0 → ngoài vùng dữ liệu R0 nếu còn thiếu.' : ''}${up ? ' SC xem gợi ý safety stock TP (tab Supply Chain) — app KHÔNG tự tăng safety stock.' : ''} ${ciNote(cu)} Info Center: ${impact('serviceLevel')} ${t.serviceLevelType !== t0.serviceLevelType ? impact('serviceLevelType') : ''}`,
-        roi: [imp(`Penalty service level – ${name}`, rePen), imp(`Contracted sales – ${name}`, reContr), notModeled('Thưởng khi vượt SL hứa', 'luật: thưởng nhỏ, không có độ lớn')],
+        detail: `SL theo loại đo đang hứa ${pct(cu.slMeasured)} (R0 ${pct(cu.slMeasuredR0)} ${t0.serviceLevelType}) → mức thiếu ${n1(cu.shortfall * 100)} điểm (R0 ${n1(cu.shortfallR0 * 100)}). Penalty: ${cu.penaltyRule === 'table' ? 'theo bảng CI game (×2 độ tụt CI tại SL đạt, trần 0,30 điểm CI)' : 'penalty R0 × (mức thiếu mới ÷ R0)^mũ, chặn ở trần game 0,30 điểm CI'}; đạt / vượt SL hứa → thưởng nhỏ — ước lượng, neo từng khách.${t.serviceLevelType !== t0.serviceLevelType ? ' Đổi SL type: R0 chỉ có penalty cho loại đo R0 → ngoài vùng dữ liệu R0 nếu còn thiếu.' : ''}${up ? ' SC xem gợi ý safety stock TP (tab Supply Chain) — app KHÔNG tự tăng safety stock.' : ''} ${ciNote(cu)} Info Center: ${impact('serviceLevel')} ${t.serviceLevelType !== t0.serviceLevelType ? impact('serviceLevelType') : ''}`,
+        roi: [imp(`Penalty service level – ${name} (gồm thưởng khi vượt)`, rePen), imp(`Contracted sales – ${name}`, reContr)],
       });
     }
     if (Math.abs(t.shelfLife - t0.shelfLife) > 1e-9) {
@@ -362,7 +370,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-pay-${name}`, severity: 'info', from: 'Sales', to: ['Finance'],
         title: `Payment term ${name}: ${t0.paymentTermWeeks} → ${t.paymentTermWeeks} tuần`,
-        detail: `Phải thu (AR) ước lượng = revenue khách/tuần × payment term: €${n0(cu.arR0)} → €${n0(cu.ar)}; Investment "Payment terms" = R0 365.589 + Δ AR − Δ AP (ước lượng, game không công bố cách tính). ${investmentRoiNote(res.finance.operatingProfit, res.finance.investment, baseRes.finance.investment)} ${ciNote(cu)} Info Center: ${impact('paymentTermWeeks')}`,
+        detail: `Phải thu (AR) ước lượng = revenue khách/tuần × payment term: €${n0(cu.arR0)} → €${n0(cu.ar)}; Investment "Payment terms" = R0 ${((v) => (v === undefined ? 'thiếu dữ liệu' : n0(v)))(data.finance.lines.find((l) => /^Payment terms$/i.test(l.label))?.value)} + Δ AR − Δ AP (ước lượng, game không công bố cách tính). ${investmentRoiNote(res.finance.operatingProfit, res.finance.investment, baseRes.finance.investment)} ${ciNote(cu)} Info Center: ${impact('paymentTermWeeks')}`,
         roi: [imp('Investment: Payment terms', /^Payment terms$/), imp(`Contracted sales – ${name}`, reContr)],
       });
     }
@@ -440,7 +448,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       id: 'r2-catmgmt', severity: 'warn', from: 'Sales', to: ['Ops', 'SC', 'Purchasing', 'Finance'],
       title: `Category management: bỏ ${offCells.length} ô khách × SKU${gone.length ? ` — ngừng hẳn ${gone.join(', ')}` : ''}`,
       detail: `${offCells.map((x) => x.replace('|', ' × ')).join('; ')}. Doanh thu ${n0(baseRes.sales.realizedRevenue)} → ${n0(res.sales.realizedRevenue)}; giờ dây chuyền (run + changeover) ${n1(ob.line.run + ob.line.changeover)} → ${n1(o.line.run + o.line.changeover)}/tuần.${gone.length ? ' SKU ngừng hẳn: không sản xuất, không tồn, bớt changeover (tool game: dòng SKU biến mất).' : ''}${deadComp.length ? ` Không SKU nào còn dùng ${deadComp.join(', ')}: không mua nữa, nhưng hợp đồng NCC vẫn còn tới khi Terminate (Info Center).` : ''}${fcNote} Chưa mô hình: CI khách khi bỏ SKU (game chưa đo). Số dòng đơn khách giảm theo số SKU còn bán (ước lượng).`,
-      roi: [imp('Realized revenue', /^Realized revenue/), imp('Investment: Stock', /^Stock$/), notModeled('Contract index khách', 'chưa đo khi bỏ SKU')],
+      // Realized revenue là dòng TỔNG (isTotal) → row() bỏ qua, luôn ra ±0 (Antigravity R2 #12) → lấy thẳng từ finance
+      roi: [{ label: 'Realized revenue', delta: res.finance.realizedRevenue - baseRes.finance.realizedRevenue }, imp('Investment: Stock', /^Stock$/), notModeled('Contract index khách', 'chưa đo khi bỏ SKU')],
     });
   }
   // --- ROUND 2: dual sourcing (Purchasing). Luật [game R2_Pur_moi]: phí / năm mỗi NCC phụ; NCC phụ chỉ nhận đơn khi NL sắp hết,
@@ -451,14 +460,17 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     const parts = duals.map((x) => {
       const s2 = x.secondary!, a = res.sc.components.find((y) => y.key === x.key)!.availability, a1 = res.ops.scLink.availabilitySingle[x.key];
       const slow = s2.leadTimeDays >= x.leadTimeDays ? ` — CHẬM hơn/bằng NCC chính (${n0(x.leadTimeDays)} ngày): không bù được trễ, chỉ tốn phí` : '';
-      return `${x.key}: ${s2.supplier} (lead time ${n0(s2.leadTimeDays)} ngày, reliability ${pct(s2.reliability)}, CI ${s2.contractIndex.toFixed(4)})${slow}; availability ${a1 !== undefined ? `${pct(a1, 2)} → ` : ''}${pct(a, 2)}; ≈ ${n1(s2.ordersPerRound)} đơn phụ / round, €${n0(s2.purchaseValue)}`;
+      // 0 đơn (vd category management bỏ hết SKU dùng NL này): phí vẫn trừ → phải hiện (Antigravity R2 #13)
+      const unused = x.amountPurchased <= 1e-9 ? ' — KHÔNG SKU nào còn dùng NL này: 0 đơn, vẫn trả phí → nên bỏ NCC phụ' : '';
+      return `${x.key}: ${s2.supplier} (lead time ${n0(s2.leadTimeDays)} ngày, reliability ${pct(s2.reliability)}, CI ${s2.contractIndex.toFixed(4)})${slow}${unused}; availability ${a1 !== undefined ? `${pct(a1, 2)} → ` : ''}${pct(a, 2)}; ≈ ${n1(s2.ordersPerRound)} đơn phụ / round (${pct(s2.share, 1)} lượng mua), €${n0(s2.purchaseValue)}`;
     });
-    const gain = duals.reduce((s, x) => s + (res.sc.components.find((y) => y.key === x.key)!.availability - (res.ops.scLink.availabilitySingle[x.key] ?? 0)), 0);
+    // Không có availability "chỉ 1 NCC" (NL không còn dùng) → coi như không tăng (trước 12/12 lấy 0 → báo tăng ảo cả 100 điểm)
+    const gain = duals.reduce((s, x) => { const a = res.sc.components.find((y) => y.key === x.key)!.availability; return s + (a - (res.ops.scLink.availabilitySingle[x.key] ?? a)); }, 0);
     out.push({
       id: 'r2-dual', severity: gain < 0.005 ? 'warn' : 'info', from: 'Purchasing', to: ['SC', 'Ops', 'Sales', 'Finance'],
       title: `Dual sourcing: ${duals.length} NCC phụ — phí €${n0(fee)}/round${gain < 0.005 ? ', availability gần như không tăng' : ''}`,
       detail: `${parts.join('. ')}. Phí cố định [game] €${n0(fee)}/round (trả cả khi không đặt đơn). Model: NCC phụ rút ngắn thời gian phơi nhiễm thiếu hàng còn lead time NCC phụ → availability NL ↑ → plan adherence, SL TP ↑. `
-        + `Chỉ đáng khi NL hay thiếu (safety stock NL thấp, NCC chính chậm / reliability thấp) và NCC phụ NHANH hơn. Độ lớn là ƯỚC LƯỢNG (chưa round nào dùng). Chưa mô hình: giờ công nhận hàng thêm ở kho NL, đàm phán điều kiện NCC phụ (dùng niêm yết).`,
+        + `Chỉ đáng khi NL hay thiếu (safety stock NL thấp, NCC chính chậm / reliability thấp) và NCC phụ NHANH hơn. Độ lớn là ƯỚC LƯỢNG (chưa round nào dùng). Model (ước lượng): phần lượng NCC phụ = số đơn × 1 tuần forecast NL; NCC chính giao ít chuyến hơn tương ứng (tiền hàng, phí vận chuyển, chuyến nhận hàng kho NL cùng giảm), mỗi đơn NCC phụ thêm 1 dòng nhận hàng. Chưa mô hình: đàm phán điều kiện NCC phụ (dùng niêm yết).`,
       roi: [imp('Dual sourcing — phí NCC phụ', /^Dual sourcing/), imp(`Purchase value ${duals.map((x) => x.key).join(', ')}`, new RegExp(`^(?!Dual).*\\((${duals.map((x) => x.key).join('|')})\\)`)), imp('Penalty service level (3 khách)', PEN)],
     });
   }

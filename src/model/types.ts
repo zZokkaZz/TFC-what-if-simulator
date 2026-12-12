@@ -447,6 +447,8 @@ export interface PurchasingComponentResult {
   ciBasis: PurBasis;
   /** Điều kiện đã đổi so với mặc định của NCC nhưng chưa nhập CI game → giá đang dùng CI trước đàm phán */
   ciStale: boolean;
+  /** CI bảng game cho điều khoản hiện tại khi CI game đã nhập lệch bảng > 0,005 (nghi nhập cho điều khoản cũ); null = khớp */
+  ciGameVsTable: number | null;
   reliability: number;
   reliabilityBasis: PurBasis;
   rejection: number;

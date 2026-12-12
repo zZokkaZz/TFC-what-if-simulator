@@ -22,9 +22,6 @@ service cloud.firestore {
     function isRole(r) {
       return r in ['ops', 'sc', 'purchasing', 'sales', 'viewer'];
     }
-    function num(x, lo, hi) {
-      return x is number && x >= lo && x <= hi;
-    }
     function shortStr(x, n) {
       return x is string && x.size() <= n;
     }
@@ -36,8 +33,14 @@ service cloud.firestore {
         && shortStr(l.name, 60) && l.shifts is int && l.shifts >= 1 && l.shifts <= 5
         && l.smed is bool && l.increaseSpeed is bool;
     }
+    // Gán SKU → tên máy: khóa là SKU, giá trị là chuỗi ≤ 60 ký tự (12/12: trước chỉ kiểm khóa)
+    function skuVal(m, k) {
+      return !(k in m) || shortStr(m[k], 60);
+    }
     function validSkuMap(m) {
-      return m is map && m.keys().hasOnly(['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET']);
+      return m is map && m.keys().hasOnly(['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'])
+        && skuVal(m, 'Orange 1L') && skuVal(m, 'C-power 1L') && skuVal(m, 'Mango 1L')
+        && skuVal(m, 'Orange PET') && skuVal(m, 'C-power PET') && skuVal(m, 'Mango PET');
     }
     function validOps(d) {
       return d.keys().hasOnly(['rmInspection', 'rmPalletLocations', 'rmFte', 'intakeDays', 'mixer',
@@ -46,14 +49,17 @@ service cloud.firestore {
         && (!('extraLines' in d) || (d.extraLines is list && d.extraLines.size() <= 2
               && (d.extraLines.size() < 1 || validLine(d.extraLines[0]))
               && (d.extraLines.size() < 2 || validLine(d.extraLines[1]))))
-        && (!('extraMixers' in d) || (d.extraMixers is list && d.extraMixers.size() <= 2))
+        && (!('extraMixers' in d) || (d.extraMixers is list && d.extraMixers.size() <= 2
+              && (d.extraMixers.size() < 1 || shortStr(d.extraMixers[0], 60))
+              && (d.extraMixers.size() < 2 || shortStr(d.extraMixers[1], 60))))
         && (!('skuLine' in d) || validSkuMap(d.skuLine))
         && (!('skuMixer' in d) || validSkuMap(d.skuMixer))
         && d.rmInspection is map
         && d.rmInspection.keys().hasOnly(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'])
-        && num(d.rmPalletLocations, 0, 100000)
-        && num(d.rmFte, 0, 200)
-        && num(d.intakeDays, 1, 60)
+        // Khoảng GAME (official R2, R2_Ops_o_nhap_thu): pallet 0–10.000, FTE 0–50 số nguyên, intake 1–20 (khớp OPS_LIMITS)
+        && d.rmPalletLocations is int && d.rmPalletLocations >= 0 && d.rmPalletLocations <= 10000
+        && d.rmFte is int && d.rmFte >= 0 && d.rmFte <= 50
+        && d.intakeDays is int && d.intakeDays >= 1 && d.intakeDays <= 20
         && shortStr(d.mixer, 60)
         && d.preventiveMaintenance in ['None', 'Minimal', 'Extensive']
         && d.breakdownTraining is bool
@@ -61,8 +67,8 @@ service cloud.firestore {
         && d.shifts is int && d.shifts >= 1 && d.shifts <= 5
         && d.smed is bool
         && d.increaseSpeed is bool
-        && num(d.fgPalletLocations, 0, 100000)
-        && num(d.fgFte, 0, 200);
+        && d.fgPalletLocations is int && d.fgPalletLocations >= 0 && d.fgPalletLocations <= 10000
+        && d.fgFte is int && d.fgFte >= 0 && d.fgFte <= 50;
     }
     function validSc(d) {
       return d.keys().hasOnly(['components', 'products', 'frozenPeriodWeeks'])
@@ -77,9 +83,9 @@ service cloud.firestore {
       return t.keys().hasOnly(['transport', 'tradeUnit', 'quality', 'deliveryWindow', 'paymentTermWeeks',
                'agreedReliability', 'ciGame', 'reliabilityActual', 'rejectionActual'])
         && t.transport.size() <= 20 && t.tradeUnit.size() <= 20 && t.quality.size() <= 20 && t.deliveryWindow.size() <= 20
-        && t.paymentTermWeeks is int && t.paymentTermWeeks >= 0 && t.paymentTermWeeks <= 52
+        && t.paymentTermWeeks is int && t.paymentTermWeeks >= 1 && t.paymentTermWeeks <= 8
         && t.agreedReliability >= 0.5 && t.agreedReliability <= 1
-        && (t.ciGame == null || (t.ciGame >= 0.5 && t.ciGame <= 2))
+        && (t.ciGame == null || (t.ciGame >= 0.5 && t.ciGame <= 4))
         && (t.reliabilityActual == null || (t.reliabilityActual >= 0 && t.reliabilityActual <= 1))
         && (t.rejectionActual == null || (t.rejectionActual >= 0 && t.rejectionActual <= 0.5));
     }
@@ -87,7 +93,15 @@ service cloud.firestore {
       return d.keys().hasOnly(['suppliers', 'terms', 'secondary'])
         && d.suppliers is map && d.suppliers.size() <= 5
         && (!('terms' in d) || validTermsMap(d.terms))
-        && (!('secondary' in d) || (d.secondary is map && d.secondary.keys().hasOnly(['Orange', 'Mango', 'Vitamin C'])));
+        && (!('secondary' in d) || validSecondary(d.secondary, d.suppliers));
+    }
+    // R2 dual sourcing: NCC phụ chỉ cho Orange / Mango / Vitamin C; tên ≤ 60 ký tự, khác NCC chính (12/12: trước chỉ kiểm khóa)
+    function secVal(s, sup, k) {
+      return !(k in s) || (shortStr(s[k], 60) && !(k in sup && sup[k] == s[k]));
+    }
+    function validSecondary(s, sup) {
+      return s is map && s.keys().hasOnly(['Orange', 'Mango', 'Vitamin C'])
+        && secVal(s, sup, 'Orange') && secVal(s, sup, 'Mango') && secVal(s, sup, 'Vitamin C');
     }
     function validTermsMap(m) {
       return m.keys().hasOnly(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'])
@@ -104,7 +118,7 @@ service cloud.firestore {
       return c.keys().hasOnly(['tradeUnit', 'orderDeadline', 'ciGame', 'serviceLevelType', 'serviceLevel', 'shelfLife',
                'paymentTermWeeks', 'promotionalPressure', 'promotionHorizon'])
         && c.tradeUnit.size() <= 20 && c.orderDeadline.size() <= 20
-        && (c.ciGame == null || (c.ciGame >= 0.5 && c.ciGame <= 2))
+        && (c.ciGame == null || (c.ciGame >= 0 && c.ciGame <= 2))
         && (!('serviceLevelType' in c) || c.serviceLevelType.size() <= 20)
         && (!('promotionalPressure' in c) || c.promotionalPressure.size() <= 20)
         && (!('promotionHorizon' in c) || c.promotionHorizon.size() <= 20)
@@ -136,10 +150,20 @@ service cloud.firestore {
         && (!('C-power PET' in m) || fc(m['C-power PET']))
         && (!('Mango PET' in m) || fc(m['Mango PET']));
     }
+    // R2 cat.mgmt: ô "Khách|SKU" hợp lệ của 2 bộ dữ liệu (khớp validateDept: ALL_CUSTOMERS × OPS_SKUS) — 12/12: trước chỉ kiểm độ dài danh sách
+    function catCells() {
+      return [
+        'Food & Groceries|Orange 1L', 'Food & Groceries|C-power 1L', 'Food & Groceries|Mango 1L', 'Food & Groceries|Orange PET', 'Food & Groceries|C-power PET', 'Food & Groceries|Mango PET',
+        'LAND Market|Orange 1L', 'LAND Market|C-power 1L', 'LAND Market|Mango 1L', 'LAND Market|Orange PET', 'LAND Market|C-power PET', 'LAND Market|Mango PET',
+        "Dominick's|Orange 1L", "Dominick's|C-power 1L", "Dominick's|Mango 1L", "Dominick's|Orange PET", "Dominick's|C-power PET", "Dominick's|Mango PET",
+        'Super|Orange 1L', 'Super|C-power 1L', 'Super|Mango 1L', 'Super|Orange PET', 'Super|C-power PET', 'Super|Mango PET',
+        'Convi|Orange 1L', 'Convi|C-power 1L', 'Convi|Mango 1L', 'Convi|Orange PET', 'Convi|C-power PET', 'Convi|Mango PET',
+        'SAVE|Orange 1L', 'SAVE|C-power 1L', 'SAVE|Mango 1L', 'SAVE|Orange PET', 'SAVE|C-power PET', 'SAVE|Mango PET'];
+    }
     // ord.mgmt (chung 3 khách): shortage rule + thứ tự ưu tiên khách (khớp SALES_SHORTAGE_MAX, SALES_CUSTOMERS)
     function validSales(d) {
       return d.keys().hasOnly(['customers', 'shortageRule', 'customerPriority', 'forecastPct', 'catMgmtOff'])
-        && (!('catMgmtOff' in d) || (d.catMgmtOff is list && d.catMgmtOff.size() <= 18))
+        && (!('catMgmtOff' in d) || (d.catMgmtOff is list && d.catMgmtOff.size() <= 18 && d.catMgmtOff.hasOnly(catCells())))
         && (!('forecastPct' in d) || (d.forecastPct is map && validForecast(d.forecastPct)))
         && (!('customers' in d) || validCustMap(d.customers))
         && (!('shortageRule' in d) || d.shortageRule.size() <= 30)

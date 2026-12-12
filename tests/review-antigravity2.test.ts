@@ -88,7 +88,9 @@ describe('C1 — phí vận chuyển: Pallet > 1 xe = xe đầy giá FTL + phầ
 describe('C2 — sales.ts đọc COEFFS lúc gọi (không chụp lúc import)', () => {
   it('đổi tạm salesCiPerStepSlType và penaltyShortfallExponent → CI và penalty đổi theo; trả lại → về số cũ', () => {
     const i = structuredClone(baselineInputs(o));
-    i.sales.customers.Super.serviceLevel = 0.99;
+    // 12/12: trước dùng SL 0,99 — nay phạt ở đó chạm trần game (COEFFS.salesPenaltyMaxCiDrop) nên mũ không còn tác dụng;
+    // 0,92 Units: cách dự phòng, phạt −136.253 € dưới trần −238.911 € → mũ vẫn đổi penalty
+    i.sales.customers.Super.serviceLevel = 0.92;
     i.sales.customers.Super.serviceLevelType = 'Units';
     const pick = (r: ReturnType<typeof simulate>) => r.sales.customers.find((c) => c.customer === 'Super')!;
     const c0 = pick(simulate(i, o));
@@ -207,7 +209,8 @@ describe('T1 — chặn các đột biến từng sống sót (M10, M11, M14, M1
 describe('C3 — CI ngoài khoảng bảng Negotiate: gắn cờ ước lượng (không âm thầm trình bày như số bảng)', () => {
   it('SL Super ngoài bảng → ciBasis "estimate" (bộ tối ưu chế độ an toàn loại các kịch bản này)', () => {
     const i = structuredClone(baselineInputs(o));
-    const lo = Math.min(...(o.ciTables?.sales ?? []).filter((x) => x.customer === 'Super' && x.field === 'serviceLevel').map((x) => Number(x.value)));
+    // 12/12: bảng có thêm điểm SL 75/80% (field 'serviceLevelLow', R2_Sales_negotiate) → mốc dưới lấy cả hai field
+    const lo = Math.min(...(o.ciTables?.sales ?? []).filter((x) => x.customer === 'Super' && (x.field === 'serviceLevel' || x.field === 'serviceLevelLow')).map((x) => Number(x.value)));
     i.sales.customers.Super.serviceLevel = lo - 0.01;
     const c = simulate(i, o).sales.customers.find((x) => x.customer === 'Super')!;
     expect(c.ciBasis).toBe('estimate');

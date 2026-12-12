@@ -117,12 +117,34 @@ await t('R2 ops: dây chuyền thêm 2,5 ca bị chặn', assertFails(setDoc(ops
 await t('R2 ops: dây chuyền thêm có trường lạ bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, extraLines: [{ ...line('Swiss Fill 1'), hack: 1 }] }))));
 await t('R2 ops: 3 máy trộn thêm bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, extraMixers: ['A', 'B', 'C'] }))));
 await t('R2 ops: gán SKU lạ bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, skuLine: { 'Apple 1L': 'Swiss Fill 1' } }))));
-await t('R2 sales: category management 15 ô hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: Array.from({ length: 15 }, (_, i) => `Super|SKU ${i}`) }))));
+const SK6 = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
+const cells15 = ['Super', 'Convi', 'SAVE'].flatMap((c) => SK6.map((k) => `${c}|${k}`)).slice(0, 15);
+await t('R2 sales: category management 15 ô hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: cells15 }))));
+await t('R2 sales: category management ô trial (Dominick\'s|Mango PET) hợp lệ', assertSucceeds(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: ["Dominick's|Mango PET"] }))));
+await t('R2 sales: category management ô lạ ("Super|SKU 1") bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: ['Super|SKU 1'] }))));
+await t('R2 sales: category management phần tử là số bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: [1] }))));
 await t('R2 sales: category management 19 ô bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: Array.from({ length: 19 }, (_, i) => `x${i}`) }))));
 await t('R2 sales: category management không phải danh sách bị chặn', assertFails(setDoc(salesOff, decision('bob', 'sales', { customers: {}, catMgmtOff: 'Super|Mango 1L' }))));
 await t('R2 purchasing: NCC phụ Orange / Mango / Vitamin C hợp lệ', assertSucceeds(setDoc(purRef, decision('bob', 'purchasing', { suppliers: {}, terms: {}, secondary: { Orange: 'Laranja Grande', Mango: 'Fruta del Sol', 'Vitamin C': 'Caro' } }))));
 await t('R2 purchasing: NCC phụ cho PET bị chặn (game không cho)', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: {}, secondary: { PET: 'Plantin PET' } }))));
 await t('R2 purchasing: NCC phụ không phải map bị chặn', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: {}, secondary: 'Caro' }))));
+await t('R2 purchasing: NCC phụ trùng NCC chính bị chặn', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: { 'Vitamin C': 'Caro' }, secondary: { 'Vitamin C': 'Caro' } }))));
+await t('R2 purchasing: NCC phụ khác NCC chính hợp lệ', assertSucceeds(setDoc(purRef, decision('bob', 'purchasing', { suppliers: { 'Vitamin C': 'Dose' }, secondary: { 'Vitamin C': 'Caro' } }))));
+await t('R2 purchasing: tên NCC phụ là số bị chặn', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: {}, secondary: { Orange: 7 } }))));
+await t('R2 ops: tên máy trộn thêm là số bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, extraMixers: [123] }))));
+await t('R2 ops: gán SKU → giá trị là số bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, skuLine: { 'Orange 1L': 5 } }))));
+// 12/12: khoảng GAME (R2_Ops_o_nhap_thu, R2_Pur_options) — Antigravity R2 #14
+await t('ops: pallet 0 / 10.000, FTE 0 / 50, intake 1 / 20 hợp lệ', assertSucceeds(setDoc(opsRef, decision('alice', 'ops', { ...ops, rmPalletLocations: 0, fgPalletLocations: 10000, rmFte: 0, fgFte: 50, intakeDays: 20 })).then(() => setDoc(opsRef, decision('alice', 'ops', { ...ops, intakeDays: 1 })))));
+await t('ops: pallet 10.001 bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, rmPalletLocations: 10001 }))));
+await t('ops: FTE 51 bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, fgFte: 51 }))));
+await t('ops: FTE 2,5 bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, rmFte: 2.5 }))));
+await t('ops: intake 21 bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, intakeDays: 21 }))));
+await t('purchasing: payment term 0 và 9 bị chặn, 1 và 8 hợp lệ', Promise.all([
+  assertFails(setDoc(purRef, pur({ ...terms, paymentTermWeeks: 0 }))),
+  assertFails(setDoc(purRef, pur({ ...terms, paymentTermWeeks: 9 }))),
+]).then(() => assertSucceeds(setDoc(purRef, pur({ ...terms, paymentTermWeeks: 1 })))).then(() => assertSucceeds(setDoc(purRef, pur({ ...terms, paymentTermWeeks: 8 })))));
+await t('purchasing: CI game 3,2735 (reliability 100%) hợp lệ', assertSucceeds(setDoc(purRef, pur({ ...terms, ciGame: 3.2735 }))));
+await t('official: CI game khách 0,123 (SL hứa 75%) hợp lệ', assertSucceeds(setDoc(salesOff, sal({ Super: { ...fullOff, ciGame: 0.123 } }))));
 await t('official: mã đội quá dài (> 64 ký tự sau hậu tố) bị chặn', assertFails(setDoc(doc(alice, 'teams', `${'a'.repeat(56)}-official`, 'decisions', 'ops'), decision('alice', 'ops', ops))));
 await t('không xóa được decisions', assertFails(deleteDoc(doc(alice, 'teams', TEAM, 'decisions', 'ops'))));
 const log = { uid: 'alice', role: 'ops', dept: 'ops', summary: 'Ops đổi số ca 2 → 3', changes: [{ path: 'ops.shifts', label: 'số ca', from: '2', to: '3' }], at: serverTimestamp() };

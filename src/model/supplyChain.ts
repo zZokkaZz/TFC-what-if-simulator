@@ -64,7 +64,8 @@ export function componentFlows(inputs: Inputs, data: Round0Data, cal: Calibratio
     const lotOrder = lotSizeWeeks * purchased + cal.orderOffsetWeeks[c] * usage;
     const unit = tradeUnitSize(data, c, sup.tradeUnit);
     const tuR0 = data.purchasing.contracts.find((x) => x.component === c)?.tradeUnit ?? sup.tradeUnit;
-    let order = unit ? Math.max(lotOrder, unit) : lotOrder;
+    // Không còn SKU nào dùng NL này (cat.mgmt bỏ hết) → không đặt hàng (trước 12/12 vẫn kẹp ≥ 1 trade unit → tồn "ma", Antigravity R2 #3)
+    let order = unit && usage > 1e-12 ? Math.max(lotOrder, unit) : lotOrder;
     if (unit && sup.tradeUnit.trim().toLowerCase() !== tuR0.trim().toLowerCase()) order = Math.ceil(order / unit - 1e-9) * unit;
     // Tồn TB lý thuyết = safety stock + ½ lô (phần dùng được). ops.ts quy về mức R0 thực tế (tab 11).
     const avgStock = safetyStockWeeks * usage + (order * (1 - sup.rejection)) / 2;
@@ -327,7 +328,7 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
       sheet: {
         reliability: { r0: st.supplierReliability, value: r.reliability, basis: Math.abs(r.reliability - st.supplierReliability) < 1e-9 ? 'sheet' : 'model' } as SheetCell,
         stockUnits: cell(st.stockUnits, kStock),
-        stockWeeks: cell(st.stockWeeks, kStock / kUse),
+        stockWeeks: cell(st.stockWeeks, kUse > 1e-12 ? kStock / kUse : 0), // không còn dùng NL → 0 tuần (không chia 0)
         stockValue: cell(st.stockValue, kStock),
         economicWeeks: keep(st.economicWeeks),
         demandPerWeek: cell(st.demandPerWeek, kUse),

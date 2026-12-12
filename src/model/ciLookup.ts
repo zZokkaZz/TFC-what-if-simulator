@@ -59,7 +59,8 @@ export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: Sa
   const of = (f: string) => rows.filter((x) => x.field === f);
   for (const [f, v, v0] of [['serviceLevel', t.serviceLevel, t0.serviceLevel], ['shelfLife', t.shelfLife, t0.shelfLife], ['paymentTermWeeks', t.paymentTermWeeks, t0.paymentTermWeeks]] as const) {
     if (Math.abs(v - v0) < 1e-9) continue;
-    const dd = numDelta(of(f), v0, tableBase, v);
+    // SL hứa dưới 85%: thêm điểm 'serviceLevelLow' (R2: 80%, 75% — CI tụt mạnh, 75% chạm sàn 0,1) — chỉ cho CI hợp đồng
+    const dd = numDelta(f === 'serviceLevel' ? [...of(f), ...of('serviceLevelLow')] : of(f), v0, tableBase, v);
     if (dd === null) return null;
     delta += dd;
   }
@@ -114,7 +115,10 @@ export function purCiFromTable(component: ComponentKey, supplier: string, t: Pur
   let delta = 0;
   for (const [f, v, v0] of [['paymentTermWeeks', t.paymentTermWeeks, b.terms.paymentTermWeeks], ['agreedReliability', t.agreedReliability, b.terms.agreedReliability]] as const) {
     if (Math.abs(v - v0) < 1e-9) continue;
-    const dd = numDelta(of(f), v0, b.ci, v);
+    // Reliability 100%: CI nhảy lên ≈ 3 [game, R1 + R2 Negotiate; mentor "100% thì nhảy"] → điểm 100% chỉ dùng khi nhập đúng 100%,
+    // không nội suy qua khoảng 99–100% (nội suy sẽ ra 98% ≈ 1,4 — sai)
+    const pts = f === 'agreedReliability' && Math.max(v, v0) < 0.9999 ? of(f).filter((x) => Number(x.value) < 0.9999) : of(f);
+    const dd = numDelta(pts, v0, b.ci, v);
     if (dd === null) return null;
     delta += dd;
   }
