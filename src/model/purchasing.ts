@@ -160,6 +160,27 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
 }
 
 /**
+ * R2 dual sourcing: NCC phụ của NL `c` (null = không có / round không cho / trùng NCC chính / tên lạ).
+ * Điều kiện = niêm yết (listingTerms, chưa đàm phán); CI theo bảng Negotiate như NCC chính; reliability NCC mới = ước lượng như activeSupplier.
+ */
+export function secondarySupplier(inputs: Inputs, data: Round0Data, c: ComponentKey): ActiveSupplier | null {
+  const ds = data.purchasing.dualSourcing;
+  const name = inputs.purchasing.secondary?.[c];
+  if (!ds || !name || !ds.components.includes(c)) return null;
+  const primary = inputs.purchasing.suppliers[c] ?? contractOf(data, c).supplier;
+  if (name === primary || !listedTerms(data, c, name)) return null;
+  const alt: Inputs = { ...inputs, purchasing: { ...inputs.purchasing, suppliers: { ...inputs.purchasing.suppliers, [c]: name }, terms: { ...inputs.purchasing.terms, [c]: listingTerms(data, c, name) } } };
+  return activeSupplier(alt, data, c);
+}
+
+/** NCC phụ của mọi NL (chỉ NL có NCC phụ hợp lệ). */
+export function secondarySuppliers(inputs: Inputs, data: Round0Data): Partial<Record<ComponentKey, ActiveSupplier>> {
+  const out: Partial<Record<ComponentKey, ActiveSupplier>> = {};
+  for (const c of COMPONENTS) { const s = secondarySupplier(inputs, data, c); if (s) out[c] = s; }
+  return out;
+}
+
+/**
  * Phí vận chuyển MÔ HÌNH cả round (ước lượng): mỗi chuyến = phí mỗi chuyến + phí theo đơn vị giao.
  * Số đơn vị mỗi chuyến KHÔNG làm tròn lên: cỡ đơn trong báo cáo game là trung bình các chuyến, làm tròn lên số trung bình lệch xa game
  * (trial R2 Mono FTL +69,9%, Philyp +11,7%; trial R0 Seitan Drum +14%; tính liên tục: trong ±0,8%; kiểm 09/12, phản biện lần 2 C1).
@@ -211,6 +232,7 @@ export function simulatePurchasing(
   sup: Record<ComponentKey, ActiveSupplier>, flows: ComponentFlow[],
   baseSup: Record<ComponentKey, ActiveSupplier>, baseFlows: ComponentFlow[],
   realizedRevenue: number, baseRealizedRevenue: number,
+  dual: Partial<Record<ComponentKey, { sup: ActiveSupplier; ordersPerRound: number }>> = {},
 ): PurchasingResults {
   const components: PurchasingComponentResult[] = COMPONENTS.map((c) => {
     const s = sup[c], sb = baseSup[c];
@@ -219,13 +241,31 @@ export function simulatePurchasing(
     const kQty = ratio(f.purchasedPerWeek, fb.purchasedPerWeek);
     const kPrice = ratio(s.basePrice * s.contractIndex, sb.basePrice * sb.contractIndex);
     const goodsR0 = r0.purchaseValue - r0.transportCost;
-    const goodsValue = goodsR0 * kQty * kPrice;
     // NCC R0: neo phí R0 × (mô hình ÷ baseline). NCC MỚI: tính thẳng theo bảng giá NCC (phí/chuyến + phí/đơn vị hoặc/xe) × số chuyến,
     // quy theo lượng mua đã neo — neo vào phí của NCC cũ làm lệch (R1: Philyp neo theo Trio thiếu €7,6k; tính thẳng ≈ €93,7k vs game €94.074)
     const qtyAdj = fb.purchasedPerWeek > 0 ? (r0.purchasedInRound ?? fb.purchasedPerWeek * ROUND.weeks) / (fb.purchasedPerWeek * ROUND.weeks) : 1;
-    const transportCost = s.isR0Supplier ? r0.transportCost * ratio(transportModel(data, s, f), transportModel(data, sb, fb)) : transportModel(data, s, f) * qtyAdj;
+    const transportMain = s.isR0Supplier ? r0.transportCost * ratio(transportModel(data, s, f), transportModel(data, sb, fb)) : transportModel(data, s, f) * qtyAdj;
+    // R2 dual sourcing (ước lượng): mỗi đơn NCC phụ = 1 tuần nhu cầu kế hoạch [game] → phần lượng = số đơn ÷ 26 tuần, mua theo giá × CI NCC phụ.
+    // Phí vận chuyển NCC chính giữ nguyên (đơn NCC phụ là đơn THÊM khi sắp hết); vận chuyển NCC phụ tính thẳng theo bảng giá của nó.
+    let secondary: PurchasingComponentResult['secondary'] = null;
+    let goodsValue = goodsR0 * kQty * kPrice;
+    let transportCost = transportMain;
+    const d2 = dual[c];
+    if (d2 && d2.ordersPerRound > 0) {
+      const s2 = d2.sup;
+      const share = Math.min(0.9, d2.ordersPerRound / ROUND.weeks);
+      const goods2 = goodsR0 * kQty * share * ratio(s2.basePrice * s2.contractIndex, sb.basePrice * sb.contractIndex);
+      const trans2 = transportModel(data, s2, { ...f, purchasedPerWeek: f.purchasedPerWeek * share, deliveriesPerRound: d2.ordersPerRound }) * qtyAdj;
+      goodsValue = goodsValue * (1 - share) + goods2;
+      transportCost += trans2;
+      secondary = {
+        supplier: s2.supplier, leadTimeDays: s2.leadTimeDays, reliability: s2.reliability, contractIndex: s2.contractIndex, ciBasis: s2.ciBasis,
+        ordersPerRound: d2.ordersPerRound, share, goodsValue: goods2, transportCost: trans2, purchaseValue: goods2 + trans2,
+      };
+    }
     const purchaseValue = goodsValue + transportCost;
     const amountPurchased = (r0.purchasedInRound ?? fb.purchasedPerWeek * ROUND.weeks) * kQty;
+    const pvMain = purchaseValue - (secondary?.purchaseValue ?? 0);
     return {
       key: c, supplier: s.supplier, supplierR0: s.supplierR0, isR0Supplier: s.isR0Supplier,
       transport: s.transport, tradeUnit: s.tradeUnit, quality: s.quality, deliveryWindow: s.deliveryWindow,
@@ -237,12 +277,15 @@ export function simulatePurchasing(
       // Neo cột "Giá thực trả" tab 4: số sheet × (giá/đv mới ÷ giá/đv R0) → không đổi gì = đúng sheet
       pricePaid: r0.pricePaid * ratio(amountPurchased > 0 ? purchaseValue / amountPurchased : 0, r0.purchaseValue / (r0.purchasedInRound ?? amountPurchased)),
       deliveriesPerRound: f.deliveriesPerRound,
-      payables: (purchaseValue / ROUND.weeks) * effectivePayWeeks(data, c, s.supplier, s.paymentTermWeeks, s.leadTimeDays),
+      payables: (pvMain / ROUND.weeks) * effectivePayWeeks(data, c, s.supplier, s.paymentTermWeeks, s.leadTimeDays)
+        + (secondary && d2 ? (secondary.purchaseValue / ROUND.weeks) * effectivePayWeeks(data, c, d2.sup.supplier, d2.sup.paymentTermWeeks, d2.sup.leadTimeDays) : 0),
+      secondary,
     };
   });
 
   const finRow = (re: RegExp) => data.finance.lines.find((l) => re.test(l.label))?.value ?? 0;
-  const del = flows.reduce((s, f) => s + f.deliveriesPerRound, 0);
+  // Đơn NCC phụ cũng là chuyến nhận hàng → phí Inbound order lines / orders theo tổng số chuyến (ước lượng)
+  const del = flows.reduce((s, f) => s + f.deliveriesPerRound, 0) + components.reduce((s, x) => s + (x.secondary?.ordersPerRound ?? 0), 0);
   const delBase = baseFlows.reduce((s, f) => s + f.deliveriesPerRound, 0);
   const kDel = ratio(del, delBase);
   // Payables baseline theo cùng công thức với số R0 → baseline chênh lệch = 0
@@ -271,6 +314,7 @@ export function simulatePurchasing(
     inboundOrders: finRow(/^Inbound orders$/i) * kDel,
     deliveriesPerRound: del,
     paymentTermsDelta: -(payables - payablesBase),
+    dualSourcingFee: Object.values(dual).filter(Boolean).length * (data.purchasing.dualSourcing?.feePerYear ?? 0) * ROUND.annualToRound,
     kpi: {
       rejection: (pd.rejection ?? baseRej) + (rej - baseRej),
       reliability: (pd.reliability ?? baseRel) + (rel - baseRel),

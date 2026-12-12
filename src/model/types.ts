@@ -17,7 +17,19 @@ export interface OpsInputs {
   increaseSpeed: boolean;
   fgPalletLocations: number;
   fgFte: number;
+  /** Round 2 chính thức: dây chuyền THÊM (tối đa 2, tổng ≤ 3). Dây chuyền chính = bottlingLine / shifts / smed / increaseSpeed.
+   *  Số ca, SMED, increase speed là ô của từng dây chuyền (R2_Ops_decisions). Thiếu / rỗng = 1 dây chuyền như R0, R1. */
+  extraLines?: LineSetting[];
+  /** Round 2: máy trộn THÊM (tối đa 2, tổng ≤ 3). Máy chính = mixer. */
+  extraMixers?: string[];
+  /** Round 2: Allocate products to bottling lines. Thiếu / tên không có trong danh sách máy = dây chuyền chính. */
+  skuLine?: Partial<Record<SkuKey, string>>;
+  /** Round 2: Allocate products to mixers. Thiếu / tên không có = máy trộn chính. */
+  skuMixer?: Partial<Record<SkuKey, string>>;
 }
+
+/** Ô của một dây chuyền (game: Line settings từng dây chuyền). */
+export interface LineSetting { name: string; shifts: number; smed: boolean; increaseSpeed: boolean }
 
 export interface ScInputs {
   components: Record<ComponentKey, { safetyStockWeeks: number; lotSizeWeeks: number }>;
@@ -44,6 +56,9 @@ export interface PurchasingInputs {
   suppliers: Record<ComponentKey, string>;
   /** Điều kiện hợp đồng từng nguyên liệu. Đổi NCC → giao diện đặt lại về điều kiện mặc định của NCC mới. */
   terms: Record<ComponentKey, PurchasingTerms>;
+  /** R2 dual sourcing: NCC phụ cho từng NL (chỉ NL game cho phép — data.purchasing.dualSourcing; tối đa 1 / NL). Thiếu / rỗng = không có.
+   *  NCC phụ dùng điều kiện niêm yết (listingTerms), chưa đàm phán. */
+  secondary?: Partial<Record<ComponentKey, string>>;
 }
 
 /** Điều khoản hợp đồng một khách (ô Negotiate trong game; lựa chọn / khoảng đọc từ tab 6 "LỰA CHỌN HỢP ĐỒNG SALES"). */
@@ -79,6 +94,9 @@ export interface SalesInputs {
    *  Forecast = Weekly demand × (1 + %). Chỉ có tác dụng khi bộ dữ liệu có màn hình forecasting (`data.forecasting`);
    *  trước đó game tự forecast theo nhu cầu. Mô hình: src/model/forecast.ts (ước lượng). */
   forecastPct: Record<SkuKey, number>;
+  /** Round 2 chính thức — Sales > cat.mgmt: cặp khách × SKU đã BỎ TICK ("Khách|SKU"). Khách đó không được giao SKU đó.
+   *  Game không tự giảm forecast. Rỗng / thiếu = bán như R0. Mô hình: src/model/sales.ts soldTo. */
+  catMgmtOff?: string[];
 }
 
 export interface Inputs {
@@ -105,6 +123,48 @@ export interface SkuProduction {
   availability: number; // tích availability NL (R0)
   adherence: number;
   startupLossEur: number; // cả round
+  /** Dây chuyền / máy trộn được gán (R2; R0, R1 = máy chính) */
+  line: string;
+  mixer: string;
+  /** Phần năng lực của dây chuyền SKU đang chạy (adherence = capacityAdherence × availability) */
+  capacityAdherence: number;
+}
+
+/** Giờ/tuần và chi phí của MỘT dây chuyền (Round 2: tới 3 dây chuyền). */
+export interface LineResult {
+  name: string;
+  skus: SkuKey[];
+  shifts: number;
+  smed: boolean;
+  increaseSpeed: boolean;
+  workersPerShift: number;
+  speedLph: number;
+  regularHours: number;
+  run: number;
+  changeover: number;
+  breakdown: number;
+  maintenance: number;
+  unused: number;
+  overtime: number;
+  outsourced: number;
+  needHours: number;
+  changeoversPerWeek: number;
+  capacityAdherence: number;
+  planAdherence: number;
+  startupLossEur: number;
+  bottleneck: boolean;
+}
+
+export interface MixerResult {
+  name: string;
+  skus: SkuKey[];
+  lotsPerWeek: number;
+  avgLotL: number;
+  mixHours: number;
+  cleanHours: number;
+  utilization: number;
+  excessLitersPerWeek: number;
+  bottleneck: boolean;
 }
 
 export interface DailySeries {
@@ -198,6 +258,9 @@ export interface OpsResults {
     excessLitersPerWeek: number;
     bottleneck: boolean;
   };
+  /** Từng dây chuyền / máy trộn (1 phần tử khi chỉ có máy chính; `line` / `mixer` = tổng) */
+  lines: LineResult[];
+  mixers: MixerResult[];
   rm: WarehouseResult;
   fg: WarehouseResult;
   components: ComponentFlow[];
@@ -209,6 +272,8 @@ export interface OpsResults {
   scLink: {
     risk: Record<ComponentKey, import('./supplyChain').ComponentRisk>;
     componentAvailability: Record<ComponentKey, number>;
+    /** R2 dual sourcing: availability NL nếu chỉ 1 NCC (chỉ NL có NCC phụ) — mô hình */
+    availabilitySingle: Partial<Record<ComponentKey, number>>;
     rmStockRatio: Record<ComponentKey, number>;
     fgStockRatio: Record<SkuKey, number>;
   };
@@ -397,6 +462,24 @@ export interface PurchasingComponentResult {
   deliveriesPerRound: number;
   /** Phải trả NCC ước lượng = purchase value/tuần × payment term (dùng cho thay đổi Investment) */
   payables: number;
+  /** R2 dual sourcing: phần mua ở NCC phụ (ĐÃ gộp vào goodsValue / transportCost / purchaseValue ở trên). null = không có NCC phụ. */
+  secondary: SecondaryPurchase | null;
+}
+
+/** Mua ở NCC phụ (ước lượng): NCC phụ chỉ nhận đơn khi NL sắp hết [game], mỗi đơn = 1 tuần nhu cầu kế hoạch [game].
+ *  Số đơn / round = số chu kỳ giao × xác suất chu kỳ có nguy cơ hết hàng (mô hình). */
+export interface SecondaryPurchase {
+  supplier: string;
+  leadTimeDays: number;
+  reliability: number;
+  contractIndex: number;
+  ciBasis: PurBasis;
+  ordersPerRound: number;
+  /** phần lượng mua chuyển sang NCC phụ (0–1) */
+  share: number;
+  goodsValue: number;
+  transportCost: number;
+  purchaseValue: number;
 }
 
 export interface PurchasingResults {
@@ -408,6 +491,8 @@ export interface PurchasingResults {
   deliveriesPerRound: number;
   /** Thay đổi dòng Investment: Payment terms (AR − AP) do payment term NCC — ước lượng */
   paymentTermsDelta: number;
+  /** R2 dual sourcing: phí cố định NCC phụ cả round = số NCC phụ × phí / năm [game] × ½ (dòng Indirect mới) */
+  dualSourcingFee: number;
   /** KPI dashboard (đã neo R0 + chênh lệch) */
   kpi: { rejection: number; reliability: number; rawMaterialCosts: number; avgContractIndex: number };
 }

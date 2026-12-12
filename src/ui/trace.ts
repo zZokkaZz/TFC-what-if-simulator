@@ -45,17 +45,27 @@ const LABELS: [RegExp, Dept, string][] = [
   [/^sales\.shortageRule$/, 'Sales', 'shortage rule'],
   [/^sales\.customerPriority\./, 'Sales', 'thứ tự ưu tiên khách'],
   [/^sales\.forecastPct\./, 'Sales', 'forecast'],
+  // Round 2
+  [/^ops\.extraLines\./, 'Ops', 'dây chuyền thêm'],
+  [/^ops\.extraMixers\./, 'Ops', 'máy trộn thêm'],
+  [/^ops\.skuLine\./, 'Ops', 'gán SKU → dây chuyền'],
+  [/^ops\.skuMixer\./, 'Ops', 'gán SKU → máy trộn'],
+  [/^sales\.catMgmtOff\./, 'Sales', 'category management'],
+  [/^purchasing\.secondary\./, 'Purchasing', 'NCC phụ (dual sourcing)'],
 ];
 
 const INTERVAL = /^sc\.products\..*\.productionIntervalDays$/;
-const LINE_BASE = [/^ops\.bottlingLine$/, /^ops\.increaseSpeed$/, /^ops\.mixer$/, INTERVAL, /^sales\.customers\..*\.promotionalPressure$/];
+/** R2: nhiều dây chuyền / máy trộn + gán SKU (Ops), category management (Sales — nhu cầu như promotion) */
+const MULTI = /^ops\.(extraLines|extraMixers|skuLine|skuMixer)\./;
+const CAT = /^sales\.catMgmtOff\./;
+const LINE_BASE = [/^ops\.bottlingLine$/, /^ops\.increaseSpeed$/, /^ops\.mixer$/, INTERVAL, /^sales\.customers\..*\.promotionalPressure$/, MULTI, CAT];
 const PUR = /^purchasing\./;
 const PUR_QUALITY = /^purchasing\.(suppliers\.(Pack|PET)|terms\.(Pack|PET)\.quality)$/;
 const BREAKDOWN = [...LINE_BASE, /^ops\.preventiveMaintenance$/, /^ops\.breakdownTraining$/, /^ops\.rmInspection\.(Pack|PET)$/, PUR_QUALITY];
 const LINE_ALL = [...BREAKDOWN, /^ops\.smed$/, /^ops\.shifts$/];
-const RM_STOCK = [/^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/, /^sales\.forecastPct\./];
+const RM_STOCK = [/^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/, /^sales\.forecastPct\./, MULTI, CAT];
 const RM_HOURS = [...RM_STOCK, /^ops\.rmInspection\./, /^ops\.intakeDays$/, INTERVAL];
-const FG_STOCK = [/^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/, /^sales\.forecastPct\./];
+const FG_STOCK = [/^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/, /^sales\.forecastPct\./, MULTI, CAT];
 const SALES_TU = /^sales\.customers\..*\.tradeUnit$/;
 const SALES_CI = /^sales\.customers\./;
 const SALES_PROMO = /^sales\.customers\..*\.promotionalPressure$/;
@@ -65,15 +75,15 @@ const FORECAST = /^sales\.forecastPct\./;
 
 export const DRIVERS: Record<string, RegExp[]> = {
   run: LINE_BASE,
-  changeover: [/^ops\.bottlingLine$/, /^ops\.smed$/, INTERVAL],
+  changeover: [/^ops\.bottlingLine$/, /^ops\.smed$/, INTERVAL, MULTI, CAT],
   breakdown: BREAKDOWN,
   maintenance: [/^ops\.preventiveMaintenance$/],
   lineLoad: LINE_ALL,
   adherence: [...LINE_ALL, /^sc\.components\./, /^ops\.intakeDays$/, PUR, FORECAST],
   avail: [/^sc\.components\./, /^ops\.intakeDays$/, PUR, FORECAST],
-  scStock: [/^sc\.(components|products)\./, /^ops\.mixer$/, PUR, SALES_PROMO, SALES_SHELF, FORECAST],
-  startup: [/^ops\.bottlingLine$/, /^ops\.increaseSpeed$/, INTERVAL],
-  mixer: [/^ops\.mixer$/, INTERVAL],
+  scStock: [/^sc\.(components|products)\./, /^ops\.mixer$/, PUR, SALES_PROMO, SALES_SHELF, FORECAST, MULTI, CAT],
+  startup: [/^ops\.bottlingLine$/, /^ops\.increaseSpeed$/, INTERVAL, MULTI, CAT],
+  mixer: [/^ops\.mixer$/, INTERVAL, MULTI, CAT],
   rmStock: RM_STOCK,
   rmHours: RM_HOURS,
   rmFlex: [...RM_HOURS, /^ops\.rmFte$/],
@@ -82,10 +92,10 @@ export const DRIVERS: Record<string, RegExp[]> = {
   fgFlex: [...FG_STOCK, INTERVAL, /^ops\.fgFte$/, SALES_TU],
   tank: [/^sc\.components\.(Orange|Mango|Vitamin C)/, /^purchasing\.(suppliers|terms)\.(Orange|Mango|Vitamin C)/, INTERVAL],
   // M3 Purchasing
-  purchase: [PUR, /^sc\.components\./, /^ops\.mixer$/, INTERVAL, SALES_PROMO],
-  trips: [/^sc\.components\..*\.lotSizeWeeks$/, PUR, /^ops\.mixer$/, INTERVAL],
+  purchase: [PUR, /^sc\.components\./, /^ops\.mixer$/, INTERVAL, SALES_PROMO, MULTI, CAT],
+  trips: [/^sc\.components\..*\.lotSizeWeeks$/, PUR, /^ops\.mixer$/, INTERVAL, CAT],
   // M3 Sales: SL dự kiến ← safety stock TP, interval (SC) + plan adherence (Ops, NL, NCC); frozen period chưa mô hình
-  sales: [/^sc\.(components|products)\./, ...LINE_ALL, /^ops\.intakeDays$/, PUR, SALES_CI, FORECAST],
+  sales: [/^sc\.(components|products)\./, ...LINE_ALL, /^ops\.intakeDays$/, PUR, SALES_CI, FORECAST, CAT],
   // Sales mục 1: contract index khách ← điều khoản hợp đồng (ước lượng) hoặc CI game
   salesCi: [SALES_CI],
   payterm: [/^purchasing\.terms\..*\.paymentTermWeeks$/, PUR, /^sc\.components\./, /^sales\.customers\./],
@@ -124,7 +134,11 @@ export function causesFor(driverKey: string, changed: string[]): Cause[] {
 export function describePath(path: string): { dept: Dept; label: string } {
   const l = LABELS.find(([re]) => re.test(path));
   const parts = path.split('.');
-  const detail = parts[0] === 'sales' && parts[1] === 'customerPriority' ? `hạng ${Number(parts[2]) + 1}` : parts.length >= 4 ? parts[2] : parts[0] === 'ops' && parts[1] === 'rmInspection' ? parts[2] : parts[0] === 'purchasing' ? parts[2] : '';
+  const detail = parts[0] === 'sales' && parts[1] === 'customerPriority' ? `hạng ${Number(parts[2]) + 1}`
+    : parts[0] === 'ops' && parts[1] === 'extraLines' ? `thứ ${Number(parts[2]) + 2}${parts[3] ? `, ${parts[3]}` : ''}`
+    : parts[0] === 'ops' && /^(skuLine|skuMixer)$/.test(parts[1]) ? parts.slice(2).join('.')
+    : parts[0] === 'sales' && parts[1] === 'catMgmtOff' ? ''
+    : parts.length >= 4 ? parts[2] : parts[0] === 'ops' && parts[1] === 'rmInspection' ? parts[2] : parts[0] === 'purchasing' ? parts[2] : '';
   if (!l) return { dept: 'Ops', label: path };
   return { dept: l[1], label: detail ? `${l[2]} (${detail})` : l[2] };
 }

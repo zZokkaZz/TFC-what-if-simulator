@@ -207,6 +207,16 @@ export const COEFFS = {
     verifyWith: 'Round chính thức đổi Proportional → Customer priority: so SL từng khách trước / sau.',
   },
 
+  dualSourcingCoverage: {
+    value: 1,
+    label: 'Dual sourcing: phần thiếu hàng NL mà NCC phụ bù được (× reliability NCC phụ), so với mức tính lại với lead time ngắn hơn',
+    unit: 'tỷ lệ',
+    source: 'Ước lượng R2 (12/12): luật game chỉ nói NCC phụ nhận đơn khi NL sắp hết, mỗi đơn 1 tuần nhu cầu kế hoạch, €40.000/năm [game R2_Pur_moi]. Chưa có round nào đội dùng dual sourcing → chưa hiệu chỉnh. 1 = bù hết phần tính được.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/supplyChain.ts (componentRisk — dual); src/model/purchasing.ts (mua ở NCC phụ)',
+    verifyWith: 'Round đội chọn NCC phụ: availability NL và lượng mua ở NCC phụ (tab NCC) so với model.',
+  },
+
   reliabilityCutFactor: {
     value: 2,
     label: 'Hạ agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC giảm bao nhiêu điểm',

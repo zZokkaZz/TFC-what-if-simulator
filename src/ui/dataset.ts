@@ -47,14 +47,14 @@ export const teamPath = (team: string, id: DatasetId = DATASET) => (id === 'offi
  */
 export const LOCKS: Partial<Record<'mixer' | 'bottlingLine', string>> = {};
 
-/**
- * Ghi chú khi đổi máy ở vòng chính thức Round 2: model có MỘT dây chuyền và MỘT máy trộn cho cả 6 SKU, nên chọn máy khác ở đây
- * = trong game: Select máy mới, gán cả 6 SKU sang máy đó, Discard máy cũ. Dùng 2–3 máy cùng lúc: model CHƯA có (xem tab Round 2).
- */
+/** Round 2 chính thức: dùng tới 3 dây chuyền + 3 máy trộn và gán SKU (src/model/machines.ts). Trial: 1 máy như cũ. */
+export const MULTI_MACHINE = DATASET === 'official' && !LOCKS.mixer && !LOCKS.bottlingLine;
+
+/** Ghi chú khi đổi máy ở vòng chính thức Round 2 (không phí đổi máy). */
 export const MACHINE_NOTE: Partial<Record<'mixer' | 'bottlingLine', string>> = DATASET === 'official'
   ? {
-    mixer: 'Round 2 mở: không phí đổi (thư Mixers and bottling lines). Model: 1 máy trộn cho cả 6 SKU = Select máy mới, gán cả 6 SKU, Discard máy cũ. Dùng 2–3 máy trộn: chưa mô hình',
-    bottlingLine: 'Round 2 mở: không phí đổi (Info Center). Model: 1 dây chuyền cho cả 6 SKU = Select dây chuyền mới, gán cả 6 SKU, Discard Swiss Fill 1. Chạy 2–3 dây chuyền: chưa mô hình',
+    mixer: 'Round 2 mở: không phí đổi (thư Mixers and bottling lines). Máy chính; thêm tới 2 máy trộn bên dưới và gán SKU cho từng máy',
+    bottlingLine: 'Round 2 mở: không phí đổi (Info Center). Dây chuyền chính (số ca, SMED, speed bên dưới là của dây chuyền này); thêm tới 2 dây chuyền và gán SKU bên dưới',
   }
   : {};
 

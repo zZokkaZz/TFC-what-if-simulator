@@ -9,7 +9,7 @@ import { repriceStock, simulateSupplyChain } from './supplyChain';
 import { simulateSales, unitCostBySku } from './sales';
 import { baselineInputs } from './baseline';
 import { anchorOps } from './anchor';
-import { activeSupplier, COMPONENTS, simulatePurchasing, type ActiveSupplier } from './purchasing';
+import { activeSupplier, COMPONENTS, secondarySuppliers, simulatePurchasing, type ActiveSupplier } from './purchasing';
 import { forecastEffect } from './forecast';
 import type { ComponentKey, SkuKey } from '../data/types';
 
@@ -86,7 +86,10 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const rev = sales.realizedRevenue;
   const rev0 = data.finance.totals.realizedRevenue;
   const supOf = (i: Inputs) => Object.fromEntries(COMPONENTS.map((c) => [c, activeSupplier(i, data, c)])) as Record<ComponentKey, ActiveSupplier>;
-  const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0);
+  // R2 dual sourcing: NCC phụ + số đơn của nó (từ rủi ro thiếu NL trong model Ops/SC)
+  const sec = secondarySuppliers(inputs, data);
+  const dual = Object.fromEntries(Object.entries(sec).map(([c, s2]) => [c, { sup: s2!, ordersPerRound: opsRaw.scLink.risk[c as ComponentKey].dual?.ordersPerRound ?? 0 }]));
+  const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0, dual);
   // Định giá lại tồn theo giá mua mới (R1: PET Philyp rẻ hơn Trio → tồn NL, Interest components, tồn TP, start-up loss giảm)
   const priceOf = (p: typeof purchasing) => Object.fromEntries(p.components.map((c) => [c.key, c.pricePaid])) as Record<ComponentKey, number>;
   // Giá vốn TP còn theo chi phí sản xuất / đv nhu cầu (ca, tăng ca, thuê ngoài, máy trộn…) so với R0 — game định giá tồn TP theo giá vốn

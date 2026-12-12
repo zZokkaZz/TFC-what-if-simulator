@@ -67,9 +67,9 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
           ['Ops', 'Chạy 2–3 dây chuyền / máy trộn, gán SKU', 'Tối đa 3 mỗi loại; SKU không gán thì không sản xuất', <St s="no" />, 'Tách 1L / PET: size changeover = 0 [game tool]; thêm phí năm, operator, investment; mỗi dây chuyền một số ca'],
           ['Sales', 'Promotional pressure', `Bán thêm: ${(['Light', 'Middle', 'Heavy'] as const).map((k) => { const lv = promoOpt?.levels?.[k]; return lv ? `${k} ${num(lv.min * 100, 1)}–${num(lv.max * 100, 1)}%` : k; }).join(', ')}; khách Value for money và cặp slowmover ×2. CI đo ở bảng 4`, <St s="model" />, 'Nhu cầu (ước lượng: điểm giữa khoảng) → giờ dây chuyền, NL, tồn, kho. CI (số game). Game KHÔNG tự tăng forecast → xem dòng Forecasting'],
           ['Sales', 'Forecasting (% từng SKU, bước 5%)', 'Forecast = Weekly demand × (1 + %). Safety stock và lot size tính theo tuần FORECAST. Game KHÔNG tự chỉnh khi đổi promotion', <St s="model" />, 'Ô ở tab Sales. Forecast ≠ nhu cầu → SS hiệu dụng (ước lượng) → tồn, hủy (bias dương) hoặc thiếu hàng, phạt (bias âm); SS / lot NL theo forecast NL. Sản lượng vẫn theo nhu cầu thật. Dùng trong Production interval tool'],
-          ['Sales', 'Category management (bỏ SKU với 1 khách)', `${r2.sales.catMgmt.reduce((s, c) => s + CUSTOMERS.length - c.locked.length, 0)} / ${r2.sales.catMgmt.length * CUSTOMERS.length} ô mở. Forecast KHÔNG tự giảm`, <St s="no" />, 'Mất doanh thu cặp đó; phải giảm forecast (SC); bỏ hết SKU dùng 1 NL → Purchasing phải Terminate hợp đồng NCC'],
+          ['Sales', 'Category management (bỏ SKU với 1 khách)', `${r2.sales.catMgmt.reduce((s, c) => s + CUSTOMERS.length - c.locked.length, 0)} / ${r2.sales.catMgmt.length * CUSTOMERS.length} ô mở. Forecast KHÔNG tự giảm`, <St s="model" />, 'Ô ở tab Sales. Mất doanh thu cặp đó → nhu cầu, giờ dây chuyền, NL, tồn (model); phải tự giảm forecast (cảnh báo gợi ý %); bỏ hết SKU dùng 1 NL → Purchasing phải Terminate. CI khách khi bỏ SKU: chưa đo'],
           ['Sales', 'Shortage rule', r2.sales.shortageRule.choices.join(' / '), <St s="warn" />, 'Chỉ có tác dụng khi thiếu hàng: ai được giao trước. Model: hệ số = 0'],
-          ['Purchasing', 'Dual sourcing (NCC phụ)', `${ds.components.join(', ')}; tối đa ${ds.maxPerComponent} NCC phụ / NL; ${fee} / năm mỗi NCC phụ`, <St s="no" />, 'Availability NL ↑ khi sắp hết (đơn = 1 tuần forecast) → plan adherence, SL. Chi phí cố định'],
+          ['Purchasing', 'Dual sourcing (NCC phụ)', `${ds.components.join(', ')}; tối đa ${ds.maxPerComponent} NCC phụ / NL; ${fee} / năm mỗi NCC phụ`, <St s="model" />, 'Ô ở tab Purchasing. Availability NL ↑ khi sắp hết (đơn = 1 tuần forecast; độ lớn ước lượng) → plan adherence, SL. Phí cố định = dòng Indirect mới; mua ở NCC phụ vào Purchase value'],
           ['SC', 'Production interval tool', `Miễn phí; chỉ tính thử, lúc mở chọn được ${r2.ops.tool.line}`, <St s="part" />, 'Số của game để chọn interval; so với model ở bảng 2'],
         ]} />
       </Card>
@@ -125,7 +125,7 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
         <Table head={['SKU', ...CUSTOMERS, 'Nhu cầu R0 theo khách (đv/tuần)']}
           rows={r2.sales.catMgmt.map((c) => [skuLabel(c.sku, data), ...CUSTOMERS.map((cu) => `${c.on[cu] ? '✓' : '✗'}${c.locked.includes(cu) ? ' 🔒' : ''}`),
             CUSTOMERS.map((cu) => { const x = data.sales.customerProduct.find((r) => r.customer === cu && r.sku === c.sku); return x ? `${cu} ${num(x.demandPerWeek)}` : null; }).filter(Boolean).join(' · ')])} />
-        <p class="muted">Chưa mô hình. Bỏ 1 cặp: mất doanh thu cặp đó; forecast KHÔNG tự giảm (phải giảm tay, nếu không tồn và hủy tăng); ảnh hưởng CI chưa đo.</p>
+        <p class="muted">Đã mô hình (ô ở tab Sales): bỏ 1 cặp → nhu cầu SKU giảm đúng phần khách đó → giờ dây chuyền, NL, tồn, doanh thu đổi; bỏ hẳn SKU → không sản xuất, bớt changeover (khớp tool game, tests/catmgmt.test.ts). Forecast KHÔNG tự giảm (phải giảm tay — cảnh báo gợi ý %); ảnh hưởng CI khách chưa đo.</p>
       </Card>
 
       <Card title="6. Purchasing: dual sourcing và NCC đổi điều khoản niêm yết">
@@ -133,7 +133,7 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
         <Table head={['Nguyên liệu', 'NCC đang dùng', 'Availability R1 [game]', 'Reliability thực tế R1 [game]', 'Dual sourcing']}
           rows={(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'] as ComponentKey[]).map((c) => {
             const o = r1.components[c];
-            return [c, o?.supplier ?? '', o ? pct(o.availability) : 'thiếu dữ liệu', o ? pct(o.reliability) : 'thiếu dữ liệu', ds.components.includes(c) ? `được phép (${fee}/năm)` : 'không cho'];
+            return [c, o?.supplier ?? '', o ? pct(o.availability) : 'thiếu dữ liệu', o ? pct(o.reliability) : 'thiếu dữ liệu', ds.components.includes(c) ? (inputs.purchasing.secondary?.[c] ? `NCC phụ: ${inputs.purchasing.secondary[c]}` : `được phép (${fee}/năm) — chọn ở tab Purchasing`) : 'không cho'];
           })} />
         {changedListing.length > 0 && <p class="warn-text">Điều khoản niêm yết đổi ở Round 2 (model vẫn dùng số Round 0 cho các NCC này — chọn thì nhập "CI game hiển thị"): {changedListing.map((m) => `${m.supplier}: ${m.changeNote.replace(/^CÓ \([^)]*\):\s*/, '')}`).join(' · ')}</p>}
       </Card>

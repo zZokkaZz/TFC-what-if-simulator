@@ -7,16 +7,17 @@
 //  2. replay theo ngày: dao động 130 ngày lấy từ tab 11 của R0, co giãn theo cỡ lô mới,
 //     cộng quanh mức trung bình của mô hình → đỉnh, số ngày vượt, overflow, thời vụ.
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
-import type { CostLine, Inputs, OpsResults, SkuProduction, WarehouseResult, ComponentFlow } from './types';
+import type { CostLine, Inputs, LineResult, LineSetting, MixerResult, OpsResults, SkuProduction, WarehouseResult, ComponentFlow } from './types';
 import type { Calibration } from './calibration';
 import type { Est } from './assumptions';
 import { BOTTLING, FG_NORMS, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
 import { expectedAbove, expectedBelow } from './stats';
-import { activeSupplier, COMPONENTS, type ActiveSupplier } from './purchasing';
+import { activeSupplier, COMPONENTS, secondarySuppliers, type ActiveSupplier } from './purchasing';
 import { COEFFS } from './assumptions';
 import { componentFlows, componentRisk, fgTheoryUnits, type ComponentRisk } from './supplyChain';
 import { customerPicking, demandBySku, obsoleteBySku, SKUS, unitCostBySku } from './sales';
 import { baselineInputs } from './baseline';
+import { lineOfSku, lineSettings, mixerNames, mixerOfSku } from './machines';
 
 const D = ROUND.days;
 const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
@@ -42,8 +43,11 @@ const selfWeighted = (items: { size: number; perWeek: number }[]) => {
 };
 
 interface Core {
+  lines: LineResult[];
+  mixers: MixerResult[];
   risk: Record<ComponentKey, ComponentRisk>;
   componentAvailability: Record<ComponentKey, number>;
+  availabilitySingle: Partial<Record<ComponentKey, number>>;
   production: SkuProduction[];
   line: OpsResults['line'];
   mixer: OpsResults['mixer'];
@@ -64,101 +68,191 @@ interface Core {
   fgLinesPerWeek: number;
 }
 
+/** Tổng các dây chuyền (giờ cộng dồn). 1 dây chuyền → đúng số của dây chuyền đó (baseline không đổi). */
+function aggregateLine(lines: LineResult[], extra: { sigmaHours: number; avgChangeoverH: number }[], planAdherence: number): OpsResults['line'] {
+  const sum = (f: (l: LineResult) => number) => lines.reduce((s, l) => s + f(l), 0);
+  const one = lines.length === 1;
+  const co = sum((l) => l.changeoversPerWeek);
+  const needHours = sum((l) => l.needHours);
+  // Phần năng lực chung: gia quyền theo giờ chạy; không dây chuyền nào chạy → dây chuyền chính
+  const w = sum((l) => l.run);
+  return {
+    name: lines.map((l) => l.name).join(' + '),
+    speedLph: lines[0].speedLph,
+    regularHours: sum((l) => l.regularHours),
+    run: sum((l) => l.run), changeover: sum((l) => l.changeover), breakdown: sum((l) => l.breakdown), maintenance: sum((l) => l.maintenance),
+    unused: sum((l) => l.unused), overtime: sum((l) => l.overtime), outsourced: sum((l) => l.outsourced),
+    needHours,
+    sigmaHours: one ? extra[0].sigmaHours : Math.sqrt(extra.reduce((s, x) => s + x.sigmaHours ** 2, 0)),
+    changeoversPerWeek: co,
+    avgChangeoverH: one ? extra[0].avgChangeoverH : co > 0 ? sum((l) => l.changeover) / co : 0,
+    capacityAdherence: one ? lines[0].capacityAdherence : w > 0 ? sum((l) => l.capacityAdherence * l.run) / w : lines[0].capacityAdherence,
+    planAdherence,
+    startupLossEur: sum((l) => l.startupLossEur),
+    freeHours: sum((l) => BOTTLING.maxHoursPerWeek - l.needHours),
+    bottleneck: lines.some((l) => l.bottleneck),
+  };
+}
+
+/** Tổng các máy trộn. 1 máy → đúng số của máy đó. */
+function aggregateMixer(mixers: MixerResult[]): OpsResults['mixer'] {
+  const sum = (f: (m: MixerResult) => number) => mixers.reduce((s, m) => s + f(m), 0);
+  const lots = sum((m) => m.lotsPerWeek), mix = sum((m) => m.mixHours), clean = sum((m) => m.cleanHours);
+  return {
+    name: mixers.map((m) => m.name).join(' + '),
+    lotsPerWeek: lots,
+    avgLotL: lots > 0 ? sum((m) => m.avgLotL * m.lotsPerWeek) / lots : 0,
+    mixHours: mix, cleanHours: clean,
+    cleaningShare: mix + clean > 0 ? clean / (mix + clean) : 0,
+    utilization: Math.max(...mixers.map((m) => m.utilization)),
+    excessLitersPerWeek: sum((m) => m.excessLitersPerWeek),
+    bottleneck: mixers.some((m) => m.bottleneck),
+  };
+}
+
 /** `baseShort`: tỷ lệ thiếu NL của baseline (bỏ trống khi đang tính chính baseline → availability = số R0). */
 function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>): Core {
   const o = inputs.ops;
-  const line = data.ops.lines.find((l) => l.name === o.bottlingLine) ?? data.ops.lines[0];
   const lineR0 = data.ops.lines.find((l) => l.name === data.ops.decisions.bottlingLine)!;
-  const mixer = data.ops.mixers.find((m) => m.name === o.mixer) ?? data.ops.mixers[0];
-  const demand = demandBySku(data, inputs); // R0 × promotion (ô Sales)
+  const demand = demandBySku(data, inputs); // R0 × promotion × category management (ô Sales)
   const unitCost = unitCostBySku(data);
   // Tỷ lệ hủy hàng (giờ soạn hủy hàng kho TP): R0, hoặc R0 × (obsolete ước lượng ÷ R0) ở vòng 2 của simulate.ts
   // (phản biện Antigravity B6: trước đây giữ obsolete R0 dù obsolete kịch bản đã đổi).
   const obsoleteR0 = obsoleteBySku(data);
   const obsolete = Object.fromEntries(SKUS.map((s) => [s, obsoleteR0[s] * (obsoleteRatio?.[s] ?? 1)])) as Record<SkuKey, number>;
   const prodOf = (s: SkuKey) => data.products.find((p) => p.key === s)!;
-  const speed = line.speedLph * (o.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1);
+  // Round 2: tới 3 dây chuyền + 3 máy trộn, mỗi SKU gán 1 máy (src/model/machines.ts). R0, R1: 1 dây chuyền + 1 máy → đúng cách cũ.
+  const settings = lineSettings(o, data);
+  const lineSpec = (name: string) => data.ops.lines.find((l) => l.name === name) ?? data.ops.lines[0];
+  const mixerSpec = (name: string) => data.ops.mixers.find((m) => m.name === name) ?? data.ops.mixers[0];
+  const speedOf = (ls: LineSetting) => lineSpec(ls.name).speedLph * (ls.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1);
+  const settingOf = (sku: SkuKey) => settings.find((x) => x.name === lineOfSku(o, sku, data)) ?? settings[0];
+  const prodUnitsOf = (sku: SkuKey) => demand[sku] * cal.prodFactor * (prodMult?.[sku] ?? 1);
+  // SKU chạy một mình trên dây chuyền → không changeover, không start-up loss [ước lượng: luật game tính start-up loss "sau mỗi changeover"]
+  const activeOn = (name: string) => SKUS.filter((s) => settingOf(s).name === name && prodUnitsOf(s) > 0).length;
 
   // ---------- Kế hoạch sản xuất & máy trộn ----------
   const production: SkuProduction[] = SKUS.map((sku) => {
     const p = prodOf(sku);
+    const ls = settingOf(sku), line = lineSpec(ls.name), speed = speedOf(ls);
+    const mixer = mixerSpec(mixerOfSku(o, sku, data));
     const P = Math.max(1, Math.round(inputs.sc.products[sku].productionIntervalDays));
     // prodMult: sản xuất bù hàng hủy (obsolete khác R0) — tính ở simulate.ts sau vòng SC đầu
-    const prodUnits = demand[sku] * cal.prodFactor * (prodMult?.[sku] ?? 1);
+    const prodUnits = prodUnitsOf(sku);
     const prodLiters = prodUnits * p.litersPerUnit;
-    const batchesPerWeek = ROUND.daysPerWeek / P;
-    const batchLiters = prodLiters / batchesPerWeek;
-    const lots = Math.max(1, Math.ceil(batchLiters / mixer.maxBatchL - 1e-9));
-    const lotL = Math.max(mixer.minBatchL, batchLiters / lots);
+    // Category management bỏ SKU với mọi khách → nhu cầu 0 → không sản xuất (game: "dòng SKU biến mất")
+    const active = prodUnits > 0;
+    const batchesPerWeek = active ? ROUND.daysPerWeek / P : 0;
+    const batchLiters = active ? prodLiters / batchesPerWeek : 0;
+    const lots = active ? Math.max(1, Math.ceil(batchLiters / mixer.maxBatchL - 1e-9)) : 0;
+    const lotL = active ? Math.max(mixer.minBatchL, batchLiters / lots) : 0;
     const excess = lots * lotL - batchLiters;
-    const lostUnitsPerChangeover = (line.startupLoss * speed * BOTTLING.startupLossHours) / p.litersPerUnit;
+    const lostUnitsPerChangeover = activeOn(ls.name) > 1 ? (line.startupLoss * speed * BOTTLING.startupLossHours) / p.litersPerUnit : 0;
     return {
       sku, demandUnits: demand[sku], prodUnits, prodLiters, intervalDays: P, batchesPerWeek, batchLiters,
       mixerLotsPerBatch: lots, mixerLotL: lotL, excessLitersPerBatch: excess,
       availability: cal.skuAvailability[sku], adherence: 0,
-      startupLossEur: (ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku],
+      startupLossEur: active ? (ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
+      line: ls.name, mixer: mixer.name, capacityAdherence: 0,
     };
   });
 
-  // ---------- Dây chuyền ----------
-  const changeoversPerWeek = production.reduce((s, p) => s + p.batchesPerWeek, 0);
-  const avgChangeoverH = (cal.sizeShare * line.sizeChangeoverH + (1 - cal.sizeShare) * line.formulaChangeoverH) * (o.smed ? 1 - BOTTLING.smedChangeoverReduction : 1);
-  const litersPerWeek = production.reduce((s, p) => s + p.prodLiters + p.excessLitersPerBatch * p.batchesPerWeek, 0);
-  const run = litersPerWeek / speed + changeoversPerWeek * line.startupLoss * BOTTLING.startupLossHours;
-  const changeover = changeoversPerWeek * avgChangeoverH;
-
+  // ---------- Dây chuyền (từng dây chuyền) ----------
   const sup = Object.fromEntries(COMPONENTS.map((c) => [c, activeSupplier(inputs, data, c)])) as Record<ComponentKey, ActiveSupplier>;
   const r0Quality = (c: ComponentKey) => data.purchasing.contracts.find((s) => s.component === c)!.quality;
-  const qNow = qualityFactor(data, production, { Pack: sup.Pack.quality, PET: sup.PET.quality }, { Pack: o.rmInspection.Pack, PET: o.rmInspection.PET }, est);
   const qR0 = qualityFactor(data, production, { Pack: r0Quality('Pack'), PET: r0Quality('PET') }, { Pack: data.ops.decisions.rmInspection.Pack, PET: data.ops.decisions.rmInspection.PET }, est);
-  const tolRel = (est.toleranceMult[line.tolerance] ?? 1) / (est.toleranceMult[lineR0.tolerance] ?? 1);
   const pm = BOTTLING.pm[o.preventiveMaintenance];
-  const breakdown = run * cal.breakdownPerRunHour * (qNow / qR0) * tolRel * (1 - pm.breakdownReduction) * (o.breakdownTraining ? 1 - BOTTLING.trainingRepairReduction : 1);
-  const maintenance = pm.hoursPerWeek;
-
-  const needHours = run + changeover + breakdown + maintenance;
-  const C = BOTTLING.shiftHours[o.shifts] ?? BOTTLING.shiftHours[2];
-  const sigmaHours = cal.loadCv * needHours;
-  const unused = expectedBelow(needHours, sigmaHours, C);
-  const outsourced = expectedAbove(needHours, sigmaHours, BOTTLING.maxHoursPerWeek);
-  const overtime = Math.max(0, expectedAbove(needHours, sigmaHours, C) - outsourced);
+  const lineExtra: { sigmaHours: number; avgChangeoverH: number }[] = [];
+  const lines: LineResult[] = settings.map((ls) => {
+    const line = lineSpec(ls.name), speed = speedOf(ls);
+    const prods = production.filter((p) => p.line === ls.name);
+    const act = prods.filter((p) => p.batchesPerWeek > 0);
+    const changeoversPerWeek = act.length > 1 ? act.reduce((s, p) => s + p.batchesPerWeek, 0) : 0;
+    // Size changeover chỉ có khi dây chuyền chạy cả 1L và PET (tool game: chia 1L / PET ra 2 dây chuyền → size changeover = 0)
+    const sizeShare = new Set(act.map((p) => prodOf(p.sku).packaging)).size > 1 ? cal.sizeShare : 0;
+    const avgChangeoverH = (sizeShare * line.sizeChangeoverH + (1 - sizeShare) * line.formulaChangeoverH) * (ls.smed ? 1 - BOTTLING.smedChangeoverReduction : 1);
+    const litersPerWeek = prods.reduce((s, p) => s + p.prodLiters + p.excessLitersPerBatch * p.batchesPerWeek, 0);
+    const run = litersPerWeek / speed + changeoversPerWeek * line.startupLoss * BOTTLING.startupLossHours;
+    const changeover = changeoversPerWeek * avgChangeoverH;
+    const qNow = qualityFactor(data, prods, { Pack: sup.Pack.quality, PET: sup.PET.quality }, { Pack: o.rmInspection.Pack, PET: o.rmInspection.PET }, est);
+    const tolRel = (est.toleranceMult[line.tolerance] ?? 1) / (est.toleranceMult[lineR0.tolerance] ?? 1);
+    const breakdown = run * cal.breakdownPerRunHour * (qR0 > 0 ? qNow / qR0 : 1) * tolRel * (1 - pm.breakdownReduction) * (o.breakdownTraining ? 1 - BOTTLING.trainingRepairReduction : 1);
+    const maintenance = pm.hoursPerWeek; // luật: giờ PM / tuần / dây chuyền
+    const needHours = run + changeover + breakdown + maintenance;
+    const C = BOTTLING.shiftHours[ls.shifts] ?? BOTTLING.shiftHours[2];
+    const sigmaHours = cal.loadCv * needHours;
+    const unused = expectedBelow(needHours, sigmaHours, C);
+    const outsourced = expectedAbove(needHours, sigmaHours, BOTTLING.maxHoursPerWeek);
+    const overtime = Math.max(0, expectedAbove(needHours, sigmaHours, C) - outsourced);
+    // Giờ PM đã nằm trong needHours (→ overtime). Có tính PM như "gián đoạn" giống hỏng đột xuất không: COEFFS (mặc định 0)
+    const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
+    const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
+    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + changeover + pmDisruption + otDisruption) / (C + overtime)));
+    lineExtra.push({ sigmaHours, avgChangeoverH });
+    return {
+      name: ls.name, skus: prods.map((p) => p.sku), shifts: ls.shifts, smed: ls.smed, increaseSpeed: ls.increaseSpeed, workersPerShift: line.workersPerShift,
+      speedLph: speed, regularHours: C, run, changeover, breakdown, maintenance, unused, overtime, outsourced, needHours, changeoversPerWeek,
+      capacityAdherence, planAdherence: capacityAdherence, startupLossEur: prods.reduce((s, p) => s + p.startupLossEur, 0),
+      bottleneck: outsourced > 0.05 || overtime > 0.1 * C,
+    };
+  });
   // Availability NL theo quyết định SC (safety stock, lot size), NCC (lead time, reliability), intake time. Baseline = đúng số game (Vitamin C 84,3%…).
   // Neo LAI (người dùng chọn 26/11):
   //  - thiếu GIẢM (tốt lên): thiếu mới = thiếu R0 × (tỷ lệ thiếu mô hình mới ÷ baseline) → không còn trần cứng (bản cũ cộng r0 − Δ nên Vitamin C kẹt 89,0%);
   //  - thiếu TĂNG (xấu đi): thiếu mới = thiếu R0 + (mô hình mới − baseline) → không "nổ" khi baseline mô hình gần như không thiếu
   //    (Orange: thiếu mô hình 0,005% vs R0 0,7% → tỷ lệ ×97 cho availability 32%), và NL có R0 = 100% (Mango) vẫn giảm được.
   const flows = componentFlows(inputs, data, cal, production, est);
-  const risk = componentRisk(inputs, data, cal, production, flows, sup);
+  const risk = componentRisk(inputs, data, cal, production, flows, sup, secondarySuppliers(inputs, data));
   const componentAvailability = {} as Record<ComponentKey, number>;
+  // R2 dual sourcing: availability nếu CHỈ 1 NCC (cùng cách neo) — để so trên web
+  const availabilitySingle: Partial<Record<ComponentKey, number>> = {};
   for (const c of COMPONENTS) {
     const r0 = data.supplyChain.componentStock.find((x) => x.component === c)!.availability;
-    let a = r0;
-    if (baseShort) {
-      const bs = baseShort[c], sr = risk[c].shortRate;
-      if (Math.abs(sr - bs) <= 1e-15) a = r0;
-      else if (sr < bs && bs > 1e-12) a = 1 - (1 - r0) * (sr / bs); // tốt lên: tỷ lệ
-      else a = r0 - (sr - bs); // xấu đi: cộng thêm
-    }
-    componentAvailability[c] = Math.min(1, Math.max(0, a));
+    const anchorAvail = (sr: number) => {
+      let a = r0;
+      if (baseShort) {
+        const bs = baseShort[c];
+        if (Math.abs(sr - bs) <= 1e-15) a = r0;
+        else if (sr < bs && bs > 1e-12) a = 1 - (1 - r0) * (sr / bs); // tốt lên: tỷ lệ
+        else a = r0 - (sr - bs); // xấu đi: cộng thêm
+      }
+      return Math.min(1, Math.max(0, a));
+    };
+    componentAvailability[c] = anchorAvail(risk[c].shortRate);
+    const dual = risk[c].dual;
+    if (dual) availabilitySingle[c] = anchorAvail(dual.shortRateSingle);
   }
   for (const p of production) {
     const prod = data.products.find((x) => x.key === p.sku)!;
     p.availability = COMPONENTS.filter((c) => prod.bom[c] > 0).reduce((acc, c) => acc * componentAvailability[c], 1);
+    p.capacityAdherence = lines.find((l) => l.name === p.line)!.capacityAdherence;
+    p.adherence = p.capacityAdherence * p.availability;
   }
-  // Giờ PM đã nằm trong needHours (→ overtime). Có tính PM như "gián đoạn" giống hỏng đột xuất không: COEFFS (mặc định 0)
-  const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
-  const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
-  const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + changeover + pmDisruption + otDisruption) / (C + overtime)));
-  for (const p of production) p.adherence = capacityAdherence * p.availability;
-  const wSum = production.reduce((s, p) => s + p.batchesPerWeek, 0);
-  const planAdherence = production.reduce((s, p) => s + p.adherence * p.batchesPerWeek, 0) / wSum;
+  const weighted = (ps: SkuProduction[], dflt: number) => {
+    const w = ps.reduce((s, p) => s + p.batchesPerWeek, 0);
+    return w > 0 ? ps.reduce((s, p) => s + p.adherence * p.batchesPerWeek, 0) / w : dflt;
+  };
+  for (const l of lines) l.planAdherence = weighted(production.filter((p) => p.line === l.name), l.capacityAdherence);
+  const planAdherence = weighted(production, lines[0].capacityAdherence);
 
-  // ---------- Máy trộn ----------
-  const lotsPerWeek = production.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek, 0);
-  const avgLotL = production.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek * p.mixerLotL, 0) / lotsPerWeek;
-  const mixHours = lotsPerWeek * mixer.mixHoursPerBatch;
-  const cleanHours = changeoversPerWeek * mixer.cleanHours;
-  const mixerUtil = (mixHours + cleanHours) / (C + overtime);
+  // ---------- Máy trộn (từng máy) ----------
+  const mixers: MixerResult[] = mixerNames(o, data).map((name) => {
+    const mixer = mixerSpec(name);
+    const act = production.filter((p) => p.mixer === name && p.batchesPerWeek > 0);
+    const lotsPerWeek = act.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek, 0);
+    const avgLotL = lotsPerWeek > 0 ? act.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek * p.mixerLotL, 0) / lotsPerWeek : 0;
+    const mixHours = lotsPerWeek * mixer.mixHoursPerBatch;
+    // Rửa máy mỗi lần đổi SKU trên máy trộn (1 SKU một mình → không rửa) [ước lượng như dây chuyền]
+    const cleanHours = (act.length > 1 ? act.reduce((s, p) => s + p.batchesPerWeek, 0) : 0) * mixer.cleanHours;
+    // Giờ máy trộn chạy được = giờ ca + overtime của dây chuyền nó cấp (nhiều dây chuyền → lớn nhất) [ước lượng]
+    const served = lines.filter((l) => act.some((p) => p.line === l.name));
+    const hours = Math.max(...(served.length ? served : [lines[0]]).map((l) => l.regularHours + l.overtime));
+    const utilization = (mixHours + cleanHours) / hours;
+    return {
+      name, skus: production.filter((p) => p.mixer === name).map((p) => p.sku), lotsPerWeek, avgLotL, mixHours, cleanHours, utilization,
+      excessLitersPerWeek: act.reduce((s, p) => s + p.excessLitersPerBatch * p.batchesPerWeek, 0), bottleneck: utilization > 1,
+    };
+  });
 
   // ---------- Dòng NL & giờ công TB theo định mức ----------
   const rmMeanHours = { receiving: 0, inspection: 0, issuing: 0 };
@@ -178,7 +272,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const batchItems: { size: number; perWeek: number }[] = [];
   for (const p of production) {
     const prod = prodOf(p.sku);
-    const batchUnits = p.prodUnits / p.batchesPerWeek + p.excessLitersPerBatch / prod.litersPerUnit;
+    const batchUnits = p.batchesPerWeek > 0 ? p.prodUnits / p.batchesPerWeek + p.excessLitersPerBatch / prod.litersPerUnit : 0;
     for (const c of COMPONENTS) {
       if (prod.bom[c] <= 0) continue;
       const comp = data.components.find((x) => x.key === c)!;
@@ -214,21 +308,12 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   return {
     risk,
     componentAvailability,
+    availabilitySingle,
     production,
-    line: {
-      name: line.name, speedLph: speed, regularHours: C, run, changeover, breakdown, maintenance, unused, overtime, outsourced,
-      needHours, sigmaHours, changeoversPerWeek, avgChangeoverH, capacityAdherence, planAdherence,
-      startupLossEur: production.reduce((s, p) => s + p.startupLossEur, 0),
-      freeHours: BOTTLING.maxHoursPerWeek - needHours,
-      bottleneck: outsourced > 0.05 || overtime > 0.1 * C,
-    },
-    mixer: {
-      name: mixer.name, lotsPerWeek, avgLotL, mixHours, cleanHours,
-      cleaningShare: cleanHours / (mixHours + cleanHours),
-      utilization: mixerUtil,
-      excessLitersPerWeek: production.reduce((s, p) => s + p.excessLitersPerBatch * p.batchesPerWeek, 0),
-      bottleneck: mixerUtil > 1,
-    },
+    line: aggregateLine(lines, lineExtra, planAdherence),
+    mixer: aggregateMixer(mixers),
+    lines,
+    mixers,
     flows,
     sup,
     rmMeanHours,
@@ -420,23 +505,26 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
   };
 
   // ---------- Chi phí (cả round) ----------
-  const line = data.ops.lines.find((l) => l.name === o.bottlingLine) ?? data.ops.lines[0];
-  const mixer = data.ops.mixers.find((m) => m.name === o.mixer) ?? data.ops.mixers[0];
+  // Nhiều dây chuyền / máy trộn (R2): phí năm, lương ca, SMED, speed theo TỪNG dây chuyền; phí máy trộn theo từng máy (luật game,
+  // R2_Ops_decisions: ô số ca / SMED / speed nằm dưới từng dây chuyền). Training €400 / nhân viên cố định của mọi dây chuyền.
   const half = ROUND.annualToRound;
-  const crew = line.workersPerShift;
-  const L = core.line, Mx = core.mixer;
+  const spec = (n: string) => data.ops.lines.find((l) => l.name === n) ?? data.ops.lines[0];
+  const mspec = (n: string) => data.ops.mixers.find((m) => m.name === n) ?? data.ops.mixers[0];
+  const sumL = (f: (l: (typeof core.lines)[number]) => number) => core.lines.reduce((s, l) => s + f(l), 0);
+  const crewShifts = sumL((l) => l.workersPerShift * l.shifts);
+  const flexRate = ROUND.weeks * WAREHOUSE.flexPerHour * cal.flexProductivity;
   const costs: CostLine[] = [
-    { id: 'lineFixed', label: 'Bottling line fixed costs', group: 'production', value: line.annualFee * half, basis: 'rule' },
-    { id: 'linePerm', label: 'Permanent employees (bottling)', group: 'production', value: crew * o.shifts * WAREHOUSE.ftePerYear * half, basis: 'rule' },
-    { id: 'lineFlex', label: 'Flexible manpower (bottling)', group: 'production', value: L.overtime * ROUND.weeks * crew * WAREHOUSE.flexPerHour * cal.flexProductivity, basis: 'calibrated' },
+    { id: 'lineFixed', label: 'Bottling line fixed costs', group: 'production', value: sumL((l) => spec(l.name).annualFee) * half, basis: 'rule' },
+    { id: 'linePerm', label: 'Permanent employees (bottling)', group: 'production', value: crewShifts * WAREHOUSE.ftePerYear * half, basis: 'rule' },
+    { id: 'lineFlex', label: 'Flexible manpower (bottling)', group: 'production', value: sumL((l) => l.overtime * l.workersPerShift) * flexRate, basis: 'calibrated' },
     // Thuê ngoài = 2 × giá 1 giờ thời vụ dây chuyền (official R0: €547,87/giờ = 2 × €273 = 2 × 5 người × €42 × 1,30). Thiếu hệ số
     // năng suất thời vụ 1,30 (phản biện Antigravity B7d) — official được neo R0 nên không đổi; trial (R0 = 0 giờ) trước đây thiếu 1,3×.
-    { id: 'lineOutsource', label: 'Thuê ngoài (> 168 giờ/tuần)', group: 'production', value: L.outsourced * ROUND.weeks * crew * WAREHOUSE.flexPerHour * cal.flexProductivity * BOTTLING.outsourcingCostMultiplier, basis: 'estimate' },
-    { id: 'mixerFixed', label: 'Mixer fixed costs', group: 'production', value: mixer.annualFee * half, basis: 'rule' },
-    { id: 'mixerVar', label: 'Mixer variable costs', group: 'production', value: (Mx.mixHours + Mx.cleanHours) * ROUND.weeks * mixer.costPerRunHour, basis: 'rule' },
-    { id: 'smed', label: 'SMED action', group: 'production', value: o.smed ? BOTTLING.smedAnnual * half : 0, basis: 'rule' },
-    { id: 'speed', label: 'Increase speed', group: 'production', value: o.increaseSpeed ? BOTTLING.speedAnnual * half : 0, basis: 'rule' },
-    { id: 'training', label: 'Solve breakdowns training', group: 'production', value: o.breakdownTraining ? BOTTLING.trainingPerPerson * crew * o.shifts : 0, basis: 'estimate' },
+    { id: 'lineOutsource', label: 'Thuê ngoài (> 168 giờ/tuần)', group: 'production', value: sumL((l) => l.outsourced * l.workersPerShift) * flexRate * BOTTLING.outsourcingCostMultiplier, basis: 'estimate' },
+    { id: 'mixerFixed', label: 'Mixer fixed costs', group: 'production', value: core.mixers.reduce((s, m) => s + mspec(m.name).annualFee, 0) * half, basis: 'rule' },
+    { id: 'mixerVar', label: 'Mixer variable costs', group: 'production', value: core.mixers.reduce((s, m) => s + (m.mixHours + m.cleanHours) * mspec(m.name).costPerRunHour, 0) * ROUND.weeks, basis: 'rule' },
+    { id: 'smed', label: 'SMED action', group: 'production', value: core.lines.filter((l) => l.smed).length * BOTTLING.smedAnnual * half, basis: 'rule' },
+    { id: 'speed', label: 'Increase speed', group: 'production', value: core.lines.filter((l) => l.increaseSpeed).length * BOTTLING.speedAnnual * half, basis: 'rule' },
+    { id: 'training', label: 'Solve breakdowns training', group: 'production', value: o.breakdownTraining ? BOTTLING.trainingPerPerson * crewShifts : 0, basis: 'estimate' },
     { id: 'rmPallets', label: 'Pallet locations raw materials warehouse', group: 'warehouse', value: o.rmPalletLocations * WAREHOUSE.palletLocationPerYear * half, basis: 'rule' },
     { id: 'rmOverflow', label: 'Overflow raw materials warehouse', group: 'warehouse', value: rm.overflowCost, basis: 'calibrated' },
     { id: 'tankYard', label: 'Outsourcing tank yard', group: 'warehouse', value: tankYard.cost, basis: 'estimate' },
@@ -462,10 +550,13 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     costs,
     productionCost,
     warehouseCost,
-    machinesInvestment: mixer.investment + line.investment,
+    machinesInvestment: core.mixers.reduce((s, m) => s + mspec(m.name).investment, 0) + sumL((l) => spec(l.name).investment),
+    lines: core.lines,
+    mixers: core.mixers,
     scLink: {
       risk: core.risk,
       componentAvailability: core.componentAvailability,
+      availabilitySingle: core.availabilitySingle,
       // tồn TB mô hình / tồn TB baseline (cùng cách tính) → dùng để co giãn giá trị tồn R0
       rmStockRatio: Object.fromEntries(COMPONENTS.map((c) => [c, base.core.rmTheory[c] > 0 ? core.rmTheory[c] / base.core.rmTheory[c] : 1])) as Record<ComponentKey, number>,
       fgStockRatio: Object.fromEntries(SKUS.map((k) => [k, base.core.fgTheory[k] > 0 ? core.fgTheory[k] / base.core.fgTheory[k] : 1])) as Record<SkuKey, number>,

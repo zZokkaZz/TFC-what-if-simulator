@@ -50,6 +50,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**12/12 (2) — ĐÃ ĐỦ CÁC QUYẾT ĐỊNH MỚI R2** (ASSUMPTIONS 49): nhiều dây chuyền / máy trộn + gán SKU (tab Ops), category management (tab Sales), dual sourcing (tab Purchasing). Người dùng phải **Publish `firestore.rules`** (ops `extraLines/extraMixers/skuLine/skuMixer`, sales `catMgmtOff`, purchasing `secondary`). Tiếp theo (chờ lệnh): lập phương án R2 bằng model.
+
 **11/12 khuya — ĐÃ THÊM Ô FORECAST** (ASSUMPTIONS 47). Người dùng phải **Publish `firestore.rules`** (sales thêm `forecastPct`). Còn: nhiều dây chuyền / máy trộn, cat.mgmt, dual sourcing.
 
 **11/12 — FILE ROUND 2 CHÍNH THỨC ĐÃ ĐỌC** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Chờ người dùng chọn làm tiếp: (a) ô Forecasting trên web; (b) nhiều dây chuyền / máy trộn + gán SKU; (c) category management; (d) dual sourcing. Mỗi ô mới phải sửa `firestore.rules` → người dùng Publish. Sau đó lập phương án R2 (SL hứa, shelf life, dây chuyền, promotion) bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
@@ -106,6 +108,12 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (2) — **Hoàn thiện bộ quyết định R2** (ASSUMPTIONS 49). Người dùng giao "làm phần còn lại, nhất quán, link với nhau".
+  - Ops: tối đa 3 dây chuyền / 3 máy trộn, gán từng SKU; ca / SMED / speed theo dây chuyền; PM theo dây chuyền. Kiểm tool game chia 1L / PET: run 0,98–1,08, size changeover 0. Ví dụ model: SF2 một mình 3 ca 24,71%; chia 1L / PET 2 + 2 ca 20,59%.
+  - Sales: category management 15 ô; bỏ hẳn SKU khớp tool (Δ run). Ví dụ: bỏ Super × Mango 1L 21,92%; bỏ hẳn Mango 1L 20,98%.
+  - Purchasing: dual sourcing Orange / Mango / Vitamin C, phí €40.000/năm [game] = dòng Indirect mới; availability, số đơn phụ = ước lượng (`COEFFS.dualSourcingCoverage`). Bộ đang nhập + Caro (Vitamin C): 22,39% → 21,84% (không đáng).
+  - Cảnh báo mới `r2-multi`, `r2-catmgmt`, `r2-dual`; truy vết nguyên nhân; tab "Round 2 mới" đổi trạng thái → "có trong model".
+  - Đồng bộ: limits + rules (bản cũ vẫn hợp lệ); rules emulator 94 đạt. Test mới: `multi-machine` (11), `catmgmt` (11), `dual-sourcing` (10). `forecast.test.ts` sửa kỳ vọng danh sách trường sales (thêm `catMgmtOff`, đúng rules mới).
 - 12/12/2026 (1) — **Niêm yết R2 Laranja Grande / Dose + giới hạn ô SC theo game** (ASSUMPTIONS 48).
   - Chọn lại Laranja Grande / Dose → điều kiện + CI = niêm yết R2 (0,982 / 1,1902, Poor, Tank; khớp bảng CI R1). Model: 19,81% / 20,99% (bộ đang nhập 22,39%).
   - Ô SC: interval 1–25 số nguyên, SS 0–8, lot 0–26, frozen 1–6 số nguyên (đúng chú thích game).

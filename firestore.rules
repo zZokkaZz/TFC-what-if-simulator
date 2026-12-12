@@ -30,10 +30,25 @@ service cloud.firestore {
     }
 
     // ---- Kiểm tra dữ liệu quyết định từng phòng ----
+    // Round 2: dây chuyền thêm (tối đa 2 → tổng 3): tên, số ca, SMED, speed (khớp src/sync/limits.ts OPS_EXTRA_MAX)
+    function validLine(l) {
+      return l is map && l.keys().hasOnly(['name', 'shifts', 'smed', 'increaseSpeed'])
+        && shortStr(l.name, 60) && l.shifts is int && l.shifts >= 1 && l.shifts <= 5
+        && l.smed is bool && l.increaseSpeed is bool;
+    }
+    function validSkuMap(m) {
+      return m is map && m.keys().hasOnly(['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET']);
+    }
     function validOps(d) {
       return d.keys().hasOnly(['rmInspection', 'rmPalletLocations', 'rmFte', 'intakeDays', 'mixer',
                'preventiveMaintenance', 'breakdownTraining', 'bottlingLine', 'shifts', 'smed',
-               'increaseSpeed', 'fgPalletLocations', 'fgFte'])
+               'increaseSpeed', 'fgPalletLocations', 'fgFte', 'extraLines', 'extraMixers', 'skuLine', 'skuMixer'])
+        && (!('extraLines' in d) || (d.extraLines is list && d.extraLines.size() <= 2
+              && (d.extraLines.size() < 1 || validLine(d.extraLines[0]))
+              && (d.extraLines.size() < 2 || validLine(d.extraLines[1]))))
+        && (!('extraMixers' in d) || (d.extraMixers is list && d.extraMixers.size() <= 2))
+        && (!('skuLine' in d) || validSkuMap(d.skuLine))
+        && (!('skuMixer' in d) || validSkuMap(d.skuMixer))
         && d.rmInspection is map
         && d.rmInspection.keys().hasOnly(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'])
         && num(d.rmPalletLocations, 0, 100000)
@@ -69,9 +84,10 @@ service cloud.firestore {
         && (t.rejectionActual == null || (t.rejectionActual >= 0 && t.rejectionActual <= 0.5));
     }
     function validPurchasing(d) {
-      return d.keys().hasOnly(['suppliers', 'terms'])
+      return d.keys().hasOnly(['suppliers', 'terms', 'secondary'])
         && d.suppliers is map && d.suppliers.size() <= 5
-        && (!('terms' in d) || validTermsMap(d.terms));
+        && (!('terms' in d) || validTermsMap(d.terms))
+        && (!('secondary' in d) || (d.secondary is map && d.secondary.keys().hasOnly(['Orange', 'Mango', 'Vitamin C'])));
     }
     function validTermsMap(m) {
       return m.keys().hasOnly(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'])
@@ -122,7 +138,8 @@ service cloud.firestore {
     }
     // ord.mgmt (chung 3 khách): shortage rule + thứ tự ưu tiên khách (khớp SALES_SHORTAGE_MAX, SALES_CUSTOMERS)
     function validSales(d) {
-      return d.keys().hasOnly(['customers', 'shortageRule', 'customerPriority', 'forecastPct'])
+      return d.keys().hasOnly(['customers', 'shortageRule', 'customerPriority', 'forecastPct', 'catMgmtOff'])
+        && (!('catMgmtOff' in d) || (d.catMgmtOff is list && d.catMgmtOff.size() <= 18))
         && (!('forecastPct' in d) || (d.forecastPct is map && validForecast(d.forecastPct)))
         && (!('customers' in d) || validCustMap(d.customers))
         && (!('shortageRule' in d) || d.shortageRule.size() <= 30)

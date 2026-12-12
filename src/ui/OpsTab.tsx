@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { IssuesPanel } from './IssuesPanel';
-import { LOCKS, MACHINE_NOTE, skuLabel } from './dataset';
+import { LOCKS, MACHINE_NOTE, MULTI_MACHINE, skuLabel } from './dataset';
+import { ExtraLineFields, ExtraMixerFields } from './MachinesFields';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
 import type { Est } from '../model/assumptions';
@@ -88,6 +89,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : MACHINE_NOTE.mixer}
             options={data.ops.mixers.map((m) => ({ value: m.name, label: `${m.name} · ${num(m.minBatchL)}–${num(m.maxBatchL)} L · €${num(m.annualFee)}/năm` }))}
             onChange={(v) => setOps({ mixer: v })} />
+          {MULTI_MACHINE && <ExtraMixerFields data={data} o={o} b={b} dis={dis} setOps={setOps} />}
         </fieldset>
 
         <fieldset>
@@ -96,15 +98,17 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
             options={data.ops.lines.map((l) => ({ value: l.name, label: `${l.name} · ${num(l.speedLph)} L/giờ · ${num(l.workersPerShift)} người/ca · ${l.tolerance}` }))}
             hint={LOCKS.bottlingLine ? `🔒 ${LOCKS.bottlingLine}` : MACHINE_NOTE.bottlingLine}
             onChange={(v) => setOps({ bottlingLine: v })} />
-          <SelectField label="Number of shifts" value={o.shifts} disabled={dis} changed={o.shifts !== b.shifts}
+          <SelectField label={MULTI_MACHINE ? `Number of shifts (${o.bottlingLine})` : 'Number of shifts'} value={o.shifts} disabled={dis} changed={o.shifts !== b.shifts}
             options={[1, 2, 3, 4, 5].map((s) => ({ value: s, label: `${s} ca · ${BOTTLING.shiftHours[s]} giờ/tuần` }))}
             onChange={(v) => setOps({ shifts: v })} />
+          <YesNo label={MULTI_MACHINE ? `SMED action (${o.bottlingLine})` : 'SMED action'} value={o.smed} disabled={dis} changed={o.smed !== b.smed} hint="€20.000/năm · changeover −30%" onChange={(v) => setOps({ smed: v })} />
+          <YesNo label={MULTI_MACHINE ? `Increase speed (${o.bottlingLine})` : 'Increase speed'} value={o.increaseSpeed} disabled={dis} changed={o.increaseSpeed !== b.increaseSpeed} hint="€30.000/năm · +10% lít/giờ" onChange={(v) => setOps({ increaseSpeed: v })} />
+          {MULTI_MACHINE && <ExtraLineFields data={data} o={o} b={b} dis={dis} setOps={setOps} />}
           <SelectField label="Preventive maintenance" value={o.preventiveMaintenance} disabled={dis} changed={o.preventiveMaintenance !== b.preventiveMaintenance}
             options={[{ value: 'None', label: 'None' }, { value: 'Minimal', label: 'A little (Minimal) · 1 giờ/tuần, −30% hỏng' }, { value: 'Extensive', label: 'A lot (Extensive) · 3 giờ/tuần, −50% hỏng' }]}
+            hint={MULTI_MACHINE ? 'Ô chung: giờ PM tính cho từng dây chuyền' : undefined}
             onChange={(v) => setOps({ preventiveMaintenance: v as OpsInputs['preventiveMaintenance'] })} />
-          <YesNo label="Solve breakdowns training" value={o.breakdownTraining} disabled={dis} changed={o.breakdownTraining !== b.breakdownTraining} hint="€400/người · thời gian sửa −40%" onChange={(v) => setOps({ breakdownTraining: v })} />
-          <YesNo label="SMED action" value={o.smed} disabled={dis} changed={o.smed !== b.smed} hint="€20.000/năm · changeover −30%" onChange={(v) => setOps({ smed: v })} />
-          <YesNo label="Increase speed" value={o.increaseSpeed} disabled={dis} changed={o.increaseSpeed !== b.increaseSpeed} hint="€30.000/năm · +10% lít/giờ" onChange={(v) => setOps({ increaseSpeed: v })} />
+          <YesNo label="Solve breakdowns training" value={o.breakdownTraining} disabled={dis} changed={o.breakdownTraining !== b.breakdownTraining} hint={MULTI_MACHINE ? '€400/người (operator mọi dây chuyền) · thời gian sửa −40%' : '€400/người · thời gian sửa −40%'} onChange={(v) => setOps({ breakdownTraining: v })} />
         </fieldset>
 
         <fieldset>
@@ -124,6 +128,26 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
       <div class="results">
         <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Ops" />
         <WarningsPanel warnings={warnings} filterTo="Ops" title="Cảnh báo liên quan Ops" />
+        {(R.lines.length > 1 || R.mixers.length > 1) && (
+          <Card title="Từng dây chuyền / máy trộn (Round 2)" alert={R.lines.some((l) => l.bottleneck) || R.mixers.some((m) => m.bottleneck)}
+            extra={<Badge basis="estimate" />}>
+            <Table head={['Dây chuyền', 'SKU', 'Ca', 'Run', 'Changeover', 'Breakdown', 'Overtime', 'Thuê ngoài', 'Tải / giờ ca', 'Plan adherence']}
+              rows={R.lines.map((l) => [
+                <b>{l.name}</b>, l.skus.length ? l.skus.map((k) => skuLabel(k, data)).join(', ') : <span class="warn-text">không SKU nào (vẫn trả phí máy + lương)</span>,
+                `${l.shifts} (${l.regularHours} giờ)${l.smed ? ' · SMED' : ''}${l.increaseSpeed ? ' · speed' : ''}`,
+                num(l.run, 1), num(l.changeover, 1), num(l.breakdown, 1), num(l.overtime, 1), num(l.outsourced, 1),
+                <span class={l.bottleneck ? 'warn-text' : ''}>{pct(l.needHours / l.regularHours)}</span>, pct(l.planAdherence),
+              ])} />
+            {R.mixers.length > 1 && (
+              <Table head={['Máy trộn', 'SKU', 'Lô / tuần', 'Lô TB (L)', 'Giờ trộn + rửa', 'Utilization', 'Dư do mẻ tối thiểu (L/tuần)']}
+                rows={R.mixers.map((m) => [
+                  <b>{m.name}</b>, m.skus.length ? m.skus.map((k) => skuLabel(k, data)).join(', ') : <span class="warn-text">không SKU nào (vẫn trả phí máy)</span>,
+                  num(m.lotsPerWeek, 1), num(m.avgLotL), num(m.mixHours + m.cleanHours, 1), <span class={m.bottleneck ? 'warn-text' : ''}>{pct(m.utilization)}</span>, num(m.excessLitersPerWeek),
+                ])} />
+            )}
+            <p class="muted">Giờ/tuần, cùng tỷ lệ neo R0 với số tổng bên dưới. Model so với Production interval tool của game (tab Round 2): chia 1L Swiss Fill 1 / PET MultiFlex 1 run 67,1 / 56,1 giờ vs tool 65,0 / 53,5. Breakdown theo tolerance từng máy là ước lượng.</p>
+          </Card>
+        )}
         <Card title={`Dây chuyền đóng chai — ${R.line.name}`} alert={R.line.bottleneck}
           extra={<span class="muted">{num(R.line.speedLph)} L/giờ · {R.line.regularHours} giờ ca/tuần</span>}>
           <LineHoursChart bars={[

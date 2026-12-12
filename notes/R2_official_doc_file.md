@@ -53,13 +53,13 @@ Chia 2 dây chuyền (tool, chưa tính phí máy, lương): rẻ nhất **1L tr
 
 | Tính năng | Model hiện tại | Chắc | Ước lượng / thiếu |
 |---|---|---|---|
-| Đổi 1 dây chuyền / 1 máy trộn (thay thế) | **Có cấu trúc** (tốc độ, changeover, start-up loss, số operator, phí năm, investment; mẻ min/max, giờ rửa). Web đang khóa | Thông số máy [game]; không phí đổi [Info Center] | Breakdown theo tolerance (hệ số `toleranceMult` ước lượng); chưa kiểm model với tool |
-| Nhiều dây chuyền / máy trộn + gán SKU | **Chưa có** (model 1 dây chuyền, 1 máy trộn) | Luật phí, investment | Cần cấu trúc mới: giờ, ca, SMED/speed, adherence theo từng dây chuyền; SL SKU theo dây chuyền của nó |
+| Đổi 1 dây chuyền / 1 máy trộn (thay thế) | **Có** (tốc độ, changeover, start-up loss, số operator, phí năm, investment; mẻ min/max, giờ rửa). Web đã mở | Thông số máy [game]; không phí đổi [Info Center] | Breakdown theo tolerance (hệ số `toleranceMult` ước lượng); chưa kiểm model với tool |
+| Nhiều dây chuyền / máy trộn + gán SKU | **Có từ 12/12** (tab Ops; giờ, ca, SMED/speed, adherence từng dây chuyền; SL SKU theo dây chuyền của nó) | Luật phí, investment; tool chia 1L / PET | Kiểm tool: run 0,98–1,08; kho / nhân sự song song chưa mô hình (ASSUMPTIONS 49) |
 | Promotion | Có từ trial: nhu cầu × % (điểm giữa khoảng, neo R0 từng cặp) | Khoảng % [game]; ΔCI đã đo [game] | σ nhu cầu giữ CV R0 (game nói promotion làm cầu biến động hơn); CI phải nạp từ bảng R2 |
 | Forecasting | **Có từ 11/12 khuya** (ô tab Sales, `src/model/forecast.ts`) | Công thức Forecast [game] | Bias → SS hiệu dụng: ước lượng (ASSUMPTIONS 47) |
-| Category management | **Chưa có** (dữ liệu khách × SKU có sẵn) | Luật [game] | Ảnh hưởng CI khi bỏ SKU: chưa đo |
+| Category management | **Có từ 12/12** (tab Sales, 15 ô) | Luật [game]; tool bỏ SKU | Ảnh hưởng CI khi bỏ SKU: chưa đo; số dòng đơn khách: ước lượng |
 | Shortage rule | Có hook, hệ số = 0 | | Chưa có dữ liệu |
-| Dual sourcing | **Chưa có** (1 NCC / NL) | Phí €40k/năm [game] | Lợi ích availability: chưa có độ lớn |
+| Dual sourcing | **Có từ 12/12** (tab Purchasing, Orange / Mango / Vitamin C) | Phí €40k/năm [game] | Availability, số đơn phụ: ước lượng (`dualSourcingCoverage` = 1, chưa hiệu chỉnh) |
 
 ## 5. Gợi ý ban đầu (số game, chưa chạy model)
 

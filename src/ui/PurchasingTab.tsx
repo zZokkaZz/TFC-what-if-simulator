@@ -50,7 +50,18 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
   const anyChanged = changed.some((p) => p.startsWith('purchasing.'));
   const comps = Object.keys(pu.suppliers) as ComponentKey[];
   const setTerms = (k: ComponentKey, patch: Partial<PurchasingTerms>) => setPur({ ...pu, terms: { ...pu.terms, [k]: { ...pu.terms[k], ...patch } } });
-  const setSupplier = (k: ComponentKey, name: string) => setPur({ suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: listingTerms(data, k, name) } });
+  const setSupplier = (k: ComponentKey, name: string) => {
+    // NCC chính mới trùng NCC phụ → bỏ NCC phụ của NL đó (game: NCC phụ phải là NCC khác)
+    const secondary = { ...(pu.secondary ?? {}) };
+    if (secondary[k] === name) delete secondary[k];
+    setPur({ ...pu, suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: listingTerms(data, k, name) }, secondary });
+  };
+  const setSecondary = (k: ComponentKey, name: string) => {
+    const secondary = { ...(pu.secondary ?? {}) };
+    if (name) secondary[k] = name; else delete secondary[k];
+    setPur({ ...pu, secondary });
+  };
+  const ds = data.purchasing.dualSourcing;
   const nego = (k: ComponentKey) => data.purchasing.negotiation.find((n) => n.component === k);
   const c = (key: string) => causesFor(key, changed);
   const finRow = (re: RegExp, r: Results) => r.finance.rows.find((x) => re.test(x.label))?.value ?? 0;
@@ -101,6 +112,19 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
                   placeholder={`trống = ${pct(blank.rejection)}`} hint={blank.rejectionBasis === 'sheet' ? 'Trống: số R0 tab 4' : 'Trống: ước lượng'}
                   onChange={(v) => setTerms(k, { rejectionActual: v })} />
               </div>
+              {ds?.components.includes(k) && (
+                <div class="sub-block">
+                  <SelectField label="Dual sourcing (NCC phụ) — Round 2" value={pu.secondary?.[k] ?? ''} disabled={dis} changed={(pu.secondary?.[k] ?? '') !== (b.secondary?.[k] ?? '')}
+                    options={[{ value: '', label: '— Không có NCC phụ —' }, ...market.filter((m0) => m0.supplier !== pu.suppliers[k]).map((m0) => {
+                      const m = data.purchasing.listingRound2?.find((x) => x.component === k && x.supplier === m0.supplier) ?? m0;
+                      return { value: m.supplier, label: `${m.supplier} · CI ${num(m.contractIndex, 4)} · ${m.leadTimeDays} ngày · rel ${pct(m.agreedReliability, 0)}` };
+                    })]}
+                    onChange={(v) => setSecondary(k, v)}
+                    hint={`[game] ${eur(ds.feePerYear)}/năm mỗi NCC phụ (${eur(ds.feePerYear / 2)}/round); NCC phụ chỉ nhận đơn khi NL sắp hết, mỗi đơn = 1 tuần nhu cầu kế hoạch. Điều kiện NCC phụ = niêm yết (chưa đàm phán)`} />
+                  {pc.secondary && <p class="small-text">Model <Badge basis="estimate" />: ≈ {num(pc.secondary.ordersPerRound, 1)} đơn / round ({pct(pc.secondary.share, 1)} lượng mua, {eur(pc.secondary.purchaseValue)}), lead time {num(pc.secondary.leadTimeDays)} ngày
+                    {pc.secondary.leadTimeDays >= pc.leadTimeDays && <span class="warn-text"> — chậm hơn hoặc bằng NCC chính ({num(pc.leadTimeDays)} ngày): gần như không bù được thiếu hàng, vẫn trả phí</span>}</p>}
+                </div>
+              )}
               {(pc.ciStale || (!pc.isR0Supplier && pc.ciBasis !== 'game' && pc.ciBasis !== 'table')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
             </fieldset>
           );
@@ -155,6 +179,32 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
           </div>
           <p class="muted small-text">Purchase value = giá cơ bản × contract index × lượng mua + phí vận chuyển (kiểm chứng: khớp cả 5 NCC R0, lệch ≤ €1). Phí vận chuyển, reliability/rejection NCC mới, CI khi chưa nhập số game: <Badge basis="estimate" /> — xem ASSUMPTIONS.md mục 15.</p>
         </Card>
+
+        {P.components.some((x) => x.secondary) && (
+          <Card title="Dual sourcing — NCC phụ (Round 2)">
+            <p class="muted small-text">Luật [game]: {eur(ds?.feePerYear ?? 0)}/năm mỗi NCC phụ; NCC phụ chỉ nhận đơn khi NL sắp hết, mỗi đơn = 1 tuần nhu cầu kế hoạch. Số đơn, lượng, availability: <Badge basis="estimate" /> (chưa có round nào đội dùng để hiệu chỉnh — ASSUMPTIONS mục 49).</p>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>NL</th><th>NCC chính</th><th>NCC phụ</th><th>Lead time phụ (ngày)</th><th>Reliability phụ</th><th>CI phụ</th><th>Số đơn phụ / round</th><th>Phần lượng mua</th><th>Purchase value phụ (€)</th><th>Availability NL</th><th>Phí cố định / round</th></tr></thead>
+                <tbody>
+                  {P.components.filter((x) => x.secondary).map((x) => {
+                    const s2 = x.secondary!;
+                    const sc = res.sc.components.find((y) => y.key === x.key)!;
+                    const single = res.ops.scLink.availabilitySingle[x.key];
+                    return (
+                      <tr>
+                        <td>{COMP_LABEL[x.key]}</td><td>{x.supplier} ({num(x.leadTimeDays)} ngày)</td><td><b>{s2.supplier}</b></td>
+                        <td>{num(s2.leadTimeDays)}</td><td>{pct(s2.reliability)} <PBadge basis={s2.ciBasis === 'game' ? 'game' : 'estimate'} /></td><td>{num(s2.contractIndex, 4)} <PBadge basis={s2.ciBasis} /></td>
+                        <td>{num(s2.ordersPerRound, 1)}</td><td>{pct(s2.share, 1)}</td><td>{num(s2.purchaseValue)}</td>
+                        <td><b>{pct(sc.availability, 2)}</b>{single !== undefined && <div class="m-r0">nếu 1 NCC {pct(single, 2)}</div>}</td><td>{eur((ds?.feePerYear ?? 0) / 2)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
 
         <Card title="Toàn bộ số liệu Purchasing trong sheet (tab 4, nguyên văn)">
           <RawTable data={data} id="pur-contracts" />

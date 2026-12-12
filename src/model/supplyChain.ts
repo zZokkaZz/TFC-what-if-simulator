@@ -108,8 +108,16 @@ export interface ComponentRisk {
   sigmaProtection: number;
   ssUnits: number;
   z: number;
-  shortRate: number; // thiếu hàng kỳ vọng / lượng dùng
+  shortRate: number; // thiếu hàng kỳ vọng / lượng dùng (đã tính NCC phụ nếu có)
   recommendedSsWeeks: number; // để cycle service 99%
+  /** R2 dual sourcing (ước lượng). Không có NCC phụ → null, shortRate = mức 1 NCC. */
+  dual: {
+    supplier: string;
+    shortRateSingle: number; // thiếu hàng nếu chỉ 1 NCC
+    leadTimeWeeks: number; // lead time NCC phụ + intake
+    /** số đơn NCC phụ / round = số chu kỳ giao × P(chu kỳ có nguy cơ hết) × reliability NCC phụ */
+    ordersPerRound: number;
+  } | null;
 }
 
 export interface ProductRisk {
@@ -143,7 +151,8 @@ export function windowWeeks(w: string): number {
   return 0;
 }
 
-export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration, production: SkuProduction[], flows: ComponentFlow[], sup: Record<ComponentKey, ActiveSupplier>): Record<ComponentKey, ComponentRisk> {
+export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration, production: SkuProduction[], flows: ComponentFlow[], sup: Record<ComponentKey, ActiveSupplier>,
+  sec: Partial<Record<ComponentKey, ActiveSupplier>> = {}): Record<ComponentKey, ComponentRisk> {
   const out = {} as Record<ComponentKey, ComponentRisk>;
   for (const f of flows) {
     const c = f.key;
@@ -169,8 +178,27 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
     const sigmaProtection = Math.sqrt(leadTimeWeeks * sigmaWeek * sigmaWeek + d * d * sigmaLT * sigmaLT);
     const ssUnits = inputs.sc.components[c].safetyStockWeeks * d;
     const z = sigmaProtection > 0 ? ssUnits / sigmaProtection : 10;
-    const shortRate = d > 0 ? (f.deliveriesPerRound * sigmaProtection * G(z)) / (d * ROUND.weeks) : 0;
-    out[c] = { key: c, leadTimeWeeks, reliability, sigmaWeek, sigmaProtection, ssUnits, z, shortRate, recommendedSsWeeks: d > 0 ? (zOf(0.99) * sigmaProtection) / d : 0 };
+    const shortSingle = d > 0 ? (f.deliveriesPerRound * sigmaProtection * G(z)) / (d * ROUND.weeks) : 0;
+    // R2 dual sourcing (ước lượng, ASSUMPTIONS mục 49): NCC phụ nhận đơn khi NL sắp hết [game] → hàng bù về sau lead time NCC phụ + intake.
+    // Thời gian phơi nhiễm = min(lead time chính, lead time phụ); trễ của NCC chính bị chặn ở lead time phụ. Mức giảm thiếu hàng
+    // × reliability NCC phụ × COEFFS.dualSourcingCoverage. NCC phụ chậm hơn NCC chính và không bù được trễ → không giảm.
+    let shortRate = shortSingle;
+    let dual: ComponentRisk['dual'] = null;
+    const s2 = sec[c];
+    if (s2 && d > 0) {
+      const lt2 = s2.leadTimeDays / 7 + inputs.ops.intakeDays / ROUND.daysPerWeek;
+      const ltEff = Math.min(leadTimeWeeks, lt2);
+      const sigmaLTEff = Math.min(sigmaLT, lt2);
+      const spDual = Math.sqrt(ltEff * sigmaWeek * sigmaWeek + d * d * sigmaLTEff * sigmaLTEff);
+      const zD = spDual > 0 ? ssUnits / spDual : 10;
+      const shortDual = (f.deliveriesPerRound * spDual * G(zD)) / (d * ROUND.weeks);
+      const gain = Math.max(0, shortSingle - shortDual) * s2.reliability * COEFFS.dualSourcingCoverage.value;
+      shortRate = shortSingle - gain;
+      // Đơn NCC phụ: mỗi chu kỳ giao có nguy cơ hết hàng (P = 1 − Φ(z), mô hình) → 1 đơn = 1 tuần nhu cầu [game]
+      const ordersPerRound = f.deliveriesPerRound * (1 - Phi(z)) * s2.reliability;
+      dual = { supplier: s2.supplier, shortRateSingle: shortSingle, leadTimeWeeks: lt2, ordersPerRound };
+    }
+    out[c] = { key: c, leadTimeWeeks, reliability, sigmaWeek, sigmaProtection, ssUnits, z, shortRate, recommendedSsWeeks: d > 0 ? (zOf(0.99) * sigmaProtection) / d : 0, dual };
   }
   return out;
 }
@@ -343,9 +371,11 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     //  - phần NL: tuyến tính, độ dốc hồi quy 6 SKU R0 (chênh lệch giữa SKU trong R0 chỉ do thiếu Vitamin C);
     //  - phần capacity: mức thiếu × ((1 − adherence năng lực mới) ÷ (1 − baseline))^mũ, mũ = COEFFS.capacitySlopeB (số chính) /
     //    COEFFS.capacitySlopeC; "thận trọng" = SL thấp hơn của 2 phương án (luôn ≤ số chính).
-    const capB = baseOps ? baseOps.line.capacityAdherence : ops.line.capacityAdherence;
+    // R2 nhiều dây chuyền: phần năng lực của dây chuyền SKU đang chạy (1 dây chuyền = năng lực chung như cũ)
+    const capSku = p.capacityAdherence ?? ops.line.capacityAdherence;
+    const capB = baseOps ? (pb?.capacityAdherence ?? baseOps.line.capacityAdherence) : capSku;
     const dMat = pb ? capB * (p.availability - pb.availability) : 0;
-    const dCap = pb ? p.availability * (ops.line.capacityAdherence - capB) : 0;
+    const dCap = pb ? p.availability * (capSku - capB) : 0;
     const clip01 = (x: number) => Math.min(1, Math.max(0, x));
     const sl0 = st.slPieces - (r.shortRate - b.shortRate) + slSlope * COEFFS.materialSlScale.value * dMat;
     // Official R1 (10/12): dạng LŨY THỪA thay dạng bão hòa mũ — mức thiếu × ((1 − adherence capacity mới) ÷ (1 − baseline))^mũ.
@@ -353,7 +383,7 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     // Capacity chỉ chữa phần thiếu KHÔNG do nguyên liệu: phần thiếu do NL (độ dốc R0 × adherence capacity × (1 − availability mới)) giữ nguyên.
     // Không tách thì trial R0 thêm 1 ca làm C-power (Vitamin C thiếu, availability 83%) tăng SL 1,3 điểm / điểm adherence; official R0 → R1
     // game chỉ tăng 0,40–0,55 điểm / điểm adherence (6 SKU).
-    const capNew = ops.line.capacityAdherence;
+    const capNew = capSku;
     const matShort = Math.max(0, slSlope * COEFFS.materialSlScale.value * capB * (1 - p.availability));
     const withCap = (exponent: number) => {
       if (Math.abs(dCap) < 1e-12) return clip01(sl0);
@@ -388,14 +418,16 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     // Giá trị obsolete/tuần ∝ tỷ lệ hủy × lượng (promotion đổi lượng; không đổi gì → đúng số tab 7)
     const kVol = ratio(p.demandUnits, pb?.demandUnits);
     const kObs = (st.obsolete ? (obsEst ?? st.obsolete) / st.obsolete : 1) * kVol;
-    const batches = ROUND.days / p.intervalDays;
+    // Cat.mgmt bỏ SKU với mọi khách → không sản xuất, không tồn (game: dòng SKU biến mất)
+    const gone = p.demandUnits <= 0;
+    const batches = gone ? 0 : ROUND.days / p.intervalDays;
     return {
       sku: p.sku,
       sheet: {
         demandPerWeek: st.demandPerWeek === null || st.demandPerWeek === undefined ? keep(p.demandUnits) : cell(st.demandPerWeek, ratio(p.demandUnits, pb?.demandUnits)), // promotion (ô Sales)
         slPieces: { r0: st.slPieces, value: slEst, basis: Math.abs(slEst - st.slPieces) < 1e-9 ? 'sheet' : 'model' } as SheetCell,
         slOrderLines: { r0: st.slOrderLines, value: slOlEst, basis: Math.abs(slOlEst - st.slOrderLines) < 1e-9 ? 'sheet' : 'model' } as SheetCell,
-        stockWeeks: cell(st.stockWeeks, kFg / kVol), // số tuần = tồn ÷ nhu cầu/tuần mới (promotion đổi nhu cầu)
+        stockWeeks: cell(st.stockWeeks, gone ? 0 : kFg / kVol), // số tuần = tồn ÷ nhu cầu/tuần mới (promotion đổi nhu cầu)
         stockValue: cell(st.stockValue, kFg),
         economicWeeks: keep(st.economicWeeks),
         floatingStock: keep(st.floatingStockValue),
@@ -410,8 +442,8 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
       },
       intervalDays: p.intervalDays,
       safetyStockWeeks: inputs.sc.products[p.sku].safetyStockWeeks,
-      batchesPerRound: ROUND.days / p.intervalDays,
-      avgStockWeeks: st.stockWeeks * ops.scLink.fgStockRatio[p.sku] / kVol,
+      batchesPerRound: batches,
+      avgStockWeeks: gone ? 0 : st.stockWeeks * ops.scLink.fgStockRatio[p.sku] / kVol,
       theoryStockWeeks: theoryWeeks,
       stockValue: st.stockValue * ops.scLink.fgStockRatio[p.sku],
       stockValueR0: st.stockValue,

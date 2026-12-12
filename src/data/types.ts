@@ -317,6 +317,8 @@ export interface Round0Data {
     /** Official R2: NCC có điều khoản niêm yết khác R0 (R2_Pur_market, "Khác Round 1?" = CÓ). Chọn NCC này → điều kiện mặc định = dòng này.
      *  Market / hợp đồng R0 giữ nguyên (baseline). CI = bảng Negotiate R1 (đã kiểm khớp khi build). */
     listingRound2?: (SupplierTerms & { note: string })[];
+    /** Official R2: dual sourcing (R2_Pur_moi) — NL được chọn NCC phụ, tối đa / NL, phí / năm [game]. Không có = round chưa mở. */
+    dualSourcing?: { components: ComponentKey[]; maxPerComponent: number; feePerYear: number };
   };
   ops: { decisions: OpsDecisionsR0; results: OpsResultsR0; mixers: Mixer[]; lines: BottlingLine[]; norms: { area: string; task: string; norm: string }[] };
   sales: {

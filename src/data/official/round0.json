@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-12T07:19:06.812Z",
+  "generatedAt": "2026-12-12T08:49:06.636Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -1839,7 +1839,16 @@
     "deliveryWindow": "4 hours",
     "note": "CÓ (không còn là NCC hiện tại): CI 1.2192 → 1.1902; quality Middle → Poor; trade unit Drum → Tank"
    }
-  ]
+  ],
+  "dualSourcing": {
+   "components": [
+    "Orange",
+    "Mango",
+    "Vitamin C"
+   ],
+   "maxPerComponent": 1,
+   "feePerYear": 40000
+  }
  },
  "ops": {
   "decisions": {
