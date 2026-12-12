@@ -120,3 +120,40 @@ f. Ghi review/codex/r2_phuong_an.md + review/codex/r2_phuong_an.json đúng Đ�
    và "Model yếu ở đâu" (chỉ ghi, KHÔNG sửa).
 Xong báo tôi: commit đã dùng, số kịch bản đã chấm, bảng 3 phương án, đường dẫn 2 file.
 ```
+
+## Prompt cho Claude Code (phiên mới, effort max)
+
+```text
+Đọc HANDOFF.md trước, rồi CLAUDE.md, PROGRESS.md, MODEL_GUIDE.md, OFFICIAL_R1_ANALYSIS.md (mục 7–9), ASSUMPTIONS.md mục 46–51,
+notes/R2_official_doc_file.md, rồi notes/prompts_toi_uu_R2.md phần "PHẦN CHUNG": đó là LUẬT của việc này
+(trọng tài chung, danh sách MỌI ô, luật chống lợi ảo, bài học R1, định dạng kết quả). Tôi là CEO đội, không dùng git/terminal: bạn tự chạy hết.
+Tiếng Việt, câu ngắn, có số. Suy nghĩ sâu nhất có thể.
+
+0. CẬP NHẬT + KIỂM (bắt buộc trước mọi việc):
+   git fetch origin main; dựng nhánh làm việc của phiên từ origin/main (git checkout -B <nhánh phiên> origin/main).
+   git log --oneline -3 phải có "Merge pull request #62" hoặc mới hơn; không có → dừng, báo tôi.
+   npm install; npm run verify → phải xanh hết (hiện 708/708); sau đó git checkout -- src/data/ dist docs.
+   OFFICIAL_R2=1 npx tsx scripts/eval.ts '{}' → gốc phải ra ROI 22.39%. Sai → dừng, báo tôi.
+
+VIỆC: tìm bộ quyết định Round 2 chính thức cho ROBUST cao nhất (= TB ROI thận trọng, SL trượt 1 điểm, SL trượt 2 điểm),
+ROI chính để tham khảo. Mốc: gốc 22,39% [model], R1 thật 22,53% [game], đội top R1 28,4% [game] — muốn vượt xa 28%.
+Dùng MỌI ô của cả 4 phòng, kể cả ô mới R2. KHÔNG sửa src/model, src/data, tests (model là trọng tài chung với Antigravity và Codex).
+Được viết script mới trong scripts/. Không đọc review/antigravity/, review/codex/ (vòng 1 độc lập).
+Mọi số ghi [game] hoặc [model]; không bịa; thiếu → "thiếu dữ liệu".
+
+Làm theo thứ tự, mỗi bước xong báo tôi 3–5 dòng rồi làm tiếp (không chờ lệnh):
+1. Độ nhạy: từng ô / nhóm ô một mình so với gốc (ROI chính + ROBUST) → bảng xếp hạng đòn bẩy.
+2. Viết scripts/optimize-r2.ts: leo đồi + xáo trộn ngẫu nhiên + nhiều seed trên TẤT CẢ ô (extraLines / skuLine, extraMixers / skuMixer,
+   catMgmtOff, forecastPct, promotion, dual sourcing, NCC niêm yết R2, SL hứa, shelf life, payment term, SS / lot size / interval, ca, kho, FTE).
+   Lọc kịch bản có cảnh báo đỏ (gồm máy trộn quá tải), CI 'estimate', vi phạm luật chống lợi ảo (Water/Energy, intake Tank,
+   chất lượng nước ép, SL hứa < 80%...). Tối thiểu 2.000 kịch bản đã chấm; in tiến độ mỗi 30 giây; mỗi lần chạy ≤ 10 phút (chạy nền nếu cần).
+   Báo tổng số kịch bản đã chấm và số bị loại vì lợi ảo.
+3. Kiểm tương tác các cặp ô (SL hứa × SS TP × interval; số ca × máy trộn × dây chuyền thêm; forecast × SS; cat. mgmt × kho TP;
+   NCC × reliability × SS NL), tối ưu lại cục bộ quanh bộ tốt nhất.
+4. Dựng 3 phương án AN TOÀN / CÂN BẰNG / TẤN CÔNG. Mỗi phương án: bỏ từng nhóm thay đổi để đo đóng góp; biến thể không dựa vào
+   chỗ chưa mô hình; thử SAVE giao SL thấp hơn model 1,7 điểm (bài học R1); mở web (npm run build, Playwright) kiểm cảnh báo.
+5. Ghi review/claude/r2_phuong_an.md + review/claude/r2_phuong_an.json đúng ĐỊNH DẠNG KẾT QUẢ (json chạy thẳng bằng trọng tài),
+   cuối md: bảng ĐIỀN GAME đủ mọi ô 4 phòng (cũ → mới, "giữ"), việc phải đo trong game trước khi nhập, "Model yếu ở đâu" (chỉ ghi).
+   Commit + push lên nhánh của phiên (không push main), mở PR nháp. Báo tôi: số kịch bản đã chấm, bảng 3 phương án, link PR.
+Nếu thấy model sai có bằng chứng game: KHÔNG sửa — liệt kê, ước ảnh hưởng ROI, hỏi tôi.
+```
