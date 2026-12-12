@@ -108,6 +108,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (3) — Người dùng đã Publish rules + merge PR #57. Rà lại toàn bộ mục mới của file R2: mọi quyết định có trong game đã có trên web. Sửa nhãn còn sót ("chạy 2–3 máy CHƯA mô hình" ở tab Giả định và tab Round 2); thêm 2 dòng giả định cat.mgmt, dual sourcing. Model không đổi số.
 - 12/12/2026 (2) — **Hoàn thiện bộ quyết định R2** (ASSUMPTIONS 49). Người dùng giao "làm phần còn lại, nhất quán, link với nhau".
   - Ops: tối đa 3 dây chuyền / 3 máy trộn, gán từng SKU; ca / SMED / speed theo dây chuyền; PM theo dây chuyền. Kiểm tool game chia 1L / PET: run 0,98–1,08, size changeover 0. Ví dụ model: SF2 một mình 3 ca 24,71%; chia 1L / PET 2 + 2 ca 20,59%.
   - Sales: category management 15 ô; bỏ hẳn SKU khớp tool (Δ run). Ví dụ: bỏ Super × Mango 1L 21,92%; bỏ hẳn Mango 1L 20,98%.
