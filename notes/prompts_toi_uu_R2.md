@@ -16,7 +16,7 @@ Mốc so sánh:
 | 2 | Cả hai | Prompt C (kéo file của bên kia vào) | `review/<tên>/r2_phan_bien.md` |
 | 3 | Claude Code (phiên vòng 1a) | Prompt D (kéo 2 file phản biện vào) | `notes/round2_official_phuong_an.md` + bảng điền game |
 
-Vòng 1a và 1b chạy **song song**. Hai bên không được xem bài của nhau trước vòng 2.
+Vòng 1a và 1b chạy **song song**. Có thể thêm Codex (ChatGPT) làm bên thứ 3: trước tiên chạy 3 prompt trong `notes/prompts_codex_onboarding.md`, sau đó dán Prompt B, thay "antigravity" bằng "codex". Hai bên không được xem bài của nhau trước vòng 2.
 
 Đứt giữa chừng: dán lại prompt, thêm câu **"TIẾP TỤC: đọc file r2_phuong_an.md đang có, làm tiếp phần dở"**.
 
