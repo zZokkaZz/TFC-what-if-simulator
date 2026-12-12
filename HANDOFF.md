@@ -72,6 +72,7 @@ simulate(inputs, data)  [src/model/simulate.ts]
 
 | Thay đổi | Lý do / bằng chứng | Ghi ở |
 |---|---|---|
+| Niêm yết R2 Laranja Grande / Dose (`listingRound2`, `listingTerms`); giới hạn ô SC = khoảng game (interval 1–25, SS 0–8, lot 0–26, frozen 1–6) | R2_Pur_market, GHI_CHU_i_SC, R2_SC_thu_o_nhap; CI khớp bảng R1 tuyệt đối | ASSUMPTIONS 48, `tests/r2-sc-limits-listing.test.ts` |
 | Phạt SL theo bảng CI: thiếu SL → attained CI = CI − 2 × (CI − CI bảng tại SL đạt), **neo R0 từng khách** (Super 0,97 · Convi 0,96 · SAVE 0,77). SL ngoài bảng (< 85%) dùng cách cũ | Tài liệu mentor; kiểm bằng SL thật: trial R2 ±0,002 CI, official R0 Super / Convi ±0,006. SAVE lệch (tỷ lệ thật ≈ 1,55) kể cả khi có điểm 86% → neo | ASSUMPTIONS 34, `sales.ts` tableRuleRate, `tests/sales-table-rule.test.ts` |
 | Thưởng khi vượt SL = ½ độ tăng CI bảng (trước: phẳng 0,675%) | Khớp 3/3 khách trial R1; Info Center: thưởng nhỏ hơn lợi khi hứa cao từ đầu. **Chưa kiểm official** | ASSUMPTIONS 34 |
 | Bảng CI SL official thêm 86%, 95–99% | Đội đo bằng Negotiate 03/12; điểm 90% khớp CI gốc | `data/official/R1_Sales_negotiate_them.csv` |

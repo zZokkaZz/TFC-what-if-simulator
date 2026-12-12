@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-11T17:35:24.570Z",
+  "generatedAt": "2026-12-12T07:19:06.812Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -1803,7 +1803,43 @@
    "Orange": "Boat",
    "Mango": "Boat",
    "Vitamin C": "Truck / Boat"
-  }
+  },
+  "listingRound2": [
+   {
+    "component": "Orange",
+    "supplier": "Laranja Grande",
+    "inUse": false,
+    "contractIndex": 0.982,
+    "quality": "Poor",
+    "leadTimeDays": 40,
+    "certified": true,
+    "country": "Brazil",
+    "transport": "Boat",
+    "freeCapacity": 0.2,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Tank",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "1 day",
+    "note": "CÓ (không còn là NCC hiện tại): CI 1.0260 → 0.9820; quality High → Poor; trade unit IBC → Tank"
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Dose",
+    "inUse": false,
+    "contractIndex": 1.1902,
+    "quality": "Poor",
+    "leadTimeDays": 10,
+    "certified": false,
+    "country": "United Kingdom",
+    "transport": "Truck",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "Tank",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours",
+    "note": "CÓ (không còn là NCC hiện tại): CI 1.2192 → 1.1902; quality Middle → Poor; trade unit Drum → Tank"
+   }
+  ]
  },
  "ops": {
   "decisions": {

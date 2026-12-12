@@ -5,7 +5,7 @@ import { IssuesPanel } from './IssuesPanel';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, PurBasis, PurchasingInputs, PurchasingTerms, Results } from '../model/types';
 import type { Warning } from '../model/warnings';
-import { activeSupplier, defaultTerms, specOf } from '../model/purchasing';
+import { activeSupplier, listingTerms, specOf } from '../model/purchasing';
 import { PUR_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField } from './components';
 import { eur, num, pct } from './format';
@@ -50,7 +50,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
   const anyChanged = changed.some((p) => p.startsWith('purchasing.'));
   const comps = Object.keys(pu.suppliers) as ComponentKey[];
   const setTerms = (k: ComponentKey, patch: Partial<PurchasingTerms>) => setPur({ ...pu, terms: { ...pu.terms, [k]: { ...pu.terms[k], ...patch } } });
-  const setSupplier = (k: ComponentKey, name: string) => setPur({ suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: defaultTerms(data, k, name) } });
+  const setSupplier = (k: ComponentKey, name: string) => setPur({ suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: listingTerms(data, k, name) } });
   const nego = (k: ComponentKey) => data.purchasing.negotiation.find((n) => n.component === k);
   const c = (key: string) => causesFor(key, changed);
   const finRow = (re: RegExp, r: Results) => r.finance.rows.find((x) => re.test(x.label))?.value ?? 0;
@@ -78,8 +78,8 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
             <fieldset>
               <legend>{COMP_LABEL[k]}</legend>
               <SelectField label="Supplier" value={pu.suppliers[k]} disabled={dis} changed={pu.suppliers[k] !== b.suppliers[k]}
-                options={market.map((m) => ({ value: m.supplier, label: `${m.supplier}${m.supplier === b.suppliers[k] ? ' (R0)' : ''} · CI ${num(m.contractIndex, 4)} · ${m.quality} · ${m.leadTimeDays} ngày` }))}
-                onChange={(v) => setSupplier(k, v)} />
+                options={market.map((m0) => { const r2 = data.purchasing.listingRound2?.find((x) => x.component === k && x.supplier === m0.supplier); const m = r2 ?? m0; return { value: m.supplier, label: `${m.supplier}${m.supplier === b.suppliers[k] ? ' (R0)' : ''} · CI ${num(m.contractIndex, 4)} · ${m.quality} · ${m.leadTimeDays} ngày${r2 ? ' · niêm yết R2' : ''}` }; })}
+                onChange={(v) => setSupplier(k, v)} hint={data.purchasing.listingRound2?.some((x) => x.component === k && x.supplier === pu.suppliers[k]) ? `Round 2: ${pu.suppliers[k]} đổi điều khoản niêm yết [game, R2_Pur_market] — chọn lại NCC này thì điều kiện mặc định = niêm yết R2; CI theo bảng Negotiate (khớp niêm yết R2)` : undefined} />
               <div class="pur-grid">
                 <SelectField label="Transport" value={t.transport} disabled={dis || modes.length < 2} changed={t.transport !== tb.transport} options={opts(modes, t.transport)} onChange={(v) => setTerms(k, { transport: v })} />
                 <SelectField label="Trade unit" value={t.tradeUnit} disabled={dis} changed={t.tradeUnit !== tb.tradeUnit} options={opts(n?.tradeUnits, t.tradeUnit)} onChange={(v) => setTerms(k, { tradeUnit: v })} />

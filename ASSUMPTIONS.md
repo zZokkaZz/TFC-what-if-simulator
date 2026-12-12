@@ -127,7 +127,7 @@ Tất cả 27 chỉ số trong bảng đối chiếu (mục 7 của CLAUDE.md v�
 
 ## 9. Giới hạn ô nhập & báo lỗi đồng bộ
 
-- Giới hạn mỗi ô (`src/sync/limits.ts`) dùng chung cho ô nhập và kiểm tra trước khi ghi; khớp `firestore.rules` (có test đối chiếu): pallet location 0–100.000, FTE 0–200, intake 1–60 ngày, số ca 1–5; SC: safety stock 0–26 tuần, lot size 0,2–26 tuần, production interval 1–130 ngày, frozen 0–26 tuần.
+- Giới hạn mỗi ô (`src/sync/limits.ts`) dùng chung cho ô nhập và kiểm tra trước khi ghi; khớp `firestore.rules` (có test đối chiếu): pallet location 0–100.000, FTE 0–200, intake 1–60 ngày, số ca 1–5; SC (từ 12/12/2026 = khoảng game, mục 48): safety stock 0–8 tuần (NL và TP), lot size 0–26 tuần, production interval 1–25 ngày số nguyên, frozen 1–6 tuần số nguyên.
 - Số sai/vượt giới hạn: ô viền đỏ, không gửi lên Firebase. Lỗi khi ghi: báo phần nào, thay đổi gì, nguyên nhân (quyền, mạng, hạn mức, đăng nhập); trạng thái lưu từng phòng ở nút trạng thái góc phải và tab Nhóm; 30 lỗi gần nhất lưu trên máy, có nút "Copy chi tiết lỗi". Nhật ký nhóm chỉ ghi khi bản chung đã nhận thay đổi.
 - Giới hạn trên là giới hạn chống nhập nhầm, không phải luật game.
 
@@ -898,3 +898,29 @@ Người dùng chọn "Thêm ô Forecast". Code: `src/model/forecast.ts`, ô ở
 **Chưa chắc**: cách game lập kế hoạch sản xuất và mua NL theo forecast (cửa sổ interval + frozen là giả định); nhu cầu R2 thật có thể khác Weekly demand (market forces chưa có). Kiểm khi có kết quả R2 (cột Bias tab SC).
 
 **Đồng bộ**: `firestore.rules` thêm `forecastPct` (map 6 SKU, −1 … 3,05) → **người dùng phải Publish rules**. Rules test emulator 78/78 (thêm 7). Test: `tests/forecast.test.ts` (21); `official-r2-data` sửa lời 1 test cảnh báo (có ghi lý do trong test).
+
+## 48. Niêm yết R2 Laranja Grande / Dose + giới hạn ô SC theo game (12/12/2026)
+
+Người dùng: "oke làm đi" (2 mục nhỏ sau khi rà quyết định mới R2).
+
+**1. Niêm yết R2 [số game]** (R2_Pur_market, cột "Khác Round 1?"): 2 NCC R0 mà đội đã bỏ ở R1 đổi điều khoản niêm yết.
+
+| NCC | R0 | R2 niêm yết |
+|---|---|---|
+| Laranja Grande (Orange) | CI 1,026 · High · IBC | CI 0,982 · Poor · Tank |
+| Dose (Vitamin C) | CI 1,2192 · Middle · Drum | CI 1,1902 · Poor · Tank |
+
+- `build-data-official.ts` đọc các dòng này vào `purchasing.listingRound2`. Bỏ dòng NCC đang dùng (đó là hợp đồng R1 của đội).
+- Kiểm khi build: CI niêm yết R2 = bảng CI R1 (gốc + Δ Poor + Δ Tank). Khớp tuyệt đối (0,982 / 1,1902).
+- Web: chọn lại NCC này ở tab Purchasing → điều kiện mặc định = niêm yết R2 (`listingTerms`), dropdown ghi "niêm yết R2". Hợp đồng R0 và baseline không đổi (`defaultTerms` giữ R0).
+- Số model (bộ R2, chỉ đổi 1 NCC): Laranja Grande 19,81%, Dose 20,99% (bộ đang nhập 22,39%). Chất lượng Poor làm hỏng dây chuyền và hàng lỗi tăng theo model [ước lượng].
+
+**2. Giới hạn ô SC [chữ game]** (GHI_CHU_i_SC chú thích (i) + R2_SC_thu_o_nhap thử nhập):
+- Production interval 1–25 ngày, số nguyên. Safety stock 0–8 tuần (NL và TP). Lot size 0–26 tuần. Frozen 1–6 tuần, số nguyên.
+- Trước đây web cho interval 1–130, SS 0–26, lot 0,2–26, frozen 0–26 (giới hạn chống nhập nhầm, không phải luật game).
+- Lot size 0: game lưu được; model chạy được (bộ R2, mọi NL lot 0 → ROI 22,13%). Lượng đặt thật bị trade unit làm tròn lên.
+- Production interval tool của game không chặn trên 25, nhưng ô SC > product chặn → web theo ô SC.
+- Game làm tròn SS và lot 1 số lẻ trên màn hình; web không làm tròn (ghi chú, không đổi số).
+- `firestore.rules` validSc: frozen số nguyên 1–6 (trước 0–26) → **người dùng phải Publish rules lại**. Rules emulator 80 đạt, 0 lỗi (+4 test frozen). Rules không kiểm từng ô SS / lot / interval (web kiểm trước khi ghi).
+- Test: `tests/r2-sc-limits-listing.test.ts` đọc thẳng file R2: khoảng (i) = SC_LIMITS, mọi dòng thử nhập (lưu được / bị chặn) = kiểm tra của web, bộ R2 và baseline R0 nằm trong khoảng.
+

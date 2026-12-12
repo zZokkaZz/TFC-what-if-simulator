@@ -53,7 +53,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['components', 'products', 'frozenPeriodWeeks'])
         && d.components is map && d.components.size() <= 5
         && d.products is map && d.products.size() <= 6
-        && num(d.frozenPeriodWeeks, 0, 26);
+        && d.frozenPeriodWeeks is int && d.frozenPeriodWeeks >= 1 && d.frozenPeriodWeeks <= 6;
     }
     // Điều kiện hợp đồng một nguyên liệu (giới hạn khớp src/sync/limits.ts PUR_LIMITS).
     // Viết tối giản vì Firestore chỉ cho 1.000 biểu thức mỗi request (5 nguyên liệu × 9 trường):

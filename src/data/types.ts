@@ -312,7 +312,12 @@ export interface Round0Data {
   /** Hạn dùng sản phẩm (tuần), đọc từ tiêu đề bảng tab 3; null = thiếu dữ liệu */
   productShelfLifeWeeks: number | null;
   components: Component[];
-  purchasing: { contracts: SupplierTerms[]; results: SupplierResult[]; market: SupplierTerms[]; specs: SupplierSpec[]; negotiation: NegotiationOption[]; contractTransportChoice: Record<string, string | null> };
+  purchasing: {
+    contracts: SupplierTerms[]; results: SupplierResult[]; market: SupplierTerms[]; specs: SupplierSpec[]; negotiation: NegotiationOption[]; contractTransportChoice: Record<string, string | null>;
+    /** Official R2: NCC có điều khoản niêm yết khác R0 (R2_Pur_market, "Khác Round 1?" = CÓ). Chọn NCC này → điều kiện mặc định = dòng này.
+     *  Market / hợp đồng R0 giữ nguyên (baseline). CI = bảng Negotiate R1 (đã kiểm khớp khi build). */
+    listingRound2?: (SupplierTerms & { note: string })[];
+  };
   ops: { decisions: OpsDecisionsR0; results: OpsResultsR0; mixers: Mixer[]; lines: BottlingLine[]; norms: { area: string; task: string; norm: string }[] };
   sales: {
     contracts: CustomerContract[]; customerResults: CustomerResult[]; productResults: ProductResult[]; customerProduct: CustomerProduct[]; notes: string[];

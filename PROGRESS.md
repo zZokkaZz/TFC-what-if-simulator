@@ -94,7 +94,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 5. Việc người dùng phải làm tay (Claude không làm được)
 
-- **11/12: ô Forecast đổi `firestore.rules` (sales thêm `forecastPct`) → Publish lại rules.** Chưa Publish thì ghi phần Sales bị chặn khi ở chế độ nhóm.
+- ~~11/12: ô Forecast đổi `firestore.rules` (sales thêm `forecastPct`) → Publish lại rules.~~ — người dùng ĐÃ Publish 12/12 (PR #55 đã merge).
 - **M3 Sales 4 mục cuối đổi `firestore.rules` (validCust thêm 6 trường) → Publish lại rules** (bản mục 1 đã Publish 25/11 lúc 22:16 — đã đối chiếu khớp repo). Chưa Publish bản mới thì ghi SL hứa / shelf life / payment term / promotion lên bản chung bị chặn.
 - Hệ số CI Sales (`COEFFS.salesCiPerStepTradeUnit`, `salesCiPerStepOrderDeadline`) **người dùng chốt giữ = 0**; web ghi rõ "Chưa tính phần giá tăng (CI)…" cạnh ô. Có CI game thì nhập ô "CI game hiển thị".
 - **M3 Purchasing đổi `firestore.rules` → Publish lại rules** trong Firebase Console (Firestore → Rules). Chưa Publish thì ghi phần Purchasing có `terms` sẽ bị chặn (báo lỗi rõ trên app).
@@ -106,6 +106,10 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (1) — **Niêm yết R2 Laranja Grande / Dose + giới hạn ô SC theo game** (ASSUMPTIONS 48).
+  - Chọn lại Laranja Grande / Dose → điều kiện + CI = niêm yết R2 (0,982 / 1,1902, Poor, Tank; khớp bảng CI R1). Model: 19,81% / 20,99% (bộ đang nhập 22,39%).
+  - Ô SC: interval 1–25 số nguyên, SS 0–8, lot 0–26, frozen 1–6 số nguyên (đúng chú thích game).
+  - `firestore.rules` frozen 1–6 → **người dùng Publish rules lại**. Rules emulator 80 đạt. Test mới `r2-sc-limits-listing` (11).
 - 11/12/2026 (9) — **Thêm ô Forecast (Round 2)** (người dùng chọn). Ô ở tab Sales (6 SKU, bước 5%), bảng ở tab "Round 2 mới".
   - Model `src/model/forecast.ts` [ước lượng]: SS TP hiệu dụng = SS × r − (1 − r) × (interval + frozen); SS / lot NL × r_NL; sản lượng theo nhu cầu thật. Trial không đổi.
   - Bộ R2: forecast +5% cả 6 SKU 21,47%, +10% 20,05%; Heavy để 0% 25,13% vs chỉnh +5% 24,42% (vì SS đang dư). Cảnh báo `r2-forecast` gợi ý % từng SKU.
