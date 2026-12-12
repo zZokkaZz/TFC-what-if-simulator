@@ -21,6 +21,11 @@ export function baselineInputs(data: Round0Data): Inputs {
       increaseSpeed: d.increaseSpeed,
       fgPalletLocations: d.fgPalletLocations,
       fgFte: d.fgFte,
+      // Round 2: máy thêm + gán SKU (rỗng = 1 dây chuyền + 1 máy trộn cho cả 6 SKU, như R0 / R1)
+      extraLines: [],
+      extraMixers: [],
+      skuLine: {},
+      skuMixer: {},
     },
     sc: {
       components: Object.fromEntries(data.supplyChain.components.map((c) => [c.component, { safetyStockWeeks: c.safetyStockWeeks, lotSizeWeeks: c.lotSizeWeeks }])) as Inputs['sc']['components'],
@@ -30,8 +35,9 @@ export function baselineInputs(data: Round0Data): Inputs {
     purchasing: {
       suppliers: Object.fromEntries(data.purchasing.contracts.map((c) => [c.component, c.supplier])) as Record<ComponentKey, string>,
       terms: Object.fromEntries(data.purchasing.contracts.map((c) => [c.component, defaultTerms(data, c.component, c.supplier)])) as Inputs['purchasing']['terms'],
+      secondary: {},
     },
     // forecastPct: 0% = forecast đúng nhu cầu baseline (R0, R1: game tự forecast; R2: ô Sales > forecasting, R2_Sales_forecasting)
-    sales: { customers: baselineSalesTerms(data), ...baselineOrderMgmt(data), forecastPct: Object.fromEntries(data.products.map((p) => [p.key, 0])) as Record<SkuKey, number> },
+    sales: { customers: baselineSalesTerms(data), ...baselineOrderMgmt(data), forecastPct: Object.fromEntries(data.products.map((p) => [p.key, 0])) as Record<SkuKey, number>, catMgmtOff: [] },
   };
 }

@@ -15,10 +15,13 @@ const hourOf = (s: string) => Number((s.match(/\d{1,2}/) ?? ['NaN'])[0]);
 export function officialR2StartInputs(data: Round0Data, r2: OfficialR2Data, r1?: OfficialR1Results): Inputs {
   const i = baselineInputs(data);
   const d = r2.ops.decisions;
-  if (d.lines.length !== 1 || d.mixers.length !== 1) throw new Error('Model chỉ có 1 dây chuyền + 1 máy trộn; R2 đang nhập có nhiều hơn');
+  if (!d.lines.length || !d.mixers.length) throw new Error('R2 đang nhập không có dây chuyền / máy trộn');
   const line = d.lines[0], ls = d.lineSettings[line];
-  if (!data.ops.lines.some((l) => l.name === line)) throw new Error(`Dây chuyền "${line}" không có trong dữ liệu`);
-  if (!data.ops.mixers.some((m) => m.name === d.mixers[0])) throw new Error(`Máy trộn "${d.mixers[0]}" không có trong dữ liệu`);
+  for (const n of d.lines) if (!data.ops.lines.some((l) => l.name === n)) throw new Error(`Dây chuyền "${n}" không có trong dữ liệu`);
+  for (const n of d.mixers) if (!data.ops.mixers.some((m) => m.name === n)) throw new Error(`Máy trộn "${n}" không có trong dữ liệu`);
+  // Đang nhập ở R2: 1 dây chuyền + 1 máy trộn (R2_Ops_decisions). Có thêm máy → dây chuyền / máy thêm; gán SKU không có trong file → máy chính
+  i.ops.extraLines = d.lines.slice(1).map((n) => ({ name: n, shifts: d.lineSettings[n].shifts, smed: d.lineSettings[n].smed, increaseSpeed: d.lineSettings[n].increaseSpeed }));
+  i.ops.extraMixers = d.mixers.slice(1);
   const pm = PM_OF[d.preventiveMaintenance.toLowerCase()];
   if (!pm) throw new Error(`Preventive maintenance "${d.preventiveMaintenance}" lạ`);
   const compOfSupplier = Object.fromEntries(r2.purchasing.contracts.map((k) => [k.supplier, k.component])) as Record<string, ComponentKey>;

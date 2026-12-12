@@ -16,6 +16,12 @@ export const OPS_LIMITS: Record<string, NumLimit> = {
 /** Supply Chain — khoảng GAME cho phép (Round 2 chính thức: R2_SC_thu_o_nhap thử nhập + GHI_CHU_i_SC chú thích (i)):
  *  frozen 1–6 tuần số nguyên, safety stock 0–8 tuần (NL và TP), lot size 0–26 tuần, production interval 1–25 ngày số nguyên.
  *  Test tests/sc-limits.test.ts đọc thẳng file R2 so từng khoảng. Frozen khớp firestore.rules (validSc). */
+/** Round 2: số máy THÊM tối đa mỗi loại (game: tối đa 3 dây chuyền, 3 máy trộn). SKU được gán (khớp rules). */
+export const OPS_EXTRA_MAX = 2;
+/** R2 cat.mgmt: tối đa 3 khách × 6 SKU. */
+export const SALES_CATMGMT_MAX = 18;
+export const OPS_SKUS = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'] as const;
+
 export const SC_LIMITS = {
   frozenPeriodWeeks: { min: 1, max: 6, int: true, label: 'Frozen period', unit: 'tuần' } as NumLimit,
   safetyStockWeeks: { min: 0, max: 8, label: 'Safety stock', unit: 'tuần' } as NumLimit,
@@ -35,6 +41,8 @@ export const PUR_LIMITS = {
 export const PUR_TEXT = ['transport', 'tradeUnit', 'quality', 'deliveryWindow'] as const;
 export const PUR_TEXT_MAX = 20;
 export const PUR_COMPONENTS = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'] as const;
+/** Dual sourcing R2: NL được chọn NCC phụ — PHẢI khớp data.purchasing.dualSourcing.components (test) và firestore.rules validPurchasing */
+export const PUR_DUAL_COMPONENTS = ['Orange', 'Mango', 'Vitamin C'] as const;
 
 /** Sales — ô hợp đồng từng khách. Tên khách = tab 6 (test kiểm tra khớp dữ liệu và firestore.rules).
  *  Lựa chọn hợp lệ của ô chữ đọc từ sheet; ở đây (và rules) chỉ chặn độ dài chuỗi.
@@ -81,6 +89,24 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     for (const [k, lim] of Object.entries(OPS_LIMITS)) add(`ops.${k}`, lim.label, d[k], checkNumber(d[k], lim));
     for (const k of ['mixer', 'bottlingLine']) if (typeof d[k] !== 'string' || (d[k] as string).length > 60) add(`ops.${k}`, k, d[k], 'tên không hợp lệ');
     if (!['None', 'Minimal', 'Extensive'].includes(d.preventiveMaintenance as string)) add('ops.preventiveMaintenance', 'Preventive maintenance', d.preventiveMaintenance, 'chỉ được None / Minimal / Extensive');
+    // Round 2: máy thêm (tối đa 2 mỗi loại → tổng 3) + gán SKU. Khớp firestore.rules (validOps / validLine).
+    const xl = d.extraLines;
+    if (xl !== undefined) {
+      if (!Array.isArray(xl) || xl.length > OPS_EXTRA_MAX) add('ops.extraLines', 'Dây chuyền thêm', xl, `tối đa ${OPS_EXTRA_MAX} dây chuyền thêm`);
+      else xl.forEach((l, i) => {
+        const v = (l ?? {}) as Record<string, unknown>;
+        if (typeof v.name !== 'string' || v.name.length > 60 || typeof v.smed !== 'boolean' || typeof v.increaseSpeed !== 'boolean'
+          || Object.keys(v).some((k) => !['name', 'shifts', 'smed', 'increaseSpeed'].includes(k))) add(`ops.extraLines.${i}`, `Dây chuyền thêm ${i + 1}`, v.name, 'không hợp lệ');
+        add(`ops.extraLines.${i}.shifts`, `Số ca dây chuyền thêm ${i + 1}`, v.shifts, checkNumber(v.shifts, OPS_LIMITS.shifts));
+      });
+    }
+    const xm = d.extraMixers;
+    if (xm !== undefined && (!Array.isArray(xm) || xm.length > OPS_EXTRA_MAX || !xm.every((x) => typeof x === 'string' && x.length <= 60))) add('ops.extraMixers', 'Máy trộn thêm', xm, `tối đa ${OPS_EXTRA_MAX} máy, tên ≤ 60 ký tự`);
+    for (const k of ['skuLine', 'skuMixer'] as const) {
+      const m = d[k];
+      if (m === undefined) continue;
+      if (!m || typeof m !== 'object' || Array.isArray(m) || Object.entries(m).some(([s, v]) => !(OPS_SKUS as readonly string[]).includes(s) || typeof v !== 'string' || v.length > 60)) add(`ops.${k}`, k === 'skuLine' ? 'Gán SKU → dây chuyền' : 'Gán SKU → máy trộn', m, 'không hợp lệ');
+    }
   } else if (dept === 'sc') {
     add('sc.frozenPeriodWeeks', SC_LIMITS.frozenPeriodWeeks.label, d.frozenPeriodWeeks, checkNumber(d.frozenPeriodWeeks, SC_LIMITS.frozenPeriodWeeks));
     for (const [c, v] of Object.entries((d.components ?? {}) as Record<string, Record<string, unknown>>)) {
@@ -102,6 +128,15 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
         if (t?.[k] !== null) add(`purchasing.terms.${c}.${k}`, `${PUR_LIMITS[k].label} (${c})`, t?.[k], checkNumber(t?.[k], PUR_LIMITS[k]));
       }
     }
+    // R2 dual sourcing: NCC phụ chỉ cho Orange / Mango / Vitamin C (luật game R2_Pur_moi), tên ≤ 60 ký tự, khác NCC chính
+    if (d.secondary !== undefined) {
+      if (!d.secondary || typeof d.secondary !== 'object' || Array.isArray(d.secondary)) add('purchasing.secondary', 'NCC phụ', d.secondary, 'giá trị không hợp lệ');
+      else for (const [c, v] of Object.entries(d.secondary as Record<string, unknown>)) {
+        if (!(PUR_DUAL_COMPONENTS as readonly string[]).includes(c)) add(`purchasing.secondary.${c}`, `NCC phụ ${c}`, c, 'nguyên liệu không được dual sourcing');
+        else if (typeof v !== 'string' || v.length > 60) add(`purchasing.secondary.${c}`, `NCC phụ ${c}`, v, 'tên NCC không hợp lệ');
+        else if (v === (d.suppliers as Record<string, unknown> | undefined)?.[c]) add(`purchasing.secondary.${c}`, `NCC phụ ${c}`, v, 'trùng NCC chính');
+      }
+    }
   } else if (dept === 'sales') {
     if (d.shortageRule !== undefined && (typeof d.shortageRule !== 'string' || d.shortageRule.length > SALES_SHORTAGE_MAX)) add('sales.shortageRule', 'Shortage rule', d.shortageRule, 'giá trị không hợp lệ');
     if (d.customerPriority !== undefined) {
@@ -111,6 +146,10 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     if (d.forecastPct !== undefined) {
       const f = d.forecastPct as Record<string, unknown>;
       if (!f || typeof f !== 'object' || Array.isArray(f)) add('sales.forecastPct', 'Forecast', f, 'không hợp lệ');
+    // R2 cat.mgmt: danh sách "Khách|SKU" bỏ tick (≤ 18 ô; khớp rules validSales)
+    const cm = d.catMgmtOff;
+    if (cm !== undefined && (!Array.isArray(cm) || cm.length > SALES_CATMGMT_MAX || !cm.every((x) => typeof x === 'string' && x.length <= 40 && ALL_CUSTOMERS.includes(x.split('|')[0]) && (OPS_SKUS as readonly string[]).includes(x.split('|')[1]))))
+      add('sales.catMgmtOff', 'Category management', cm, 'không hợp lệ');
       else for (const [k, v] of Object.entries(f)) {
         if (!(SALES_FORECAST_SKUS as readonly string[]).includes(k)) add(`sales.forecastPct.${k}`, `Forecast ${k}`, k, 'SKU không hợp lệ');
         else add(`sales.forecastPct.${k}`, `${SALES_FORECAST.label} (${k})`, v, checkNumber(v, SALES_FORECAST));

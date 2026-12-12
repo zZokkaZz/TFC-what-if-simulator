@@ -131,6 +131,11 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
         rows.push({ id: c.id, group: l.group, label: `${c.label} (dòng mới)`, r0: 0, value: c.value, modeled: true, isNew: true, basis: lbn?.basis ?? 'rule', why: lbn?.why });
         used.add(c.id);
       }
+      // R2 dual sourcing: phí NCC phụ = số NCC phụ × €/năm [game R2_Pur_moi] × ½ — dòng mới; game chưa cho thấy xếp vào nhóm nào (đặt cạnh các dòng mới khác)
+      if (pur && pur.dualSourcingFee > 0) {
+        const n = pur.components.filter((x) => x.secondary).map((x) => `${x.secondary!.supplier} (${x.key})`);
+        rows.push({ id: 'dualSourcing', group: l.group, label: `Dual sourcing — phí NCC phụ${n.length ? `: ${n.join(', ')}` : ''} (dòng mới)`, r0: 0, value: pur.dualSourcingFee, modeled: true, isNew: true, basis: 'rule', why: 'Luật game R2 (R2_Pur_moi): phí / năm mỗi NCC phụ × ½ round. Nhóm P&L: ước lượng' });
+      }
     }
   }
 

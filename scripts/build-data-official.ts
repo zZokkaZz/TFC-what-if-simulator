@@ -851,6 +851,23 @@ if (has2('R2_Pur_market')) {
   console.log(`  Niêm yết R2 đổi: ${listingRound2.map((x) => `${x.supplier} (CI ${x.contractIndex}, ${x.quality}, ${x.tradeUnit})`).join('; ') || 'không'} — khớp bảng CI R1`);
 }
 
+// ======================= Round 2: dual sourcing (R2_Pur_moi, dòng "Dual sourcing") =======================
+// Nguyên liệu được chọn NCC phụ, số NCC phụ tối đa / NL, phí / năm — đọc từ chữ của game (cùng cách build-data-official-r2.ts).
+let dualSourcing: Round0Data['purchasing']['dualSourcing'];
+if (has2('R2_Pur_moi')) {
+  const tPm = table(s2('R2_Pur_moi'), /^Mục$/, 'R2_Pur_moi');
+  const row = tPm.body.find((r) => /^Dual sourcing/i.test(str(r[0]))) ?? fail('R2_Pur_moi: thiếu dòng Dual sourcing');
+  const choice = str(row[tPm.c(/^Lựa chọn$/)]);
+  const dm = choice.match(/^([^:]+):\s*mỗi nguyên liệu tối đa (\d+) NCC phụ/) ?? fail(`R2_Pur_moi: không đọc được nguyên liệu dual sourcing "${choice}"`);
+  const cost = str(row[tPm.c(/^Chi phí$/)]);
+  const fee = (cost.match(/€\s?([\d,.]+)\s*\/\s*năm/) ?? fail(`R2_Pur_moi: không đọc được phí dual sourcing "${cost}"`))[1];
+  dualSourcing = {
+    components: dm[1].split(',').map((x) => compOf2(x.trim()) ?? fail(`dual sourcing: NL lạ ${x}`)),
+    maxPerComponent: Number(dm[2]), feePerYear: num(fee, 'phí dual sourcing'),
+  };
+  console.log(`  Dual sourcing R2: ${dualSourcing.components.join(', ')} · tối đa ${dualSourcing.maxPerComponent} NCC phụ · €${dualSourcing.feePerYear}/năm`);
+}
+
 // ======================= Quyết định Round 1 hiện đang nhập (đối chiếu: đội chưa sửa → phải = R0) =======================
 const r1Same: string[] = [];
 if (has1('R1_Pur_decisions')) {
@@ -897,7 +914,7 @@ const out: Round0Data = {
   palletsPerFtl,
   productShelfLifeWeeks: shelfLives[0],
   components,
-  purchasing: { contracts, results, market, specs, negotiation, contractTransportChoice, ...(listingRound2 ? { listingRound2 } : {}) },
+  purchasing: { contracts, results, market, specs, negotiation, contractTransportChoice, ...(listingRound2 ? { listingRound2 } : {}), ...(dualSourcing ? { dualSourcing } : {}) },
   ops: { decisions: opsDecisions, results: opsResults, mixers, lines: linesM, norms },
   sales: { contracts: salesContracts, customerResults, productResults, customerProduct, notes: [`Shortage rule R0: ${str(shortRow[tSo.c(/^Giá trị hiện tại/)])} (ô bị khóa ở Round 1)`], options: salesOptions, optionNotes: [] },
   supplyChain: { components: scComponents, products: scProducts, frozenPeriodWeeks: frozen, componentStock, productStock, totalStockValue, dashboard: scDash },

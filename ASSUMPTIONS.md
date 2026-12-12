@@ -127,7 +127,7 @@ Tất cả 27 chỉ số trong bảng đối chiếu (mục 7 của CLAUDE.md v�
 
 ## 9. Giới hạn ô nhập & báo lỗi đồng bộ
 
-- Giới hạn mỗi ô (`src/sync/limits.ts`) dùng chung cho ô nhập và kiểm tra trước khi ghi; khớp `firestore.rules` (có test đối chiếu): pallet location 0–100.000, FTE 0–200, intake 1–60 ngày, số ca 1–5; SC (từ 12/12/2026 = khoảng game, mục 48): safety stock 0–8 tuần (NL và TP), lot size 0–26 tuần, production interval 1–25 ngày số nguyên, frozen 1–6 tuần số nguyên.
+- Giới hạn mỗi ô (`src/sync/limits.ts`) dùng chung cho ô nhập và kiểm tra trước khi ghi; khớp `firestore.rules` (có test đối chiếu): pallet location 0–100.000, FTE 0–200, intake 1–60 ngày, số ca 1–5; SC (từ 12/12/2026 = khoảng game, mục 48): safety stock 0–8 tuần (NL và TP), lot size 0–26 tuần, production interval 1–25 ngày số nguyên, frozen 1–6 tuần số nguyên. Round 2 (mục 49): tối đa 2 dây chuyền thêm (ca 1–5 số nguyên) + 2 máy trộn thêm; gán SKU chỉ 6 SKU; category management ≤ 18 ô; NCC phụ chỉ Orange / Mango / Vitamin C.
 - Số sai/vượt giới hạn: ô viền đỏ, không gửi lên Firebase. Lỗi khi ghi: báo phần nào, thay đổi gì, nguyên nhân (quyền, mạng, hạn mức, đăng nhập); trạng thái lưu từng phòng ở nút trạng thái góc phải và tab Nhóm; 30 lỗi gần nhất lưu trên máy, có nút "Copy chi tiết lỗi". Nhật ký nhóm chỉ ghi khi bản chung đã nhận thay đổi.
 - Giới hạn trên là giới hạn chống nhập nhầm, không phải luật game.
 
@@ -845,7 +845,7 @@ Model chạy cao hơn tool ~4%: model cộng giờ start-up loss và sản xuấ
 **Chỉ cảnh báo / chưa mô hình** [ước lượng hoặc thiếu]
 - **Forecasting**: model giả định forecast đổi theo nhu cầu. Game KHÔNG tự tăng forecast khi bật promotion → phải nhập % forecast. Cảnh báo `r2-forecast` gợi ý % gần nhất (bước 5%). Độ lớn tồn / thiếu khi forecast lệch: chưa có.
 - **Nhu cầu promotion**: điểm giữa khoảng game (Light 0,5–1,0%, Middle 1,5–2,0%, Heavy 4,0–5,5%; Value for money và slowmover ×2). σ giữ CV R0 (game nói biến động tăng) → SL khi Heavy có thể lạc quan.
-- **Category management, dual sourcing (€40.000/năm/NCC phụ), nhiều dây chuyền, shortage rule**: chưa mô hình. Hiện ở tab "Round 2 mới" kèm luật [game].
+- **Category management, dual sourcing (€40.000/năm/NCC phụ), nhiều dây chuyền**: ĐÃ mô hình từ 12/12/2026 — xem mục 49. **Shortage rule**: hệ số hiệu chỉnh = 0 (mục 32).
 - NCC đổi niêm yết R2: Laranja Grande (CI 1,026 → 0,982, quality Poor, Tank), Dose (CI 1,2192 → 1,1902, Poor, Tank) — đã đọc vào `round2.json`, chưa đổi thị trường NCC của model.
 
 **Test sửa kỳ vọng (có bằng chứng, ghi trong test)**: `official-web` — máy trộn / dây chuyền không còn khóa (R2_Ops_decisions ghi "MỚI MỞ ở Round 2"); ô Sales khóa còn SL type + promotion horizon (R2_Sales_options: promotion "Mở"). Test mới: `official-r2-data` (19 test). Tổng 601 test.
@@ -924,3 +924,33 @@ Người dùng: "oke làm đi" (2 mục nhỏ sau khi rà quyết định mới 
 - `firestore.rules` validSc: frozen số nguyên 1–6 (trước 0–26) → **người dùng phải Publish rules lại**. Rules emulator 80 đạt, 0 lỗi (+4 test frozen). Rules không kiểm từng ô SS / lot / interval (web kiểm trước khi ghi).
 - Test: `tests/r2-sc-limits-listing.test.ts` đọc thẳng file R2: khoảng (i) = SC_LIMITS, mọi dòng thử nhập (lưu được / bị chặn) = kiểm tra của web, bộ R2 và baseline R0 nằm trong khoảng.
 
+## 49. Round 2: nhiều dây chuyền / máy trộn, category management, dual sourcing (12/12/2026)
+
+Người dùng giao "hoàn thiện bộ quyết định R2 giống game, nhất quán, link với nhau". Luật đọc từ `data/official/TFC_Official_R2.xlsx`; độ lớn chưa có số game ghi **ước lượng**.
+
+**Nhiều dây chuyền / máy trộn + gán SKU (Ops)** — `src/model/machines.ts`, `ops.ts`
+- [game] Tối đa 3 dây chuyền, 3 máy trộn; mỗi SKU 1 dây chuyền + 1 máy trộn; ca / SMED / speed theo từng dây chuyền; PM và training chung; đổi máy không tốn phí.
+- Model: mỗi dây chuyền tự tính run, changeover (chỉ khi > 1 SKU đang chạy), size changeover (chỉ khi có cả 1L và PET), breakdown, PM (1 hoặc 3 giờ / tuần **mỗi dây chuyền**), unused, overtime, thuê ngoài, capacity adherence. SKU chạy một mình không có start-up loss. Máy trộn: cleaning chỉ khi > 1 SKU.
+- Chi phí: phí năm, lương ca (người/ca × ca × €40.000 × ½), tăng ca, thuê ngoài, SMED / speed theo số dây chuyền có tùy chọn, training theo tổng người/ca, investment = Σ máy. Máy để không vẫn trả phí năm và lương ca.
+- 1 dây chuyền: số tổng = đúng dây chuyền đó (ROI bộ R2 giữ 22,39%). Nhiều dây chuyền: số hiển thị neo theo cùng tỷ lệ neo của tổng (ước lượng).
+- Kiểm với tool game (R2_Ops_day_chuyen_thu, chia 1L / PET): run model / tool 0,98–1,08, size changeover = 0, changeover lệch ≤ 0,5 giờ (`tests/multi-machine.test.ts`).
+- Chưa mô hình: nhân sự / kho khi chạy song song (giờ nhập kho TP theo tổng), breakdown tương tác giữa dây chuyền.
+
+**Category management (Sales)** — `src/model/sales.ts`
+- [game] 15 ô mở (Convi × 3 SKU 1L khóa). Game KHÔNG tự giảm forecast. NL không còn SKU nào dùng → hợp đồng NCC vẫn còn tới khi Terminate.
+- Model: bỏ ô → nhu cầu khách × SKU = 0 (qua hệ số nhu cầu trung tâm) → sản lượng, giờ dây chuyền, NL, tồn, doanh thu. SL hứa / shelf life chỉ tính khách còn mua. Số dòng đơn khách × phần SKU còn bán (**ước lượng**). Bỏ hẳn SKU: không sản xuất, không tồn, không changeover.
+- Kiểm: bỏ hẳn từng SKU, Δ giờ run model vs tool game trong max(1 giờ, 15%) (`tests/catmgmt.test.ts`); gợi ý % forecast = cột "% forecast phải tự giảm" của đội cả 15 dòng.
+- Chưa mô hình: contract index khách khi bỏ SKU (game chưa đo).
+
+**Dual sourcing (Purchasing)** — `purchasing.ts` (`secondarySupplier`), `supplyChain.ts` (`componentRisk.dual`)
+- [game, R2_Pur_moi] Orange, Mango, Vitamin C; tối đa 1 NCC phụ / NL; €40.000 / năm mỗi NCC phụ; NCC phụ chỉ nhận đơn khi NL sắp hết, mỗi đơn = 1 tuần nhu cầu kế hoạch. Đọc vào `round0.json` official (`purchasing.dualSourcing`) bằng `build-data-official.ts`.
+- **Ước lượng** (`COEFFS.dualSourcingCoverage` = 1, chưa hiệu chỉnh — chưa round nào đội dùng):
+  - thiếu hàng có NCC phụ = tính lại với lead time = min(NCC chính, NCC phụ) (+ intake) và độ trễ NCC chính chặn ở lead time NCC phụ; mức giảm × reliability NCC phụ × hệ số. NCC phụ chậm hơn / bằng NCC chính → gần như không giảm.
+  - số đơn NCC phụ / round = số chuyến giao × P(chu kỳ có nguy cơ hết = 1 − Φ(z)) × reliability NCC phụ; phần lượng = số đơn ÷ 26 (mỗi đơn 1 tuần), mua theo giá × CI NCC phụ; vận chuyển NCC phụ theo bảng giá của nó; phí NCC chính giữ nguyên; tổng lượng mua không đổi.
+  - đơn NCC phụ cộng vào số chuyến → Inbound order lines / orders; phải trả NCC phụ theo payment term của nó.
+  - NCC phụ dùng điều kiện niêm yết (`listingTerms`), không đàm phán trên web.
+- Phí = số NCC phụ × €40.000 × ½ = dòng Indirect mới "Dual sourcing — phí NCC phụ" (trả cả khi không đặt đơn). Nhóm P&L game xếp: chưa biết.
+- Chưa mô hình: giờ công nhận hàng thêm ở kho NL, tồn tăng do đơn phụ về.
+- Kết quả model (bộ R2 đang nhập, SS Vitamin C 4,4 tuần): Vitamin C + Caro → availability gần như không đổi, ROI 22,39% → 21,84% (≈ phí). SS Vitamin C 0,5 tuần: 21,71% → 21,24% với Caro (availability 87,1% → 91,3%). Kết luận model: với SS NL hiện tại, dual sourcing không đáng.
+
+**Đồng bộ**: `limits.ts` + `firestore.rules` thêm `ops.extraLines` (≤ 2, ca 1–5 số nguyên), `extraMixers` (≤ 2), `skuLine` / `skuMixer` (chỉ 6 SKU), `sales.catMgmtOff` (≤ 18), `purchasing.secondary` (chỉ Orange / Mango / Vitamin C). Bản cũ không có trường mới vẫn hợp lệ. `scripts/test-rules.mjs`: 94 đạt / 0 lỗi (emulator). Người dùng phải **Publish rules mới**.

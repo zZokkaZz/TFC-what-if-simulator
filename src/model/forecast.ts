@@ -85,7 +85,8 @@ export function forecastEffect(inputs: Inputs, data: Round0Data): ForecastEffect
     let f = 0, u = 0;
     for (const p of data.products) {
       const x = rOf[p.key];
-      if (!x) continue;
+      // SKU bị bỏ với mọi khách (cat.mgmt): dòng SKU biến mất ở SC / Ops → forecast của nó không còn kéo NL (R2_Sales_catmgmt_thu)
+      if (!x || x.demand <= 0) continue;
       f += p.bom[c] * x.demandBase * (1 + x.pct);
       u += p.bom[c] * x.demand;
     }

@@ -147,7 +147,7 @@ describe('Đồng bộ: giới hạn web = firestore.rules', () => {
     expect(rules).toContain(`v >= ${SALES_FORECAST.min} && v <= ${SALES_FORECAST.max}`);
     const keys = rules.match(/function validForecast\(m\) \{\s*return m\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)![1];
     expect(keys.split(',').map((x) => x.trim().replace(/'/g, ''))).toEqual([...SALES_FORECAST_SKUS]);
-    expect(rules).toMatch(/hasOnly\(\['customers', 'shortageRule', 'customerPriority', 'forecastPct'\]\)/);
+    expect(rules).toMatch(/hasOnly\(\['customers', 'shortageRule', 'customerPriority', 'forecastPct', 'catMgmtOff'\]\)/);
   });
   it('bản lưu cũ không có forecastPct → 0% (baseline); bản có → nhận', () => {
     const san = makeSanitizer(baselineInputs(d));

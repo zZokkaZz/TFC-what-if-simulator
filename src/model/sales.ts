@@ -1,6 +1,6 @@
 // Sales — nhu cầu và đặc điểm đơn hàng cho Ops; M3: service level → penalty → realized revenue; ô hợp đồng từng khách
 // (trade unit, order deadline, SL type, SL hứa, shelf life, payment term, promotional pressure, promotion horizon, CI game).
-// Lựa chọn / khoảng đọc từ tab 6 "LỰA CHỌN HỢP ĐỒNG SALES". Shortage rule, SKU bán cho khách: chưa có ô.
+// Lựa chọn / khoảng đọc từ tab 6 "LỰA CHỌN HỢP ĐỒNG SALES". R2: shortage rule (ord.mgmt), SKU bán cho khách (cat.mgmt, soldTo).
 import type { Round0Data, SalesOption, SalesOptionKey, SkuKey } from '../data/types';
 import type { Inputs, SalesCiBasis, SalesCiSteps, SalesCustomerResult, SalesCustomerTerms, SalesResults, ScResults } from './types';
 import { adherenceSlSlope } from './supplyChain';
@@ -9,6 +9,17 @@ import { ROUND } from './rules';
 import { promotionCiDelta, salesCiFromTable, salesSlCurve } from './ciLookup';
 
 export const SKUS: SkuKey[] = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
+
+/** Category management (R2): khóa ô "Khách|SKU". */
+export const catKey = (customer: string, sku: SkuKey) => `${customer}|${sku}`;
+/** Khách còn được giao SKU (cat.mgmt còn tick). Không truyền inputs / không có ô → như R0. */
+export function soldTo(inputs: Inputs | undefined, customer: string, sku: SkuKey): boolean {
+  return !inputs?.sales?.catMgmtOff?.includes(catKey(customer, sku));
+}
+/** Ô cat.mgmt mở: cặp khách × SKU có nhu cầu R0 (R2_Sales_catmgmt: Convi × 3 SKU 1L khóa = Convi không mua 1L). */
+export function catMgmtCells(data: Round0Data): { customer: string; sku: SkuKey }[] {
+  return data.sales.customerProduct.filter((r) => r.demandPerWeek > 0).map((r) => ({ customer: r.customer, sku: r.sku }));
+}
 
 /** Giá vốn/đv R0 = giá bán TB − gross margin/đv (dùng để quy start-up loss ra €). */
 export function unitCostBySku(data: Round0Data): Record<SkuKey, number> {
@@ -186,6 +197,8 @@ export function promoMid(data: Round0Data, level: string): number | null {
 /** Hệ số nhu cầu của cặp khách × SKU so với R0 (1 = không đổi). */
 export function promoFactor(data: Round0Data, inputs: Inputs | undefined, customer: string, sku: SkuKey): number {
   if (!inputs) return 1;
+  // Category management: bỏ tick → khách không được giao SKU → nhu cầu (và doanh thu, soạn hàng, phân phối) của cặp = 0 [luật game]
+  if (!soldTo(inputs, customer, sku)) return 0;
   const t = termsOf(data, inputs, customer), t0 = baselineSalesTerms(data)[customer];
   if (!t || !t0 || normTxt(t.promotionalPressure) === normTxt(t0.promotionalPressure)) return 1;
   const row = data.sales.customerProduct.find((r) => r.customer === customer && r.sku === sku);
@@ -210,6 +223,12 @@ export function demandBySku(data: Round0Data, inputs?: Inputs): Record<SkuKey, n
   return out;
 }
 
+/** Phần SKU khách còn mua (cat.mgmt) so với R0, theo số SKU. 1 = như R0. */
+export function activeShare(data: Round0Data, inputs: Inputs | undefined, customer: string): number {
+  const rows = data.sales.customerProduct.filter((r) => r.customer === customer && r.demandPerWeek > 0);
+  return rows.length ? rows.filter((r) => soldTo(inputs, customer, r.sku)).length / rows.length : 1;
+}
+
 /** Giờ soạn hàng theo khách: trade unit lấy từ ô quyết định Sales, lượng theo promotion (không truyền inputs → hợp đồng R0). */
 export function customerPicking(data: Round0Data, inputs?: Inputs): CustomerPicking[] {
   const prod = Object.fromEntries(data.products.map((p) => [p.key, p]));
@@ -223,7 +242,8 @@ export function customerPicking(data: Round0Data, inputs?: Inputs): CustomerPick
     return {
       customer: c.customer,
       pickUnit: pickUnitOf(termsOf(data, inputs, c.customer).tradeUnit),
-      orderLinesPerWeek: res?.orderLinesPerWeek ?? 0, // số dòng đơn giữ R0 (promotion làm dòng to hơn, không thêm dòng — ước lượng)
+      // Số dòng đơn giữ R0 (promotion làm dòng to hơn, không thêm dòng — ước lượng). Cat.mgmt bỏ SKU → dòng đơn × (số SKU còn bán ÷ số SKU R0) [ước lượng]
+      orderLinesPerWeek: (res?.orderLinesPerWeek ?? 0) * activeShare(data, inputs, c.customer),
       palletsPerWeek: pallets,
       layersPerPallet,
       casesPerPallet,
@@ -233,13 +253,13 @@ export function customerPicking(data: Round0Data, inputs?: Inputs): CustomerPick
 
 /** Shelf life khách đòi cao nhất trong các khách mua SKU (ô Sales; không truyền inputs → R0). null = không có khách. */
 export function requiredShelfLife(data: Round0Data, inputs: Inputs | undefined, sku: SkuKey): number | null {
-  const buyers = [...new Set(data.sales.customerProduct.filter((r) => r.sku === sku).map((r) => r.customer))];
+  const buyers = [...new Set(data.sales.customerProduct.filter((r) => r.sku === sku && soldTo(inputs, r.customer, sku)).map((r) => r.customer))];
   const vals = buyers.map((c) => termsOf(data, inputs, c)?.shelfLife).filter((x): x is number => typeof x === 'number');
   return vals.length ? Math.max(...vals) : null;
 }
 /** SL hứa cao nhất trong các khách mua SKU (ô Sales). */
 export function requiredServiceLevel(data: Round0Data, inputs: Inputs | undefined, sku: SkuKey): number | null {
-  const buyers = [...new Set(data.sales.customerProduct.filter((r) => r.sku === sku).map((r) => r.customer))];
+  const buyers = [...new Set(data.sales.customerProduct.filter((r) => r.sku === sku && soldTo(inputs, r.customer, sku)).map((r) => r.customer))];
   const vals = buyers.map((c) => termsOf(data, inputs, c)?.serviceLevel).filter((x): x is number => typeof x === 'number');
   return vals.length ? Math.max(...vals) : null;
 }
@@ -361,7 +381,10 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
   // M4: phí phân phối ∝ pallet giao/tuần (promotion đổi lượng); neo số tab 6 từng khách (≈ €22,09/pallet R0, khác luật €31 — xem ASSUMPTIONS mục 21)
   const pick = customerPicking(data, inputs), pick0 = customerPicking(data);
   const customers: SalesCustomerResult[] = pre.map(({ k, r, t, t0, steps, ciBasis, ci, ciStale, contractedR0, contracted, penaltyR0Scaled, penaltyR0, shortfallR0, demandR0, demand }) => {
-    const rows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
+    // Cat.mgmt: SKU khách không còn mua không tính vào SL của khách (cả mốc R0 và kịch bản, cùng trọng số)
+    const allRows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
+    const kept = allRows.filter((x) => soldTo(inputs, k.customer, x.sku));
+    const rows = kept.length ? kept : allRows;
     const w = rows.reduce((s, x) => s + x.demandPerWeek, 0);
     const wAvgSku = (f: (v: { p0: number; p: number; ol0: number; ol: number }) => number) => (w > 0 ? rows.reduce((s, x) => s + x.demandPerWeek * (skuSl[x.sku] ? f(skuSlFor(k.customer, x.sku)) : 0), 0) / w : 0);
     const shortP0 = 1 - wAvgSku((v) => v.p0), shortP = 1 - wAvgSku((v) => v.p);
@@ -464,7 +487,7 @@ export function shortageAllocation(data: Round0Data, inputs: Inputs, skuSl: Reco
   const order = [...so.customerPriority].reverse(); // khách xếp cuối gánh trước
   const alloc: Record<string, Partial<Record<SkuKey, { p: number; ol: number }>>> = {};
   for (const sku of Object.keys(skuSl) as SkuKey[]) {
-    const rows = data.sales.customerProduct.filter((x) => x.sku === sku && x.demandPerWeek > 0);
+    const rows = data.sales.customerProduct.filter((x) => x.sku === sku && x.demandPerWeek > 0 && soldTo(inputs, x.customer, sku));
     const total = rows.reduce((s, x) => s + x.demandPerWeek, 0);
     for (const kind of ['p', 'ol'] as const) {
       let miss = Math.max(0, 1 - skuSl[sku][kind]) * total;

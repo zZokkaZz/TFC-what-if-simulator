@@ -341,3 +341,10 @@ table.raw-t td { font-variant-numeric: tabular-nums; }
 .warn-ok { border-left-color: var(--good); opacity: 0.85; }
 .badge-new { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: var(--alert-bg); margin-left: 6px; }
 .issue-game { font-size: 13px; font-style: italic; margin-bottom: 6px; display: grid; gap: 2px; }
+/* R2: category management (khách × SKU) */
+.cat-grid { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0; }
+.cat-grid th, .cat-grid td { padding: 3px 6px; border-bottom: 1px solid var(--line, #e5e7eb); text-align: center; }
+.cat-grid td:first-child, .cat-grid th:first-child { text-align: left; }
+.cat-grid td.changed { background: #fff4d6; }
+/* R2: khối dây chuyền thêm */
+.sub-block { border-left: 3px solid var(--line, #e5e7eb); padding-left: 8px; margin: 6px 0; }

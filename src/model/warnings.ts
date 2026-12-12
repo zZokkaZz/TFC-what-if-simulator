@@ -4,6 +4,7 @@ import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results } from './types';
 import { COEFFS } from './assumptions';
 import { deadlineShortage, simulateSales } from './sales';
+import { COMPONENTS } from './purchasing';
 
 export type WDept = 'Ops' | 'SC' | 'Purchasing' | 'Sales' | 'Finance';
 
@@ -403,8 +404,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       : '';
     out.push({
       id: 'r2-line', severity: o.line.planAdherence < ob.line.planAdherence - 0.005 || o.line.outsourced > ob.line.outsourced + 0.5 ? 'warn' : 'info', from: 'Ops', to: ['SC', 'Sales', 'Finance'],
-      title: `Dây chuyền ${base.ops.bottlingLine} → ${cur.ops.bottlingLine} (cả 6 SKU)`,
-      detail: `Không phí đổi (Info Center). ${L ? `${L.name}: ${n0(L.speedLph)} L/giờ, ${L.workersPerShift} người/ca, changeover formula ${L.formulaChangeoverH} giờ + size ${L.sizeChangeoverH} giờ, start-up loss ${pct(L.startupLoss, 0)}, phí năm €${n0(L.annualFee)}, investment €${n0(L.investment)}.` : ''} Giờ/tuần: chạy ${n1(ob.line.run)} → ${n1(o.line.run)}, changeover ${n1(ob.line.changeover)} → ${n1(o.line.changeover)}, breakdown ${n1(ob.line.breakdown)} → ${n1(o.line.breakdown)}, overtime ${n1(ob.line.overtime)} → ${n1(o.line.overtime)}, thuê ngoài ${n1(ob.line.outsourced)} → ${n1(o.line.outsourced)}. Plan adherence ${pct(ob.line.planAdherence)} → ${pct(o.line.planAdherence)} → kéo SL từng SKU (SC) → SL khách và phạt (Sales).${tolNote} Số người/ca đổi thì lương ca và phí training đổi theo. SC: so giờ với Production interval tool của game (tab Round 2). Chạy 2–3 dây chuyền cùng lúc: CHƯA mô hình.`,
+      title: `Dây chuyền chính ${base.ops.bottlingLine} → ${cur.ops.bottlingLine}${o.lines.length === 1 ? ' (cả 6 SKU)' : ''}`,
+      detail: `Không phí đổi (Info Center). ${L ? `${L.name}: ${n0(L.speedLph)} L/giờ, ${L.workersPerShift} người/ca, changeover formula ${L.formulaChangeoverH} giờ + size ${L.sizeChangeoverH} giờ, start-up loss ${pct(L.startupLoss, 0)}, phí năm €${n0(L.annualFee)}, investment €${n0(L.investment)}.` : ''} Giờ/tuần: chạy ${n1(ob.line.run)} → ${n1(o.line.run)}, changeover ${n1(ob.line.changeover)} → ${n1(o.line.changeover)}, breakdown ${n1(ob.line.breakdown)} → ${n1(o.line.breakdown)}, overtime ${n1(ob.line.overtime)} → ${n1(o.line.overtime)}, thuê ngoài ${n1(ob.line.outsourced)} → ${n1(o.line.outsourced)}. Plan adherence ${pct(ob.line.planAdherence)} → ${pct(o.line.planAdherence)} → kéo SL từng SKU (SC) → SL khách và phạt (Sales).${tolNote} Số người/ca đổi thì lương ca và phí training đổi theo. SC: so giờ với Production interval tool của game (tab Round 2).`,
       roi: [imp('Permanent employees (bottling)', /^Permanent employees \(bottling\)/), imp('Bottling line fixed costs', /^Bottling line fixed costs/), imp('Flexible manpower + outsourcing (bottling)', /^(Flexible manpower|Outsourcing) \(bottling\)/), imp('Penalty service level (3 khách)', PEN), imp('Investment: Machines', /^Machines$/)],
     });
   }
@@ -412,9 +413,53 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     const M = data.ops.mixers.find((x) => x.name === cur.ops.mixer);
     out.push({
       id: 'r2-mixer', severity: o.mixer.bottleneck || o.mixer.excessLitersPerWeek > ob.mixer.excessLitersPerWeek + 1 ? 'warn' : 'info', from: 'Ops', to: ['SC', 'Finance'],
-      title: `Máy trộn ${base.ops.mixer} → ${cur.ops.mixer} (cả 6 SKU)`,
-      detail: `Không phí đổi (thư Mixers and bottling lines). ${M ? `${M.name}: mẻ ${n0(M.minBatchL)}–${n0(M.maxBatchL)} L, phí năm €${n0(M.annualFee)}, investment €${n0(M.investment)}.` : ''} Lô TB ${n0(ob.mixer.avgLotL)} → ${n0(o.mixer.avgLotL)} L, utilization ${pct(ob.mixer.utilization)} → ${pct(o.mixer.utilization)}, dư do mẻ tối thiểu ${n0(ob.mixer.excessLitersPerWeek)} → ${n0(o.mixer.excessLitersPerWeek)} L/tuần. Mẻ tối thiểu lớn + interval ngắn → sản xuất thừa, tồn và hủy tăng (SC). Model: máy trộn không làm đổi plan adherence (chỉ cờ quá tải). Dùng 2–3 máy trộn: CHƯA mô hình.`,
+      title: `Máy trộn chính ${base.ops.mixer} → ${cur.ops.mixer}${o.mixers.length === 1 ? ' (cả 6 SKU)' : ''}`,
+      detail: `Không phí đổi (thư Mixers and bottling lines). ${M ? `${M.name}: mẻ ${n0(M.minBatchL)}–${n0(M.maxBatchL)} L, phí năm €${n0(M.annualFee)}, investment €${n0(M.investment)}.` : ''} Lô TB ${n0(ob.mixer.avgLotL)} → ${n0(o.mixer.avgLotL)} L, utilization ${pct(ob.mixer.utilization)} → ${pct(o.mixer.utilization)}, dư do mẻ tối thiểu ${n0(ob.mixer.excessLitersPerWeek)} → ${n0(o.mixer.excessLitersPerWeek)} L/tuần. Mẻ tối thiểu lớn + interval ngắn → sản xuất thừa, tồn và hủy tăng (SC). Model: máy trộn không làm đổi plan adherence (chỉ cờ quá tải).`,
       roi: [imp('Mixer fixed + variable costs', /^Mixer (fixed|variable) costs/), imp('Investment: Machines', /^Machines$/), imp('Investment: Stock', /^Stock$/)],
+    });
+  }
+  // --- ROUND 2: nhiều dây chuyền / máy trộn + gán SKU (src/model/machines.ts) ---
+  if (o.lines.length > 1 || o.mixers.length > 1) {
+    const idle = [...o.lines.filter((l) => !l.skus.length).map((l) => l.name), ...o.mixers.filter((m) => !m.skus.length).map((m) => m.name)];
+    const lineTxt = o.lines.map((l) => `${l.name} (${l.shifts} ca${l.smed ? ', SMED' : ''}${l.increaseSpeed ? ', speed' : ''}): ${l.skus.length ? l.skus.join(', ') : 'không SKU'} — tải ${pct(l.needHours / l.regularHours)} giờ ca, overtime ${n1(l.overtime)}, thuê ngoài ${n1(l.outsourced)} giờ/tuần, plan adherence ${pct(l.planAdherence)}`).join('; ');
+    const mixTxt = o.mixers.length > 1 ? ` Máy trộn: ${o.mixers.map((m) => `${m.name}: ${m.skus.length ? m.skus.join(', ') : 'không SKU'}, utilization ${pct(m.utilization)}${m.excessLitersPerWeek > 1 ? `, dư ${n0(m.excessLitersPerWeek)} L/tuần do mẻ tối thiểu` : ''}`).join('; ')}.` : '';
+    out.push({
+      id: 'r2-multi', severity: idle.length || o.lines.some((l) => l.bottleneck) || o.mixers.some((m) => m.bottleneck) ? 'warn' : 'info', from: 'Ops', to: ['SC', 'Sales', 'Finance'],
+      title: `${o.lines.length} dây chuyền + ${o.mixers.length} máy trộn${idle.length ? ` — ${idle.join(', ')} không có SKU nào (vẫn trả phí)` : ''}`,
+      detail: `${lineTxt}.${mixTxt} Mỗi máy thêm: phí năm, operator × số ca, investment (Machines); SMED / speed tính theo từng dây chuyền; PM tính giờ cho từng dây chuyền; training €400 × operator mọi dây chuyền (luật game). Plan adherence từng SKU theo dây chuyền của nó → SL SKU (SC) → SL khách, phạt (Sales). Dây chuyền chỉ 1L hoặc chỉ PET → không size changeover (tool game). Ước lượng: SKU chạy một mình không changeover; breakdown theo tolerance từng máy; máy trộn chạy được theo giờ ca của dây chuyền nó cấp. Model ≈ tool game +4% giờ chạy (tab Round 2).`,
+      roi: [imp('Bottling line fixed costs', /^Bottling line fixed costs/), imp('Permanent employees (bottling)', /^Permanent employees \(bottling\)/), imp('Mixer fixed + variable costs', /^Mixer (fixed|variable) costs/), imp('Investment: Machines', /^Machines$/), imp('Penalty service level (3 khách)', PEN)],
+    });
+  }
+  // --- ROUND 2: category management (Sales > cat.mgmt) ---
+  const offCells = cur.sales.catMgmtOff ?? [];
+  if (offCells.length) {
+    const gone = res.opsRaw.production.filter((p) => p.demandUnits <= 0).map((p) => p.sku);
+    const deadComp = COMPONENTS.filter((c) => !res.opsRaw.production.some((p) => p.demandUnits > 0 && (data.products.find((x) => x.key === p.sku)?.bom[c] ?? 0) > 0));
+    const fcNote = res.forecast.enabled ? ' Game KHÔNG tự giảm forecast: SKU còn bán cho khách khác phải tự hạ % ở ô Forecasting (xem cảnh báo forecast).' : '';
+    out.push({
+      id: 'r2-catmgmt', severity: 'warn', from: 'Sales', to: ['Ops', 'SC', 'Purchasing', 'Finance'],
+      title: `Category management: bỏ ${offCells.length} ô khách × SKU${gone.length ? ` — ngừng hẳn ${gone.join(', ')}` : ''}`,
+      detail: `${offCells.map((x) => x.replace('|', ' × ')).join('; ')}. Doanh thu ${n0(baseRes.sales.realizedRevenue)} → ${n0(res.sales.realizedRevenue)}; giờ dây chuyền (run + changeover) ${n1(ob.line.run + ob.line.changeover)} → ${n1(o.line.run + o.line.changeover)}/tuần.${gone.length ? ' SKU ngừng hẳn: không sản xuất, không tồn, bớt changeover (tool game: dòng SKU biến mất).' : ''}${deadComp.length ? ` Không SKU nào còn dùng ${deadComp.join(', ')}: không mua nữa, nhưng hợp đồng NCC vẫn còn tới khi Terminate (Info Center).` : ''}${fcNote} Chưa mô hình: CI khách khi bỏ SKU (game chưa đo). Số dòng đơn khách giảm theo số SKU còn bán (ước lượng).`,
+      roi: [imp('Realized revenue', /^Realized revenue/), imp('Investment: Stock', /^Stock$/), notModeled('Contract index khách', 'chưa đo khi bỏ SKU')],
+    });
+  }
+  // --- ROUND 2: dual sourcing (Purchasing). Luật [game R2_Pur_moi]: phí / năm mỗi NCC phụ; NCC phụ chỉ nhận đơn khi NL sắp hết,
+  // đơn = 1 tuần nhu cầu kế hoạch. Độ lớn availability / số đơn: ước lượng (COEFFS.dualSourcingCoverage, ASSUMPTIONS mục 49).
+  const duals = res.purchasing.components.filter((x) => x.secondary);
+  if (duals.length) {
+    const fee = res.purchasing.dualSourcingFee;
+    const parts = duals.map((x) => {
+      const s2 = x.secondary!, a = res.sc.components.find((y) => y.key === x.key)!.availability, a1 = res.ops.scLink.availabilitySingle[x.key];
+      const slow = s2.leadTimeDays >= x.leadTimeDays ? ` — CHẬM hơn/bằng NCC chính (${n0(x.leadTimeDays)} ngày): không bù được trễ, chỉ tốn phí` : '';
+      return `${x.key}: ${s2.supplier} (lead time ${n0(s2.leadTimeDays)} ngày, reliability ${pct(s2.reliability)}, CI ${s2.contractIndex.toFixed(4)})${slow}; availability ${a1 !== undefined ? `${pct(a1, 2)} → ` : ''}${pct(a, 2)}; ≈ ${n1(s2.ordersPerRound)} đơn phụ / round, €${n0(s2.purchaseValue)}`;
+    });
+    const gain = duals.reduce((s, x) => s + (res.sc.components.find((y) => y.key === x.key)!.availability - (res.ops.scLink.availabilitySingle[x.key] ?? 0)), 0);
+    out.push({
+      id: 'r2-dual', severity: gain < 0.005 ? 'warn' : 'info', from: 'Purchasing', to: ['SC', 'Ops', 'Sales', 'Finance'],
+      title: `Dual sourcing: ${duals.length} NCC phụ — phí €${n0(fee)}/round${gain < 0.005 ? ', availability gần như không tăng' : ''}`,
+      detail: `${parts.join('. ')}. Phí cố định [game] €${n0(fee)}/round (trả cả khi không đặt đơn). Model: NCC phụ rút ngắn thời gian phơi nhiễm thiếu hàng còn lead time NCC phụ → availability NL ↑ → plan adherence, SL TP ↑. `
+        + `Chỉ đáng khi NL hay thiếu (safety stock NL thấp, NCC chính chậm / reliability thấp) và NCC phụ NHANH hơn. Độ lớn là ƯỚC LƯỢNG (chưa round nào dùng). Chưa mô hình: giờ công nhận hàng thêm ở kho NL, đàm phán điều kiện NCC phụ (dùng niêm yết).`,
+      roi: [imp('Dual sourcing — phí NCC phụ', /^Dual sourcing/), imp(`Purchase value ${duals.map((x) => x.key).join(', ')}`, new RegExp(`^(?!Dual).*\\((${duals.map((x) => x.key).join('|')})\\)`)), imp('Penalty service level (3 khách)', PEN)],
     });
   }
   // --- ROUND 2: forecast (Sales > forecasting) lệch nhu cầu model. Game KHÔNG tự chỉnh forecast khi promotion đổi;

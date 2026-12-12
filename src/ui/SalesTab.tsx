@@ -7,7 +7,7 @@ import { skuLabel } from './dataset';
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
-import { CI_STEP_KEYS, salesOption, salesOptionChecks } from '../model/sales';
+import { CI_STEP_KEYS, catKey, catMgmtCells, SKUS, salesOption, salesOptionChecks } from '../model/sales';
 import { SALES_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table } from './components';
 import { eur, num, pct } from './format';
@@ -109,6 +109,28 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           </div>
           {res.forecast.products.some((p) => Math.abs(p.ratio - 1) > 0.005) && <p class="warn-text small-text">⚠ Forecast lệch nhu cầu model: xem cảnh báo "Forecast lệch nhu cầu" bên phải. Hạ forecast dưới nhu cầu ≈ giảm safety stock; muốn bớt tồn thì giảm SS ở tab SC cho rõ ràng.</p>}
         </fieldset>}
+        {res.forecast.enabled && (() => {
+          const cells = catMgmtCells(data);
+          const off = sa.catMgmtOff ?? [], offB = sb.catMgmtOff ?? [];
+          const toggle = (key: string, on: boolean) => setSales({ ...sa, catMgmtOff: on ? off.filter((x) => x !== key) : [...off.filter((x) => x !== key), key] });
+          return (
+            <fieldset>
+              <legend>Category management (Round 2) — SKU bán cho từng khách</legend>
+              <table class="cat-grid">
+                <thead><tr><th>SKU</th>{data.sales.contracts.map((k) => <th>{k.customer}</th>)}</tr></thead>
+                <tbody>{SKUS.map((sku) => (
+                  <tr><td>{skuLabel(sku, data)}</td>{data.sales.contracts.map((k) => {
+                    const key = catKey(k.customer, sku);
+                    if (!cells.some((c) => c.customer === k.customer && c.sku === sku)) return <td class="muted" title="Game khóa ô này (khách không mua SKU)">—</td>;
+                    const on = !off.includes(key);
+                    return <td class={on !== !offB.includes(key) ? 'changed' : ''}><input type="checkbox" disabled={dis} checked={on} onChange={(e) => toggle(key, (e.currentTarget as HTMLInputElement).checked)} /></td>;
+                  })}</tr>
+                ))}</tbody>
+              </table>
+              <p class="f-hint">Bỏ tick: khách đó không được giao SKU → mất doanh thu, bớt sản xuất, soạn hàng, phân phối (luật game). Bỏ SKU với mọi khách → không sản xuất SKU, bớt changeover. Game <b>không</b> tự giảm forecast: bỏ 1 cặp thì phải tự hạ % ở ô Forecasting (cảnh báo bên phải gợi ý %). Bỏ hết SKU của 1 NL: hợp đồng NCC vẫn còn tới khi Terminate. Chưa mô hình: CI khách khi bỏ SKU (chưa đo); số dòng đơn giảm theo số SKU <Badge basis="estimate" /></p>
+            </fieldset>
+          );
+        })()}
         {data.sales.contracts.map((k) => {
           const t = sa.customers[k.customer], tb = sb.customers[k.customer];
           const cu = S.customers.find((x) => x.customer === k.customer)!;

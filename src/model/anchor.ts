@@ -92,6 +92,18 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     freeHours: 168 - needHours,
     bottleneck: L.outsourced > 0.05 || overtime > 0.1 * L.regularHours,
   };
+  // Từng dây chuyền (R2): cùng tỷ lệ neo của tổng; plan adherence cộng cùng độ lệch. 1 dây chuyền → đúng số tổng.
+  const k = (anch: number, r: number) => (Math.abs(r) > 1e-9 ? anch / r : 1);
+  const lines = raw.lines.map((l) => raw.lines.length === 1
+    ? { ...l, run, changeover, breakdown, unused, overtime, outsourced: line.outsourced, needHours, planAdherence: line.planAdherence, startupLossEur: line.startupLossEur, bottleneck: line.bottleneck }
+    : {
+      ...l,
+      run: l.run * k(run, L.run), changeover: l.changeover * k(changeover, L.changeover), breakdown: l.breakdown * k(breakdown, L.breakdown),
+      unused: l.unused * k(unused, L.unused), overtime: l.overtime * k(overtime, L.overtime), outsourced: l.outsourced * k(line.outsourced, L.outsourced),
+      needHours: l.run * k(run, L.run) + l.changeover * k(changeover, L.changeover) + l.breakdown * k(breakdown, L.breakdown) + l.maintenance,
+      planAdherence: cl(l.planAdherence + (line.planAdherence - L.planAdherence), 0, 1),
+      startupLossEur: l.startupLossEur * k(line.startupLossEur, L.startupLossEur),
+    });
   const mixer = {
     ...raw.mixer,
     cleaningShare: a(raw.mixer.cleaningShare, base.mixer.cleaningShare, r0.mixer.cleaningShare, 0, 1),
@@ -125,8 +137,9 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     if (Math.abs(b - r0v) < 0.5) return c;
     return { ...c, value: a(c.value, b, r0v) };
   });
+  const mixers = raw.mixers.map((m) => ({ ...m, avgLotL: m.avgLotL * k(mixer.avgLotL, raw.mixer.avgLotL) }));
   return {
-    ...raw, line, mixer, rm, fg, production, tankYard, costs,
+    ...raw, line, lines, mixer, mixers, rm, fg, production, tankYard, costs,
     productionCost: costs.filter((c) => c.group === 'production').reduce((s, c) => s + c.value, 0),
     warehouseCost: costs.filter((c) => c.group === 'warehouse').reduce((s, c) => s + c.value, 0),
   };
