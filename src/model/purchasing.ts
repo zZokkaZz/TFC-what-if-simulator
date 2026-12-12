@@ -89,6 +89,16 @@ export function defaultTerms(data: Round0Data, c: ComponentKey, supplier: string
   };
 }
 
+/** Điều kiện khi ĐỔI sang NCC này trên web / script: official R2 có niêm yết mới (Laranja Grande, Dose — `data.purchasing.listingRound2`)
+ *  → dùng niêm yết R2; còn lại = defaultTerms. Không dùng cho baseline (hợp đồng R0 giữ nguyên). CI tính từ bảng Negotiate (khớp niêm yết R2). */
+export function listingTerms(data: Round0Data, c: ComponentKey, supplier: string): PurchasingTerms {
+  const r2 = data.purchasing.listingRound2?.find((x) => x.component === c && x.supplier === supplier);
+  const d = defaultTerms(data, c, supplier);
+  if (!r2) return d;
+  const modes = specOf(data, c, supplier)?.transportModes ?? [r2.transport];
+  return { ...d, transport: modes.includes(r2.transport) ? r2.transport : d.transport, tradeUnit: r2.tradeUnit, quality: r2.quality, deliveryWindow: r2.deliveryWindow, paymentTermWeeks: r2.paymentTermWeeks, agreedReliability: r2.agreedReliability };
+}
+
 /** Các ô đàm phán (bỏ qua 3 ô số game) có khác điều kiện niêm yết không → CI niêm yết không còn đúng. */
 export function termsNegotiated(data: Round0Data, c: ComponentKey, supplier: string, t: PurchasingTerms): boolean {
   const d = defaultTerms(data, c, supplier);

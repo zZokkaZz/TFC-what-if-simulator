@@ -27,7 +27,7 @@ import { simulate, baselineInputs } from '../src/model/simulate';
 import { simulateSales } from '../src/model/sales';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
-import { defaultTerms, reliabilityShift } from '../src/model/purchasing';
+import { listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { expectedReliability, latestSupplierObservation } from '../src/model/supplierHistory';
 import { roleScores, buildKpis } from '../src/model/kpi';
 import { crossWarnings } from '../src/model/warnings';
@@ -55,7 +55,7 @@ const PUR_KEYS = ['transport', 'tradeUnit', 'quality', 'deliveryWindow', 'paymen
 const SALES_KEYS = ['serviceLevelType', 'serviceLevel', 'shelfLife', 'orderDeadline', 'tradeUnit', 'paymentTermWeeks', 'promotionalPressure', 'promotionHorizon'] as const;
 /** Điều kiện mặc định của NCC + số thực tế theo lịch sử (nếu đã dùng ở R1/R2, quan sát ≤ round gốc). */
 export function termsFor(c: ComponentKey, supplier: string): PurchasingTerms {
-  const t = defaultTerms(d, c, supplier);
+  const t = listingTerms(d, c, supplier); // official R2: niêm yết mới (Laranja Grande, Dose)
   if (OFFICIAL) return t; // chưa có lịch sử NCC của vòng chính thức
   const obs = latestSupplierObservation(c, supplier, BASE_ROUND);
   if (obs) { t.reliabilityActual = expectedReliability(obs, t.agreedReliability); t.rejectionActual = obs.quality === t.quality ? obs.rejection : null; }

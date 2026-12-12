@@ -35,6 +35,12 @@ await t('sai kiểu (shifts là chuỗi) bị chặn', assertFails(setDoc(doc(al
 await t('shifts = 7 bị chặn', assertFails(setDoc(doc(alice, 'teams', TEAM, 'decisions', 'ops'), decision('alice', 'ops', { ...ops, shifts: 7 }))));
 await t('phòng không tồn tại bị chặn', assertFails(setDoc(doc(alice, 'teams', TEAM, 'decisions', 'hr'), decision('alice', 'hr', {}))));
 await t('ghi decisions/sc hợp lệ', assertSucceeds(setDoc(doc(bob, 'teams', TEAM, 'decisions', 'sc'), decision('bob', 'sc', { components: { PET: { safetyStockWeeks: 2, lotSizeWeeks: 4 } }, products: {}, frozenPeriodWeeks: 3 }))));
+const scDoc = (f) => decision('bob', 'sc', { components: {}, products: {}, frozenPeriodWeeks: f });
+const scRef = doc(bob, 'teams', TEAM, 'decisions', 'sc');
+await t('sc: frozen 1 và 6 hợp lệ (khoảng game)', assertSucceeds(setDoc(scRef, scDoc(1)).then(() => setDoc(scRef, scDoc(6)))));
+await t('sc: frozen 0 bị chặn (game tối thiểu 1)', assertFails(setDoc(scRef, scDoc(0))));
+await t('sc: frozen 7 bị chặn (game tối đa 6)', assertFails(setDoc(scRef, scDoc(7))));
+await t('sc: frozen 2.5 bị chặn (game chỉ nhận số nguyên)', assertFails(setDoc(scRef, scDoc(2.5))));
 await t('ghi decisions/purchasing hợp lệ', assertSucceeds(setDoc(doc(bob, 'teams', TEAM, 'decisions', 'purchasing'), decision('bob', 'purchasing', { suppliers: { PET: 'Plantin PET' } }))));
 const terms = { transport: 'Truck', tradeUnit: 'Pallet', quality: 'High', deliveryWindow: '1 day', paymentTermWeeks: 4, agreedReliability: 0.95, ciGame: null, reliabilityActual: null, rejectionActual: null };
 const pur = (t) => decision('bob', 'purchasing', { suppliers: { PET: 'Plantin PET' }, terms: { PET: t } });

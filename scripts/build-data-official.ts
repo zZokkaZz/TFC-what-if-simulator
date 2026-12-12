@@ -811,6 +811,46 @@ if (has1('R1_Pur_negotiate')) {
   for (const s of market) if (!ciTables.purchasing.some((x) => x.supplier === s.supplier && x.field === 'base')) fail(`R1_Pur_negotiate: thiếu dòng niêm yết của ${s.supplier}`);
 }
 
+// ======================= Round 2: điều khoản NIÊM YẾT đổi (R2_Pur_market, cột "Khác Round 1?" = CÓ) =======================
+// Laranja Grande, Dose (NCC R0, đội bỏ ở R1): niêm yết R2 khác R0. Chọn lại NCC này ở R2 → điều kiện mặc định = niêm yết R2.
+// KHÔNG sửa hợp đồng R0 / market R0 (baseline giữ đúng sheet). Kiểm: CI niêm yết R2 = bảng CI R1 (gốc + Δ từng ô đổi), lệch ≤ 0,0005.
+let listingRound2: Round0Data['purchasing']['listingRound2'];
+if (has2('R2_Pur_market')) {
+  const tM = table(s2('R2_Pur_market'), /^Nguyên liệu$/, 'R2_Pur_market');
+  listingRound2 = [];
+  for (const r of tM.body) {
+    const component = compOf2(r[0]);
+    if (!component) continue;
+    const note = str(r[tM.c(/^Khác Round 1\?$/)]);
+    // Bỏ NCC đang dùng: dòng của chúng là hợp đồng đội đã đàm phán ở R1 (= bộ R2 đang nhập), không phải niêm yết mới
+    if (!/^CÓ/i.test(note) || /^Có(\s|$)/i.test(str(r[tM.c(/^Đang dùng\?$/)]))) continue;
+    const supplier = str(r[tM.c(/^NCC$/)]);
+    const old = market.find((m) => m.component === component && m.supplier === supplier) ?? fail(`R2_Pur_market: NCC lạ ${supplier}`);
+    const row = {
+      ...old,
+      inUse: false, // R2_Pur_market "Đang dùng?" = Không (inUse của market R0 = hợp đồng R0)
+      contractIndex: num(r[tM.c(/^Contract index$/)], `CI R2 ${supplier}`), quality: str(r[tM.c(/^Quality$/)]) as SupplierTerms['quality'],
+      leadTimeDays: num(r[tM.c(/^Lead time \(days\)$/)], `lead time R2 ${supplier}`), transport: str(r[tM.c(/^Transport mode$/)]),
+      paymentTermWeeks: num(r[tM.c(/^Payment term/)], `payment R2 ${supplier}`), tradeUnit: str(r[tM.c(/^Trade unit$/)]),
+      agreedReliability: num(r[tM.c(/^Agreed delivery reliability/)], `rel R2 ${supplier}`), deliveryWindow: str(r[tM.c(/^Delivery window$/)]),
+      note,
+    };
+    if (row.agreedReliability > 1) row.agreedReliability /= 100;
+    const base = ciTables.purchasing.find((x) => x.supplier === supplier && x.field === 'base') ?? fail(`bảng CI R1 thiếu gốc ${supplier}`);
+    let ci = base.ci;
+    for (const f of ['quality', 'tradeUnit', 'deliveryWindow', 'transport', 'paymentTermWeeks', 'agreedReliability'] as const) {
+      const v = row[f], v0 = old[f];
+      if (typeof v === 'number' ? Math.abs(v - (v0 as number)) < 1e-9 : String(v).toLowerCase() === String(v0).toLowerCase()) continue;
+      const pt = ciTables.purchasing.find((x) => x.supplier === supplier && x.field === f && (typeof v === 'number' ? Math.abs(Number(x.value) - v) < 1e-9 : String(x.value).toLowerCase() === String(v).toLowerCase()))
+        ?? fail(`${supplier}: niêm yết R2 đổi ${f} = ${v} nhưng bảng CI R1 chưa đo mức này`);
+      ci += pt.ci - base.ci;
+    }
+    if (Math.abs(ci - row.contractIndex) > 0.0005) fail(`${supplier}: CI niêm yết R2 ${row.contractIndex} ≠ bảng CI R1 ${ci.toFixed(4)}`);
+    listingRound2.push(row);
+  }
+  console.log(`  Niêm yết R2 đổi: ${listingRound2.map((x) => `${x.supplier} (CI ${x.contractIndex}, ${x.quality}, ${x.tradeUnit})`).join('; ') || 'không'} — khớp bảng CI R1`);
+}
+
 // ======================= Quyết định Round 1 hiện đang nhập (đối chiếu: đội chưa sửa → phải = R0) =======================
 const r1Same: string[] = [];
 if (has1('R1_Pur_decisions')) {
@@ -857,7 +897,7 @@ const out: Round0Data = {
   palletsPerFtl,
   productShelfLifeWeeks: shelfLives[0],
   components,
-  purchasing: { contracts, results, market, specs, negotiation, contractTransportChoice },
+  purchasing: { contracts, results, market, specs, negotiation, contractTransportChoice, ...(listingRound2 ? { listingRound2 } : {}) },
   ops: { decisions: opsDecisions, results: opsResults, mixers, lines: linesM, norms },
   sales: { contracts: salesContracts, customerResults, productResults, customerProduct, notes: [`Shortage rule R0: ${str(shortRow[tSo.c(/^Giá trị hiện tại/)])} (ô bị khóa ở Round 1)`], options: salesOptions, optionNotes: [] },
   supplyChain: { components: scComponents, products: scProducts, frozenPeriodWeeks: frozen, componentStock, productStock, totalStockValue, dashboard: scDash },

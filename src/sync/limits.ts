@@ -13,11 +13,14 @@ export const OPS_LIMITS: Record<string, NumLimit> = {
   fgFte: { min: 0, max: 200, label: 'FTE kho TP', unit: 'FTE' },
 };
 
+/** Supply Chain — khoảng GAME cho phép (Round 2 chính thức: R2_SC_thu_o_nhap thử nhập + GHI_CHU_i_SC chú thích (i)):
+ *  frozen 1–6 tuần số nguyên, safety stock 0–8 tuần (NL và TP), lot size 0–26 tuần, production interval 1–25 ngày số nguyên.
+ *  Test tests/sc-limits.test.ts đọc thẳng file R2 so từng khoảng. Frozen khớp firestore.rules (validSc). */
 export const SC_LIMITS = {
-  frozenPeriodWeeks: { min: 0, max: 26, label: 'Frozen period', unit: 'tuần' } as NumLimit,
-  safetyStockWeeks: { min: 0, max: 26, label: 'Safety stock', unit: 'tuần' } as NumLimit,
-  lotSizeWeeks: { min: 0.2, max: 26, label: 'Lot size', unit: 'tuần' } as NumLimit,
-  productionIntervalDays: { min: 1, max: 130, int: true, label: 'Production interval', unit: 'ngày' } as NumLimit,
+  frozenPeriodWeeks: { min: 1, max: 6, int: true, label: 'Frozen period', unit: 'tuần' } as NumLimit,
+  safetyStockWeeks: { min: 0, max: 8, label: 'Safety stock', unit: 'tuần' } as NumLimit,
+  lotSizeWeeks: { min: 0, max: 26, label: 'Lot size', unit: 'tuần' } as NumLimit,
+  productionIntervalDays: { min: 1, max: 25, int: true, label: 'Production interval', unit: 'ngày' } as NumLimit,
 };
 
 /** Purchasing — giới hạn chống nhập nhầm (không phải luật game). Tỷ lệ lưu dạng 0–1. Khớp firestore.rules. */

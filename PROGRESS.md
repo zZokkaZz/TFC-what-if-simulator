@@ -106,6 +106,10 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (1) — **Niêm yết R2 Laranja Grande / Dose + giới hạn ô SC theo game** (ASSUMPTIONS 48).
+  - Chọn lại Laranja Grande / Dose → điều kiện + CI = niêm yết R2 (0,982 / 1,1902, Poor, Tank; khớp bảng CI R1). Model: 19,81% / 20,99% (bộ đang nhập 22,39%).
+  - Ô SC: interval 1–25 số nguyên, SS 0–8, lot 0–26, frozen 1–6 số nguyên (đúng chú thích game).
+  - `firestore.rules` frozen 1–6 → **người dùng Publish rules lại**. Rules emulator 80 đạt. Test mới `r2-sc-limits-listing` (11).
 - 11/12/2026 (9) — **Thêm ô Forecast (Round 2)** (người dùng chọn). Ô ở tab Sales (6 SKU, bước 5%), bảng ở tab "Round 2 mới".
   - Model `src/model/forecast.ts` [ước lượng]: SS TP hiệu dụng = SS × r − (1 − r) × (interval + frozen); SS / lot NL × r_NL; sản lượng theo nhu cầu thật. Trial không đổi.
   - Bộ R2: forecast +5% cả 6 SKU 21,47%, +10% 20,05%; Heavy để 0% 25,13% vs chỉnh +5% 24,42% (vì SS đang dư). Cảnh báo `r2-forecast` gợi ý % từng SKU.
