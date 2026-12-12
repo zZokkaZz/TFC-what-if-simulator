@@ -1001,3 +1001,21 @@ Nguồn: báo cáo `r2_kiem_tra.md` (18 lỗi + 3 nghi ngờ) và `fuzz_loi.json
 - TopSpeed 1 "Tolerances: Narrow" × rejection bao bì: model chỉ nhìn hạng quality.
 - Run ở P = 1 ngày: model cộng giờ start-up vào run, tool thì không; chưa có round thật để kiểm.
 - Game cho mua máy thứ 2 cùng loại ("TopSpeed 2"…): chưa có thông số → web chưa có.
+
+## 51. Phản biện Codex Round 2 (12/12/2026) — kiểm từng mục, sửa cái đúng
+
+Codex (ChatGPT) đọc repo, chạy model, ghi `01_boi_canh.md`, `02_model.md`, `03_chinh_thuc_R2.md`. Kết luận từng mục:
+
+**Đã sửa**
+- 3 KPI ra NaN khi bỏ hết 15 ô cat. mgmt (doanh thu = 0): Raw material costs / doanh thu, Stock components / products (tuần) → chặn mẫu 0 (`kpi.ts`). `tests/fuzz-invariants.test.ts`: mọi KPI hữu hạn trên 500 bộ fuzz + ca bỏ hết 15 ô.
+- Máy trộn quá tải (> 100% giờ chạy được) mà SL / plan adherence không giảm → thêm cảnh báo ĐỎ `mixer-over-*` (`warnings.ts`). KHÔNG bịa độ lớn tác động lên SL (chưa có round thật quá tải máy trộn). Trọng tài `eval.ts` in cảnh báo đỏ → vòng tối ưu loại phương án đó. Bộ R2 đang nhập không có cảnh báo này (test).
+- Drum mỗi chỗ pallet: official R0_Inbox "Each IBC or drum requires one pallet location" [game] → bộ official dùng 1 (`drumsPerPalletOf`, `assumptions.ts`). Trial giữ 4 (hiệu chỉnh backtest trial R1, file trial không có câu này). Bộ R2 đang nhập không dùng Drum: ROI 22,39% giữ nguyên (OP 813.233 → 813.483, Cube NL 80,63%). Kịch bản C Plus Plus giao Drum: 22,25% [model].
+- Trọng tài `eval.ts`: nhãn Δ ghi "gốc R2 đang nhập" khi `OFFICIAL_R2=1`; dòng "Rủi ro SL" khi hứa > SL model (vd SAVE hứa 98% → phạt €30.510 [model], ROI chính 24,78% nhưng ROBUST 20,92% < gốc 21,06%); khách bỏ hết SKU hiện "không bán" thay vì SL 98,54% ảo.
+- Luật chống lợi ảo (`notes/prompts_toi_uu_R2.md`): thêm Water theo giờ rửa, intake với Tank, không hạ chất lượng nước ép, SL hứa < 80%, máy trộn quá tải.
+
+**Đúng nhưng cố ý không sửa (ghi rủi ro)**
+- Water / Energy giữ số R0 (`finance.ts`). Official R1 [game]: Water 18.147 → 33.689 (×1,86) khi giờ rửa máy trộn ×1,84 — bằng chứng mạnh Water theo giờ rửa. Nhưng Energy R1 lại GIẢM 218.537 → 199.884 (−18.653) không giải thích được. Sửa riêng Water = trừ ~€15,5k (≈ −0,43 điểm ROI) một phía trong khi Energy đang tính dư ~€18,7k → lệch tổng còn tệ hơn. Giữ R0 cả hai (lệch ròng R1 ≈ +€3k). Rủi ro: phương án tăng số lần rửa có thêm Water mà model không tính → luật chống lợi ảo.
+- Intake không áp cho NL giao bằng Tank: luật game có áp; đã biết (mục 39, dòng "Intake time không áp cho Tank"); sửa làm đỏ backtest trial R2, ảnh hưởng ±0,01 điểm → giữ, cấm khai thác trong luật chống lợi ảo.
+- SL hứa 75–80%: CI dùng bảng `serviceLevelLow`, đường thưởng / phạt không dùng mức thấp. Cố ý: đưa vào thì thưởng vượt cả doanh thu hợp đồng (vô lý); CI ở mức hứa này đã sụp nên không tạo lợi ảo. Luật chống lợi ảo: không xếp hạng phương án hứa < 80%.
+- Bỏ hết SKU 1 khách: tồn TP / obsolete tăng mạnh (forecast không tự giảm, luật R2_Sales_catmgmt) — đúng luật game, giữ.
+- Cỡ đơn Orange Tank (model 60.000 L vs game 51.164 L) và overflow kho TP thiếu ~€11k: lệch đã biết, chưa đủ dữ liệu để hiệu chỉnh.

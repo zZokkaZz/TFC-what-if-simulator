@@ -21,6 +21,7 @@ import { catKey, catMgmtCells, SKUS } from '../src/model/sales';
 import { COMPONENTS, defaultTerms } from '../src/model/purchasing';
 import { productionTool } from '../src/model/productionTool';
 import { validateDept } from '../src/sync/limits';
+import { buildKpis } from '../src/model/kpi';
 
 const d = off as unknown as Round0Data;
 const start = officialR2StartInputs(d, r2j as unknown as OfficialR2Data, r1j as unknown as OfficialR1Results);
@@ -108,6 +109,7 @@ function nonFinite(v: unknown, path = 'res', out: string[] = [], seen = new Set<
 describe('Fuzz 500 bộ quyết định hợp lệ (bộ R2 chính thức, hạt 20261212)', () => {
   const r = rng(20261212);
   const cases = Array.from({ length: 500 }, () => randomInputs(r));
+  const baseRes = simulate(start, d);
   it('mọi số hữu hạn; đẳng thức P&L; qua validateDept; tool hữu hạn', () => {
     const bad: string[] = [];
     cases.forEach((x, i) => {
@@ -132,10 +134,23 @@ describe('Fuzz 500 bộ quyết định hợp lệ (bộ R2 chính thức, hạt
         const iss = validateDept(dept, JSON.parse(JSON.stringify(x[dept])));
         if (iss.length) bad.push(`#${i}: validateDept ${dept}: ${iss.slice(0, 2).map((z) => `${z.path} ${z.message}`).join('; ')}`);
       }
+      // KPI dashboard (Codex 12/12: bỏ hết 15 ô cat. mgmt → 3 KPI NaN do chia 0)
+      for (const k of buildKpis(d, res, baseRes)) if (k.scenario !== null && !Number.isFinite(k.scenario)) bad.push(`#${i}: KPI ${k.id} = ${k.scenario}`);
       const units = Object.fromEntries(res.forecast.products.map((p) => [p.sku, p.forecast ?? p.demand])) as Record<SkuKey, number>;
       const tl = nonFinite(productionTool(x, d, units), 'tool');
       if (tl.length) bad.push(`#${i}: ${tl.slice(0, 2).join(', ')}`);
     });
     expect(bad, bad.slice(0, 15).join('\n')).toEqual([]);
   }, 120_000);
+});
+
+describe('Bỏ hết 15 ô cat. mgmt (Codex 12/12)', () => {
+  it('doanh thu 0 → KPI dashboard hữu hạn (Raw material costs, Stock components / products = 0)', () => {
+    const x = structuredClone(start);
+    x.sales.catMgmtOff = catMgmtCells(d).map((c) => catKey(c.customer, c.sku));
+    const res = simulate(x, d);
+    expect(res.finance.realizedRevenue).toBe(0);
+    const k = buildKpis(d, res, simulate(start, d));
+    for (const id of ['pur-rmcost', 'sc-stc', 'sc-stp']) expect(Number.isFinite(k.find((z) => z.id === id)!.scenario), id).toBe(true);
+  });
 });

@@ -121,3 +121,16 @@ describe('Nghi ngờ "CI 100%" — bộ R2 ghim CI game hợp đồng: đổi đ
     expect(r2.finance.roi).toBeLessThan(r.finance.roi - 0.05);
   });
 });
+
+describe('Codex 12/12 — máy trộn quá tải phải có cảnh báo đỏ (model chưa giảm SL theo máy trộn)', () => {
+  it('3 ca + FMM 4000 cho cả 6 SKU → tải > 100% → cảnh báo critical', () => {
+    const x = structuredClone(start);
+    x.ops.shifts = 3; x.ops.mixer = 'FMM 4000';
+    const r = simulate(x, d);
+    expect(r.opsRaw.mixers[0].utilization).toBeGreaterThan(1);
+    expect(warn(x).some((w) => w.id === 'mixer-over-FMM 4000' && w.severity === 'critical')).toBe(true);
+  });
+  it('bộ R2 đang nhập: không cảnh báo quá tải máy trộn', () => {
+    expect(warn(structuredClone(start)).some((w) => w.id.startsWith('mixer-over'))).toBe(false);
+  });
+});

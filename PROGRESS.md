@@ -111,6 +111,7 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (6) — **Kiểm phản biện Codex R2** (3 file 01/02/03; ASSUMPTIONS 51). Sửa: 3 KPI NaN khi bỏ hết cat. mgmt; cảnh báo ĐỎ máy trộn quá tải; drum/pallet official = 1 (luật Inbox); eval: nhãn gốc R2, dòng "Rủi ro SL" khi hứa > SL model, khách bỏ hết SKU hiện "không bán"; luật chống lợi ảo thêm 5 mục. Không sửa (ghi rủi ro): Water/Energy giữ R0 (R1: Water +15,5k nhưng Energy −18,7k), intake Tank, SL hứa < 80%. Gốc R2 vẫn 22,39% [model].
 - 12/12/2026 (5) — Người dùng đã Publish rules + merge PR #60. Chuẩn bị tối ưu R2: `scripts/eval.ts` thêm `OFFICIAL_R2=1` (gốc = bộ R2 đang nhập, 22,39%) làm trọng tài chung; viết `notes/prompts_toi_uu_R2.md` (Prompt A Claude Code, B Antigravity, C phản biện chéo, D chốt). Thử nhanh bài học R1 (SL 96%, shelf life 72%, SS TP thấp): 26,0–26,8% [model]. Model không đổi.
 - 12/12/2026 (4) — **Kiểm phản biện Antigravity R2** (18 lỗi + 3 nghi ngờ + fuzz 500 bộ; người dùng giao "check, rút kinh nghiệm và sửa"). Kết luận: 16 đúng, 2 một phần, 0 sai (`notes/phan_bien_antigravity_r2.md`, ASSUMPTIONS 50).
   - Số: bảng CI R2 đủ dòng (Tight 100% 22,35 → 15,38; Super SL 80% 21,81 → 8,38); trần phạt 0,30 áp cả nhánh dự phòng + CI ≥ 0 (kịch bản cực đoan bớt sụp: 1 ca −91,6 → −19,6%); dual sourcing không tính trùng vận chuyển, đơn phụ vào giờ kho NL; không còn NaN/Infinity (277 bộ lỗi chạy lại: 0).

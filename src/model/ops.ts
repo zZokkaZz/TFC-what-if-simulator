@@ -13,7 +13,7 @@ import type { Est } from './assumptions';
 import { BOTTLING, FG_NORMS, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
 import { expectedAbove, expectedBelow } from './stats';
 import { activeSupplier, COMPONENTS, dualShare, secondarySuppliers, type ActiveSupplier } from './purchasing';
-import { COEFFS } from './assumptions';
+import { COEFFS, drumsPerPalletOf } from './assumptions';
 import { componentFlows, componentRisk, fgTheoryUnits, type ComponentRisk } from './supplyChain';
 import { customerPicking, demandBySku, obsoleteBySku, SKUS, unitCostBySku } from './sales';
 import { baselineInputs } from './baseline';
@@ -292,7 +292,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
       if (comp.unitsPerPallet) rmMeanHours.issuing += (units / comp.unitsPerPallet) * RM_NORMS.issueHoursPerPallet;
       else if (tu.includes('tank')) { const t = units / comp.liquidUnits!.tank; rmMeanHours.issuing += t * RM_NORMS.issueHoursPerTank; tankIssuesPerRound += t * ROUND.weeks; }
       else if (tu.includes('ibc')) rmMeanHours.issuing += (units / comp.liquidUnits!.ibc / est.ibcPerPallet) * RM_NORMS.issueHoursPerPallet;
-      else rmMeanHours.issuing += (units / comp.liquidUnits!.drum / est.drumsPerPallet) * RM_NORMS.issueHoursPerPallet;
+      else rmMeanHours.issuing += (units / comp.liquidUnits!.drum / drumsPerPalletOf(data, est)) * RM_NORMS.issueHoursPerPallet;
     }
     const batchPallets = batchUnits / prod.unitsPerPallet;
     batchItems.push({ size: batchPallets, perWeek: p.batchesPerWeek });
@@ -371,7 +371,7 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
       if (comp.unitsPerPallet) rmPallets[d] += level / comp.unitsPerPallet;
       else if (tu.includes('tank')) tanks[d] += Math.ceil(level / comp.liquidUnits!.tank - 1e-9);
       else if (tu.includes('ibc')) rmPallets[d] += Math.ceil(level / comp.liquidUnits!.ibc - 1e-9) / est.ibcPerPallet;
-      else rmPallets[d] += Math.ceil(level / comp.liquidUnits!.drum - 1e-9) / est.drumsPerPallet;
+      else rmPallets[d] += Math.ceil(level / comp.liquidUnits!.drum - 1e-9) / drumsPerPalletOf(data, est);
     }
   }
   for (const sku of SKUS) {

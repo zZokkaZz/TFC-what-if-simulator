@@ -31,7 +31,7 @@ import type { Round1Data } from '../src/data/round1Types';
 import type { Round2Data } from '../src/data/round2Types';
 import type { Inputs, PurchasingTerms, Results } from '../src/model/types';
 import { simulate, baselineInputs } from '../src/model/simulate';
-import { simulateSales } from '../src/model/sales';
+import { simulateSales, activeShare } from '../src/model/sales';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
 import { listingTerms, reliabilityShift } from '../src/model/purchasing';
@@ -121,9 +121,14 @@ export function report(name: string, i: Inputs, r: Results = simulate(i, d)): st
   const w = crossWarnings(d, BASE, i, r, baseRes).filter((x) => x.severity === 'critical').map((x) => x.title);
   return [
     `=== ${name}`,
-    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}; SL trượt 1 / 2 điểm: ${pct(slipRoi(i, r, 0.01))} / ${pct(slipRoi(i, r, 0.02))}) | ΔROI vs gốc R${BASE_ROUND}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
+    `ROI ${pct(r.finance.roi)} (thận trọng ${pct(r.conservative.roi)}; SL trượt 1 / 2 điểm: ${pct(slipRoi(i, r, 0.01))} / ${pct(slipRoi(i, r, 0.02))}) | ΔROI vs gốc ${OFFICIAL_R2 ? "R2 đang nhập" : `R${BASE_ROUND}`}-model ${((r.finance.roi - baseRes.finance.roi) * 100).toFixed(2)} điểm | OP ${eur(r.finance.operatingProfit)} | Investment ${eur(r.finance.investment)} | Revenue ${eur(r.finance.realizedRevenue)}`,
     `Điểm phòng: ${scores}`,
-    `SL khách (order lines): ${r.sales.customers.map((c) => `${c.customer} ${pct(c.slOrderLines)} (hứa ${pct(c.promised)}, ${c.penalty >= 0 ? 'thưởng' : 'phạt'} ${eur(c.penalty)})`).join('; ')}`,
+    `SL khách (order lines): ${r.sales.customers.map((c) => (activeShare(d, i, c.customer) <= 0 ? `${c.customer} không bán (bỏ hết SKU ở cat. mgmt)` : `${c.customer} ${pct(c.slOrderLines)} (hứa ${pct(c.promised)}, ${c.penalty >= 0 ? 'thưởng' : 'phạt'} ${eur(c.penalty)})`)).join('; ')}`,
+    // Codex 12/12: hứa SL cao hơn SL model đoán = đang bị phạt; bài học R1: game giao SAVE thấp hơn model ~1,7 điểm
+    ...(() => {
+      const over = r.sales.customers.filter((c) => activeShare(d, i, c.customer) > 0 && c.promised > c.slOrderLines + 1e-9);
+      return over.length ? [`Rủi ro SL: hứa > SL model ở ${over.map((c) => `${c.customer} (hứa ${pct(c.promised)} > ${pct(c.slOrderLines)}, phạt ${eur(c.penalty)})`).join(', ')} → xem ROI trượt 1 / 2 điểm; SAVE thực tế thấp hơn model ~1,7 điểm (R1)`] : [];
+    })(),
     `Adherence ${pct(k('Production plan adherence'))} | Obsolete ${pct(k('Obsolete products (%)'))} | Cube NL ${pct(k('Cube utilization raw materials warehouse'))} TP ${pct(k('Cube utilization finished goods warehouse'))} | Availability NL ${pct(k('Availability components (%)'))} | Tăng ca ${r.ops.line.overtime.toFixed(1)} h/tuần | Overflow NL ${eur(r.ops.rm.overflowCost)} TP ${eur(r.ops.fg.overflowCost)} | Thời vụ kho NL ${eur(r.ops.rm.flexCost)} TP ${eur(r.ops.fg.flexCost)}`,
     `Tuổi tồn TP tối đa: ${r.sc.products.map((p) => `${p.sku} ${p.maxAgeWeeks.toFixed(1)}/${(p.allowedAgeWeeks ?? NaN).toFixed(1)}`).join(', ')} | Mẻ trộn C-power PET ${Math.round(r.ops.production.find((p) => p.sku === 'C-power PET')!.batchLiters)} L`,
     w.length ? `Cảnh báo đỏ: ${w.join(' / ')}` : 'Cảnh báo đỏ: không',

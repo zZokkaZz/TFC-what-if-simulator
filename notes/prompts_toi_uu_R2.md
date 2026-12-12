@@ -59,9 +59,14 @@ Sales: 3 khách × (SL hứa, shelf life, payment term, trade unit, order deadli
    - dual sourcing: độ phủ COEFFS.dualSourcingCoverage = 1 [ước lượng];
    - cat. mgmt: CI khách khi bỏ SKU chưa đo;
    - máy thứ 2 cùng loại ("TopSpeed 2"…): web chưa có;
-   - Water / Energy giữ R0 (thực tế theo giờ rửa máy trộn / giờ chạy).
+   - Water / Energy giữ R0 (thực tế theo giờ rửa máy trộn / giờ chạy): phương án tăng số lần rửa máy trộn
+     (interval ngắn, nhiều mẻ nhỏ) có thêm chi phí Water mà model không tính (R1 thật: Water ×1,86 khi giờ rửa ×1,84);
+   - intake (ngày nhận hàng) model không áp cho NL giao bằng Tank (luật game có áp) → không chọn phương án nhờ intake + Tank;
+   - không hạ chất lượng nước ép (Orange / Mango) để lấy giá rẻ: model chưa nối hạng chất lượng nước ép với CI khách;
+   - SL hứa dưới 80%: CI khách đã sụp, đường thưởng / phạt không dùng mức thấp → không xếp hạng phương án hứa < 80%;
+   - máy trộn quá tải (> 100% giờ chạy được): model CHƯA giảm adherence / SL theo máy trộn → eval có cảnh báo đỏ "Máy trộn … quá tải".
 2. CI phải có trong bảng game: kết quả eval ciBasis 'table' hoặc 'game'. Phương án cần CI 'estimate' → ghi "phải đo Negotiate trước", không xếp hạng như phương án chắc.
-3. Không có cảnh báo đỏ (tuổi tồn > shelf life khách, mẻ trộn dưới tối thiểu, quá tải dây chuyền > 168 giờ…), trừ khi giải thích được bằng số.
+3. Không có cảnh báo đỏ (tuổi tồn > shelf life khách, mẻ trộn dưới tối thiểu, quá tải dây chuyền > 168 giờ, máy trộn quá tải…), trừ khi giải thích được bằng số.
 4. Xếp hạng theo ROBUST = trung bình (ROI thận trọng, ROI SL trượt 1 điểm, ROI SL trượt 2 điểm). ROI chính chỉ để tham khảo.
    Bài học R1: SAVE (deadline 20.00) bị model đoán SL cao hơn game ~1,7 điểm → khi hứa SL SAVE phải trừ thêm.
 5. Mọi số ghi rõ [game] (chép từ data/) hay [model]. Không bịa. Thiếu → "thiếu dữ liệu".

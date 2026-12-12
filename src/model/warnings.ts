@@ -219,6 +219,18 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       roi: [imp('Mixer variable costs', /^Mixer variable/), imp('Flexible manpower (bottling)', /^Flexible manpower \(bottling\)/), imp('Interest on components', /^Interest on components/)],
     });
   }
+  // Máy trộn quá tải (> 100% giờ chạy được): model KHÔNG giảm plan adherence theo máy trộn → kết quả quá lạc quan (phát hiện Codex 12/12:
+  // FMM 4000 tải 102,9% mà SL không đổi). Game xử lý ra sao: chưa có số → cảnh báo ĐỎ để phương án loại bỏ, không đoán độ lớn.
+  for (const m of o.mixers.filter((x) => x.utilization > 1)) {
+    const mb = ob.mixers.find((x) => x.name === m.name);
+    if (mb && mb.utilization >= m.utilization - 1e-9) continue;
+    out.push({
+      id: `mixer-over-${m.name}`, severity: 'critical', from: 'Ops', to: ['SC', 'Sales'],
+      title: `Máy trộn ${m.name} quá tải ${pct(m.utilization)} giờ chạy được`,
+      detail: `Trộn ${n1(m.mixHours)} + rửa ${n1(m.cleanHours)} giờ/tuần vượt giờ ca + overtime của dây chuyền nó cấp. Model CHƯA giảm plan adherence / SL theo máy trộn nên ROI đang quá lạc quan [chưa mô hình]. Giảm số SKU trên máy, dùng máy mẻ lớn hơn, kéo dài production interval hoặc thêm ca.`,
+      roi: [imp('Mixer variable costs', /^Mixer variable/)],
+    });
+  }
   // --- SC → Ops: kho TP ---
   if ((scSsFg || scInterval) && Math.abs(o.fg.peakPallets - ob.fg.peakPallets) > 5) {
     out.push({
