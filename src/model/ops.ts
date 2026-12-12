@@ -12,7 +12,7 @@ import type { Calibration } from './calibration';
 import type { Est } from './assumptions';
 import { BOTTLING, FG_NORMS, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
 import { expectedAbove, expectedBelow } from './stats';
-import { activeSupplier, COMPONENTS, secondarySuppliers, type ActiveSupplier } from './purchasing';
+import { activeSupplier, COMPONENTS, dualShare, secondarySuppliers, type ActiveSupplier } from './purchasing';
 import { COEFFS } from './assumptions';
 import { componentFlows, componentRisk, fgTheoryUnits, type ComponentRisk } from './supplyChain';
 import { customerPicking, demandBySku, obsoleteBySku, SKUS, unitCostBySku } from './sales';
@@ -64,6 +64,8 @@ interface Core {
   tankIssuesPerRound: number;
   rmLinesPerWeek: number;
   rmPalletsInPerWeek: number;
+  /** Nhận hàng từng NL: chuyến NCC chính / tuần (sau phần NCC phụ), đơn NCC phụ / tuần, đv và pallet mỗi đơn NCC phụ */
+  rmIn: { f: ComponentFlow; perWeek: number; secPerWeek: number; secUnits: number; secPallets: number }[];
   fgPalletsInPerWeek: number;
   fgLinesPerWeek: number;
 }
@@ -111,7 +113,7 @@ function aggregateMixer(mixers: MixerResult[]): OpsResults['mixer'] {
 }
 
 /** `baseShort`: tỷ lệ thiếu NL của baseline (bỏ trống khi đang tính chính baseline → availability = số R0). */
-function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>): Core {
+function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, baseShort?: Record<ComponentKey, number>, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>, fcRatio?: Partial<Record<ComponentKey, number>>): Core {
   const o = inputs.ops;
   const lineR0 = data.ops.lines.find((l) => l.name === data.ops.decisions.bottlingLine)!;
   const demand = demandBySku(data, inputs); // R0 × promotion × category management (ô Sales)
@@ -247,7 +249,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     // Giờ máy trộn chạy được = giờ ca + overtime của dây chuyền nó cấp (nhiều dây chuyền → lớn nhất) [ước lượng]
     const served = lines.filter((l) => act.some((p) => p.line === l.name));
     const hours = Math.max(...(served.length ? served : [lines[0]]).map((l) => l.regularHours + l.overtime));
-    const utilization = (mixHours + cleanHours) / hours;
+    const utilization = hours > 0 ? (mixHours + cleanHours) / hours : 0;
     return {
       name, skus: production.filter((p) => p.mixer === name).map((p) => p.sku), lotsPerWeek, avgLotL, mixHours, cleanHours, utilization,
       excessLitersPerWeek: act.reduce((s, p) => s + p.excessLitersPerBatch * p.batchesPerWeek, 0), bottleneck: utilization > 1,
@@ -258,10 +260,19 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const rmMeanHours = { receiving: 0, inspection: 0, issuing: 0 };
   const rmTheory = {} as Record<ComponentKey, number>;
   const rmLot = {} as Record<ComponentKey, number>;
-  for (const f of flows) {
-    const perWeek = f.deliveriesPerRound / ROUND.weeks;
-    rmMeanHours.receiving += perWeek * (RM_NORMS.receiveHoursPerLine + f.palletsPerDelivery * RM_NORMS.receiveHoursPerPallet);
-    rmMeanHours.inspection += o.rmInspection[f.key] ? perWeek * RM_NORMS.inspectionHoursPerLine : 0;
+  // R2 dual sourcing [ước lượng]: đơn NCC phụ (1 tuần nhu cầu kế hoạch) là 1 dòng nhận hàng nữa; NCC chính giao ít chuyến hơn theo
+  // phần lượng NCC phụ (dualShare, cùng số với Purchasing). Pallet nhận tổng gần như không đổi (cùng lượng mua). Antigravity R2 #6.
+  const rmIn = flows.map((f) => {
+    const sec = risk[f.key].dual?.ordersPerRound ?? 0;
+    const share = dualShare(sec, fcRatio?.[f.key] ?? 1);
+    const secUnits = sec > 0 ? (f.purchasedPerWeek * ROUND.weeks * share) / sec : 0; // đv mỗi đơn NCC phụ
+    const secPallets = f.orderUnits > 0 ? f.palletsPerDelivery * (secUnits / f.orderUnits) : 0;
+    return { f, perWeek: (f.deliveriesPerRound * (1 - share)) / ROUND.weeks, secPerWeek: sec / ROUND.weeks, secUnits, secPallets };
+  });
+  for (const { f, perWeek, secPerWeek, secPallets } of rmIn) {
+    rmMeanHours.receiving += perWeek * (RM_NORMS.receiveHoursPerLine + f.palletsPerDelivery * RM_NORMS.receiveHoursPerPallet)
+      + secPerWeek * (RM_NORMS.receiveHoursPerLine + secPallets * RM_NORMS.receiveHoursPerPallet);
+    rmMeanHours.inspection += o.rmInspection[f.key] ? (perWeek + secPerWeek) * RM_NORMS.inspectionHoursPerLine : 0;
     rmTheory[f.key] = f.avgStockUnits;
     rmLot[f.key] = f.orderUnits;
   }
@@ -322,11 +333,12 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     fgTheory,
     rmLot,
     fgBatch,
-    rmLotPallets: selfWeighted(flows.filter((f) => f.palletsPerDelivery > 0).map((f) => ({ size: f.palletsPerDelivery, perWeek: f.deliveriesPerRound / ROUND.weeks }))),
+    rmLotPallets: selfWeighted(rmIn.flatMap((x) => [{ size: x.f.palletsPerDelivery, perWeek: x.perWeek }, { size: x.secPallets, perWeek: x.secPerWeek }]).filter((x) => x.size > 0 && x.perWeek > 0)),
     fgBatchPallets: selfWeighted(batchItems),
     tankIssuesPerRound,
-    rmLinesPerWeek: flows.reduce((s, f) => s + f.deliveriesPerRound / ROUND.weeks, 0),
-    rmPalletsInPerWeek: flows.reduce((s, f) => s + (f.palletsPerDelivery * f.deliveriesPerRound) / ROUND.weeks, 0),
+    rmLinesPerWeek: rmIn.reduce((s, x) => s + x.perWeek + x.secPerWeek, 0),
+    rmPalletsInPerWeek: rmIn.reduce((s, x) => s + x.f.palletsPerDelivery * x.perWeek + x.secPallets * x.secPerWeek, 0),
+    rmIn,
     fgPalletsInPerWeek: production.reduce((s, p) => s + p.prodUnits / prodOf(p.sku).unitsPerPallet, 0),
     fgLinesPerWeek: picking.reduce((s, c) => s + c.orderLinesPerWeek, 0),
   };
@@ -420,7 +432,8 @@ function warehouse(capacity: number, fte: number, pallets: number[], hours: numb
     capacity,
     avgPallets,
     peakPallets,
-    utilization: capacity > 0 ? avgPallets / capacity : Infinity,
+    // 0 pallet location (game cho 0–10.000): mọi pallet là overflow (overflowShare = 100%) → utilization 0, không Infinity (Antigravity R2 #7)
+    utilization: capacity > 0 ? avgPallets / capacity : 0,
     avgOverflowPallets: avgOverflow,
     overflowShare: avgPallets > 0 ? avgOverflow / avgPallets : 0,
     overflowCost: overflow.reduce((s, x) => s + x, 0) * WAREHOUSE.overflowPerPalletDay,
@@ -459,11 +472,12 @@ function baselineCore(data: Round0Data, cal: Calibration, est: Est) {
   return b;
 }
 
-export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>): OpsResults {
+/** fcRatio: forecast NL ÷ nhu cầu thật từng NL (results.forecast.components) — cỡ đơn NCC phụ = 1 tuần nhu cầu kế hoạch. Trống = 1. */
+export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>, fcRatio?: Partial<Record<ComponentKey, number>>): OpsResults {
   const o = inputs.ops;
   const base = baselineCore(data, cal, est);
   const baseShort = Object.fromEntries(COMPONENTS.map((c) => [c, base.core.risk[c].shortRate])) as Record<ComponentKey, number>;
-  const core = opsCore(inputs, data, cal, est, baseShort, prodMult, obsoleteRatio);
+  const core = opsCore(inputs, data, cal, est, baseShort, prodMult, obsoleteRatio, fcRatio);
   const daily = stockDaily(inputs, data, cal, est, core, base.core);
 
   const intakeShape = Math.pow(data.ops.decisions.intakeDays / Math.max(1, o.intakeDays), est.intakeSmoothingExp);
@@ -491,9 +505,9 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     core.fgPalletsInPerWeek, core.fgLinesPerWeek, cal, est);
 
   const tankDays = daily.tanks.reduce((s, x) => s + x, 0);
-  const tankReceipts = core.flows.filter((f) => f.storage === 'tank').reduce((s, f) => {
-    const comp = data.components.find((x) => x.key === f.key)!;
-    return s + f.deliveriesPerRound * Math.ceil(f.orderUnits / comp.liquidUnits!.tank - 1e-9);
+  const tankReceipts = core.rmIn.filter((x) => x.f.storage === 'tank').reduce((s, { f, perWeek, secPerWeek, secUnits }) => {
+    const tank = data.components.find((x) => x.key === f.key)!.liquidUnits!.tank;
+    return s + (perWeek * Math.ceil(f.orderUnits / tank - 1e-9) + secPerWeek * Math.ceil(secUnits / tank - 1e-9)) * ROUND.weeks;
   }, 0);
   const tankYard = {
     avgTanks: tankDays / D,

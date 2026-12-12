@@ -47,3 +47,29 @@ export function mixerOfSku(o: OpsInputs, sku: SkuKey, data?: Round0Data): string
 export function multiMachine(o: OpsInputs, data?: Round0Data): boolean {
   return lineSettings(o, data).length > 1 || mixerNames(o, data).length > 1;
 }
+
+/** Bỏ ô gán trỏ tới máy không còn chọn (game: phải gán lại SKU trước khi Discard). */
+export function cleanSkuMap(m: Partial<Record<SkuKey, string>> | undefined, keep: string[]): Partial<Record<SkuKey, string>> {
+  const out: Partial<Record<SkuKey, string>> = {};
+  for (const [k, v] of Object.entries(m ?? {})) if (v && keep.includes(v)) out[k as SkuKey] = v;
+  return out;
+}
+
+/**
+ * Đổi máy CHÍNH sang một máy đang là máy THÊM: bỏ máy đó khỏi danh sách thêm và dọn ô gán SKU (Antigravity R2 #11: trước đây để lại
+ * bản ghi ma trong extraLines / extraMixers → mất ô gán SKU, đổi máy chính về lại thì máy thêm "sống lại").
+ * Dây chuyền: ô số ca / SMED / speed lấy theo cài đặt của chính máy đó (đang ở dòng máy thêm).
+ */
+export function primaryMixerPatch(o: OpsInputs, name: string): Partial<OpsInputs> {
+  const ex = o.extraMixers ?? [];
+  if (!ex.includes(name)) return { mixer: name };
+  const extra = ex.filter((m) => m !== name);
+  return { mixer: name, extraMixers: extra, skuMixer: cleanSkuMap(o.skuMixer, [name, ...extra]) };
+}
+export function primaryLinePatch(o: OpsInputs, name: string): Partial<OpsInputs> {
+  const ex = o.extraLines ?? [];
+  const me = ex.find((l) => l.name === name);
+  if (!me) return { bottlingLine: name };
+  const extra = ex.filter((l) => l.name !== name);
+  return { bottlingLine: name, shifts: me.shifts, smed: me.smed, increaseSpeed: me.increaseSpeed, extraLines: extra, skuLine: cleanSkuMap(o.skuLine, [name, ...extra.map((l) => l.name)]) };
+}

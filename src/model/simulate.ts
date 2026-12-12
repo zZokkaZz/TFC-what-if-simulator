@@ -61,7 +61,9 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const base = baseOps(data, est);
   // R2: ô forecast (Sales) → SS / lot size hiệu dụng cho SC + Ops (SS, lot tính theo tuần FORECAST). Không lệch → mi = inputs.
   const { modelInputs: mi, ...forecast } = forecastEffect(inputs, data);
-  let opsRaw = simulateOps(mi, data, cal, est);
+  // Dual sourcing: mỗi đơn NCC phụ = 1 tuần nhu cầu KẾ HOẠCH [game] → cỡ đơn theo forecast NL (Antigravity R2 #6)
+  const fcRatio = Object.fromEntries(forecast.components.map((c) => [c.key, c.ratio])) as Partial<Record<ComponentKey, number>>;
+  let opsRaw = simulateOps(mi, data, cal, est, undefined, undefined, fcRatio);
   let scQty = simulateSupplyChain(mi, data, opsRaw, base);
   // Sản xuất bù hàng hủy (luật: hàng hết hạn → hủy + sản xuất lại). Obsolete (% nhu cầu) khác R0 → sản lượng × (1 + Δobsolete);
   // R0 đã nằm trong hệ số sản lượng/nhu cầu (prodFactor). Một vòng lặp điểm bất động; baseline: Δ = 0 → không đổi.
@@ -70,7 +72,7 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   if (Object.values(prodMult).some((m) => Math.abs((m ?? 1) - 1) > 1e-9)) {
     const obsRatio: Partial<Record<SkuKey, number>> = {};
     for (const p of scQty.products) obsRatio[p.sku] = p.obsoleteR0 > 0 ? p.obsoleteEst / p.obsoleteR0 : 1;
-    opsRaw = simulateOps(mi, data, cal, est, prodMult, obsRatio);
+    opsRaw = simulateOps(mi, data, cal, est, prodMult, obsRatio, fcRatio);
     scQty = simulateSupplyChain(mi, data, opsRaw, base);
   }
   // Bảng SC hiện ô QUYẾT ĐỊNH (tuần forecast), không phải SS / lot hiệu dụng (xem results.forecast)
@@ -88,7 +90,7 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const supOf = (i: Inputs) => Object.fromEntries(COMPONENTS.map((c) => [c, activeSupplier(i, data, c)])) as Record<ComponentKey, ActiveSupplier>;
   // R2 dual sourcing: NCC phụ + số đơn của nó (từ rủi ro thiếu NL trong model Ops/SC)
   const sec = secondarySuppliers(inputs, data);
-  const dual = Object.fromEntries(Object.entries(sec).map(([c, s2]) => [c, { sup: s2!, ordersPerRound: opsRaw.scLink.risk[c as ComponentKey].dual?.ordersPerRound ?? 0 }]));
+  const dual = Object.fromEntries(Object.entries(sec).map(([c, s2]) => [c, { sup: s2!, ordersPerRound: opsRaw.scLink.risk[c as ComponentKey].dual?.ordersPerRound ?? 0, forecastRatio: fcRatio[c as ComponentKey] ?? 1 }]));
   const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0, dual);
   // Định giá lại tồn theo giá mua mới (R1: PET Philyp rẻ hơn Trio → tồn NL, Interest components, tồn TP, start-up loss giảm)
   const priceOf = (p: typeof purchasing) => Object.fromEntries(p.components.map((c) => [c.key, c.pricePaid])) as Record<ComponentKey, number>;
@@ -100,7 +102,17 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   const prodCostRatio = Math.abs(pcr - 1) < 1e-9 ? 1 : pcr;
   const { sc, materialRatio } = repriceStock(scQty, data, priceOf(purchasing), priceOf(basePurchasing(data, est)), unitCostBySku(data), prodCostRatio);
   const skuLoss = (o: typeof ops) => o.production.reduce((s, p) => s + p.startupLossEur * (materialRatio[p.sku] ?? 1), 0);
-  if (Object.values(materialRatio).some((r) => Math.abs(r - 1) > 1e-12)) ops.line = { ...ops.line, startupLossEur: ops.line.startupLossEur * (skuLoss(opsRaw) / Math.max(1e-9, opsRaw.line.startupLossEur)) };
+  if (Object.values(materialRatio).some((r) => Math.abs(r - 1) > 1e-12)) {
+    ops.line = { ...ops.line, startupLossEur: ops.line.startupLossEur * (skuLoss(opsRaw) / Math.max(1e-9, opsRaw.line.startupLossEur)) };
+    // Từng dây chuyền cùng định giá lại theo SKU của nó (Antigravity R2 #9: trước chỉ sửa tổng → lines[0] lệch +11,5% so với tổng)
+    const lineRatio = (skus: SkuKey[]) => {
+      const ps = opsRaw.production.filter((p) => skus.includes(p.sku));
+      const raw = ps.reduce((s, p) => s + p.startupLossEur, 0);
+      return raw > 1e-9 ? ps.reduce((s, p) => s + p.startupLossEur * (materialRatio[p.sku] ?? 1), 0) / raw : 1;
+    };
+    ops.lines = ops.lines.length === 1 ? [{ ...ops.lines[0], startupLossEur: ops.line.startupLossEur }]
+      : ops.lines.map((l) => ({ ...l, startupLossEur: l.startupLossEur * lineRatio(l.skus) }));
+  }
   const finance = simulateFinance(data, ops, sc, purchasing, sales);
   // V1 "thận trọng": SL = min(phương án B, C) từng SKU → doanh thu thấp hơn hoặc bằng; chỉ doanh thu đổi (Investment giữ nguyên)
   const salesCons = simulateSales(data, { ...sc, products: sc.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons, sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: p.slOrderLinesEstCons } } })) }, inputs);

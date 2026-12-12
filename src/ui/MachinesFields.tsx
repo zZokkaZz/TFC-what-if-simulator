@@ -1,8 +1,8 @@
 // Round 2 chính thức: thêm / bỏ dây chuyền, máy trộn và gán SKU (R2_Ops_decisions). Ô của dây chuyền thêm: số ca, SMED, speed.
-import type { Round0Data, SkuKey } from '../data/types';
+import type { Round0Data } from '../data/types';
 import type { LineSetting, OpsInputs } from '../model/types';
 import { BOTTLING } from '../model/rules';
-import { lineOfSku, lineSettings, MAX_LINES, MAX_MIXERS, mixerNames, mixerOfSku } from '../model/machines';
+import { cleanSkuMap as cleanMap, lineOfSku, lineSettings, MAX_LINES, MAX_MIXERS, mixerNames, mixerOfSku } from '../model/machines';
 import { SKUS } from '../model/sales';
 import { Badge, SelectField, YesNo } from './components';
 import { skuLabel } from './dataset';
@@ -11,13 +11,6 @@ import { num } from './format';
 interface P { data: Round0Data; o: OpsInputs; b: OpsInputs; dis: boolean; setOps: (patch: Partial<OpsInputs>) => void }
 
 const NONE = '';
-
-/** Bỏ ô gán trỏ tới máy không còn chọn (game: phải gán lại SKU trước khi Discard). */
-function cleanMap(m: Partial<Record<SkuKey, string>> | undefined, keep: string[]): Partial<Record<SkuKey, string>> {
-  const out: Partial<Record<SkuKey, string>> = {};
-  for (const [k, v] of Object.entries(m ?? {})) if (v && keep.includes(v)) out[k as SkuKey] = v;
-  return out;
-}
 
 export function ExtraMixerFields({ data, o, b, dis, setOps }: P) {
   const names = mixerNames(o, data);

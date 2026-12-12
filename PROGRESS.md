@@ -35,9 +35,10 @@
 | Phần chung | Phân rã ROI, bảng kiểm tra dữ liệu Excel (16 phép), bảng nguyên văn Ops & SC từ tab 2/3/5/7/10/11/12/13 | `src/model/finance.ts`, `src/model/dataChecks.ts`, `src/ui/RawTable.tsx` |
 | Ô Forecast R2 (11/12) | % forecast 6 SKU (tab Sales); SS / lot size theo tuần forecast → SS hiệu dụng khi lệch nhu cầu (ước lượng); cảnh báo + gợi ý %; rules `forecastPct` | `src/model/forecast.ts`, `tests/forecast.test.ts`, ASSUMPTIONS 47 |
 | R2 chính thức (11/12) | Đọc `TFC_Official_R2.xlsx` (tool, 103 lần thử interval, NCC, bảng CI Negotiate R2, forecasting, cat.mgmt, dual sourcing); bộ R2 đang nhập (= R1, ROI 22,39%); mở khóa máy trộn + dây chuyền; CI promotion / shelf life thấp từ bảng R2; cảnh báo đổi máy, forecast; tab "Round 2 mới" | `scripts/build-data-official-r2.ts`, `src/model/officialR2.ts`, `src/ui/Round2Tab.tsx`, ASSUMPTIONS 46 |
+| Phản biện Antigravity R2 (12/12) | Bảng CI R2 đủ dòng; trần phạt cả nhánh dự phòng; dual sourcing (vận chuyển, giờ kho NL, forecast); hết NaN/Infinity (fuzz); khoảng nhập = game; tái tạo tool production interval; rules chặt | `notes/phan_bien_antigravity_r2.md`, `tests/fuzz-invariants.test.ts`, `production-tool`, `r2-pur-ci`, `limits-game`, `review-antigravity-r2`, ASSUMPTIONS 50 |
 | Hiệu chỉnh R2 (01/12) | Đọc R2 + bảng Analysis −2…2; backtest R2 (9,03% vs 9,17%); Interest = 7,5% × Payment terms; phải trả theo ngày làm việc (được âm); mũ phạt 1,25; hạ reliability → thực tế giảm 2×; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách mũ 1,4; công cụ lập phương án gốc R2 + lịch sử NCC | `scripts/build-data-r2.ts`, `src/model/round2.ts`, `supplierHistory.ts`, `tests/backtest-r2.test.ts`, `ROUND2_BACKTEST.md` |
 
-Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.mjs`), trong đó quan trọng nhất:
+Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test rules trên emulator). Bản cũ: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.mjs`), trong đó quan trọng nhất:
 - `tests/sheet-fidelity.test.ts` — đọc thẳng file Excel so **từng ô**; baseline hiển thị = đúng sheet (ROI = ô tab 2).
 - `tests/calibration.test.ts` — độ chính xác mô hình thô so với R0 (mục 7 CLAUDE.md).
 - `tests/kpi.test.ts`, `tests/supplychain.test.ts`, `tests/directions.test.ts`, `tests/sync.test.ts`.
@@ -108,6 +109,11 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 12/12/2026 (4) — **Kiểm phản biện Antigravity R2** (18 lỗi + 3 nghi ngờ + fuzz 500 bộ; người dùng giao "check, rút kinh nghiệm và sửa"). Kết luận: 16 đúng, 2 một phần, 0 sai (`notes/phan_bien_antigravity_r2.md`, ASSUMPTIONS 50).
+  - Số: bảng CI R2 đủ dòng (Tight 100% 22,35 → 15,38; Super SL 80% 21,81 → 8,38); trần phạt 0,30 áp cả nhánh dự phòng + CI ≥ 0 (kịch bản cực đoan bớt sụp: 1 ca −91,6 → −19,6%); dual sourcing không tính trùng vận chuyển, đơn phụ vào giờ kho NL; không còn NaN/Infinity (277 bộ lỗi chạy lại: 0).
+  - Changeover: tái tạo tool game 158/158 dòng (tab Round 2), model **không đổi** (5 round thật khớp model hơn tool trên trial; chính thức chưa phân biệt được).
+  - Khoảng nhập theo game (pallet ≤ 10.000, FTE 0–50 nguyên, intake 1–20, payment NCC 1–8). Cảnh báo ô CI game Purchasing lệch bảng sau khi đổi điều khoản.
+  - Rules mới (kiểu phần tử, NCC phụ ≠ chính, 36 ô cat. mgmt): emulator 110 đạt → **người dùng Publish rules**. Bộ R2 đang nhập vẫn 22,39%.
 - 12/12/2026 (3) — Người dùng đã Publish rules + merge PR #57. Rà lại toàn bộ mục mới của file R2: mọi quyết định có trong game đã có trên web. Sửa nhãn còn sót ("chạy 2–3 máy CHƯA mô hình" ở tab Giả định và tab Round 2); thêm 2 dòng giả định cat.mgmt, dual sourcing. Model không đổi số.
 - 12/12/2026 (2) — **Hoàn thiện bộ quyết định R2** (ASSUMPTIONS 49). Người dùng giao "làm phần còn lại, nhất quán, link với nhau".
   - Ops: tối đa 3 dây chuyền / 3 máy trộn, gán từng SKU; ca / SMED / speed theo dây chuyền; PM theo dây chuyền. Kiểm tool game chia 1L / PET: run 0,98–1,08, size changeover 0. Ví dụ model: SF2 một mình 3 ca 24,71%; chia 1L / PET 2 + 2 ca 20,59%.

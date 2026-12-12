@@ -225,7 +225,8 @@ describe.runIf(!!wb1)('Official R1: bảng CI Negotiate (R1_*_negotiate)', () =>
       const game = sc.filter((x) => x.who === cu)[i % 2].ci;
       expect(Math.abs(got - game), `${cu} ${JSON.stringify(p)}`).toBeLessThanOrEqual(0.00011); // CI màn hình 0,9442 vs Calculate 0,9443
     });
-    const pc = d.ciTables!.combos.filter((x) => x.kind === 'purchasing');
+    // Tổ hợp R1 (6). Từ 12/12 bảng có thêm 21 tổ hợp R2_Pur_negotiate (gắn "R2:", kiểm ở tests/r2-pur-ci.test.ts)
+    const pc = d.ciTables!.combos.filter((x) => x.kind === 'purchasing' && !x.what.startsWith('R2:'));
     expect(pc.length).toBe(6);
     const pcases: [string, string, Record<string, unknown>][] = [
       ['Pack', 'Tight', { quality: 'Poor', paymentTermWeeks: 1 }],
@@ -240,11 +241,19 @@ describe.runIf(!!wb1)('Official R1: bảng CI Negotiate (R1_*_negotiate)', () =>
       expect(purCiFromTable(c as never, s, { ...listed, ...p } as never, listed, d)!).toBeCloseTo(pc[i].ci, 6);
     });
   });
-  it('dòng bất thường (agreed reliability 100% → CI ≈ 3) bị loại; NCC chưa đổi điều khoản → CI niêm yết', () => {
-    expect(d.ciTables!.purchasing.every((x) => x.ci < 2)).toBe(true);
+  // Sửa kỳ vọng 12/12 (Antigravity R2 #2): trước đây coi "reliability 100% → CI ≈ 3" là lỗi hiển thị và loại khỏi bảng → web ra CI ≈ 0,98
+  // khi nhập 100% (ROI ảo +7 điểm). Bằng chứng giữ: mentor "CI theo agreed reliability … 100% thì nhảy" (notes/mentor_sharing_phan_tich.md #15),
+  // R1 + R2 Negotiate đo lại ra 2,77–3,02 ở cả 5 NCC đang dùng. CI > 2 CHỈ ở mức đúng 100%; mức khác không nội suy qua bước nhảy.
+  it('reliability 100% → CI ≈ 3 (bước nhảy của game, chỉ ở đúng 100%); NCC chưa đổi điều khoản → CI niêm yết', () => {
+    const big = d.ciTables!.purchasing.filter((x) => x.ci >= 2);
+    expect(big.length).toBeGreaterThan(0);
+    expect(big.every((x) => x.field === 'agreedReliability' && x.value === 1 && x.ci < 3.5)).toBe(true);
     const listed = defaultTerms(d, 'Orange', 'Squeeze');
     expect(purCiFromTable('Orange', 'Squeeze', listed, listed, d)).toBeCloseTo(0.966, 6);
-    expect(purCiFromTable('Orange', 'Laranja Grande', { ...listed, agreedReliability: 1 } as never, defaultTerms(d, 'Orange', 'Laranja Grande'), d)).toBeNull();
+    const lg = defaultTerms(d, 'Orange', 'Laranja Grande');
+    const at100 = purCiFromTable('Orange', 'Laranja Grande', { ...lg, agreedReliability: 1 }, lg, d);
+    expect(at100 === null || at100 > 2).toBe(true);
+    expect(purCiFromTable('Orange', 'Squeeze', { ...listed, agreedReliability: 0.99 }, listed, d) ?? 0).toBeLessThan(1.1);
   });
   it('quyết định Round 1 đang nhập = R0 (đội chưa sửa): không có ghi chú "R1 khác R0"', () => {
     expect((d.meta.notes ?? []).filter((x) => /R1 khác R0/.test(x))).toEqual([]);

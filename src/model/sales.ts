@@ -362,8 +362,12 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
       || normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon);
     // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > R0 × (1 + hệ số COEFFS × bậc)
     const ciTable = t.ciGame === null && termsChanged ? salesCiFromTable(k.customer, t, t0, k.contractIndex, data) : null;
-    const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
-    const ci = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + coef[x] * steps[x], 0));
+    const ciRaw = t.ciGame !== null ? t.ciGame : ciTable !== null ? ciTable : k.contractIndex * (1 + CI_STEP_KEYS.reduce((s, x) => s + coef[x] * steps[x], 0));
+    // CI cộng dồn có thể ra ÂM khi gộp nhiều điều khoản rẻ (fuzz 12/12: Super SL 77% + shelf life/payment thấp → −0,050 → contracted âm,
+    // "phạt" thành cộng tiền). Game chưa đo vùng này (điểm bảng thấp nhất 0,123) → chặn 0, gắn "ước lượng", yêu cầu nhập CI game.
+    const ciFloored = t.ciGame === null && ciRaw < 0;
+    const ci = ciFloored ? 0 : ciRaw;
+    const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciFloored ? 'estimate' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
     const ciRatio = k.contractIndex > 0 ? ci / k.contractIndex : 1;
     // Promotion → lượng bán (giá bán từng cặp khách × SKU, tab 6)
     const rows = data.sales.customerProduct.filter((x) => x.customer === k.customer);
@@ -374,7 +378,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const scale = (v0 > 0 ? v1 / v0 : 1) * ciRatio;
     const same = Math.abs(scale - 1) < 1e-12;
     const contracted = same ? contractedR0 : contractedR0 * scale;
-    return { k, r, t, t0, steps, ciBasis, ci, ciStale: termsChanged && t.ciGame === null && ciTable === null, contractedR0, contracted, penaltyR0Scaled: same ? penaltyR0 : penaltyR0 * scale, penaltyR0, shortfallR0, demandR0, demand };
+    return { k, r, t, t0, steps, ciBasis, ci, ciStale: ciFloored || (termsChanged && t.ciGame === null && ciTable === null), contractedR0, contracted, penaltyR0Scaled: same ? penaltyR0 : penaltyR0 * scale, penaltyR0, shortfallR0, demandR0, demand };
   });
   const avgRate = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : 0;
 
@@ -415,14 +419,20 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     // Đạt / vượt SL → thưởng ½ theo bảng (chỉ khi bật). rate ≤ 0 (gồm 0 và −0): SL đạt đúng mức hứa hoặc hệ số thưởng 0 → thưởng 0,
     // không rơi về thưởng phẳng cũ (phản biện Antigravity B3: trước đây rate = 0 / −0 cho thưởng phẳng 0,675%).
     const useBonus = tr !== null && bonusTableRule && tr.rate <= 0;
+    // Trần game [đã xác minh, COEFFS.salesPenaltyMaxCiDrop]: attained CI tụt tối đa 0,30 điểm → phạt ≤ contracted × 0,30 ÷ CI.
+    // Luật bảng đã có trần; cách cũ (vd SL đạt dưới khoảng bảng 85–100%) trước 12/12 KHÔNG có → ngoại suy lũy thừa ra phạt 100%
+    // doanh thu (fuzz: 192/500 bộ quyết định hợp lệ có doanh thu 0, ROI tới −88%).
+    const capEur = ci > 0 ? -contracted * Math.min(1, COEFFS.salesPenaltyMaxCiDrop.value / ci) : -contracted;
+    const sameShort = Math.abs(shortfall - shortfallR0) < 1e-12;
+    const extrap = shortfallR0 > 0 ? penaltyR0Scaled * Math.pow(shortfall / shortfallR0, COEFFS.penaltyShortfallExponent.value)
+      : -contracted * avgRate * shortfall;
     const penaltyRaw = usePen ? -contracted * tr!.rate
       : useBonus ? 0
-      : Math.abs(shortfall - shortfallR0) < 1e-12 ? penaltyR0Scaled
-      : shortfallR0 > 0 ? penaltyR0Scaled * Math.pow(shortfall / shortfallR0, COEFFS.penaltyShortfallExponent.value)
-      : -contracted * avgRate * shortfall;
-    // Chặn: penalty không vượt contracted → doanh thu khách ≥ 0 (không có dữ liệu R0 cho vùng này)
+      : sameShort ? penaltyR0Scaled
+      : Math.max(capEur, extrap);
+    // Chặn: penalty không vượt contracted → doanh thu khách ≥ 0 (cờ capped giữ nghĩa cũ: doanh thu bị kẹp về 0)
     const capped = penaltyRaw < -contracted;
-    const penaltyCapped = capped ? -contracted : penaltyRaw;
+    const penaltyCapped = Math.max(penaltyRaw, -contracted);
     // Thưởng khi vượt SL hứa: luật bảng → ½ độ tăng CI; cách cũ → phẳng contracted × COEFFS.salesBonusRate (R1: +0,64…0,71%)
     const bonus = useBonus ? Math.max(0, contracted * -tr!.rate)
       : shortfall <= 0 && slMeasured >= t.serviceLevel ? contracted * COEFFS.salesBonusRate.value : 0;

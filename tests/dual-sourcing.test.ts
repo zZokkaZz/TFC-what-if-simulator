@@ -6,13 +6,14 @@ import off from '../src/data/official/round0.json';
 import trial from '../src/data/round0.json';
 import r2j from '../src/data/official/round2.json';
 import r1j from '../src/data/official/round1_results.json';
-import type { ComponentKey, Round0Data } from '../src/data/types';
+import type { ComponentKey, Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
-import { secondarySupplier } from '../src/model/purchasing';
+import { dualShare, secondarySupplier } from '../src/model/purchasing';
+import { catKey } from '../src/model/sales';
 import { crossWarnings } from '../src/model/warnings';
 import { merge } from '../src/sync/sanitize';
 import { PUR_DUAL_COMPONENTS, validateDept } from '../src/sync/limits';
@@ -115,6 +116,58 @@ describe('Dual sourcing — model', () => {
     const w = crossWarnings(d, start, withSec({ 'Vitamin C': 'Caro' }), r, base).find((x) => x.id === 'r2-dual')!;
     expect(w.severity).toBe('warn');
     expect(w.title).toContain('gần như không tăng');
+  });
+});
+
+// Sửa 12/12 theo báo cáo Antigravity R2 #6, #13 (đã tái hiện bằng số trước khi sửa: Orange SS 0,5 + Laranja Grande, phần NCC phụ 26,2%
+// → phí vận chuyển NCC chính vẫn 100% (thừa ≈ €16.529); giờ nhận hàng kho NL không đổi; NCC phụ 0 đơn → mất dòng / cảnh báo dù vẫn trừ €20.000).
+describe('Dual sourcing — NCC chính giao ít chuyến hơn, đơn NCC phụ vào kho NL, cỡ đơn theo forecast, 0 đơn vẫn hiện', () => {
+  const lowOrange = (x: Inputs) => { x.sc.components.Orange.safetyStockWeeks = 0.5; };
+  it('phí vận chuyển NCC chính × (1 − phần NCC phụ): cùng tỷ lệ với tiền hàng (tổng lượng mua cả round theo nhu cầu)', () => {
+    const one = simulate(withSec({}, lowOrange), d);
+    const r = simulate(withSec({ Orange: 'Laranja Grande' }, lowOrange), d);
+    const pc = r.purchasing.components.find((x) => x.key === 'Orange')!, pc1 = one.purchasing.components.find((x) => x.key === 'Orange')!;
+    const s2 = pc.secondary!;
+    expect(s2.share).toBeGreaterThan(0.1);
+    // phần vận chuyển của NCC chính ÷ (1 − phần) ≈ phí 1 NCC (lệch < 1% do sản lượng đổi theo SL / hàng hủy)
+    expect(Math.abs((pc.transportCost - s2.transportCost) / (1 - s2.share) / pc1.transportCost - 1)).toBeLessThan(0.01);
+    expect(pc.deliveriesPerRound).toBeLessThan(pc1.deliveriesPerRound);
+  });
+  it('kho NL: mỗi đơn NCC phụ = 1 dòng nhận hàng; NCC chính bớt chuyến theo phần NCC phụ; pallet nhận gần như không đổi', () => {
+    const one = simulate(withSec({}, lowOrange), d);
+    const r = simulate(withSec({ Orange: 'Laranja Grande' }, lowOrange), d);
+    const s2 = r.purchasing.components.find((x) => x.key === 'Orange')!.secondary!;
+    const fl = r.opsRaw.components.find((x) => x.key === 'Orange')!;
+    const dLines = (s2.ordersPerRound - fl.deliveriesPerRound * s2.share) / 26;
+    expect(dLines).toBeGreaterThan(0);
+    // các NL khác giữ nguyên số chuyến (lệch nhỏ do sản lượng) → chênh lệch dòng nhận hàng ≈ phần của Orange
+    expect(r.opsRaw.rm.orderLinesPerWeek - one.opsRaw.rm.orderLinesPerWeek).toBeCloseTo(dLines, 1);
+    expect(r.opsRaw.rm.hoursPerWeek).toBeGreaterThan(one.opsRaw.rm.hoursPerWeek);
+  });
+  it('cỡ đơn NCC phụ = 1 tuần nhu cầu KẾ HOẠCH: forecast Vitamin C +20% → phần lượng = số đơn × forecast NL ÷ nhu cầu ÷ 26', () => {
+    const r = simulate(withSec({ 'Vitamin C': 'Caro' }, (x) => { lowVitC(x); x.sales.forecastPct['C-power 1L'] = 0.2; x.sales.forecastPct['C-power PET'] = 0.2; }), d);
+    const s2 = r.purchasing.components.find((x) => x.key === 'Vitamin C')!.secondary!;
+    const ratio = r.forecast.components.find((x) => x.key === 'Vitamin C')!.ratio;
+    expect(ratio).toBeGreaterThan(1.1);
+    expect(s2.share).toBeCloseTo(dualShare(s2.ordersPerRound, ratio), 12);
+    expect(s2.share).toBeCloseTo((s2.ordersPerRound * ratio) / 26, 12);
+  });
+  it('bỏ hết SKU dùng Vitamin C (category management) mà vẫn giữ NCC phụ: dòng NCC phụ 0 đơn, cảnh báo, Finance vẫn hiện phí €20.000', () => {
+    const offAll = (x: Inputs) => { x.sales.catMgmtOff = ['Super', 'Convi', 'SAVE'].flatMap((c) => (['C-power 1L', 'C-power PET'] as SkuKey[]).map((k) => catKey(c, k))); };
+    const noSec = simulate(withSec({}, offAll), d);
+    const x = withSec({ 'Vitamin C': 'Caro' }, offAll);
+    const r = simulate(x, d);
+    const pc = r.purchasing.components.find((y) => y.key === 'Vitamin C')!;
+    expect(pc.amountPurchased).toBeCloseTo(0, 6);
+    expect(pc.secondary).not.toBeNull();
+    expect(pc.secondary!.ordersPerRound).toBe(0);
+    expect(pc.secondary!.purchaseValue).toBe(0);
+    expect(r.finance.operatingProfit - noSec.finance.operatingProfit).toBeCloseTo(-20000, 0);
+    expect(r.finance.rows.find((y) => y.id === 'dualSourcing')!.label).toContain('Caro');
+    const w = crossWarnings(d, start, x, r, base).find((y) => y.id === 'r2-dual')!;
+    expect(w.detail).toContain('KHÔNG SKU nào còn dùng');
+    expect(w.severity).toBe('warn'); // không báo availability tăng ảo
+    expect(finite(r)).toBe(true);
   });
 });
 

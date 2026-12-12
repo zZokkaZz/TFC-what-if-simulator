@@ -946,11 +946,58 @@ Người dùng giao "hoàn thiện bộ quyết định R2 giống game, nhất 
 - [game, R2_Pur_moi] Orange, Mango, Vitamin C; tối đa 1 NCC phụ / NL; €40.000 / năm mỗi NCC phụ; NCC phụ chỉ nhận đơn khi NL sắp hết, mỗi đơn = 1 tuần nhu cầu kế hoạch. Đọc vào `round0.json` official (`purchasing.dualSourcing`) bằng `build-data-official.ts`.
 - **Ước lượng** (`COEFFS.dualSourcingCoverage` = 1, chưa hiệu chỉnh — chưa round nào đội dùng):
   - thiếu hàng có NCC phụ = tính lại với lead time = min(NCC chính, NCC phụ) (+ intake) và độ trễ NCC chính chặn ở lead time NCC phụ; mức giảm × reliability NCC phụ × hệ số. NCC phụ chậm hơn / bằng NCC chính → gần như không giảm.
-  - số đơn NCC phụ / round = số chuyến giao × P(chu kỳ có nguy cơ hết = 1 − Φ(z)) × reliability NCC phụ; phần lượng = số đơn ÷ 26 (mỗi đơn 1 tuần), mua theo giá × CI NCC phụ; vận chuyển NCC phụ theo bảng giá của nó; phí NCC chính giữ nguyên; tổng lượng mua không đổi.
+  - số đơn NCC phụ / round = số chuyến giao × P(chu kỳ có nguy cơ hết = 1 − Φ(z)) × reliability NCC phụ; phần lượng = số đơn ÷ 26 (mỗi đơn 1 tuần), mua theo giá × CI NCC phụ; vận chuyển NCC phụ theo bảng giá của nó; tổng lượng mua không đổi. *(Sửa 12/12, mục 50: phí vận chuyển NCC chính × (1 − phần NCC phụ); cỡ đơn phụ theo forecast.)*
   - đơn NCC phụ cộng vào số chuyến → Inbound order lines / orders; phải trả NCC phụ theo payment term của nó.
   - NCC phụ dùng điều kiện niêm yết (`listingTerms`), không đàm phán trên web.
 - Phí = số NCC phụ × €40.000 × ½ = dòng Indirect mới "Dual sourcing — phí NCC phụ" (trả cả khi không đặt đơn). Nhóm P&L game xếp: chưa biết.
-- Chưa mô hình: giờ công nhận hàng thêm ở kho NL, tồn tăng do đơn phụ về.
+- Chưa mô hình: tồn tăng do đơn phụ về. *(Giờ nhận hàng kho NL của đơn phụ: đã thêm 12/12, mục 50.)*
 - Kết quả model (bộ R2 đang nhập, SS Vitamin C 4,4 tuần): Vitamin C + Caro → availability gần như không đổi, ROI 22,39% → 21,84% (≈ phí). SS Vitamin C 0,5 tuần: 21,71% → 21,24% với Caro (availability 87,1% → 91,3%). Kết luận model: với SS NL hiện tại, dual sourcing không đáng.
 
 **Đồng bộ**: `limits.ts` + `firestore.rules` thêm `ops.extraLines` (≤ 2, ca 1–5 số nguyên), `extraMixers` (≤ 2), `skuLine` / `skuMixer` (chỉ 6 SKU), `sales.catMgmtOff` (≤ 18), `purchasing.secondary` (chỉ Orange / Mango / Vitamin C). Bản cũ không có trường mới vẫn hợp lệ. `scripts/test-rules.mjs`: 94 đạt / 0 lỗi (emulator). Người dùng phải **Publish rules mới**.
+
+## 50. Phản biện Antigravity Round 2 (12/12/2026) — kiểm từng mục, sửa cái đúng
+
+Nguồn: báo cáo `r2_kiem_tra.md` (18 lỗi + 3 nghi ngờ) và `fuzz_loi.json` (seed 20261212, 500 bộ, 277 bộ ra NaN/Infinity). Kết luận từng mục + số trước/sau: `notes/phan_bien_antigravity_r2.md`.
+
+**Changeover / SMED (#1) — model KHÔNG đổi theo tool**
+- Tool production interval của game được tái tạo đúng 158/158 dòng (`src/model/productionTool.ts`, `tests/production-tool.test.ts`): chạy = lít ÷ (tốc độ × 1,1 nếu speed); formula = Σ(5/P) × giờ formula; size = 2 × 5 ÷ max(P nhỏ nhất 1L, P nhỏ nhất PET) × giờ size; SMED ÷ 1,3. Tab Round 2 hiện bảng "số tool" cạnh model.
+- Tool ≠ kết quả thật. Đo tỷ lệ thật ÷ công thức qua 5 round đã nộp: trial R0/R1/R2 model lệch nhau < 2%, tool > 10%; chính thức R0/R1 cả ba cùng lệch (model 17%, SMED ÷1,3 14,5%, tool 13,3%; R0 chính thức quá tải, thuê ngoài 4,7 giờ / tuần). → giữ model (SMED × 0,7, neo R0). **Chưa chắc** cho dây chuyền khác Swiss Fill; hỏi người dùng nếu muốn đổi sang ÷ 1,3.
+
+**Bảng CI game R2 (#2) — `build-data-official.ts`**
+- Đọc thêm khối R2_Pur_negotiate: +49 điểm (177 điểm khớp điều khoản R1; 21 tổ hợp có tiền tố `R2: `). Dòng 100% reliability chỉ dùng khi đúng 100% (`ciLookup.ts`). Tight 100%: CI 3,0202 (bảng), trước là ước lượng 0,9804.
+- Sales: đọc dòng SL thấp (75%, 80%: `serviceLevelLow`, +33 điểm). Super SL 80%: CI 0,3318 (bảng), trước 0,9442 (ước lượng).
+
+**Trần phạt Sales — áp cho cả nhánh dự phòng**
+- Luật game đã xác minh (`COEFFS.salesPenaltyMaxCiDrop` = 0,30): phạt ≤ contracted × min(1, 0,30 / CI). Trước đây trần chỉ áp ở nhánh bảng; nhánh dự phòng (ngoại suy theo R0) không có trần → phạt có thể vượt luật game. Nay `penalty = max(trần, ngoại suy)`.
+- CI ước lượng âm (hạ nhiều bậc) → kẹp 0 (badge ước lượng), không còn contracted âm.
+- Ảnh hưởng (bộ R2 đang nhập): 1 ca −91,63% → −19,57%; SS TP 0,5 tuần −37,25% → −2,64%; Orange SS 0,5 −87,78% → −15,36%. Bộ R2 gốc không đổi (22,39%).
+
+**Dual sourcing (#6, #13)**
+- Phí vận chuyển NCC chính × (1 − phần NCC phụ) (trước tính trùng, vd Orange SS 0,5 + Laranja thừa €16.529).
+- Đơn NCC phụ cộng vào dòng đơn / pallet nhận ở kho NL (giờ công, inspection, tank).
+- Cỡ đơn phụ = 1 tuần nhu cầu KẾ HOẠCH = 1/26 × tỷ lệ forecast (luật R2_Pur_moi). Phần NCC phụ ≤ 90%.
+- NCC phụ không có đơn (bỏ hết SKU dùng NL đó) vẫn hiện trong bảng + cảnh báo "trả phí mà không dùng".
+
+**Số biên → NaN / Infinity (#3, #4, #7 + fuzz)**
+- NL không còn SKU dùng: không đặt hàng, không tồn ma, stockWeeks = 0.
+- Raw material costs / doanh thu = 0 khi doanh thu = 0. Utilization kho khi 0 chỗ = 0.
+- `tests/fuzz-invariants.test.ts`: 500 bộ ngẫu nhiên trong khoảng nhập của game → mọi số hữu hạn, CI ≥ 0, contracted ≥ 0, phạt không vượt trần (cho lệch 1e-5 × contracted vì neo SAVE 1,0000005 do làm tròn sheet), CI NCC > 0.
+
+**Khoảng nhập theo game (#14)** — `limits.ts` + `firestore.rules`
+- [game R2_Ops_o_nhap_thu] pallet 0–10.000; FTE 0–50 số nguyên; intake 1–20 ngày (game nhận 16 và 20, chặn ở khoảng 21–31; chưa biết chính xác).
+- [game R2_Pur_options] payment term NCC 1–8 tuần, số nguyên.
+- CI game: Purchasing 0,5–4 (game đo tới 3,2735), Sales 0–2 (game đo thấp tới 0,123).
+
+**CI game ghim + đổi điều khoản (nghi ngờ "CI 100%")**
+- Bộ R2 ghim ô "CI game hiển thị" của Purchasing = CI hợp đồng R2 (bằng đúng bảng game cho điều khoản đó). Đổi điều khoản mà giữ ô cũ → model vẫn dùng CI cũ (vd Pack 100%: 22,35% thay vì 15,38% khi xóa ô).
+- Không tự xóa ô (có thể là số game thật vừa Calculate). Model so ô với bảng game cho điều khoản hiện tại; lệch > 0,005 → cảnh báo ngay dưới ô và trong bảng cảnh báo (`ciGameVsTable`).
+
+**Hiển thị (#8–#12, #15–#17)**: giờ trống = 168 × số dây chuyền; quá tải khi bất kỳ dây chuyền nào quá tải; start-up loss từng dây chuyền định giá lại; dropdown forecast −100…+305%; đổi máy chính dọn máy phụ trùng; dòng doanh thu cảnh báo cat. mgmt; trace thấy key bị xóa; các câu cũ ("thưởng chưa tính", "order deadline chưa mô hình", "365.589" trial…) đã sửa theo model hiện tại.
+
+**Rules (#18)**: kiểm kiểu phần tử `extraMixers`, giá trị `skuLine` / `skuMixer` / `secondary` (≠ NCC chính), `catMgmtOff` chỉ nhận 36 ô "Khách|SKU". Emulator 110 đạt / 0 lỗi. Người dùng phải **Publish rules mới**.
+
+**Chưa mô hình / chưa xác minh** (3 nghi ngờ của Antigravity + phát hiện thêm):
+- Phí Outbound order lines / orders giữ R0 khi bỏ SKU (chưa có round thật bỏ SKU).
+- TopSpeed 1 "Tolerances: Narrow" × rejection bao bì: model chỉ nhìn hạng quality.
+- Run ở P = 1 ngày: model cộng giờ start-up vào run, tool thì không; chưa có round thật để kiểm.
+- Game cho mua máy thứ 2 cùng loại ("TopSpeed 2"…): chưa có thông số → web chưa có.

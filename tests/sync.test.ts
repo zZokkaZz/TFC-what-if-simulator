@@ -155,7 +155,7 @@ describe('Báo lỗi rõ ràng', () => {
     const st = ops.getState();
     expect(st.saves.ops.state).toBe('error');
     expect(st.saves.ops.message).toContain('FTE kho NL = 530');
-    expect(st.saves.ops.message).toContain('tối đa 200');
+    expect(st.saves.ops.message).toContain(`tối đa ${OPS_LIMITS.rmFte.max}`); // 12/12: trần game 50 FTE (trước 200)
     expect(st.errors[0].dept).toBe('ops');
     spy.mockRestore();
   });
@@ -218,9 +218,10 @@ describe('Báo lỗi rõ ràng', () => {
   });
   it('giới hạn trong app khớp với firestore.rules', () => {
     const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+    // 12/12: mọi ô Ops là số nguyên trong khoảng game (R2_Ops_o_nhap_thu) → rules "is int && ≥ min && ≤ max"
     for (const [k, lim] of Object.entries(OPS_LIMITS)) {
-      if (k === 'shifts') { expect(rules).toContain(`d.shifts >= ${lim.min} && d.shifts <= ${lim.max}`); continue; }
-      expect(rules, k).toContain(`num(d.${k}, ${lim.min}, ${lim.max})`);
+      expect(lim.int, k).toBe(true);
+      expect(rules, k).toContain(`d.${k} is int && d.${k} >= ${lim.min} && d.${k} <= ${lim.max}`);
     }
   });
 });

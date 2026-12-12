@@ -753,7 +753,9 @@ if (has1('R1_Sales_negotiate')) {
 // khoảng đo R1 trùng bảng R1 sau khi quy về cùng gốc (lệch ≤ 0,0003; tests/official-r2-data.test.ts) → CI cộng dồn qua 2 round.
 // Chỉ THÊM điểm R1 chưa có: Promotional pressure (mở khóa ở R2) và Shelf life dưới mức thấp nhất của R1. Quy về gốc bảng R1:
 //   ci (gốc R1) = CI_R1(giá trị gốc R2 của ô đó) + (CI R2 sau Calculate − CI gốc R2).
-// KHÔNG thêm SL < 85% (75% chạm sàn 0,1 — bất thường; ngoài vùng luật phạt đã kiểm) để không đổi neo R0.
+// SL < 85% (R2: 80%, 75% — 75% chạm sàn CI 0,1): thêm dưới tên ô 'serviceLevelLow' — CHỈ để tra CI hợp đồng khi hứa SL thấp
+// (Antigravity R2 #2: trước đó web ra CI ≈ không đổi khi hứa 80%, game ra 0,33). Đường phạt / thưởng theo SL (salesSlCurve) vẫn chỉ dùng
+// ô 'serviceLevel' (85–100%) → neo R0 không đổi.
 if (has2('R2_Sales_negotiate') && ciTables.sales.length) {
   const rows = s2('R2_Sales_negotiate');
   const base2: Record<string, number> = {};
@@ -781,6 +783,14 @@ if (has2('R2_Sales_negotiate') && ciTables.sales.length) {
       if (str(r[2]) !== k0(cu).promotionalPressure) fail(`R2_Sales_negotiate: promotion gốc ${cu} = ${str(r[2])}, hợp đồng R0 = ${k0(cu).promotionalPressure} (cần quy đổi khác)`);
       const value = str(r[3]);
       if (!ciTables.sales.some((x) => x.customer === cu && x.field === 'promotionalPressure' && x.value === value)) { ciTables.sales.push({ customer: cu, field: 'promotionalPressure', value, ci: ciTables.salesBase[cu] + d2 }); added++; }
+    } else if (/^(\(thêm\) )?Service level \(%\)$/.test(field)) {
+      const v = num(r[3], 'R2 SL') / 100, v0 = num(r[2], 'R2 SL gốc') / 100;
+      const pts = ciTables.sales.filter((x) => x.customer === cu && x.field === 'serviceLevel');
+      const lo = Math.min(...pts.map((x) => x.value as number), k0(cu).serviceLevel);
+      if (v >= lo - 1e-9) continue; // trong khoảng đo R1 (đã kiểm trùng ở tests/official-r2-data.test.ts)
+      const at0 = Math.abs(v0 - k0(cu).serviceLevel) < 1e-9 ? ciTables.salesBase[cu] : pts.find((x) => Math.abs((x.value as number) - v0) < 1e-9)?.ci
+        ?? fail(`R2_Sales_negotiate: SL gốc ${v0} của ${cu} chưa có trong bảng R1`);
+      ciTables.sales.push({ customer: cu, field: 'serviceLevelLow', value: v, ci: Math.round((at0 + d2) * 1e6) / 1e6 }); added++;
     } else if (/^(\(thêm\) )?Shelf life \(%\)$/.test(field)) {
       const v = num(r[3], 'R2 shelf life') / 100, v0 = num(r[2], 'R2 shelf life gốc') / 100;
       if (v >= shelfLo[cu] - 1e-9) continue; // đã có trong khoảng đo R1
@@ -788,7 +798,7 @@ if (has2('R2_Sales_negotiate') && ciTables.sales.length) {
       ciTables.sales.push({ customer: cu, field: 'shelfLife', value: v, ci: at0 + d2 }); added++;
     }
   }
-  console.log(`  + ${added} điểm CI Round 2 (promotion, shelf life thấp — R2_Sales_negotiate)`);
+  console.log(`  + ${added} điểm CI Round 2 (promotion, shelf life thấp, SL < 85% — R2_Sales_negotiate)`);
 }
 if (has1('R1_Pur_negotiate')) {
   for (const r of s1('R1_Pur_negotiate')) {
@@ -796,7 +806,8 @@ if (has1('R1_Pur_negotiate')) {
     const supplier = str(r[1]), t = str(r[2]), ci = n(r[3]), lt = n(r[5]);
     if (ci === null) continue; // "khoá"
     if (/^Cộng dồn:/.test(t)) { ciTables.combos.push({ kind: 'purchasing', who: supplier, what: t, ci, note: str(r[6]) }); continue; }
-    if (ci > 2) continue; // bất thường: agreed reliability 100% → CI ≈ 3 (lỗi game, như trial)
+    // CI ≈ 3 khi agreed reliability 100%: trước 12/12 bị loại ("lỗi game"); mentor xác nhận "100% thì nhảy" → giữ (Antigravity R2 #2).
+    if (ci > 2 && !/^Agreed reliability = 100\b/.test(t)) continue;
     let field: OfficialCiTables['purchasing'][number]['field'] | null = null, value: number | string | null = null, mm: RegExpMatchArray | null;
     if (/^niêm yết$/.test(t)) { field = 'base'; value = ''; }
     else if ((mm = t.match(/^Trade unit = (.+)$/))) { field = 'tradeUnit'; value = mm[1].trim(); }
@@ -849,6 +860,86 @@ if (has2('R2_Pur_market')) {
     listingRound2.push(row);
   }
   console.log(`  Niêm yết R2 đổi: ${listingRound2.map((x) => `${x.supplier} (CI ${x.contractIndex}, ${x.quality}, ${x.tradeUnit})`).join('; ') || 'không'} — khớp bảng CI R1`);
+}
+
+// ======================= Bảng CI Negotiate ROUND 2 — Purchasing (R2_Pur_negotiate) =======================
+// Gốc R2: NCC đang dùng (cột Mức = 1) = hợp đồng R1 đã nộp (R2_Pur_decisions); NCC khác (Mức = 2) = niêm yết R2 (= niêm yết R1,
+// trừ Laranja Grande / Dose đổi niêm yết). Bảng R1 (ciTables.purchasing) có gốc = hợp đồng R0 (NCC R0) hoặc niêm yết R1.
+// Quy điểm R2 về gốc bảng R1 (CI cộng dồn — game kiểm 21 tổ hợp R2 lệch 0,0000), như cách làm với R2_Sales_negotiate:
+//   ci (gốc R1) = CI_R1(giá trị gốc R2 của ô đó) + (CI R2 sau Calculate − CI gốc R2)
+// Điểm trùng giá trị đã có ở bảng R1 → phải khớp (lệch ≤ 0,0005) — đây là phép kiểm bảng R1 và R2 cùng một luật; không thêm lần 2.
+// Reliability 100% (CI ≈ 3): GIỮ (mentor: "100% thì nhảy"; trial + official cùng thấy). ciLookup chỉ dùng điểm 100% khi nhập đúng 100%,
+// không nội suy qua khoảng 99–100%.
+if (has2('R2_Pur_negotiate') && ciTables.purchasing.length) {
+  const rows = s2('R2_Pur_negotiate');
+  const tD = table(s2('R2_Pur_decisions'), /^Nguyên liệu$/, 'R2_Pur_decisions');
+  type T = Pick<SupplierTerms, 'tradeUnit' | 'quality' | 'deliveryWindow' | 'transport' | 'paymentTermWeeks' | 'agreedReliability'>;
+  const cur: Record<string, T> = {};
+  for (const r of tD.body) {
+    if (!compOf2(r[0])) continue;
+    const rel = num(r[tD.c(/^Agreed delivery reliability/)], 'R2_Pur_decisions reliability');
+    cur[str(r[tD.c(/^NCC$/)])] = {
+      tradeUnit: str(r[tD.c(/^Trade unit$/)]), quality: str(r[tD.c(/^Quality$/)]) as SupplierTerms['quality'], deliveryWindow: str(r[tD.c(/^Delivery window$/)]),
+      transport: str(r[tD.c(/^Transport mode$/)]), paymentTermWeeks: num(r[tD.c(/^Payment term/)], 'R2_Pur_decisions payment'), agreedReliability: rel > 1 ? rel / 100 : rel,
+    };
+  }
+  const baseOfTable = (sup: string): T => contracts.find((k) => k.supplier === sup) ?? market.find((m) => m.supplier === sup) ?? fail(`R2_Pur_negotiate: NCC lạ ${sup}`);
+  const r2Base = (sup: string, level: number): T => level === 1
+    ? cur[sup] ?? fail(`R2_Pur_negotiate: ${sup} ghi Mức 1 nhưng không có trong R2_Pur_decisions`)
+    : listingRound2?.find((x) => x.supplier === sup) ?? baseOfTable(sup);
+  const same = (a: unknown, b: unknown) => typeof a === 'number' ? Math.abs(a - Number(b)) < 1e-9 : String(a).toLowerCase() === String(b).toLowerCase();
+  type F = OfficialCiTables['purchasing'][number]['field'];
+  /** CI bảng R1 (gốc bảng + Δ) khi ô f = v, các ô khác như gốc bảng; null = bảng R1 chưa đo mức này. */
+  const r1At = (sup: string, f: Exclude<F, 'base'>, v: number | string): number | null => {
+    const base = ciTables.purchasing.find((x) => x.supplier === sup && x.field === 'base')!;
+    const v0 = baseOfTable(sup)[f];
+    if (same(v, v0)) return base.ci;
+    const pts = ciTables.purchasing.filter((x) => x.supplier === sup && x.field === f);
+    const hit = pts.find((x) => same(v, x.value));
+    if (hit) return hit.ci;
+    if (typeof v !== 'number') return null;
+    // nội suy giữa các mức đã đo (bỏ mức 100% reliability: bước nhảy, không nội suy qua)
+    const xs = [{ x: Number(v0), y: base.ci }, ...pts.map((x) => ({ x: Number(x.value), y: x.ci }))].filter((p) => !(f === 'agreedReliability' && p.x >= 0.9999)).sort((a, b) => a.x - b.x);
+    for (let i = 0; i + 1 < xs.length; i++) if (v > xs[i].x && v < xs[i + 1].x) return xs[i].y + ((v - xs[i].x) / (xs[i + 1].x - xs[i].x)) * (xs[i + 1].y - xs[i].y);
+    return null;
+  };
+  const baseCi2: Record<string, number> = {};
+  for (const r of rows) if (compOf2(r[0]) && /^gốc( \(niêm yết\))?$/.test(str(r[2]))) baseCi2[str(r[1])] = num(r[3], `R2_Pur_negotiate gốc ${str(r[1])}`);
+  let added = 0, checked = 0, skipped = 0, combos = 0;
+  const conflicts: string[] = [];
+  for (const r of rows) {
+    const c = compOf2(r[0]); if (!c) continue;
+    // bỏ "(thêm)" đầu dòng và chú thích "(trùng gốc)" cuối dòng
+    const sup = str(r[1]), text = str(r[2]).replace(/^\(thêm\)\s*/, '').replace(/\s*\(trùng gốc\)$/, ''), ci = n(r[3]), lt = n(r[5]);
+    if (ci === null || /^gốc/.test(text)) continue; // "khóa", dòng gốc / đo lại gốc
+    const level = Number(r[7]) === 2 ? 2 : 1;
+    if (baseCi2[sup] === undefined) fail(`R2_Pur_negotiate: thiếu dòng gốc của ${sup}`);
+    if (/^TỔ HỢP/.test(text)) { ciTables.combos.push({ kind: 'purchasing', who: sup, what: `R2: ${text}`, ci, note: str(r[6]) }); combos++; continue; }
+    let field: Exclude<F, 'base'> | null = null, value: number | string | null = null, mm: RegExpMatchArray | null;
+    if ((mm = text.match(/^Quality: (High|Middle|Poor)$/))) { field = 'quality'; value = mm[1]; }
+    else if ((mm = text.match(/^Trade unit(?: như hợp đồng hiện tại)?: (.+)$/))) { field = 'tradeUnit'; value = mm[1].trim(); }
+    else if ((mm = text.match(/^Delivery window(?: như hợp đồng hiện tại)?: (.+)$/))) { field = 'deliveryWindow'; value = mm[1].trim(); }
+    else if ((mm = text.match(/^Payment term: (\d+)$/))) { field = 'paymentTermWeeks'; value = Number(mm[1]); }
+    else if ((mm = text.match(/^Agreed delivery reliability: (\d+)%/))) { field = 'agreedReliability'; value = Number(mm[1]) / 100; }
+    else if ((mm = text.match(/^Transport mode: (Truck|Boat)$/))) { field = 'transport'; value = mm[1]; }
+    if (!field || value === null) fail(`R2_Pur_negotiate: dòng lạ "${text}" (${sup})`);
+    const b2 = r2Base(sup, level);
+    const at0 = r1At(sup, field, b2[field]);
+    if (at0 === null) { skipped++; continue; } // gốc R2 của ô này chưa có trong bảng R1 → không quy đổi được
+    const ciR1 = at0 + (ci - baseCi2[sup]);
+    const old = ciTables.purchasing.find((x) => x.supplier === sup && x.field === field && same(value, x.value));
+    const tableBase = ciTables.purchasing.find((x) => x.supplier === sup && x.field === 'base')!;
+    if (old || same(value, baseOfTable(sup)[field])) {
+      const ref = old ? old.ci : tableBase.ci;
+      if (Math.abs(ref - ciR1) > 0.0005) conflicts.push(`${sup} ${field} = ${value}: bảng R1 ${ref.toFixed(4)} vs R2 quy đổi ${ciR1.toFixed(4)}`);
+      checked++;
+      continue;
+    }
+    ciTables.purchasing.push({ component: c, supplier: sup, field, value, ci: Math.round(ciR1 * 1e6) / 1e6, leadTimeDays: lt });
+    added++;
+  }
+  if (conflicts.length) fail(`R2_Pur_negotiate lệch bảng R1 (${conflicts.length}):\n  ${conflicts.join('\n  ')}`);
+  console.log(`  + ${added} điểm CI NCC Round 2 (R2_Pur_negotiate); ${checked} điểm trùng bảng R1 đã khớp (≤ 0,0005); ${combos} tổ hợp; ${skipped} dòng không quy đổi được`);
 }
 
 // ======================= Round 2: dual sourcing (R2_Pur_moi, dòng "Dual sourcing") =======================

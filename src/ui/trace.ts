@@ -109,7 +109,9 @@ function flatten(o: unknown, prefix = '', out: Record<string, unknown> = {}): Re
 
 export function changedPaths(base: Inputs, cur: Inputs): string[] {
   const a = flatten(base), b = flatten(cur);
-  return Object.keys(b).filter((k) => a[k] !== b[k]);
+  // Hợp khóa 2 phía: khóa có ở baseline mà bản hiện tại đã XÓA (bỏ dây chuyền thêm, bỏ NCC phụ, tick lại cat.mgmt…) cũng là thay đổi
+  // (Antigravity R2 #16: trước chỉ duyệt khóa của bản hiện tại → sót 13/17 đường dẫn khi xóa khóa)
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]);
 }
 
 export interface Cause { dept: Dept; label: string }
@@ -131,11 +133,14 @@ export function causesFor(driverKey: string, changed: string[]): Cause[] {
 }
 
 /** Nhãn dễ đọc cho một đường dẫn quyết định, vd "sc.components.PET.lotSizeWeeks" → "lot size NL (PET)". */
+const LINE_FIELD: Record<string, string> = { name: 'tên máy', shifts: 'số ca', smed: 'SMED', increaseSpeed: 'increase speed' };
+
 export function describePath(path: string): { dept: Dept; label: string } {
   const l = LABELS.find(([re]) => re.test(path));
   const parts = path.split('.');
   const detail = parts[0] === 'sales' && parts[1] === 'customerPriority' ? `hạng ${Number(parts[2]) + 1}`
-    : parts[0] === 'ops' && parts[1] === 'extraLines' ? `thứ ${Number(parts[2]) + 2}${parts[3] ? `, ${parts[3]}` : ''}`
+    : parts[0] === 'ops' && parts[1] === 'extraLines' ? `thứ ${Number(parts[2]) + 2}${parts[3] ? `, ${LINE_FIELD[parts[3]] ?? parts[3]}` : ''}`
+    : parts[0] === 'sales' && parts[1] === 'forecastPct' ? parts.slice(2).join('.')
     : parts[0] === 'ops' && /^(skuLine|skuMixer)$/.test(parts[1]) ? parts.slice(2).join('.')
     : parts[0] === 'sales' && parts[1] === 'catMgmtOff' ? ''
     : parts.length >= 4 ? parts[2] : parts[0] === 'ops' && parts[1] === 'rmInspection' ? parts[2] : parts[0] === 'purchasing' ? parts[2] : '';

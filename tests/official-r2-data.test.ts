@@ -142,13 +142,14 @@ describe('Bảng CI Negotiate R2 trùng bảng R1 (CI cộng dồn qua 2 round) 
   it('CI hợp đồng R2 theo bảng = số game R2 (±0,0002: gốc bảng R1 0,9443 vs màn hình 0,9442)', () => {
     for (const k of r2.sales.contracts) expect(Math.abs(ciOf(k.customer, start.sales.customers[k.customer])! - k.contractIndex), k.customer).toBeLessThanOrEqual(0.0002);
   });
-  it('mọi dòng đo 1 ô (SL 85–100%, shelf life, payment, promotion): ΔCI model = ΔCI game (±0,0003)', () => {
+  // Từ 12/12 (Antigravity R2 #2) gồm cả SL 75% / 80% (điểm 'serviceLevelLow', chỉ cho CI hợp đồng) — trước đó bỏ qua, web ra ước lượng
+  it('mọi dòng đo 1 ô (SL 75–100%, shelf life, payment, promotion): ΔCI model = ΔCI game (±0,0003)', () => {
     let n = 0;
     for (const x of r2.sales.negotiate) {
       if (x.ci === null || x.delta === null) continue;
       const item = x.item.replace(/^\(thêm\) /, '');
       const t = { ...start.sales.customers[x.customer] };
-      if (/^Service level \(%\)$/.test(item)) { t.serviceLevel = Number(x.tried) / 100; if (t.serviceLevel < 0.85) continue; }
+      if (/^Service level \(%\)$/.test(item)) t.serviceLevel = Number(x.tried) / 100;
       else if (/^Shelf life \(%\)$/.test(item)) t.shelfLife = Number(x.tried) / 100;
       else if (/^Payment term/.test(item)) t.paymentTermWeeks = Number(x.tried);
       else if (/^Promotional pressure$/.test(item)) t.promotionalPressure = x.tried;
@@ -157,7 +158,15 @@ describe('Bảng CI Negotiate R2 trùng bảng R1 (CI cộng dồn qua 2 round) 
       expect(Math.abs(dm - x.delta), `${x.customer} ${x.item} ${x.tried}`).toBeLessThanOrEqual(0.0003);
       n++;
     }
-    expect(n).toBeGreaterThanOrEqual(90);
+    expect(n).toBeGreaterThanOrEqual(96);
+  });
+  it('SL hứa 80% → CI theo bảng = số game (Super 0,3319); đường phạt / thưởng vẫn chỉ dùng 85–100% (neo R0 không đổi)', () => {
+    const i = structuredClone(start);
+    i.sales.customers.Super.serviceLevel = 0.8;
+    const s = simulate(i, d).sales.customers.find((c) => c.customer === 'Super')!;
+    expect(s.ciBasis).toBe('table');
+    expect(s.contractIndex).toBeCloseTo(0.3319, 3);
+    expect(simulate(i, d).finance.roi).toBeLessThan(simulate(start, d).finance.roi);
   });
   it('mô phỏng: Super promotion Light → None: CI +0,0105 [game], tính theo bảng (không rơi về ước lượng), luật phạt theo bảng vẫn dùng', () => {
     const i = structuredClone(start);

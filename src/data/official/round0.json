@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-12T08:49:06.636Z",
+  "generatedAt": "2026-12-12T13:53:08.403Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -12914,6 +12914,18 @@
    },
    {
     "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.75,
+    "ci": 0.1724
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.8,
+    "ci": 0.4043
+   },
+   {
+    "customer": "Super",
     "field": "shelfLife",
     "value": 0.6,
     "ci": 0.8093000000000001
@@ -12968,6 +12980,18 @@
    },
    {
     "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.75,
+    "ci": 0.1246
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.8,
+    "ci": 0.2135
+   },
+   {
+    "customer": "Convi",
     "field": "shelfLife",
     "value": 0.6,
     "ci": 0.8560000000000001
@@ -13019,6 +13043,18 @@
     "field": "promotionalPressure",
     "value": "Heavy",
     "ci": 0.8965000000000001
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.75,
+    "ci": 0.123
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.8,
+    "ci": 0.2553
    },
    {
     "customer": "SAVE",
@@ -13552,6 +13588,14 @@
     "component": "Orange",
     "supplier": "Laranja Grande",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.029,
+    "leadTimeDays": 40
+   },
+   {
+    "component": "Orange",
+    "supplier": "Laranja Grande",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 1.027,
     "leadTimeDays": 40
@@ -13706,6 +13750,14 @@
     "field": "agreedReliability",
     "value": 0.98,
     "ci": 0.944,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Mango",
+    "supplier": "Bio Mango",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 2.951,
     "leadTimeDays": 30
    },
    {
@@ -13874,6 +13926,14 @@
     "field": "agreedReliability",
     "value": 0.96,
     "ci": 1.2162,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Dose",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.2222,
     "leadTimeDays": 10
    },
    {
@@ -14336,6 +14396,14 @@
     "component": "Pack",
     "supplier": "Merk Pak",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.013,
+    "leadTimeDays": 7
+   },
+   {
+    "component": "Pack",
+    "supplier": "Merk Pak",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 1.011,
     "leadTimeDays": 7
@@ -14496,6 +14564,14 @@
     "component": "PET",
     "supplier": "Pété",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 2.984,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "PET",
+    "supplier": "Pété",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 0.98,
     "leadTimeDays": 10
@@ -14642,6 +14718,14 @@
     "field": "agreedReliability",
     "value": 0.96,
     "ci": 1.007,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.013,
     "leadTimeDays": 5
    },
    {
@@ -15136,6 +15220,14 @@
     "component": "Mango",
     "supplier": "Fruta del Sol",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.2735,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "Fruta del Sol",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 1.2715,
     "leadTimeDays": 10
@@ -15608,6 +15700,14 @@
     "component": "Vitamin C",
     "supplier": "Caro",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.2268,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Caro",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 1.2248,
     "leadTimeDays": 5
@@ -15760,6 +15860,14 @@
     "component": "Vitamin C",
     "supplier": "Novarcis",
     "field": "agreedReliability",
+    "value": 1,
+    "ci": 2.7768,
+    "leadTimeDays": 35
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Novarcis",
+    "field": "agreedReliability",
     "value": 0.99,
     "ci": 0.7748,
     "leadTimeDays": 35
@@ -15794,6 +15902,14 @@
     "field": "agreedReliability",
     "value": 0.93,
     "ci": 1.005,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.023,
     "leadTimeDays": 10
    },
    {
@@ -15955,6 +16071,398 @@
     "value": 0.92,
     "ci": 0.7608,
     "leadTimeDays": 45
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.84,
+    "ci": 0.9444,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.85,
+    "ci": 0.9524,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.89,
+    "ci": 0.9744,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 0.9794,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 0.9814,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 3.0164,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.95,
+    "ci": 0.9864,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.97,
+    "ci": 0.9954,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Tight",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 1.0014,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 0.9,
+    "ci": 0.974,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 0.91,
+    "ci": 0.982,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 0.95,
+    "ci": 1.004,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 0.97,
+    "ci": 1.009,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "PET",
+    "supplier": "Transparant",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 1,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.85,
+    "ci": 0.93,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.86,
+    "ci": 0.938,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.9,
+    "ci": 0.96,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.92,
+    "ci": 0.965,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 0.967,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 2.994,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 0.972,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 0.981,
+    "leadTimeDays": 25
+   },
+   {
+    "component": "Mango",
+    "supplier": "Bio Mango",
+    "field": "agreedReliability",
+    "value": 0.93,
+    "ci": 0.935,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Mango",
+    "supplier": "Bio Mango",
+    "field": "agreedReliability",
+    "value": 0.95,
+    "ci": 0.94,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.87,
+    "ci": 0.696,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.88,
+    "ci": 0.704,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.92,
+    "ci": 0.726,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.94,
+    "ci": 0.731,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.96,
+    "ci": 0.733,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 1,
+    "ci": 2.747,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "field": "agreedReliability",
+    "value": 0.98,
+    "ci": 0.738,
+    "leadTimeDays": 30
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Pop C",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 0.7568,
+    "leadTimeDays": 45
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Pop C",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 0.757,
+    "leadTimeDays": 45
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Pop C",
+    "field": "quality",
+    "value": "High",
+    "ci": 0.7778,
+    "leadTimeDays": 45
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "Pop C",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.7378,
+    "leadTimeDays": 45
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "L'asco",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 1.2,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "L'asco",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.2022,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "L'asco",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.223,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Vitamin C",
+    "supplier": "L'asco",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 1.183,
+    "leadTimeDays": 5
+   },
+   {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "field": "tradeUnit",
+    "value": "FTL",
+    "ci": 1.017,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "field": "deliveryWindow",
+    "value": "2 days",
+    "ci": 1.0164,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.024,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 1.022,
+    "leadTimeDays": 10
+   },
+   {
+    "component": "Mango",
+    "supplier": "Domanga",
+    "field": "tradeUnit",
+    "value": "IBC",
+    "ci": 0.9805,
+    "leadTimeDays": 40
+   },
+   {
+    "component": "Mango",
+    "supplier": "Domanga",
+    "field": "deliveryWindow",
+    "value": "1 week",
+    "ci": 0.9756,
+    "leadTimeDays": 40
+   },
+   {
+    "component": "Mango",
+    "supplier": "Domanga",
+    "field": "quality",
+    "value": "High",
+    "ci": 1.018,
+    "leadTimeDays": 40
+   },
+   {
+    "component": "Mango",
+    "supplier": "Domanga",
+    "field": "quality",
+    "value": "Middle",
+    "ci": 0.998,
+    "leadTimeDays": 40
+   },
+   {
+    "component": "Mango",
+    "supplier": "Mr. Mango",
+    "field": "quality",
+    "value": "High",
+    "ci": 0.9787,
+    "leadTimeDays": 35
+   },
+   {
+    "component": "Mango",
+    "supplier": "Mr. Mango",
+    "field": "quality",
+    "value": "Poor",
+    "ci": 0.9387,
+    "leadTimeDays": 35
    }
   ],
   "salesBase": {
@@ -16032,6 +16540,153 @@
     "what": "Cộng dồn: Quality = Middle + Delivery window = 1 day + Payment term = 8",
     "ci": 0.9861,
     "note": "tổng từng mục = 0.9410 + 0.02 + 0.02 + 0.0051 = 0.9861 (lệch 0) | form sau Calculate: Middle / IBC / 1 day / Boat / PT 8 / rel 96.0"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Tight",
+    "what": "R2: TỔ HỢP: Quality Middle + Delivery window 1 week",
+    "ci": 0.9648,
+    "note": "tổng từng mục = -0.0044 (lệch 0.0000)"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Tight",
+    "what": "R2: TỔ HỢP: Payment term 4 + Trade unit Pallet + Agreed delivery reliability 92%",
+    "ci": 0.9804,
+    "note": "tổng từng mục = 0.0112 (lệch 0.0000)"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Squeeze",
+    "what": "R2: TỔ HỢP: Quality Middle + Payment term 4",
+    "ci": 0.927,
+    "note": "tổng từng mục = -0.0251 (lệch 0.0000)"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Squeeze",
+    "what": "R2: TỔ HỢP: Trade unit IBC + Delivery window 1 day + Agreed delivery reliability 92%",
+    "ci": 0.9741,
+    "note": "tổng từng mục = 0.0220 (lệch 0.0000)"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Pop C",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",
+    "ci": 0.756,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Novarcis",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",
+    "ci": 0.72,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "L'asco",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",
+    "ci": 1.185,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Dose",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",
+    "ci": 1.1824,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Caro",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",
+    "ci": 1.17,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "AA Packs",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",
+    "ci": 0.9782,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Merk Pak",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",
+    "ci": 0.9642,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Boxed In",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",
+    "ci": 0.9682,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Rapid Pack",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",
+    "ci": 0.9742,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Pété",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 93%, 1 day)",
+    "ci": 0.9788,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "L'astique",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 93%, 1 day)",
+    "ci": 0.9538,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Laranja Grande",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, Tank, 88%, 2 days)",
+    "ci": 0.9731,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Home Grown",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",
+    "ci": 0.9771,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Domanga",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",
+    "ci": 1.0571,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Mr. Mango",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",
+    "ci": 1.0001,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Sabrosa Fresca",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",
+    "ci": 1.2721,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
+   },
+   {
+    "kind": "purchasing",
+    "who": "Fruta del Sol",
+    "what": "R2: TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",
+    "ci": 1.2711,
+    "note": "so sánh cùng điều khoản với NCC hiện tại"
    }
   ]
  },

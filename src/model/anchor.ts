@@ -4,7 +4,7 @@
 //   mô hình chỉ quyết định PHẦN THAY ĐỔI. Số mô hình thô vẫn giữ trong `opsRaw` để đo độ chính xác.
 import type { Round0Data } from '../data/types';
 import type { OpsResults, WarehouseResult } from './types';
-import { ROUND, WAREHOUSE } from './rules';
+import { BOTTLING, ROUND, WAREHOUSE } from './rules';
 
 const cl = (x: number, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, x));
 /** Neo theo TỶ LỆ: R0 × (mô hình mới ÷ mô hình baseline) — giữ đúng các luật dạng % (SMED −30%, PM −50%…).
@@ -89,8 +89,10 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     outsourced: (r0.line.outsourcedH ?? 0) > 0 ? a(L.outsourced, LB.outsourced, r0.line.outsourcedH) : L.outsourced,
     planAdherence: add(L.planAdherence, LB.planAdherence, r0.line.planAdherence),
     startupLossEur: a(L.startupLossEur, LB.startupLossEur, r0.line.startupLossEur),
-    freeHours: 168 - needHours,
-    bottleneck: L.outsourced > 0.05 || overtime > 0.1 * L.regularHours,
+    // ≥ 2 dây chuyền: trần 168 giờ MỖI dây chuyền; quá tải khi BẤT KỲ dây chuyền nào quá tải (Antigravity R2 #8: trước viết cứng 168 −
+    // tổng giờ → SF1 + MF1 báo −39,7 giờ trống; cờ quá tải xét tổng overtime nên bỏ sót SF1 đang quá tải). 1 dây chuyền: như cũ.
+    freeHours: BOTTLING.maxHoursPerWeek * Math.max(1, raw.lines.length) - needHours,
+    bottleneck: L.outsourced > 0.05 || overtime > 0.1 * L.regularHours || (raw.lines.length > 1 && raw.lines.some((l) => l.bottleneck)),
   };
   // Từng dây chuyền (R2): cùng tỷ lệ neo của tổng; plan adherence cộng cùng độ lệch. 1 dây chuyền → đúng số tổng.
   const k = (anch: number, r: number) => (Math.abs(r) > 1e-9 ? anch / r : 1);
