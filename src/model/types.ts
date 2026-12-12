@@ -1,4 +1,5 @@
 import type { ComponentKey, SkuKey } from '../data/types';
+import type { ForecastEffect } from './forecast';
 
 export type PM = 'None' | 'Minimal' | 'Extensive';
 
@@ -74,6 +75,10 @@ export interface SalesInputs {
   shortageRule: string;
   /** Thứ tự ưu tiên khách khi Customer priority (đầu = ưu tiên nhất) — CHƯA MÔ HÌNH */
   customerPriority: string[];
+  /** Round 2 chính thức — Sales > forecasting, ô "Increase or decrease (%)" từng SKU, dạng tỷ lệ (0,05 = +5%), bước 5%.
+   *  Forecast = Weekly demand × (1 + %). Chỉ có tác dụng khi bộ dữ liệu có màn hình forecasting (`data.forecasting`);
+   *  trước đó game tự forecast theo nhu cầu. Mô hình: src/model/forecast.ts (ước lượng). */
+  forecastPct: Record<SkuKey, number>;
 }
 
 export interface Inputs {
@@ -267,6 +272,8 @@ export interface Results {
   finance: FinanceResults;
   /** V1: ROI "thận trọng" — SL dự kiến dùng min(phương án B, C) (COEFFS.capacitySlopeB/C); luôn ≤ ROI chính */
   conservative: { sales: SalesResults; realizedRevenue: number; operatingProfit: number; roi: number };
+  /** R2: ô forecast → SS / lot size hiệu dụng (ước lượng, src/model/forecast.ts) */
+  forecast: ForecastEffect;
 }
 
 /** Bậc thay đổi điều khoản (dương = CI tăng theo hướng Info Center). SL & shelf life tính theo điểm %, payment term theo tuần. */

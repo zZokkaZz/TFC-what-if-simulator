@@ -823,6 +823,18 @@ if (has1('R1_Pur_decisions')) {
   }
 }
 
+// ======================= Round 2: màn hình Sales > forecasting =======================
+// Có tab R2_Sales_forecasting → bộ dữ liệu có ô forecast (model: forecast cố định, KHÔNG tự theo nhu cầu; src/model/forecast.ts).
+// Weekly demand = số game (TB round trước, làm tròn trăm). Không có file R2 → bỏ trống (game tự forecast như R0, R1).
+let forecasting: Round0Data['forecasting'];
+if (has2('R2_Sales_forecasting')) {
+  const tF = table(s2('R2_Sales_forecasting'), /^Thị trường$/, 'R2_Sales_forecasting');
+  forecasting = tF.body.filter((r) => SKU_OF[str(r[tF.c(/^SKU$/)])]).map((r) => ({
+    sku: skuOf(r[tF.c(/^SKU$/)]), weeklyDemand: num(r[tF.c(/^Weekly demand$/)], 'R2_Sales_forecasting weekly demand'),
+  })).sort((a, b) => SKU_ORDER.indexOf(a.sku) - SKU_ORDER.indexOf(b.sku));
+  if (forecasting.length !== 6) fail(`R2_Sales_forecasting: cần 6 SKU, có ${forecasting.length}`);
+}
+
 const out: Round0Data = {
   meta: {
     source: `data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1${wb2 ? '; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2' : ''})`, generatedAt: new Date().toISOString(), sheets: wb0.SheetNames,
@@ -864,6 +876,7 @@ const out: Round0Data = {
   rules,
   glossary: [],
   ciTables,
+  ...(forecasting ? { forecasting } : {}),
   dashboards: { purchasing: purDashList, sales: salesDash, ops: opsDash, sc: scDash },
 };
 mkdirSync(OUT_DIR, { recursive: true });

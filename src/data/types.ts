@@ -294,6 +294,9 @@ export interface Round0Data {
   };
   /** Bảng CI của chính bộ dữ liệu này (official). Không có → model dùng bảng CI trial (src/data/round1.json). */
   ciTables?: OfficialCiTables;
+  /** Round 2 chính thức: màn hình Sales > forecasting (R2_Sales_forecasting). Có → ô forecast có tác dụng (forecast cố định, game
+   *  KHÔNG tự chỉnh theo nhu cầu). Weekly demand = số game (TB round trước, làm tròn trăm). Không có (trial, file R2 chưa có) → forecast theo nhu cầu. */
+  forecasting?: { sku: SkuKey; weeklyDemand: number }[];
   /** Dashboard Sales / Ops / SC (official, Highcharts) */
   dashboards?: Record<string, { kpi: string; rMinus2: number | null; rMinus1: number | null; r0: number | null; comment: string | null }[]>;
   issues: { no: number; issue: string; evidence: string; owner: string; opsLink: string | null }[];

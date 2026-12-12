@@ -8,7 +8,7 @@ import type { OfficialR1Results } from '../data/officialR1Types';
 import type { Inputs, Results } from '../model/types';
 import type { Est } from '../model/assumptions';
 import { simulate } from '../model/simulate';
-import { Card, Table } from './components';
+import { Badge, Card, Table } from './components';
 import { eur, num, pct } from './format';
 import { skuLabel } from './dataset';
 
@@ -50,7 +50,6 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
   const ds = r2.purchasing.dualSourcing;
   const fee = eur(ds.feePerYear);
   const changedListing = r2.purchasing.market.filter((m) => m.changed && !m.current);
-  const prodOf = (rr: Results, k: SkuKey) => rr.ops.production.find((p) => p.sku === k);
   const r1Roi = r1.finance.find((x) => x.label === 'ROI')?.r1 ?? null;
 
   return (
@@ -67,7 +66,7 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
           ['Ops', 'Đổi máy trộn (thay cả 6 SKU)', `${data.ops.mixers.map((m) => `${m.name} mẻ ${num(m.minBatchL)}–${num(m.maxBatchL)} L, phí năm ${eur(m.annualFee)}`).join('; ')}. Không phí đổi`, <St s="model" />, 'Mẻ tối thiểu × production interval (SC) → sản xuất thừa, tồn, hủy. Phí năm + phí giờ, investment'],
           ['Ops', 'Chạy 2–3 dây chuyền / máy trộn, gán SKU', 'Tối đa 3 mỗi loại; SKU không gán thì không sản xuất', <St s="no" />, 'Tách 1L / PET: size changeover = 0 [game tool]; thêm phí năm, operator, investment; mỗi dây chuyền một số ca'],
           ['Sales', 'Promotional pressure', `Bán thêm: ${(['Light', 'Middle', 'Heavy'] as const).map((k) => { const lv = promoOpt?.levels?.[k]; return lv ? `${k} ${num(lv.min * 100, 1)}–${num(lv.max * 100, 1)}%` : k; }).join(', ')}; khách Value for money và cặp slowmover ×2. CI đo ở bảng 4`, <St s="model" />, 'Nhu cầu (ước lượng: điểm giữa khoảng) → giờ dây chuyền, NL, tồn, kho. CI (số game). Game KHÔNG tự tăng forecast → xem dòng Forecasting'],
-          ['Sales', 'Forecasting (% từng SKU, bước 5%)', 'Forecast = Weekly demand × (1 + %). Safety stock và lot size tính theo tuần FORECAST', <St s="warn" />, 'Bias dương → tồn, hủy, kho đầy; bias âm → SS mỏng → thiếu hàng → phạt. Dùng trong Production interval tool'],
+          ['Sales', 'Forecasting (% từng SKU, bước 5%)', 'Forecast = Weekly demand × (1 + %). Safety stock và lot size tính theo tuần FORECAST. Game KHÔNG tự chỉnh khi đổi promotion', <St s="model" />, 'Ô ở tab Sales. Forecast ≠ nhu cầu → SS hiệu dụng (ước lượng) → tồn, hủy (bias dương) hoặc thiếu hàng, phạt (bias âm); SS / lot NL theo forecast NL. Sản lượng vẫn theo nhu cầu thật. Dùng trong Production interval tool'],
           ['Sales', 'Category management (bỏ SKU với 1 khách)', `${r2.sales.catMgmt.reduce((s, c) => s + CUSTOMERS.length - c.locked.length, 0)} / ${r2.sales.catMgmt.length * CUSTOMERS.length} ô mở. Forecast KHÔNG tự giảm`, <St s="no" />, 'Mất doanh thu cặp đó; phải giảm forecast (SC); bỏ hết SKU dùng 1 NL → Purchasing phải Terminate hợp đồng NCC'],
           ['Sales', 'Shortage rule', r2.sales.shortageRule.choices.join(' / '), <St s="warn" />, 'Chỉ có tác dụng khi thiếu hàng: ai được giao trước. Model: hệ số = 0'],
           ['Purchasing', 'Dual sourcing (NCC phụ)', `${ds.components.join(', ')}; tối đa ${ds.maxPerComponent} NCC phụ / NL; ${fee} / năm mỗi NCC phụ`, <St s="no" />, 'Availability NL ↑ khi sắp hết (đơn = 1 tuần forecast) → plan adherence, SL. Chi phí cố định'],
@@ -96,13 +95,14 @@ export function Round2Tab({ data, r2, r1, start, inputs, res, est }: Props) {
       </Card>
 
       <Card title="3. Forecasting và nhu cầu">
-        <p class="muted">Weekly demand [game] = nhu cầu TB round trước, làm tròn trăm (R1 = R0 ở cả 6 SKU). Model dùng nhu cầu R0; promotion đổi nhu cầu model. Model giả định forecast theo đúng nhu cầu — trong game phải tự chỉnh %.</p>
-        <Table head={['SKU', 'Weekly demand [game]', '% đang nhập [game]', 'Forecast [game]', 'Nhu cầu model (R2 đang nhập)', 'Nhu cầu model (quyết định đang xem)', '% forecast gần nhất (bước 5%)']}
+        <p class="muted">Weekly demand [game] = nhu cầu TB round trước, làm tròn trăm (R1 = R0 ở cả 6 SKU). Model: 0% = nhu cầu baseline (lệch Weekly demand ≤ 0,25%); promotion đổi nhu cầu model nhưng <b>không</b> đổi forecast. Ô % ở tab Sales. Lệch = forecast ÷ nhu cầu − 1; SS hiệu dụng = SS × r − (1 − r) × (interval + frozen) <Badge basis="estimate" />.</p>
+        <Table head={['SKU', 'Weekly demand [game]', '% R2 đang nhập [game]', '% đang xem', 'Forecast (đang xem)', 'Nhu cầu model (đang xem)', 'Lệch', 'SS quyết định → hiệu dụng (tuần)', 'Gợi ý % (bước 5%)']}
           rows={FILE_ORDER.map((k) => {
             const f = r2.sales.forecasting.find((x) => x.sku === k)!;
-            const a = prodOf(startRes, k)?.demandUnits ?? NaN, b = prodOf(res, k)?.demandUnits ?? NaN;
-            const step = Math.round((b / a - 1) / 0.05) * 5;
-            return [skuLabel(k, data), num(f.weeklyDemand), `${num(f.pct * 100)}%`, num(f.forecast), num(a), num(b), `${step >= 0 ? '+' : ''}${step}%`];
+            const p = res.forecast.products.find((x) => x.sku === k);
+            if (!p) return [skuLabel(k, data), num(f.weeklyDemand), `${num(f.pct * 100)}%`, '—', '—', '—', '—', '—', '—'];
+            const sg = (x: number) => `${x >= 0 ? '+' : '−'}${num(Math.abs(x) * 100, 1)}%`;
+            return [skuLabel(k, data), num(f.weeklyDemand), `${num(f.pct * 100)}%`, `${num(p.pct * 100)}%`, num(p.forecast ?? NaN), num(p.demand), Math.abs(p.ratio - 1) > 0.005 ? <b>{sg(p.ratio - 1)}</b> : sg(p.ratio - 1), `${num(p.ssDecision, 1)} → ${num(p.ssEffective, 2)}`, `${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%`];
           })} />
       </Card>
 

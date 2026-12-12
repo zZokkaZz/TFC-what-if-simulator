@@ -859,3 +859,42 @@ Model chạy cao hơn tool ~4%: model cộng giờ start-up loss và sản xuấ
 | TopSpeed 1, 3 ca | 25,56 / 24,54 (breakdown ước lượng, rủi ro) |
 | Promotion Heavy cả 3 | 24,31 / 23,09 (ước lượng; phải tăng forecast) |
 | MultiFlex 1 đơn | −118 (không gánh nổi) |
+
+## 47. Ô Forecast (Round 2, Sales > forecasting) — 11/12/2026
+
+Người dùng chọn "Thêm ô Forecast". Code: `src/model/forecast.ts`, ô ở tab Sales, bảng ở tab "Round 2 mới" mục 3.
+
+**Luật game [số game / chữ game]** (R2_Sales_forecasting, R2_SC_moi, R2_Sales_ket_luan_thu, R2_Sales_forecast_thu):
+- Forecast = Weekly demand × (1 + %), bước 5%, thấp nhất −100%, đã thử tới +305% chưa chạm trần.
+- Safety stock và lot size của SC tính theo **tuần forecast**. Production interval tool lấy Demand = forecast.
+- Game **không** tự chỉnh forecast khi đổi promotion hay bỏ SKU (cat.mgmt).
+- Bias dương → tồn thừa, hủy; bias âm → thiếu hàng.
+
+**Mô hình [ước lượng]**
+- Dữ liệu: `data.forecasting` (Weekly demand từng SKU, đọc từ tab R2_Sales_forecasting vào `src/data/official/round0.json`). Có → ô có tác dụng. Trial: không có → game tự forecast theo nhu cầu, ô không đổi số.
+- r = forecast ÷ nhu cầu model; 0% = nhu cầu baseline model. Weekly demand game lệch nhu cầu R0 của model ≤ 0,25% (làm tròn trăm; test kiểm).
+- TP: SS hiệu dụng = SS × r − (1 − r) × (interval + frozen R0) × `COEFFS.forecastBiasWindow` (= 1, chưa xác minh). Giả định kế hoạch "đưa tồn lên mức" theo forecast. Chặn dưới −½ interval.
+- NL: forecast NL = Σ BOM × forecast SKU → SS và lot size NL × r_NL. Lot NL chặn dưới 0,1 tuần.
+- Sản lượng vẫn theo nhu cầu thật (kế hoạch tự bù tồn) → giờ dây chuyền không đổi theo forecast. Tool game thì coi Demand = forecast (forecast +10% cả 6 SKU → run 90,7 → 99,8 giờ [game tool]).
+- Bảng SC vẫn hiện ô quyết định (tuần forecast).
+- Thay giả định cũ "forecast đổi đúng bằng nhu cầu" (mục 46): đổi promotion mà để forecast 0% giờ làm SS hiệu dụng mỏng đi.
+
+**Số model** (bộ R2 đang nhập, ROI / thận trọng):
+
+| Kịch bản | ROI |
+|---|---|
+| R2 đang nhập (0%) | 22,39 / 20,70 |
+| Forecast −10% cả 6 SKU | 23,02 / 20,20 |
+| Forecast −5% | 22,92 / 21,05 |
+| Forecast +5% | 21,47 / 19,96 |
+| Forecast +10% | 20,05 / 18,65 |
+| Forecast +20% | 14,81 / 13,52 |
+| Heavy cả 3 khách, forecast 0% | 25,13 / 23,17 |
+| Heavy cả 3 khách, forecast +5% (gợi ý) | 24,42 / 22,68 |
+| Middle cả 3 khách (gợi ý 0%) | 22,93 / 21,20 |
+
+Đọc số: forecast thấp hơn nhu cầu ≈ giảm safety stock. Bộ R2 đang có SS TP dư (bài học R1) nên hạ forecast trông có lời. **Không dùng forecast để giảm tồn**: muốn bớt tồn thì giảm SS ở SC (rõ ràng, cả đội thấy). Giữ forecast ≈ nhu cầu (gợi ý % trên web).
+
+**Chưa chắc**: cách game lập kế hoạch sản xuất và mua NL theo forecast (cửa sổ interval + frozen là giả định); nhu cầu R2 thật có thể khác Weekly demand (market forces chưa có). Kiểm khi có kết quả R2 (cột Bias tab SC).
+
+**Đồng bộ**: `firestore.rules` thêm `forecastPct` (map 6 SKU, −1 … 3,05) → **người dùng phải Publish rules**. Rules test emulator 78/78 (thêm 7). Test: `tests/forecast.test.ts` (21); `official-r2-data` sửa lời 1 test cảnh báo (có ghi lý do trong test).

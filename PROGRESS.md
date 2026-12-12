@@ -1,6 +1,6 @@
 # PROGRESS — Dự án đang ở đâu (đọc sau CLAUDE.md)
 
-> Cập nhật: 11/12/2026 (vòng CHÍNH THỨC, **Team 102**: file Round 2 đã đọc → tab web "Round 2 mới", mở khóa máy trộn/dây chuyền, CI promotion R2 — ASSUMPTIONS 46, `notes/R2_official_doc_file.md`). 10/12: Round 1 có kết quả 22,53% [game], model đã hiệu chỉnh — `OFFICIAL_R1_ANALYSIS.md`. 03/12: chốt phương án Round 1 — `notes/round1_official_phuong_an.md`. Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
+> Cập nhật: 11/12/2026 (vòng CHÍNH THỨC, **Team 102**: file Round 2 đã đọc → tab web "Round 2 mới" + ô Forecast (ASSUMPTIONS 47), mở khóa máy trộn/dây chuyền, CI promotion R2 — ASSUMPTIONS 46, `notes/R2_official_doc_file.md`). 10/12: Round 1 có kết quả 22,53% [game], model đã hiệu chỉnh — `OFFICIAL_R1_ANALYSIS.md`. 03/12: chốt phương án Round 1 — `notes/round1_official_phuong_an.md`. Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
 
 ## 0. Đọc theo thứ tự này trước khi làm bất cứ gì
 
@@ -33,6 +33,7 @@
 | M4 Finance | Mọi dòng P&L có nhãn nguồn + lý do (tab Finance); Distribution costs theo pallet giao (neo tab 2, €22,09/pallet R0 — không dùng luật €31); Energy/Water/Other/Interest/Contracted suppliers/Outbound orders/Fixed giữ R0 (người dùng chốt); test đẳng thức P&L/ROI ở 6 kịch bản | `src/model/finance.ts`, `src/ui/OtherTabs.tsx`, `tests/finance-m4.test.ts`, `ASSUMPTIONS.md` mục 21 |
 | Sửa review 26/11 | Availability NL neo lai (hết trần 89%, không nổ khi xấu đi); số tuần tồn ÷ nhu cầu mới; cỡ đơn ≥ 1 trade unit + bội số khi đổi; phải trả theo start payment term; sửa chữ cũ; nhãn P&L khớp ops.ts | `src/model/ops.ts`, `supplyChain.ts`, `purchasing.ts`, `kpi.ts`, `tests/review-fixes.test.ts`, `ASSUMPTIONS.md` mục 22 |
 | Phần chung | Phân rã ROI, bảng kiểm tra dữ liệu Excel (16 phép), bảng nguyên văn Ops & SC từ tab 2/3/5/7/10/11/12/13 | `src/model/finance.ts`, `src/model/dataChecks.ts`, `src/ui/RawTable.tsx` |
+| Ô Forecast R2 (11/12) | % forecast 6 SKU (tab Sales); SS / lot size theo tuần forecast → SS hiệu dụng khi lệch nhu cầu (ước lượng); cảnh báo + gợi ý %; rules `forecastPct` | `src/model/forecast.ts`, `tests/forecast.test.ts`, ASSUMPTIONS 47 |
 | R2 chính thức (11/12) | Đọc `TFC_Official_R2.xlsx` (tool, 103 lần thử interval, NCC, bảng CI Negotiate R2, forecasting, cat.mgmt, dual sourcing); bộ R2 đang nhập (= R1, ROI 22,39%); mở khóa máy trộn + dây chuyền; CI promotion / shelf life thấp từ bảng R2; cảnh báo đổi máy, forecast; tab "Round 2 mới" | `scripts/build-data-official-r2.ts`, `src/model/officialR2.ts`, `src/ui/Round2Tab.tsx`, ASSUMPTIONS 46 |
 | Hiệu chỉnh R2 (01/12) | Đọc R2 + bảng Analysis −2…2; backtest R2 (9,03% vs 9,17%); Interest = 7,5% × Payment terms; phải trả theo ngày làm việc (được âm); mũ phạt 1,25; hạ reliability → thực tế giảm 2×; reliability → availability (k 2,5, chặn chu kỳ giao); thiếu NL → SL × 0,65; thiếu khách mũ 1,4; công cụ lập phương án gốc R2 + lịch sử NCC | `scripts/build-data-r2.ts`, `src/model/round2.ts`, `supplierHistory.ts`, `tests/backtest-r2.test.ts`, `ROUND2_BACKTEST.md` |
 
@@ -48,6 +49,8 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 - `tests/fixes-review.test.ts` — các chỗ sửa sau phiên tự kiểm tra (câu ROI khi lỗ, cảnh báo lot size, mẻ tối thiểu máy trộn, số game in, định dạng ±0).
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
+
+**11/12 khuya — ĐÃ THÊM Ô FORECAST** (ASSUMPTIONS 47). Người dùng phải **Publish `firestore.rules`** (sales thêm `forecastPct`). Còn: nhiều dây chuyền / máy trộn, cat.mgmt, dual sourcing.
 
 **11/12 — FILE ROUND 2 CHÍNH THỨC ĐÃ ĐỌC** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Chờ người dùng chọn làm tiếp: (a) ô Forecasting trên web; (b) nhiều dây chuyền / máy trộn + gán SKU; (c) category management; (d) dual sourcing. Mỗi ô mới phải sửa `firestore.rules` → người dùng Publish. Sau đó lập phương án R2 (SL hứa, shelf life, dây chuyền, promotion) bằng `OFFICIAL=1 npx tsx scripts/eval.ts`.
 
@@ -91,6 +94,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 5. Việc người dùng phải làm tay (Claude không làm được)
 
+- **11/12: ô Forecast đổi `firestore.rules` (sales thêm `forecastPct`) → Publish lại rules.** Chưa Publish thì ghi phần Sales bị chặn khi ở chế độ nhóm.
 - **M3 Sales 4 mục cuối đổi `firestore.rules` (validCust thêm 6 trường) → Publish lại rules** (bản mục 1 đã Publish 25/11 lúc 22:16 — đã đối chiếu khớp repo). Chưa Publish bản mới thì ghi SL hứa / shelf life / payment term / promotion lên bản chung bị chặn.
 - Hệ số CI Sales (`COEFFS.salesCiPerStepTradeUnit`, `salesCiPerStepOrderDeadline`) **người dùng chốt giữ = 0**; web ghi rõ "Chưa tính phần giá tăng (CI)…" cạnh ô. Có CI game thì nhập ô "CI game hiển thị".
 - **M3 Purchasing đổi `firestore.rules` → Publish lại rules** trong Firebase Console (Firestore → Rules). Chưa Publish thì ghi phần Purchasing có `terms` sẽ bị chặn (báo lỗi rõ trên app).
@@ -102,6 +106,10 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 11/12/2026 (9) — **Thêm ô Forecast (Round 2)** (người dùng chọn). Ô ở tab Sales (6 SKU, bước 5%), bảng ở tab "Round 2 mới".
+  - Model `src/model/forecast.ts` [ước lượng]: SS TP hiệu dụng = SS × r − (1 − r) × (interval + frozen); SS / lot NL × r_NL; sản lượng theo nhu cầu thật. Trial không đổi.
+  - Bộ R2: forecast +5% cả 6 SKU 21,47%, +10% 20,05%; Heavy để 0% 25,13% vs chỉnh +5% 24,42% (vì SS đang dư). Cảnh báo `r2-forecast` gợi ý % từng SKU.
+  - `firestore.rules` thêm `forecastPct` → **người dùng Publish rules**. Rules emulator 78/78. Test 623/623 (+21 forecast). ASSUMPTIONS 47.
 - 11/12/2026 (8) — **Đọc file Round 2 chính thức + cập nhật web** (người dùng là CEO, Team 102).
   - Dữ liệu: `data/official/TFC_Official_R2.xlsx` → `src/data/official/round2.json` (đọc theo tiêu đề, không đọc tab inbox). Bộ R2 đang nhập = bộ đã nộp R1 (test từng ô), ROI model 22,39%.
   - Web: tab "Round 2 mới" (quyết định mới, trạng thái trong model, tác động chéo; tool game vs model; forecasting; CI promotion; cat.mgmt; dual sourcing); nút "Nạp R2 đang nhập"; mở khóa máy trộn + dây chuyền (0 € đổi máy); promotion đổi được, CI từ bảng Negotiate R2 (trùng bảng R1 ≤ 0,0003).

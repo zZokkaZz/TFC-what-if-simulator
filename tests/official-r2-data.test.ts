@@ -195,11 +195,15 @@ describe('Cảnh báo chéo phòng Round 2', () => {
     expect(w?.detail).toMatch(/Không phí đổi/);
     expect(w?.roi.map((x) => x.label)).toContain('Investment: Machines');
   });
+  // 11/12 (khuya): Forecast thành ô của web (src/model/forecast.ts) → cảnh báo nói forecast lệch nhu cầu model, kèm % gợi ý
+  // (trước: "Forecasting chưa là ô của web", chỉ cảnh báo). Lời thay đổi có chủ đích, ý giữ nguyên: đổi promotion mà không
+  // chỉnh forecast → game không tự chỉnh → cảnh báo + gợi ý % từng SKU (R2_Sales_ket_luan_thu).
   it('đổi promotion → cảnh báo r2-forecast (game không tự chỉnh forecast) kèm % gợi ý theo SKU', () => {
     const i = structuredClone(base);
     for (const c of Object.values(i.sales.customers)) c.promotionalPressure = 'Heavy';
     const w = crossWarnings(d, base, i, simulate(i, d), baseRes).find((x) => x.id === 'r2-forecast');
-    expect(w?.title).toMatch(/forecast/);
-    expect(w?.detail).toMatch(/bước 5%/);
+    expect(w?.title).toMatch(/^Forecast lệch nhu cầu/);
+    expect(w?.detail).toMatch(/KHÔNG tự tăng forecast/);
+    expect(w?.detail).toMatch(/Gợi ý \+5%/);
   });
 });

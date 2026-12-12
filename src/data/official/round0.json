@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-11T17:22:12.709Z",
+  "generatedAt": "2026-12-11T17:35:24.570Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -15990,6 +15990,32 @@
    }
   ]
  },
+ "forecasting": [
+  {
+   "sku": "Orange 1L",
+   "weeklyDemand": 125900
+  },
+  {
+   "sku": "C-power 1L",
+   "weeklyDemand": 41900
+  },
+  {
+   "sku": "Mango 1L",
+   "weeklyDemand": 11000
+  },
+  {
+   "sku": "Orange PET",
+   "weeklyDemand": 166100
+  },
+  {
+   "sku": "C-power PET",
+   "weeklyDemand": 18000
+  },
+  {
+   "sku": "Mango PET",
+   "weeklyDemand": 51300
+  }
+ ],
  "dashboards": {
   "purchasing": [
    {

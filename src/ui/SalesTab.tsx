@@ -93,6 +93,22 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           </div>}
           {(sa.shortageRule !== sb.shortageRule) && <p class="warn-text small-text">⚠ Chưa mô hình: số trên trang KHÔNG đổi theo ô này — xem cảnh báo "Shortage rule" bên phải để cân nhắc.</p>}
         </fieldset>
+        {res.forecast.enabled && <fieldset>
+          <legend>Forecasting (Round 2) — % so với Weekly demand</legend>
+          <p class="f-hint">Game: Forecast = Weekly demand × (1 + %), bước 5%. Safety stock và lot size (SC) tính theo <b>tuần forecast</b>. Game <b>KHÔNG</b> tự chỉnh forecast khi đổi promotion. Forecast thấp hơn nhu cầu → đệm mỏng, thiếu hàng; cao hơn → tồn, hủy. Độ lớn: <Badge basis="estimate" /></p>
+          <div class="pur-grid">
+            {res.forecast.products.map((p) => {
+              const v = Math.round(p.pct * 100), vb = Math.round((sb.forecastPct?.[p.sku] ?? 0) * 100);
+              const steps = [...new Set([...Array.from({ length: 41 }, (_, k) => -100 + k * 5), v])].sort((a, b) => a - b);
+              const off = Math.abs(p.ratio - 1) > 0.005;
+              return <SelectField label={skuLabel(p.sku, data)} value={String(v)} disabled={dis} changed={v !== vb}
+                options={steps.map((x) => ({ value: String(x), label: `${x > 0 ? '+' : ''}${x}%${x === vb ? ' (gốc)' : ''}${x === Math.round(p.suggestPct * 100) && x !== v ? ' ← gợi ý' : ''}` }))}
+                onChange={(x) => setSales({ ...sa, forecastPct: { ...sa.forecastPct, [p.sku]: Number(x) / 100 } })}
+                hint={`${p.weeklyDemand !== null ? `Weekly demand ${num(p.weeklyDemand, 0)} [game] → forecast ${num(p.forecast ?? 0, 0)}. ` : ''}Nhu cầu model ${p.demand >= p.demandBase ? '+' : '−'}${num(Math.abs(p.demand / p.demandBase - 1) * 100, 1)}% (promotion)${off ? ` → lệch ${p.ratio >= 1 ? '+' : '−'}${num(Math.abs(p.ratio - 1) * 100, 1)}%, SS ${num(p.ssDecision, 1)} tuần ≈ ${num(p.ssEffective, 2)} tuần thật` : ' → khớp'}. Gợi ý ${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%.`} />;
+            })}
+          </div>
+          {res.forecast.products.some((p) => Math.abs(p.ratio - 1) > 0.005) && <p class="warn-text small-text">⚠ Forecast lệch nhu cầu model: xem cảnh báo "Forecast lệch nhu cầu" bên phải. Hạ forecast dưới nhu cầu ≈ giảm safety stock; muốn bớt tồn thì giảm SS ở tab SC cho rõ ràng.</p>}
+        </fieldset>}
         {data.sales.contracts.map((k) => {
           const t = sa.customers[k.customer], tb = sb.customers[k.customer];
           const cu = S.customers.find((x) => x.customer === k.customer)!;
