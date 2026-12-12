@@ -7,7 +7,7 @@ import { baselineInputs as baselineInputsSc } from './baseline';
 import type { Calibration } from './calibration';
 import { activeSupplier, COMPONENTS, ftlPallets } from './purchasing';
 import type { Est } from './assumptions';
-import { COEFFS } from './assumptions';
+import { COEFFS, drumsPerPalletOf } from './assumptions';
 import { ROUND } from './rules';
 import { expectedAbove, Phi } from './stats';
 import type { ActiveSupplier } from './purchasing';
@@ -28,7 +28,7 @@ export function storageOf(data: Round0Data, c: ComponentKey, tradeUnit: string, 
     return { kind: 'pallet', locations: ibc / est.ibcPerPallet, containers: ibc };
   }
   const drums = units / lu.drum;
-  return { kind: 'pallet', locations: drums / est.drumsPerPallet, containers: drums };
+  return { kind: 'pallet', locations: drums / drumsPerPalletOf(data, est), containers: drums };
 }
 
 /** Số đơn vị NL trong 1 trade unit (Pallet, Pallet layer, FTL = palletsPerFtl × pallet, Tank, IBC, Drum); null = không rõ. */

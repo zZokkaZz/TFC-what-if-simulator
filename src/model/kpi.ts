@@ -51,13 +51,15 @@ export function buildKpis(d: Round0Data, res: Results, base: Results): Kpi[] {
     scenario: pd.rejection !== null ? res.purchasing.kpi.rejection : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: null,
   });
   // Raw material costs = purchase value ÷ realized revenue; neo vào số dashboard
-  const rmShare = (r: Results) => r.finance.rows.filter((x) => /mua NL/i.test(x.group)).reduce((s, x) => s + x.value, 0) / r.finance.realizedRevenue;
+  // Doanh thu 0 (bỏ hết cat. mgmt) → 0, không NaN / Infinity (như purchasing.kpi.rawMaterialCosts; phát hiện Codex 12/12)
+  const rmShare = (r: Results) => r.finance.realizedRevenue > 1e-9 ? r.finance.rows.filter((x) => /mua NL/i.test(x.group)).reduce((s, x) => s + x.value, 0) / r.finance.realizedRevenue : 0;
+  const rmBase = rmShare(base);
   out.push({
     id: 'pur-rmcost', dept: 'Purchasing', label: 'Raw material costs (%)', unit: 'pct',
     rMinus2: MISSING('Raw material costs Round -2'),
     rMinus1: pd.rmCostShare !== null ? { value: pd.rmCostShare, source: R1_EQ } : MISSING('Raw material costs R-1'),
     r0: pd.rmCostShare !== null ? { value: pd.rmCostShare, source: purSrc } : MISSING('Raw material costs R0'),
-    scenario: pd.rmCostShare !== null ? pd.rmCostShare * (rmShare(res) / rmShare(base)) : null,
+    scenario: pd.rmCostShare !== null ? (rmBase > 0 ? pd.rmCostShare * (rmShare(res) / rmBase) : 0) : null,
     scenarioBasis: 'model', good: 'down', target: null, comment: null,
   });
   out.push({
@@ -139,19 +141,21 @@ export function buildKpis(d: Round0Data, res: Results, base: Results): Kpi[] {
   const useP = weeklyValue(res.sc.products.map((p) => ({ value: p.sheet.demandPerWeek.value, r0: p.sheet.demandPerWeek.r0, sv: p.stockValueR0, sw: p.sheet.stockWeeks.r0 })));
   const useP0 = weeklyValue(base.sc.products.map((p) => ({ value: p.sheet.demandPerWeek.value, r0: p.sheet.demandPerWeek.r0, sv: p.stockValueR0, sw: p.sheet.stockWeeks.r0 })));
   const kUseC = useC0 > 0 ? useC / useC0 : 1, kUseP = useP0 > 0 ? useP / useP0 : 1;
+  // Không còn nhu cầu (bỏ hết SKU) → số tuần tồn = 0 (như sc stockWeeks), không chia 0
+  const weeks = (r0: number, stock: number, stock0: number, k: number) => (k > 1e-9 && stock0 > 0 ? (r0 * (stock / stock0)) / k : 0);
   out.push({
     id: 'sc-stc', dept: 'Supply Chain', label: 'Stock components (weeks)', unit: 'weeks',
     rMinus2: sc ? { value: sc.rMinus2, source: 'tab 7 dashboard' } : MISSING('Stock components R-2'),
     rMinus1: sc ? { value: sc.rMinus1, source: 'tab 7 dashboard' } : MISSING('Stock components R-1'),
     r0: sc ? { value: sc.r0, source: 'tab 7 dashboard' } : MISSING('Stock components R0'),
-    scenario: sc?.r0 != null ? sc.r0 * (res.sc.stockValue.componentsAtR0Price / base.sc.stockValue.componentsAtR0Price) / kUseC : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: sc?.comment ?? null,
+    scenario: sc?.r0 != null ? weeks(sc.r0, res.sc.stockValue.componentsAtR0Price, base.sc.stockValue.componentsAtR0Price, kUseC) : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: sc?.comment ?? null,
   });
   out.push({
     id: 'sc-stp', dept: 'Supply Chain', label: 'Stock products (weeks)', unit: 'weeks',
     rMinus2: sp ? { value: sp.rMinus2, source: 'tab 7 dashboard' } : MISSING('Stock products R-2'),
     rMinus1: sp ? { value: sp.rMinus1, source: 'tab 7 dashboard' } : MISSING('Stock products R-1'),
     r0: sp ? { value: sp.r0, source: 'tab 7 dashboard' } : MISSING('Stock products R0'),
-    scenario: sp?.r0 != null ? sp.r0 * (res.sc.stockValue.productsAtR0Price / base.sc.stockValue.productsAtR0Price) / kUseP : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: sp?.comment ?? null,
+    scenario: sp?.r0 != null ? weeks(sp.r0, res.sc.stockValue.productsAtR0Price, base.sc.stockValue.productsAtR0Price, kUseP) : null, scenarioBasis: 'estimate', good: 'down', target: null, comment: sp?.comment ?? null,
   });
   return d.dashboards ? withOfficialDashboards(d, out) : out;
 }

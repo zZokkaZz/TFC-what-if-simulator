@@ -375,6 +375,12 @@ export interface Est {
   capacityMargin: number;
 }
 
+/** Drum mỗi chỗ pallet. Official: "Each IBC or drum requires one pallet location" (R0_Inbox) = 1 [game]. Trial: không có luật
+ *  trong file, giữ EST.drumsPerPallet (4, hiệu chỉnh backtest trial R1). Phát hiện Codex 12/12 (ASSUMPTIONS 39, 51). */
+export function drumsPerPalletOf(data: { meta?: { dataset?: string } }, est: Est): number {
+  return data.meta?.dataset === 'official' ? 1 : est.drumsPerPallet;
+}
+
 export const EST: Est = {
   qualityBreakdownMult: { High: 1, Middle: 1.25, Poor: 1.6 },
   inspectionQualityRelief: 0.5,
