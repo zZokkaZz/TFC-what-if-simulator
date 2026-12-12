@@ -94,7 +94,7 @@ Test: 394 test (`npm test`) + 59 test rules trên emulator (`scripts/test-rules.
 
 ## 5. Việc người dùng phải làm tay (Claude không làm được)
 
-- **11/12: ô Forecast đổi `firestore.rules` (sales thêm `forecastPct`) → Publish lại rules.** Chưa Publish thì ghi phần Sales bị chặn khi ở chế độ nhóm.
+- ~~11/12: ô Forecast đổi `firestore.rules` (sales thêm `forecastPct`) → Publish lại rules.~~ — người dùng ĐÃ Publish 12/12 (PR #55 đã merge).
 - **M3 Sales 4 mục cuối đổi `firestore.rules` (validCust thêm 6 trường) → Publish lại rules** (bản mục 1 đã Publish 25/11 lúc 22:16 — đã đối chiếu khớp repo). Chưa Publish bản mới thì ghi SL hứa / shelf life / payment term / promotion lên bản chung bị chặn.
 - Hệ số CI Sales (`COEFFS.salesCiPerStepTradeUnit`, `salesCiPerStepOrderDeadline`) **người dùng chốt giữ = 0**; web ghi rõ "Chưa tính phần giá tăng (CI)…" cạnh ô. Có CI game thì nhập ô "CI game hiển thị".
 - **M3 Purchasing đổi `firestore.rules` → Publish lại rules** trong Firebase Console (Firestore → Rules). Chưa Publish thì ghi phần Purchasing có `terms` sẽ bị chặn (báo lỗi rõ trên app).
