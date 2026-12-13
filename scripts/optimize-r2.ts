@@ -40,6 +40,9 @@
  *
  * Chạy: OFFICIAL_R2=1 npx tsx scripts/optimize-r2.ts obj=robust allow=all seed=1 minutes=9 out=/tmp/x.json [start=file.json] [nobase=1] [tag=...] [needPromoUp=1]
  * needPromoUp=1: chỉ nhận kịch bản TĂNG promotion ≥ 1 khách (dựng TẤN CÔNG có promotion, tối ưu theo obj=hedge).
+ * Vòng chốt (13/12, sau phản biện chéo Antigravity / Codex): lockInspect=1 (giữ kiểm NL lỏng như gốc), maxP=15 (interval ≤ frozen period),
+ * maxOut=0.05 (thuê ngoài ≤ ngưỡng đỏ bảng vấn đề web), adjR1=1 (mục tiêu = ROI hiệu chỉnh R1: tràn kho TP, Water, Energy, scrap — r1Adj).
+ * Kết quả ghi thêm robustPure / mainPure (số thuần của trọng tài, không trừ Water / hiệu chỉnh).
  * In tiến độ mỗi 30 giây. Ghi file: top phương án (patch so với gốc R2) + thống kê số kịch bản đã chấm / bị loại theo lý do.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -53,6 +56,7 @@ import { productRisk, adherenceSlSlope } from '../src/model/supplyChain';
 import { COEFFS } from '../src/model/assumptions';
 import { lineSettings, mixerNames, cleanSkuMap } from '../src/model/machines';
 import { BASE, OFFICIAL_R2, apply, retune, termsFor } from './eval';
+import gR1 from '../src/data/official/round1_results.json';
 
 if (!OFFICIAL_R2) throw new Error('Chạy với OFFICIAL_R2=1');
 export const d = officialData as unknown as Round0Data;
@@ -69,6 +73,30 @@ const cleanOf = (r: Results) => r.ops.mixers.reduce((s, m) => s + m.cleanHours, 
 export const CLEAN_R0 = cleanOf(r0Res);
 export const CLEAN_BASE = cleanOf(baseRes);
 export const WATER_R0 = d.finance.lines.find((l) => /^Water$/i.test(l.label))!.value;
+// ---------- Hiệu chỉnh R1 (vòng chốt 13/12, adjR1=1): 4 dòng chi phí model lệch game R1 với CÙNG quyết định (bộ gốc R2 = quyết định R1) ----------
+// Overflow kho TP (game 13.871 vs model 2.456): giãn dao động pallet/ngày ×f để bộ gốc khớp game, áp cùng f; Water (33.689 vs 18.147):
+// Water game R1 × giờ rửa máy trộn ÷ giờ rửa bộ gốc; Energy (199.884 vs 218.537): Energy game R1 + (R0 − R1) ÷ (giờ chạy R0 − R1) × Δ giờ chạy;
+// Costs of scrap (12.619 vs 29.153): scrap game R1 × scrap model ÷ scrap model bộ gốc. Mỗi dòng 1 điểm dữ liệu → ước lượng, không phải luật game.
+// Bộ gốc sau hiệu chỉnh: 22,62% (game R1 22,53%).
+const gFin = (label: string) => (gR1 as any).finance.find((x: any) => x.label === label) as { r1: number; r0: number };
+const finRow = (r: Results, re: RegExp) => r.finance.rows.filter((x) => !x.isTotal && re.test(x.label)).reduce((a, x) => a + x.value, 0);
+const runHours = (r: Results) => r.ops.lines.reduce((s, l) => s + l.run, 0);
+const ADJ = (() => {
+  const fgGame = gFin('Overflow finished goods warehouse').r1, water = gFin('Water'), energy = gFin('Energy'), scrapGame = gFin('Costs of scrap').r1;
+  const ppd = baseRes.ops.fg.overflowCost / Math.max(1e-9, baseRes.ops.fg.daily.overflow.reduce((a, x) => a + x, 0));
+  const spread = (r: Results, f: number) => { const p = r.ops.fg.daily.pallets, m = p.reduce((a, x) => a + x, 0) / p.length, cap = r.ops.fg.capacity; return p.reduce((a, x) => a + Math.max(0, m + f * (x - m) - cap), 0) * ppd; };
+  let lo = 1, hi = 20; for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (spread(baseRes, mid) < fgGame) lo = mid; else hi = mid; }
+  const runB = runHours(baseRes);
+  return { f: (lo + hi) / 2, spread, water, energy, scrapGame, cleanB: cleanOf(baseRes), runB, slope: (energy.r0 - energy.r1) / (runHours(r0Res) - runB), scrapB: finRow(baseRes, /^Costs of scrap$/) };
+})();
+/** Hiệu chỉnh R1 (€, cộng vào Operating profit model): tràn kho TP, Water, Energy, scrap — xem trên. */
+export function r1Adj(r: Results) {
+  const fg = -(ADJ.spread(r, ADJ.f) - r.ops.fg.overflowCost);
+  const water = -(ADJ.water.r1 * cleanOf(r) / ADJ.cleanB - ADJ.water.r0);
+  const energy = -(ADJ.energy.r1 + ADJ.slope * (runHours(r) - ADJ.runB) - ADJ.energy.r0);
+  const sm = finRow(r, /^Costs of scrap$/), scrap = -(ADJ.scrapGame * sm / ADJ.scrapB - sm);
+  return { fg, water, energy, scrap, total: fg + water + energy + scrap, fgF: ADJ.f, energySlope: ADJ.slope };
+}
 const baseSl = Object.fromEntries(baseRes.sc.products.map((p) => [p.sku, p.slPiecesEst])) as Record<SkuKey, number>;
 
 // ---------- Cờ + hồ sơ cho phép ----------
@@ -84,7 +112,11 @@ export const PROFILES: Record<string, Flag[]> = {
 };
 export function parseAllow(s: string): Set<Flag> { return new Set((PROFILES[s] ?? s.split(',').filter(Boolean)) as Flag[]); }
 
-export interface Opts { obj: 'robust' | 'main' | 'hedge' | 'hedgeAll' | 'hedge4'; allow: Set<Flag>; optPromise: boolean; /** chỉ để KIỂM tương tác forecast × SS (bước 3): giữ forecast của kịch bản, không chuẩn hóa về % gợi ý */ keepForecast?: boolean; /** bắt buộc TĂNG promotion ≥ 1 khách (dựng phương án TẤN CÔNG có promotion chịu được phép thử σ) */ needPromoUp?: boolean }
+export interface Opts { obj: 'robust' | 'main' | 'hedge' | 'hedgeAll' | 'hedge4'; allow: Set<Flag>; optPromise: boolean; /** chỉ để KIỂM tương tác forecast × SS (bước 3): giữ forecast của kịch bản, không chuẩn hóa về % gợi ý */ keepForecast?: boolean; /** bắt buộc TĂNG promotion ≥ 1 khách (dựng phương án TẤN CÔNG có promotion chịu được phép thử σ) */ needPromoUp?: boolean;
+  /** vòng chốt 13/12: khóa kiểm NL lỏng (Orange / Mango / Vitamin C) như gốc — tắt chỉ bớt giờ kho trong model, rủi ro hàng lỗi chưa mô hình */ lockInspect?: boolean;
+  /** interval tối đa (ngày): 15 = frozen period 3 tuần (mentor: frozen ≥ interval; frozen chưa mô hình) */ maxP?: number;
+  /** thuê ngoài kỳ vọng tối đa (giờ/tuần): 0,05 = ngưỡng đỏ bảng vấn đề của web (issues.ts) */ maxOut?: number;
+  /** mục tiêu dùng ROI hiệu chỉnh R1 (r1Adj) thay cho Water một phía */ adjR1?: boolean }
 export interface Scored {
   ok: boolean; why?: string; obj: number; robust: number; main: number; cons: number; slip1: number; slip2: number;
   water: number; flags: Flag[]; promises?: Record<string, number>;
@@ -340,6 +372,8 @@ export function evaluate(i: Inputs, o: Opts): Scored {
   normalize(i, o.keepForecast);
   const why = precheck(i);
   if (why) return BAD(why);
+  if (o.lockInspect) for (const c of ['Orange', 'Mango', 'Vitamin C'] as ComponentKey[]) if (BASE.ops.rmInspection[c] && !i.ops.rmInspection[c]) return BAD('tắt kiểm NL lỏng (khóa)');
+  if (o.maxP !== undefined && SKUS.some((s) => i.sc.products[s].productionIntervalDays > o.maxP!)) return BAD('interval > frozen period (khóa)');
   const r = simulate(i, d);
   const why2 = postcheck(i, r);
   if (why2) return BAD(why2);
@@ -347,7 +381,8 @@ export function evaluate(i: Inputs, o: Opts): Scored {
   const bad = flags.find((f) => !o.allow.has(f));
   if (bad) return BAD(`cờ không cho phép: ${bad}`);
   if (o.needPromoUp && !promoUp(i)) return BAD('không tăng promotion (lượt này bắt buộc tăng)');
-  const water = WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
+  if (o.maxOut !== undefined && r.ops.line.outsourced > o.maxOut) return BAD('thuê ngoài > ngưỡng đỏ web');
+  const water = o.adjR1 ? -r1Adj(r).total : WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
   const runs: Run[] = [{ data: d, r }];
   if (o.obj === 'hedge4') { if (promoUp(i)) for (const st of STRESS4) runs.push(runOf(i, r, st)); }
   else if ((o.obj === 'hedge' && promoUp(i)) || o.obj === 'hedgeAll') for (const st of STRESS) runs.push(runOf(i, r, st));
@@ -373,9 +408,9 @@ export function evaluate(i: Inputs, o: Opts): Scored {
 }
 
 /** Chấm CHÍNH XÁC (simulate đầy đủ với SL hứa đã chọn; Investment theo doanh thu mới) — dùng cho kết quả cuối. */
-export function exact(i: Inputs) {
+export function exact(i: Inputs, adjR1 = false) {
   const r = simulate(i, d);
-  const water = WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
+  const water = adjR1 ? -r1Adj(r).total : WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
   const inv = r.finance.investment;
   const s1 = simulateSales(d, slipSc(r.sc, 0.01), i), s2 = simulateSales(d, slipSc(r.sc, 0.02), i);
   const op = r.finance.operatingProfit - water;
@@ -597,7 +632,8 @@ export function hash53(str: string): number {
 export function mergeDeep(a: any, b: any): any { if (Array.isArray(b) || typeof b !== 'object' || b === null) return b; const o = { ...(a ?? {}) }; for (const k of Object.keys(b)) o[k] = mergeDeep(a?.[k], b[k]); return o; }
 if (process.argv[1]?.endsWith('optimize-r2.ts')) {
   const arg = (k: string, dflt: string) => (process.argv.find((a) => a.startsWith(k + '=')) ?? `${k}=${dflt}`).slice(k.length + 1);
-  const opts: Opts = { obj: arg('obj', 'robust') as Opts['obj'], allow: parseAllow(arg('allow', 'all')), optPromise: arg('promise', '1') === '1', needPromoUp: arg('needPromoUp', '0') === '1' };
+  const opts: Opts = { obj: arg('obj', 'robust') as Opts['obj'], allow: parseAllow(arg('allow', 'all')), optPromise: arg('promise', '1') === '1', needPromoUp: arg('needPromoUp', '0') === '1',
+    lockInspect: arg('lockInspect', '0') === '1', maxP: arg('maxP', '') ? Number(arg('maxP', '')) : undefined, maxOut: arg('maxOut', '') ? Number(arg('maxOut', '')) : undefined, adjR1: arg('adjR1', '0') === '1' };
   const MINUTES = Number(arg('minutes', '9'));
   const OUT = arg('out', '');
   const START = arg('start', '');
@@ -685,7 +721,7 @@ if (process.argv[1]?.endsWith('optimize-r2.ts')) {
   const top = [...pool.values()].sort((a, b) => b.s.obj - a.s.obj);
   const distinct: { i: Inputs; s: Scored }[] = [];
   for (const x of top) { if (distinct.length >= 30) break; if (!distinct.some((y) => Math.abs(y.s.obj - x.s.obj) < 2e-5)) distinct.push(x); }
-  const outList = distinct.map((x) => { const e = exact(x.i); return { tag: TAG, obj: x.s.obj, robust: e.robust, main: e.main, cons: e.cons, slip1: e.slip1, slip2: e.slip2, hedge: x.s.hedge, water: e.water, flags: x.s.flags, patch: patchOf(x.i) }; });
+  const outList = distinct.map((x) => { const e = exact(x.i, opts.adjR1); return { tag: TAG, obj: x.s.obj, robust: e.robust, main: e.main, robustPure: e.robust + e.water / e.r.finance.investment, mainPure: e.mainNoWater, cons: e.cons, slip1: e.slip1, slip2: e.slip2, hedge: x.s.hedge, water: e.water, flags: x.s.flags, patch: patchOf(x.i) }; });
   const stats = { tag: TAG, evals, ok: okCount, rejected: evals - okCount, skipped, rejects, seconds: Math.round((Date.now() - t0) / 1000), moves: ACTIVE.length };
   console.log(JSON.stringify(stats));
   for (const o of outList.slice(0, 5)) console.log(`ROBUST ${(o.robust * 100).toFixed(2)}% | chính ${(o.main * 100).toFixed(2)}% | thận trọng ${(o.cons * 100).toFixed(2)}% | trượt 1/2 ${(o.slip1 * 100).toFixed(2)}/${(o.slip2 * 100).toFixed(2)}%${opts.obj.startsWith('hedge') ? ` | hedge ${((o.hedge ?? NaN) * 100).toFixed(2)}%` : ''} | cờ ${o.flags.join(',')}`);

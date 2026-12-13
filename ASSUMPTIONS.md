@@ -1038,3 +1038,59 @@ Chạy `notes/prompts_toi_uu_R2.md` (Prompt A). **Model, dữ liệu, test KHÔN
 **Cảnh báo đỏ `sc-sl` của trọng tài** ở CÂN BẰNG / TẤN CÔNG ("SL TP giảm ở n SKU → penalty tăng") giải thích bằng số: CÂN BẰNG: penalty −113.776 = do hứa SL cao hơn −168.853 (đổi lại Contracted sales +337.705 vì CI khách tăng) + do SL SKU đổi (giữ hứa 92%) +55.077; TẤN CÔNG: penalty −121.040 = do hứa SL cao hơn −160.187 (đổi lại Contracted sales +320.373 vì CI khách tăng) + do SL SKU đổi (giữ hứa 92%) +39.147. Web (gốc R0) không có cảnh báo đỏ.
 
 **Không sửa model (chỉ ghi)**: 14 chỗ yếu ở `review/claude/r2_phuong_an.md` mục 7 (intake Tank, σ theo promotion, nhu cầu promotion điểm giữa, Energy / Water, deadline → SL, reliability ×2, TopSpeed × bao bì, overflow kho TP, obsolete, cỡ đơn Orange Tank, nhiều dây chuyền, cat. mgmt, SL hứa, σ tăng chung bị mốc R0 triệt tiêu).
+
+## 53. Round 2 chính thức — phản biện chéo (vòng 2) và CHỐT (vòng 3), 13/12/2026
+
+Chạy Prompt C + D trong `notes/prompts_toi_uu_R2.md`. **Model, dữ liệu, test KHÔNG đổi.** Script mới: `scripts/cross-r2.ts` (chấm chéo mọi bộ, cùng phép thử), `swap-r2.ts` (đổi từng ô 2 chiều + GHÉP tham lam), `chot-r2.ts` (số kỳ vọng chi tiết + 12 KPI + CI hòa vốn). `optimize-r2.ts` thêm tùy chọn `lockInspect`, `maxP`, `maxOut`, `adjR1`. Kết quả: `review/claude/r2_phan_bien.md`, `notes/round2_official_phuong_an.md`, `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG). Mọi số dưới đây là [model].
+
+**"ROI hiệu chỉnh R1" (`r1Adj` trong `optimize-r2.ts`) [ước lượng]:** neo 4 dòng mà model lệch game R1 với cùng quyết định.
+- Tràn kho TP: giãn dao động pallet theo ngày ×2,03 (R1: game €13.871, model €2.456).
+- Water: R1 [game] × (giờ rửa phương án ÷ giờ rửa bộ R1). Model giữ số R0 €18.147; R1 [game] €33.689.
+- Energy: R1 [game] + 1,058 € / giờ chạy / tuần × Δ giờ chạy. Model giữ số R0 €218.537; R1 [game] €199.884.
+- Scrap: theo tỉ lệ game / model R1 (€12.619 / €29.153).
+- Bộ R1 → 22,62% (game 22,53%; web 22,39%).
+- Chỉ dùng trong script để xếp hạng và báo cáo. Web vẫn hiện số model.
+
+**Luật chống lợi ảo thêm ở vòng này:**
+- Khóa kiểm NL (`lockInspect`): model không nối tắt kiểm với hàng lỗi → tắt kiểm Mango / Vitamin C (+0,01 mỗi NL) là lợi ảo.
+- Interval ≤ 15 ngày (frozen 3 tuần; model chưa mô hình frozen).
+- Thuê ngoài dây chuyền ≤ 0,34 giờ/tuần (= bộ R1; game R1 chỉ 0,1 giờ).
+- Hạ agreed reliability tối đa 5 điểm so với hợp đồng đang có / niêm yết NCC mới.
+
+**Mục tiêu:** hedge = TB ROBUST hiệu chỉnh R1 ở 3 tình huống (bình thường, σ ×1,25, promotion biên thấp).
+
+**CHỐT** (`notes/round2_official_patch.json` #0):
+- Swiss Fill 1 → Swiss Fill 2 (4 ca, SMED, speed).
+- Promotion Super None / Convi Heavy / SAVE Heavy, forecast +5% cả 6 SKU.
+- SL hứa 96 / 97 / 96, shelf life 72%, trade unit Pallet.
+- Hạ cam kết NCC lần 2: Tight 82, Transparant 88, Squeeze 83, C Plus Plus 85.
+- Interval 3 / 14 / 6 / 6 / 15 / 10 (thứ tự game); SS / lot theo bảng; kho NL 400, kho TP 1425.
+- Kết quả: ROI web **31,24%** (đã kiểm trên web), thận trọng 29,18%, ROBUST 29,74%, hiệu chỉnh R1 31,57% / 30,07%, hedge 28,26%.
+
+**Hạ cam kết NCC lần 2 là ngoại suy** (luật ×2 chỉ có bằng chứng cho lần hạ đầu):
+- R1 [game] lần hạ đầu tương ứng ×1,3–×2,7, trung bình ×1,9. Mốc "không hạ" = niêm yết − 1,3 (Bio Mango).
+- Hạ còn lợi tới ×2,8 (ROBUST) so với DỰ PHÒNG giữ cam kết R1 (29,33%). ×2,8 ↔ KPI Delivery reliability suppliers 71,2% (×3: 70,2%).
+- **CI 4 mức hạ đã đo trong game R2** (tab `R2_Pur_negotiate`): 0.9342 / 0.9648 / 0.9171 / 0.7060 [game] = đúng số model dùng.
+- CI 3 khách cộng dồn từ `R2_Sales_negotiate` (cộng dồn lệch 0.0000): Super 1.0492 (model 1.0491, vì gốc model là CI R1 0.9318, game R2 0.9319), Convi 1.0432, SAVE 0.9933.
+
+**Shelf life 72% + Orange PET 6 ngày:** chọn bằng tìm cục bộ ở 2 giả định obsolete. Mũ 0,35 hiện tại và mũ 0,75 (khớp từng SKU R1 hơn, mục 42). Tốt hơn bản 71% / 7 ngày ở cả hai. Không lấy bộ tối ưu riêng cho mũ 0,75: +0,82 ROI nếu mũ 0,75 đúng, nhưng −1,79 ROBUST nếu model đúng.
+
+**Không lấy** (số ở `notes/round2_official_phuong_an.md` mục 7):
+- TopSpeed 1: tolerance Narrow ×1,25 là ước lượng; hỏng ×2 → −1,04 ROBUST.
+- Đổi order deadline: deadline → SL là ước lượng; không tác dụng → −1,33.
+- 3 ca: ROI +1,09 nhưng ROBUST −0,88; σ ×1,25 → 17,22%.
+- NCC mới AA Packs (hạ 8–9 điểm so với niêm yết).
+- Dual sourcing.
+
+**Tool Production interval [công thức tool game]:** Swiss Fill 2, interval CHỐT → 95,8 giờ/tuần (forecast +5%) / 91,8 (forecast 0%).
+
+**Model lệch game R1 có bằng chứng — CHƯA sửa, chờ CEO** (ảnh hưởng ROI CHỐT nếu theo game):
+
+| Chỗ lệch | Ảnh hưởng ROI CHỐT |
+|---|---|
+| Tràn kho TP | −0,32 |
+| Water | −0,58 |
+| Energy | +0,63 |
+| Scrap | +0,60 |
+| Obsolete (mũ 0,75) | +2,00 |
+| Tồn NL (3,37 so với 4,00 tuần) | ~+0,29 |

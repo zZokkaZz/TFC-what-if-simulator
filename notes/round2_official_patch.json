@@ -1,0 +1,178 @@
+[
+ {
+  "name": "R2 CHỐT 13/12/2026 — Swiss Fill 2 (4 ca, SMED, speed); promotion Super None / Convi Heavy / SAVE Heavy + forecast +5%; SL hứa 96/97/96, shelf life 72%, trade unit Pallet; hạ cam kết NCC lần 2 (Tight 82, Transparant 88, Squeeze 83, C Plus Plus 85); giữ kiểm Mango / Vitamin C, interval ≤ 15 ngày, giữ order deadline; không TopSpeed, không NCC mới",
+  "patch": {
+   "ops": {
+    "rmPalletLocations": 400,
+    "bottlingLine": "Swiss Fill 2",
+    "fgPalletLocations": 1425
+   },
+   "sc": {
+    "components": {
+     "Pack": {
+      "safetyStockWeeks": 3.1
+     },
+     "PET": {
+      "lotSizeWeeks": 0.1
+     },
+     "Orange": {
+      "safetyStockWeeks": 4.8
+     },
+     "Mango": {
+      "safetyStockWeeks": 4
+     },
+     "Vitamin C": {
+      "safetyStockWeeks": 5,
+      "lotSizeWeeks": 2
+     }
+    },
+    "products": {
+     "Orange 1L": {
+      "productionIntervalDays": 3,
+      "safetyStockWeeks": 3.1
+     },
+     "C-power 1L": {
+      "safetyStockWeeks": 2.1
+     },
+     "Mango 1L": {
+      "productionIntervalDays": 14,
+      "safetyStockWeeks": 1.8
+     },
+     "Orange PET": {
+      "productionIntervalDays": 6,
+      "safetyStockWeeks": 2.1
+     },
+     "C-power PET": {
+      "safetyStockWeeks": 2
+     },
+     "Mango PET": {
+      "safetyStockWeeks": 2
+     }
+    }
+   },
+   "purchasing": {
+    "terms": {
+     "Pack": {
+      "agreedReliability": 0.82
+     },
+     "PET": {
+      "agreedReliability": 0.88
+     },
+     "Orange": {
+      "agreedReliability": 0.83
+     },
+     "Vitamin C": {
+      "agreedReliability": 0.85
+     }
+    }
+   },
+   "sales": {
+    "customers": {
+     "Super": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "None",
+      "tradeUnit": "Pallet"
+     },
+     "Convi": {
+      "serviceLevel": 0.97,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy",
+      "tradeUnit": "Pallet"
+     },
+     "SAVE": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy"
+     }
+    },
+    "forecastPct": {
+     "Orange 1L": 0.05,
+     "C-power 1L": 0.05,
+     "Mango 1L": 0.05,
+     "Orange PET": 0.05,
+     "C-power PET": 0.05,
+     "Mango PET": 0.05
+    }
+   }
+  }
+ },
+ {
+  "name": "R2 DỰ PHÒNG 13/12/2026 — như CHỐT nhưng GIỮ cam kết NCC như hợp đồng R1 (Tight 87, Transparant 93, Squeeze 88, C Plus Plus 90), tồn an toàn / kho tối ưu lại; dùng khi CI game đo được của hợp đồng hạ cam kết cao hơn mức hòa vốn",
+  "patch": {
+   "ops": {
+    "rmPalletLocations": 350,
+    "bottlingLine": "Swiss Fill 2",
+    "fgPalletLocations": 1400
+   },
+   "sc": {
+    "components": {
+     "Pack": {
+      "safetyStockWeeks": 2.4
+     },
+     "PET": {
+      "safetyStockWeeks": 1.1,
+      "lotSizeWeeks": 0.1
+     },
+     "Orange": {
+      "safetyStockWeeks": 4.1
+     },
+     "Mango": {
+      "safetyStockWeeks": 4
+     }
+    },
+    "products": {
+     "Orange 1L": {
+      "productionIntervalDays": 3,
+      "safetyStockWeeks": 3.1
+     },
+     "C-power 1L": {
+      "safetyStockWeeks": 2.1
+     },
+     "Mango 1L": {
+      "productionIntervalDays": 14,
+      "safetyStockWeeks": 1.8
+     },
+     "Orange PET": {
+      "productionIntervalDays": 6
+     },
+     "C-power PET": {
+      "safetyStockWeeks": 1.5
+     },
+     "Mango PET": {
+      "safetyStockWeeks": 2
+     }
+    }
+   },
+   "sales": {
+    "customers": {
+     "Super": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "None",
+      "tradeUnit": "Pallet"
+     },
+     "Convi": {
+      "serviceLevel": 0.97,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy",
+      "tradeUnit": "Pallet"
+     },
+     "SAVE": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy"
+     }
+    },
+    "forecastPct": {
+     "Orange 1L": 0.05,
+     "C-power 1L": 0.05,
+     "Mango 1L": 0.05,
+     "Orange PET": 0.05,
+     "C-power PET": 0.05,
+     "Mango PET": 0.05
+    }
+   }
+  }
+ }
+]
