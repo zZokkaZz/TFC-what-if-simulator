@@ -1111,3 +1111,11 @@ Người dùng: "thấy thật sự hợp lý thì mới sửa … model phải 
 - **Test:** `tests/water-energy.test.ts` (bằng chứng đọc từ file; baseline = tab 2; ±5% Water, ±1% Energy ở 3 round). 3 test cũ ghi giả định "Energy / Water giữ R0" đổi theo (lý do ghi trong test): `backtest-r2` (giới hạn "Energy model > game" → ±1%), `finance-m4` (danh sách dòng giữ R0 bỏ Energy, Water), `multi-machine` (ROI bộ gốc R2 22,39 → 22,40%).
 - **Ảnh hưởng ROI:** official R1 22,39 → 22,40% (game 22,53%), trial R1 5,40 → 5,41% (5,04%), trial R2 9,17 → 9,28% (9,17%). Dòng nào cũng sát hơn; ROI tổng gần như không đổi vì hai dòng bù nhau.
 - **Script tối ưu:** `r1Adj` (optimize-r2) bỏ phần Water / Energy (đã vào model), chỉ còn tràn kho TP + scrap; bỏ phần trừ Water một phía khi không dùng adjR1. Bộ gốc R2 hiệu chỉnh 22,54% (game R1 22,53%).
+
+## 55. Phản biện ChatGPT cho CHỐT R2 — hệ số giao kém riêng từng NCC (13/12/2026, khuya)
+
+- Model dùng một hệ số chung `COEFFS.reliabilityCutFactor` = 2 (hạ cam kết 1 điểm → giao thật giảm 2 điểm). Ở lần hạ đầu (R1) [game]: Tight ×2,0, Transparant ×1,5, Squeeze ×2,7, C Plus Plus ×1,3. **Không đổi hệ số trong model** (lần hạ 2 chưa có dữ liệu); chỉ dùng hệ số riêng làm phép thử ngoài (`scripts/gpt-check-r2.ts`, kịch bản trong mục 10 của `notes/round2_official_phuong_an.md`).
+- Với hệ số riêng, Squeeze 83 → 85 kém 0,05 điểm ROBUST nếu lần hạ 2 giống lần 1, hơn 0,37–1,17 nếu tệ hơn → CHỐT đổi Squeeze 85 (CI 0.9311, có trong bảng Negotiate R2). ROI web 31,20 → 30,98% [model].
+- C-power PET 10–11 ngày cần 2 mẻ trộn ở mức tối thiểu 8.000 L của Fruitmix MQ trong model (sản lượng gồm promotion + sản xuất bù) → không tiết kiệm cleaning như ChatGPT tính tay; 9 ngày vừa 1 mẻ nhưng vẫn kém 0,11.
+- Swiss Fill 2 tốn điện / giờ cao hơn 12% (ChatGPT nêu, chưa có số game) chỉ làm mất ≈ 0,29 điểm ROI.
+- Chưa kiểm được: 2 khách cùng đỉnh promotion một tuần; luật chia hàng khi nhiều khách cùng thiếu.

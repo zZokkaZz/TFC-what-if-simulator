@@ -4,7 +4,8 @@
 > - Bộ quyết định máy đọc: `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG).
 > - Chạy lại: `OFFICIAL_R2=1 npx tsx scripts/chot-r2.ts notes/round2_official_patch.json#0` (số chi tiết) và `scripts/plans-r2.ts notes/round2_official_patch.json` (đóng góp nhóm + bảng điền).
 > - Lý do từng ô và so với Antigravity / Codex: `review/claude/r2_phan_bien.md`. Vòng 1 (3 phương án): `review/claude/r2_phuong_an.md`.
-> - Web (`?data=official`, chế độ một mình): CHỐT hiện **31,20% (thận trọng 29,14%)**, DỰ PHÒNG 30,86% (28,65%), bộ đang nhập 22,40% (20,71%).
+> - Web (`?data=official`, chế độ một mình): CHỐT hiện **30,98% (thận trọng 29,01%)**, DỰ PHÒNG 30,86% (28,65%), bộ đang nhập 22,40% (20,71%).
+> - **Cập nhật 13/12 (khuya), sau phản biện ChatGPT:** Squeeze hạ cam kết 88 → **85** (không phải 83). Lý do và 30 bộ thử: mục 10. Mọi ô khác giữ.
 > - **Cập nhật 13/12 (tối):** model sửa 2 dòng có bằng chứng nhiều round: Water theo số lô sản xuất, Energy theo giờ chạy dây chuyền (mục 9, ASSUMPTIONS 54). Số ROI dưới đây đã chấm lại. Tối ưu lại từ CHỐT (3 seed): **bộ CHỐT giữ nguyên**, không ô nào cần đổi.
 
 ## 0. Tóm tắt (đọc 1 phút)
@@ -15,12 +16,12 @@
 
 | ROI [model] | **CHỐT** | DỰ PHÒNG | Bộ đang nhập (= R1) |
 |---|---|---|---|
-| ROI web (số web hiện) | **31,20%** | 30,86% | 22,40% |
-| ROI hiệu chỉnh theo game R1 (sát game nhất) | **31,48%** | 31,11% | 22,54% (game R1 thật: **22,53%** [game]) |
-| Thận trọng | 29,14% | 28,65% | 20,71% |
-| SL thật thấp hơn model 1 / 2 điểm | 30,37% / 29,58% | 30,03% / 29,20% | 21,61% / 20,87% |
-| **ROBUST** | **29,70%** | 29,29% | 21,06% |
-| ROBUST hiệu chỉnh R1 | 29,98% | 29,55% | 21,20% |
+| ROI web (số web hiện) | **30,98%** | 30,86% | 22,40% |
+| ROI hiệu chỉnh theo game R1 (sát game nhất) | **31,26%** | 31,11% | 22,54% (game R1 thật: **22,53%** [game]) |
+| Thận trọng | 29,01% | 28,65% | 20,71% |
+| SL thật thấp hơn model 1 / 2 điểm | 30,15% / 29,38% | 30,03% / 29,20% | 21,61% / 20,87% |
+| **ROBUST** | **29,51%** | 29,29% | 21,06% |
+| ROBUST hiệu chỉnh R1 | 29,79% | 29,55% | 21,20% |
 
 - "Hiệu chỉnh theo game R1": neo 2 dòng chi phí model còn lệch game R1 với cùng quyết định (tràn kho TP, scrap; mục 9). Water và Energy đã vào model từ 13/12 tối. Bộ đang nhập ra 22,54% so với game R1 thật 22,53%.
 - So sánh: đội hạng 1 R1 đạt 28,4% [game]; đội ta R1 22,53% [game].
@@ -37,7 +38,7 @@
 | 5 | Safety stock + lot size NL (Pack, PET, Orange, Mango, Vitamin C) | +1,01 | +1,17 |
 
 Các thay đổi nhỏ hơn:
-- Squeeze cam kết 88 → 83: +0,54 / +0,58.
+- Squeeze cam kết 88 → 83: +0,54 / +0,58 (đo với hệ số giao kém chung ×2). Đã đổi thành 88 → **85**: xem mục 10.
 - SS thành phẩm: +0,51 / +0,36.
 - Shelf life 68 → 72: +0,39 / +0,40.
 - Trade unit khách → Pallet: +0,29 / +0,29.
@@ -64,7 +65,7 @@ Tổng: ROI 22,39 → 31,24 (+8,85 điểm) — đo trước bản sửa Water /
 2. Mỗi Negotiate: bấm **Calculate**, CI phải ra **đúng** cột "CI phải thấy". CI này đã đo sẵn trong game R2, mục 3. Đúng thì mới Deal.
 3. Ops: Select Swiss Fill 2 → 4 ca, SMED, speed → gán cả 6 SKU sang Swiss Fill 2 → **Discard Swiss Fill 1**.
    - Sau đó chạy tool Production interval. Kỳ vọng tổng **95,8 giờ/tuần** (forecast +5% đã lưu) hoặc **91,8** (forecast còn 0%).
-4. Nhập cùng bộ vào web (bản chung). ROI web phải ≈ **31,20%**, thận trọng ≈ 29,14%. Chụp snapshot "R2 – CHỐT".
+4. Nhập cùng bộ vào web (bản chung). ROI web phải ≈ **30,98%**, thận trọng ≈ 29,01%. Chụp snapshot "R2 – CHỐT".
 5. Giữ 12 KPI đang chọn (mục 5.1). Cả 12 đo đúng chỗ bộ CHỐT còn chưa chắc.
 
 ## 1. Bảng điền game 4 phòng (CHỐT)
@@ -140,7 +141,7 @@ Chỉ đổi **Agreed delivery reliability**. Mọi ô khác giữ, không đổ
 |---|---|---|---|---|---|---|---|---|
 | Pack 1L | Tight (giữ) | High | Truck | FTL | 2 days | 8 | 87 → **82** | 0.9692 → **0.9342** |
 | PET | Transparant (giữ) | High | Truck | FTL | 1 day | 8 | 93 → **88** | 0.9998 → **0.9648** |
-| Orange | Squeeze (giữ) | High | Boat | Tank | 2 days | 8 | 88 → **83** | 0.9521 → **0.9171** |
+| Orange | Squeeze (giữ) | High | Boat | Tank | 2 days | 8 | 88 → **85** | 0.9521 → **0.9311** |
 | Mango | Bio Mango (giữ) | High | Boat | IBC | 1 week | 8 | 98 (giữ) | 0.9891 (không Negotiate) |
 | Vitamin C | C Plus Plus (giữ) | Middle | Boat | IBC | 2 days | 8 | 90 → **85** | 0.7410 → **0.7060** |
 
@@ -179,11 +180,11 @@ Forecast phải thấy sau khi bấm (= Weekly demand [game] × 1,05):
 - [ ] (Tùy chọn) chạy prompt chỉ đọc ở mục 3 để xác nhận CI và chữ trên nút Select / Discard.
 
 **Purchasing**
-- [ ] Tight, Transparant, Squeeze, C Plus Plus: Negotiate trên hợp đồng đang có → chỉ sửa reliability (82 / 88 / 83 / 85) → Calculate → CI đúng cột "CI phải thấy" → Deal.
+- [ ] Tight, Transparant, Squeeze, C Plus Plus: Negotiate trên hợp đồng đang có → chỉ sửa reliability (82 / 88 / 85 / 85) → Calculate → CI đúng cột "CI phải thấy" → Deal.
   - CI lệch > 0.0005: **chưa Deal**. Xem luật DỰ PHÒNG ở mục 6.
 - [ ] Bio Mango: không đụng.
 - [ ] Không bấm Deal dual source, Terminate.
-- [ ] Trang agreements còn đúng 5 hợp đồng: Tight 82, Transparant 88, Squeeze 83, Bio Mango 98, C Plus Plus 85.
+- [ ] Trang agreements còn đúng 5 hợp đồng: Tight 82, Transparant 88, Squeeze 85, Bio Mango 98, C Plus Plus 85.
 
 **Sales**
 - [ ] Super, Convi, SAVE: Negotiate → SL, shelf life, trade unit, promotional pressure như bảng → Calculate → CI đúng (1.0492 / 1.0432 / 0.9933) → Deal.
@@ -207,7 +208,7 @@ Forecast phải thấy sau khi bấm (= Weekly demand [game] × 1,05):
 
 **Sau khi nhập**
 - [ ] Tải lại từng trang (không thấy thanh xanh là chưa lưu). Đọc lại từng ô so với mục 1.
-- [ ] Nhập cùng bộ vào web (bản chung). ROI web ≈ 31,20%, thận trọng ≈ 29,14%.
+- [ ] Nhập cùng bộ vào web (bản chung). ROI web ≈ 30,98%, thận trọng ≈ 29,01%.
   - Ô CI: web đang dùng đúng số bảng game. Super nhập 1.0492 thì ROI đổi < 0,01 điểm.
 - [ ] Chụp snapshot "R2 – CHỐT". Đội thống nhất rồi mới bấm Calculate chung của round (= nộp).
 
@@ -220,7 +221,7 @@ Forecast phải thấy sau khi bấm (= Weekly demand [game] × 1,05):
 |---|---|---|---|---|
 | Tight 87 → 82 | 0.9692 | 0.9342 (đo trực tiếp ô 82%) | 0.9342 | 0.9612 |
 | Transparant 93 → 88 | 0.9998 | 0.9648 (đo trực tiếp ô 88%) | 0.9648 | 0.9816 |
-| Squeeze 88 → 83 | 0.9521 | 0.9171 (đo trực tiếp ô 83%) | 0.9171 | 0.9455 |
+| Squeeze 88 → 85 | 0.9521 | 0.9311 (đo trực tiếp ô 85%) | 0.9311 | 0.9504 |
 | C Plus Plus 90 → 85 | 0.7410 | 0.7060 (đo trực tiếp ô 85%) | 0.7060 | 0.7342 |
 | Super | 0.9319 | 1.0492 = 0.9319 + 0.072 (SL 96) + 0.036 (shelf 72) − 0.0012 (Pallet) + 0.0105 (None) | 1.0491 (gốc model 0.9318 = CI R1) | — |
 | Convi | 0.9479 | 1.0432 = 0.9479 + 0.088 + 0.012 − 0.0002 − 0.0045 (Heavy) | 1.0432 | — |
@@ -254,7 +255,7 @@ A. Purchasing > agreements. Mỗi dòng: Negotiate trên hợp đồng đang có
    Calculate, ghi CI, Cancel. Trong ngoặc là CI phải thấy.
    1. Pack 1L — Tight: reliability 82 (0.9342)
    2. PET — Transparant: reliability 88 (0.9648)
-   3. Orange — Squeeze: reliability 83 (0.9171)
+   3. Orange — Squeeze: reliability 85 (0.9311)
    4. Vitamin C — C Plus Plus: reliability 85 (0.7060)
 
 B. Sales > agreements. Negotiate từng khách, nhập các ô dưới, Calculate, ghi CI, Cancel. Không đổi order deadline, payment term.
@@ -272,14 +273,14 @@ Trả về 1 bảng: mục | ô đã nhập | contract index / kết quả | ghi
 
 ## 4. ROI kỳ vọng và khoảng rủi ro
 
-Mỗi dòng lật 1 giả định chưa kiểm. Δ so với kỳ vọng của CHỐT (ROI web 31,20 / ROBUST 29,70; Δ đo trên model trước 13/12 tối, cột ROI đã trừ 0,04).
+Mỗi dòng lật 1 giả định chưa kiểm. Δ đo trên bản CHỐT Squeeze 83 (ROI web 31,20 / ROBUST 29,70), trước khi đổi Squeeze 85. Bản Squeeze 85 thấp hơn 0,22 ROI ở kịch bản thường nhưng đỡ hơn ở dòng "hạ cam kết tệ" (mục 10).
 
 | Nếu (giả định chưa kiểm) | Δ ROI | Δ ROBUST | ROI | Nguồn |
 |---|---|---|---|---|
 | Promotion bán thêm ở biên cao (Heavy +5,5%) | +2,22 | +0,54 | ~33,5 | `plans-r2.ts` |
 | Obsolete như game R1 (mũ 0,75, khớp từng SKU R1 hơn) | +2,00 | +2,01 | 33,20 | `cross-r2.ts` |
 | Tồn NL thật thấp như R1 (3,37 thay 4,00 tuần) | +0,29 | — | ~31,5 | ước lượng thô |
-| **Kỳ vọng** | 0 | 0 | **31,20** (hiệu chỉnh R1: 31,48) | |
+| **Kỳ vọng** | 0 | 0 | **31,20** (hiệu chỉnh R1: 31,48); bản Squeeze 85: **30,98** (31,26) | |
 | Hạ cam kết lần 2 làm NCC giao tệ ×3 (thay ×2) | −0,23 | −0,54 | 30,97 | `relstress` |
 | Tràn kho TP như game R1 (dao động ×2,03) | −0,32 | −0,32 | ~30,9 | `plans-r2.ts` |
 | Mọi NCC giao kém hơn model 5 điểm | — | −0,64 | — | `cross-r2.ts` |
@@ -303,7 +304,7 @@ KPI không ảnh hưởng điểm. Cả 12 đo đúng chỗ CHỐT còn chưa ch
 |---|---|---|---|---|---|---|
 | Purchasing | Rejection components (%) | 2,05 | 3,49 → 1,64 | 2,07 | **2,06** | |
 | Purchasing | Availability components (%) | 99,75 | 97,36 → 100 | 100,00 | **100,00** | < 99 → SS NL thiếu cho mức giao kém |
-| Purchasing | Delivery reliability suppliers (%) | 83,56 | 92,46 → 98,66 | 83,61 | **74,65** | < ~71 → hạ cam kết tệ hơn ×2,8 (hòa vốn) → round sau trả về cam kết R1. Model: ×2,8 → 71,2%; ×3 → 70,2% |
+| Purchasing | Delivery reliability suppliers (%) | 83,56 | 92,46 → 98,66 | 83,61 | **76,53** (Squeeze 85) | < ~73,7 → hạ cam kết tệ hơn ×2,8 (×3 → 73,0%; ×3,5 → 71,2%) → round sau trả về cam kết R1. Model: ×2,8 → 71,2%; ×3 → 70,2% |
 | Operations | Flexible labor finished goods warehouse (FTE) | 0,58 | 2,9042 → 0,0953 | 0,68 | **0,52** | |
 | Operations | Production plan adherence | 93,98 | 75,4 → 97,06 | 91,10 | **90,97** | Swiss Fill 2 mới |
 | Operations | Capacity loss production | 0,110 | 0,2264 → 0,1059 | 0,117 | **0,127** | cách đọc của model: (changeover + hỏng + bảo trì) ÷ giờ ca |
@@ -345,7 +346,7 @@ KPI không ảnh hưởng điểm. Cả 12 đo đúng chỗ CHỐT còn chưa ch
 |---|---|---|---|---|---|
 | Pack 1L — Tight | 87 → 82 | 80,6 / 80,6 / 70,6 | 100,0 / 99,9 / 99,9 | 8,2 → 8,9 | €7.575 → €8.065 |
 | PET — Transparant | 93 → 88 | 89,3 / 89,3 / 79,3 | 100,0 / 100,0 / 99,8 | 27,1 → 32,3 | €137.249 → €148.173 |
-| Orange — Squeeze | 88 → 83 | 78,0 / 78,0 / 68,0 | 99,7 / 99,7 / 99,8 | 23,9 → 22,0 | €63.924 → €68.136 |
+| Orange — Squeeze | 88 → 85 | 78,0 / 78,0 / 72,0 | 99,7 / 99,7 / 99,8 | 23,9 → 22,0 | €63.924 → €68.136 |
 | Mango — Bio Mango | 98 | 96,7 / 96,7 / 96,7 | 100,0 / 100,0 / 99,9 | 8,3 → 7,8 | €8.894 → €9.346 |
 | Vitamin C — C Plus Plus | 90 → 85 | 87,2 / 87,2 / 77,2 | 98,1 / 99,7 / 99,6 | 7,9 → 9,4 | €2.857 → €3.239 |
 
@@ -408,11 +409,11 @@ Giao đúng hạn CHỐT = luật model "hạ 5 điểm → giao kém 10 điểm
 
 **Luật từng hợp đồng:** CI Calculate ≤ mức hòa vốn thì giữ hạ. Cao hơn thì trả **riêng hợp đồng đó** về cam kết R1, giữ mọi ô khác của CHỐT.
 
-| Hợp đồng | Hòa vốn | hedge khi trả riêng hợp đồng đó về R1 (CHỐT: 28,26) |
+| Hợp đồng | Hòa vốn | hedge khi trả riêng hợp đồng đó về R1 (đo trên bản Squeeze 83, CHỐT: 28,26) |
 |---|---|---|
 | Tight 82 | 0.9612 | 28,16 |
 | Transparant 88 | 0.9816 | 28,17 |
-| Squeeze 83 | 0.9455 | 27,77 |
+| Squeeze 85 | 0.9504 | 27,69 (CHỐT Squeeze 85: 28,02) |
 | C Plus Plus 85 | 0.7342 | 28,20 |
 
 - hedge = TB ROBUST hiệu chỉnh R1 ở 3 kịch bản: thường, σ ×1,25, promotion biên thấp. Đây là mục tiêu tối ưu.
@@ -423,7 +424,7 @@ DỰ PHÒNG khác CHỐT ở các ô sau (mọi ô khác như mục 1):
 
 | Ô | CHỐT | DỰ PHÒNG |
 |---|---|---|
-| Agreed reliability Tight / Transparant / Squeeze / C Plus Plus | 82 / 88 / 83 / 85 | **87 / 93 / 88 / 90 (giữ R1, không Negotiate)** |
+| Agreed reliability Tight / Transparant / Squeeze / C Plus Plus | 82 / 88 / 85 / 85 | **87 / 93 / 88 / 90 (giữ R1, không Negotiate)** |
 | Kho NL pallet locations | 400 | **350** |
 | Kho TP pallet locations | 1425 | **1400** |
 | SS Pack 1L | 3.1 | **2.4** |
@@ -486,3 +487,35 @@ Chi tiết obsolete:
   - → **Chưa lấy.** Bộ CHỐT đã gần tốt nhất ở cả hai giả định (shelf life 72%, mục 3.5 phản biện).
 
 Với tràn kho TP như R1, kho TP tốt nhất vẫn trong 1375–1425 (phép thử `plans-r2.ts`).
+
+## 10. Phản biện ChatGPT (13/12 khuya) — kiểm từng đề xuất bằng model
+
+Phản biện độc lập do CEO gửi (`notes/prompt_chatgpt_R2_check.md` → câu trả lời). Mọi số dưới là [model]; script `scripts/gpt-check-r2.ts` (30 bộ: CHỐT + 12 bộ thử T01–T12 + 17 ô lẻ, mỗi bộ chấm thêm 6 cú sốc ghép).
+
+**Số liệu ChatGPT trích từ file: đều đúng.** SAVE giao Orange/Mango 1L 92,2% order lines; Squeeze giao 78%, còn trống 5% công suất; Vitamin C availability 98,1%, hàng lỗi 7,4%; kho TP 47/130 ngày cần trên 24 giờ công [game]. CI mọi mức đề xuất đều có trong bảng Negotiate R2 [game].
+
+**Kết quả (Δ ROBUST hiệu chỉnh so với CHỐT Squeeze 83; dương = tốt hơn):**
+
+| Đề xuất | Thường | Cú sốc ghép tệ nhất | Quyết định |
+|---|---|---|---|
+| T03 Squeeze 85 | −0,19 (hệ số chung ×2) · **−0,05** (hệ số riêng Squeeze R1 ×2,7) | +0,52 (×3 + σ ×1,25) · +1,17 (lần hạ 2 tệ hơn lần 1 ×1,6, σ ×1,25) | **LẤY** |
+| T04 nâng cả 4 NCC (84/90/85/88) | −0,31 | +0,87 / +1,39 | Không: phần thêm ngoài Squeeze gần như không đỡ khi dùng hệ số riêng từng NCC |
+| T01 Vitamin C 88 · T02 Vitamin C 90 + SS 4,5 | −0,04 / −0,05 | chỉ đỡ khi hàng lỗi 10% + ×4 | Không |
+| Transparant 90 | −0,03 | +0,28–0,43 với hệ số chung; ≈ 0 với hệ số riêng (Transparant R1 ×1,5) | Không |
+| T05 Mango 1L 12 ngày SS 2,0 · biến thể Mango 1L 10–12 ngày SS 2,1 | −0,06 đến −0,15 | −0,16 đến −0,69 | Không |
+| T06 C-power PET 10–11 ngày | −0,75 đến −1,04 | −1,4 đến −2,0 | Không: model cần 2 mẻ trộn < 8.000 L (sản lượng thật gồm promotion + sản xuất bù, cao hơn phép tính tay của ChatGPT). 9 ngày vừa 1 mẻ nhưng vẫn −0,11 |
+| T07 (T05 + T06) · T09 (T04 + T07 + kho TP 1500) · T11 (T09 + T10) | −1,10 · −1,37 · −1,74 | chỉ T09 dương ở 1 cú sốc (+0,22) | Không |
+| T08 kho TP 1500 / 1550 / 4 FTE | −0,07 / −0,13 / −0,22 | âm ở mọi cú sốc | Không |
+| T10 SAVE 95 + Super 97; SAVE 95 riêng | −0,36 / −0,33 | +0,50 khi σ ×1,25 + SAVE −1,7 | Không: 96 hơn 95 0,35 điểm khi SAVE thật ≥ ~95,5% (model 97,7%; R1 model lạc quan 1,3 điểm → ~96,4%). Khớp ngưỡng 95,67% ChatGPT tính |
+| T12 (T07 + forecast Orange 1L / Mango 1L +10%) | −2,75 | âm mọi cú sốc | Không |
+| PM A lot · Vitamin C quality High · PET window 2 days · Mango SS 4,5 | −0,10 · −0,03 · −0,04 · −0,02 | ≤ +0,05 | Không |
+| Swiss Fill 2 tốn điện hơn / giờ 12% | −0,29 (mọi bộ như nhau) | | Giữ Swiss Fill 2 (vẫn lợi +1,2) |
+
+**Vì sao đổi Squeeze 83 → 85:**
+- Model dùng một hệ số giao kém chung ×2 khi hạ cam kết. Ở R1, từng NCC khác nhau: Tight ×2,0, Transparant ×1,5, **Squeeze ×2,7**, C Plus Plus ×1,3. Squeeze còn trống ít công suất nhất (5%) [game].
+- Chấm theo hệ số riêng: lần hạ 2 giống lần đầu → Squeeze 85 kém 83 **0,05**; lần hạ 2 tệ hơn ×1,3 / ×1,6 → hơn **0,37 / 0,42** (σ ×1,25: +0,24 / +1,06 / +1,17). Gần như chỉ có lợi.
+- Giữ SS Orange 4,8 (giảm xuống 4,4–4,6 làm mất phần bảo vệ).
+- Giá phải trả: ROI web 31,20 → **30,98%** (web vẫn dùng hệ số chung ×2, nên thấy Squeeze 85 thiệt 0,22).
+
+**Chưa kiểm được bằng model:** 2 khách cùng đỉnh promotion một tuần (σ ×1,25 và promo high là phép thử thay thế); luật chia hàng khi nhiều khách cùng thiếu.
+

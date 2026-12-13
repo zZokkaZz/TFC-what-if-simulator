@@ -1,6 +1,6 @@
 [
  {
-  "name": "R2 CHỐT 13/12/2026 — Swiss Fill 2 (4 ca, SMED, speed); promotion Super None / Convi Heavy / SAVE Heavy + forecast +5%; SL hứa 96/97/96, shelf life 72%, trade unit Pallet; hạ cam kết NCC lần 2 (Tight 82, Transparant 88, Squeeze 83, C Plus Plus 85); giữ kiểm Mango / Vitamin C, interval ≤ 15 ngày, giữ order deadline; không TopSpeed, không NCC mới",
+  "name": "R2 CHỐT 13/12/2026 — Swiss Fill 2 (4 ca, SMED, speed); promotion Super None / Convi Heavy / SAVE Heavy + forecast +5%; SL hứa 96/97/96, shelf life 72%, trade unit Pallet; hạ cam kết NCC lần 2 (Tight 82, Transparant 88, Squeeze 85, C Plus Plus 85); giữ kiểm Mango / Vitamin C, interval ≤ 15 ngày, giữ order deadline; không TopSpeed, không NCC mới",
   "patch": {
    "ops": {
     "rmPalletLocations": 400,
@@ -59,7 +59,7 @@
       "agreedReliability": 0.88
      },
      "Orange": {
-      "agreedReliability": 0.83
+      "agreedReliability": 0.85
      },
      "Vitamin C": {
       "agreedReliability": 0.85
