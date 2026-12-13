@@ -302,15 +302,15 @@ KPI không ảnh hưởng điểm. Cả 12 đo đúng chỗ CHỐT còn chưa ch
 
 | Phòng | KPI | R1 [game] | Dải các đội R1 [game] | Bộ đang nhập [model] | **CHỐT [model]** | Đọc thế nào |
 |---|---|---|---|---|---|---|
-| Purchasing | Rejection components (%) | 2,05 | 3,49 → 1,64 | 2,07 | **2,06** | |
+| Purchasing | Rejection components (%) | 2,05 | 3,49 → 1,64 | 2,07 | **2,05** | |
 | Purchasing | Availability components (%) | 99,75 | 97,36 → 100 | 100,00 | **100,00** | < 99 → SS NL thiếu cho mức giao kém |
-| Purchasing | Delivery reliability suppliers (%) | 83,56 | 92,46 → 98,66 | 83,61 | **76,53** (Squeeze 85) | < ~73,7 → hạ cam kết tệ hơn ×2,8 (×3 → 73,0%; ×3,5 → 71,2%) → round sau trả về cam kết R1. Model: ×2,8 → 71,2%; ×3 → 70,2% |
+| Purchasing | Delivery reliability suppliers (%) | 83,56 | 92,46 → 98,66 | 83,61 | **76,53** (Squeeze 85) | < ~73,7 → hạ cam kết tệ hơn ×2,8 (×3 → 73,0%; ×3,5 → 71,2%) → round sau trả về cam kết R1. |
 | Operations | Flexible labor finished goods warehouse (FTE) | 0,58 | 2,9042 → 0,0953 | 0,68 | **0,52** | |
-| Operations | Production plan adherence | 93,98 | 75,4 → 97,06 | 91,10 | **90,97** | Swiss Fill 2 mới |
+| Operations | Production plan adherence | 93,98 | 75,4 → 97,06 | 91,10 | **91,06** | Swiss Fill 2 mới |
 | Operations | Capacity loss production | 0,110 | 0,2264 → 0,1059 | 0,117 | **0,127** | cách đọc của model: (changeover + hỏng + bảo trì) ÷ giờ ca |
-| Sales | Obsolete products (%) | 1,90 | 42,2 → 1,57 | 4,00 | **5,50** | game thấp hơn model nhiều như R1 → obsolete theo R1 đúng (mục 9) |
+| Sales | Obsolete products (%) | 1,90 | 42,2 → 1,57 | 4,00 | **5,51** | game thấp hơn model nhiều như R1 → obsolete theo R1 đúng (mục 9) |
 | Sales | Shelf life customer (%) | 83,33 | 84,67 → 92,62 | chưa mô hình | chưa mô hình | hứa 72% |
-| Sales | Service level outbound order lines | 97,81 | 87,32 → 99,36 | 98,25 | **98,19** | hứa 96 / 97 / 96 |
+| Sales | Service level outbound order lines | 97,81 | 87,32 → 99,36 | 98,25 | **98,23** | hứa 96 / 97 / 96 |
 | Supply Chain | Overflow raw materials warehouse (%) | 1,72 | 22,04 → 0 | 1,74 | **3,69** | kho NL 400 chỗ |
 | Supply Chain | Stock components (weeks) | 3,37 | 5,8597 → 2,8939 | 4,00 | **4,43** | model đoán tồn NL cao hơn game R1 |
 | Supply Chain | Stock products (weeks) | 3,37 | 3,962 → 2,1416 | 3,17 | **3,07** | |
@@ -321,11 +321,11 @@ KPI không ảnh hưởng điểm. Cả 12 đo đúng chỗ CHỐT còn chưa ch
 
 | Khách | SL order lines R1 [game] | Bộ đang nhập [model] | CHỐT [model] (hứa) | CI | Contracted sales: đang nhập → CHỐT | Thưởng (+) SL: đang nhập → CHỐT |
 |---|---|---|---|---|---|---|
-| Super | 97,80% | 98,13% | **98,08%** (96) | 1.0492 | €742.057 → €830.332 | +€35.664 → +€6.731 |
-| Convi | 99,10% | 98,78% | **98,64%** (97) | 1.0432 | €893.849 → €1.043.225 | +€57.335 → +€15.320 |
-| SAVE | 96,40% | 97,69% | **97,71%** (96) | 0.9933 | €2.103.459 → €2.404.375 | +€104.899 → +€38.957 |
+| Super | 97,80% | 98,13% | **98,12%** (96) | 1.0492 | €742.057 → €830.332 | +€35.664 → +€6.915 |
+| Convi | 99,10% | 98,78% | **98,68%** (97) | 1.0432 | €893.849 → €1.043.225 | +€57.335 → +€15.774 |
+| SAVE | 96,40% | 97,69% | **97,75%** (96) | 0.9933 | €2.103.459 → €2.404.375 | +€104.899 → +€39.991 |
 
-- SL dư so với mức hứa: 2,08 / 1,64 / 1,71 điểm.
+- SL dư so với mức hứa: 2,12 / 1,68 / 1,75 điểm.
 - Với quyết định R1, model hiện tại vẫn đoán SAVE cao hơn game 1,3 điểm (97,7% so với 96,4% [game]); trước bản sửa 11/12 là 1,7 điểm.
 - Phép thử dùng mức xấu hơn 1,7 điểm: SAVE giao 96,33%, vẫn ≥ 96% hứa. ROI 30,36%.
 
@@ -334,21 +334,21 @@ KPI không ảnh hưởng điểm. Cả 12 đo đúng chỗ CHỐT còn chưa ch
 | SKU | Interval / SS | Obsolete R1 [game] / đang nhập / CHỐT (%) | SL pieces R1 [game] / đang nhập / CHỐT (%) | Tuổi tồn tối đa / cho phép (tuần) |
 |---|---|---|---|---|
 | Fressie Orange 1 liter | 3 / 3.1 | 1,3 / 3,8 / 6,6 | 98,0 / 97,8 / 98,2 | 3,7 / 5,6 |
-| Fressie Orange/Mango 1 liter | 14 / 1.8 | 8,3 / 7,9 / 8,6 | 95,0 / 96,0 / 95,4 | 4,6 / 5,6 |
-| Fressie Orange/Mango+C 1L | 6 / 2.1 | 2,6 / 4,0 / 5,3 | 97,1 / 97,4 / 96,8 | 3,3 / 5,6 |
+| Fressie Orange/Mango 1 liter | 14 / 1.8 | 8,3 / 7,9 / 8,6 | 95,0 / 96,0 / 95,5 | 4,6 / 5,6 |
+| Fressie Orange/Mango+C 1L | 6 / 2.1 | 2,6 / 4,0 / 5,3 | 97,1 / 97,4 / 96,9 | 3,3 / 5,6 |
 | Fressie Orange PET | 6 / 2.1 | 0,6 / 2,5 / 3,3 | 98,7 / 97,2 / 97,1 | 3,3 / 5,6 |
 | Fressie Orange/C-power PET | 15 / 2 | 7,3 / 6,5 / 6,9 | 98,4 / 96,9 / 96,3 | 5,0 / 5,6 |
-| Fressie Orange/Mango PET | 10 / 2 | 2,3 / 5,1 / 6,4 | 98,9 / 97,8 / 97,4 | 4,0 / 5,6 |
+| Fressie Orange/Mango PET | 10 / 2 | 2,3 / 5,1 / 6,4 | 98,9 / 97,8 / 97,5 | 4,0 / 5,6 |
 
 ### 5.4 Nguyên liệu
 
 | NL — NCC | Cam kết | Giao đúng hạn thật R1 [game] / đang nhập / CHỐT (%) | Availability R1 [game] / đang nhập / CHỐT (%) | Số chuyến / round: đang nhập → CHỐT | Phí vận chuyển: đang nhập → CHỐT |
 |---|---|---|---|---|---|
-| Pack 1L — Tight | 87 → 82 | 80,6 / 80,6 / 70,6 | 100,0 / 99,9 / 99,9 | 8,2 → 8,9 | €7.575 → €8.065 |
-| PET — Transparant | 93 → 88 | 89,3 / 89,3 / 79,3 | 100,0 / 100,0 / 99,8 | 27,1 → 32,3 | €137.249 → €148.173 |
-| Orange — Squeeze | 88 → 85 | 78,0 / 78,0 / 72,0 | 99,7 / 99,7 / 99,8 | 23,9 → 22,0 | €63.924 → €68.136 |
-| Mango — Bio Mango | 98 | 96,7 / 96,7 / 96,7 | 100,0 / 100,0 / 99,9 | 8,3 → 7,8 | €8.894 → €9.346 |
-| Vitamin C — C Plus Plus | 90 → 85 | 87,2 / 87,2 / 77,2 | 98,1 / 99,7 / 99,6 | 7,9 → 9,4 | €2.857 → €3.239 |
+| Pack 1L — Tight | 87 → 82 | 80,6 / 80,6 / 70,6 | 100,0 / 99,9 / 99,9 | 8,2 → 8,9 | €7.575 → €8.068 |
+| PET — Transparant | 93 → 88 | 89,3 / 89,3 / 79,3 | 100,0 / 100,0 / 99,8 | 27,1 → 32,3 | €137.249 → €148.205 |
+| Orange — Squeeze | 88 → 85 | 78,0 / 78,0 / 72,0 | 99,7 / 99,7 / 99,9 | 23,9 → 22,0 | €63.924 → €68.156 |
+| Mango — Bio Mango | 98 | 96,7 / 96,7 / 96,7 | 100,0 / 100,0 / 99,9 | 8,3 → 7,8 | €8.894 → €9.348 |
+| Vitamin C — C Plus Plus | 90 → 85 | 87,2 / 87,2 / 77,2 | 98,1 / 99,7 / 99,6 | 7,9 → 9,4 | €2.857 → €3.240 |
 
 Giao đúng hạn CHỐT = luật model "hạ 5 điểm → giao kém 10 điểm" [ước lượng]. Availability giữ 99,6–99,9% nhờ SS NL nâng (Pack 3.1, Orange 4.8, Vitamin C 5).
 
@@ -358,13 +358,13 @@ Giao đúng hạn CHỐT = luật model "hạ 5 điểm → giao kém 10 điểm
 |---|---|---|---|
 | Run / changeover / hỏng / bảo trì / unused (giờ/tuần) | 93 / 9,5 / 6,3 / — / 35,8 | 94,5 / 9,9 / 6,0 / 1,0 / 34,6 | **90,4 / 11,6 / 5,7 / 1,0 / 37,0** |
 | Overtime / thuê ngoài (giờ/tuần) | 0,4 / 0,1 | 1,4 / 0,3 | **1,1 / 0,2** |
-| Production plan adherence | 94,0% | 91,1% | **91,0%** |
-| Start-up productivity loss | €8.924 | €9.667 | **€12.062** |
-| Fruitmix MQ: lô TB / giờ rửa | 11.022 L / cleaning 13,8% | — / 7,75 giờ/tuần | **11.514 L / 9,05 giờ/tuần** |
-| Kho NL: chỗ / util / overflow / phí overflow | 500 / 66,4% / 1,7% / €2.225 | 500 / 80,6% / 1,7% / €2.784 | **400 / 103,7% / 3,7% / €6.078** |
-| Kho NL: giờ công/tuần / thời vụ | 59 / — | 60 / €8.020 | **64 / €10.242** |
-| Kho TP: chỗ / util / overflow / phí overflow | 1465 / 87,1% / 2,8% / €13.871 | 1465 / 84,0% / 0,5% / €2.456 | **1425 / 89,4% / 0,8% / €4.097** |
-| Kho TP: giờ công/tuần / thời vụ | 115 / €25.489 | 116 / €29.518 | **110 / €22.877** |
+| Production plan adherence | 94,0% | 91,1% | **91,1%** (91,06%) |
+| Start-up productivity loss | €8.924 | €9.667 | **€12.134** |
+| Fruitmix MQ: lô TB / giờ rửa | 11.022 L / cleaning 13,8% | — / 7,75 giờ/tuần | **11.517 L / 9,05 giờ/tuần** |
+| Kho NL: chỗ / util / overflow / phí overflow | 500 / 66,4% / 1,7% / €2.225 | 500 / 80,6% / 1,7% / €2.784 | **400 / 103,7% / 3,7% / €6.081** |
+| Kho NL: giờ công/tuần / thời vụ | 59 / — | 60 / €8.020 | **64 / €10.250** |
+| Kho TP: chỗ / util / overflow / phí overflow | 1465 / 87,1% / 2,8% / €13.871 | 1465 / 84,0% / 0,5% / €2.456 | **1425 / 89,5% / 0,8% / €4.146** |
+| Kho TP: giờ công/tuần / thời vụ | 115 / €25.489 | 116 / €29.518 | **110 / €22.913** |
 
 - Kho NL 400: tồn TB 415, đỉnh 1007 pallet [model]. Model đoán tồn NL cao hơn game R1 (util 80,6% so với 66,4% với cùng 500 chỗ), nên thật có thể ít tràn hơn.
 - Kho TP 1375–1425 chênh ≤ 0,05 điểm. Chọn 1425 vì chịu được σ ×1,25.
@@ -373,35 +373,37 @@ Giao đúng hạn CHỐT = luật model "hạ 5 điểm → giao kém 10 điểm
 
 | Dòng | R1 [game] | Bộ đang nhập [model] | **CHỐT [model]** |
 |---|---|---|---|
-| Realized revenue | €3.910.431 | €3.937.263 | **€4.338.940** (+401.677) |
-| Gross margin | €2.014.237 | €2.017.466 | **€2.365.258** (+347.791) |
-| Indirect cost | €1.200.118 | €1.203.983 | **€1.219.353** (+15.370) |
-| Operating profit | €814.120 | €813.483 | **€1.145.905** (+332.422) |
-| Investment | €3.613.122 | €3.632.840 | **€3.667.947** (+35.107) |
+| Realized revenue | €3.910.431 | €3.937.263 | **€4.340.612** (+403.350) |
+| Gross margin | €2.014.237 | €2.017.466 | **€2.358.211** (+340.744) |
+| Indirect cost | €1.200.118 | €1.203.657 | **€1.221.191** (+17.534) |
+| Operating profit | €814.120 | €813.809 | **€1.137.020** (+323.210) |
+| Investment | €3.613.122 | €3.632.840 | **€3.669.896** (+37.055) |
 | Contracted sales – SAVE | — | €2.103.459 | €2.404.375 |
 | Contracted sales – Convi | — | €893.849 | €1.043.225 |
 | Contracted sales – Super | — | €742.057 | €830.332 |
-| Penalty service level – SAVE (+ = thưởng) | — | €104.899 | €38.957 |
-| Penalty service level – Convi | — | €57.335 | €15.320 |
-| Penalty service level – Super | — | €35.664 | €6.731 |
-| Purchase value | €1.221.217 | €1.232.775 | €1.280.967 |
-| Squeeze (Orange) | — | €592.056 | €613.435 |
-| Transparant (PET) | — | €336.089 | €349.696 |
-| Bio Mango (Mango) | — | €120.701 | €128.292 |
-| Tight (Pack) | — | €127.968 | €132.894 |
-| Production costs | €674.976 | €687.022 | €692.715 |
+| Penalty service level – SAVE (+ = thưởng) | — | €104.899 | €39.991 |
+| Penalty service level – Convi | — | €57.335 | €15.774 |
+| Penalty service level – Super | — | €35.664 | €6.915 |
+| Purchase value | €1.221.217 | €1.232.775 | €1.289.650 |
+| Squeeze (Orange) | — | €592.056 | €621.943 |
+| Transparant (PET) | — | €336.089 | €349.772 |
+| Bio Mango (Mango) | — | €120.701 | €128.331 |
+| Tight (Pack) | — | €127.968 | €132.938 |
+| Production costs | €674.976 | €687.022 | €692.752 |
 | Mixer variable costs | €189.029 | €190.878 | €200.916 |
-| Stock (Investment) | €401.738 | €424.128 | €448.525 |
-| Payment terms (Investment) | −€101.116 | −€103.788 | −€93.078 |
+| Stock (Investment) | €401.738 | €424.128 | €451.505 |
+| Payment terms (Investment) | −€101.116 | −€103.788 | −€94.109 |
 | Distribution costs | €223.076 | €223.076 | €233.977 |
+| Water | €33.689 | €35.160 | €41.047 |
+| Energy | €199.884 | €201.198 | €197.204 |
 | Pallet locations raw materials warehouse | €50.000 | €50.000 | €40.000 |
 | Pallet locations finished goods warehouse | €146.500 | €146.500 | €142.500 |
-| Overflow raw materials warehouse | €2.225 | €2.784 | €6.078 |
-| Costs of scrap | €12.619 | €29.153 | €38.758 |
-| Outsourcing tank yard | €27.627 | €28.384 | €33.529 |
-| Outbound flexible manpower | €25.489 | €29.518 | €22.877 |
+| Overflow raw materials warehouse | €2.225 | €2.784 | €6.081 |
+| Costs of scrap | €12.619 | €29.153 | €38.784 |
+| Outsourcing tank yard | €27.627 | €28.384 | €33.530 |
+| Outbound flexible manpower | €25.489 | €29.518 | €22.913 |
 
-Điểm 4 phòng (bộ đang nhập → CHỐT, model): Purchasing CI TB 0,9302 → 0,9022 (thấp là tốt); Ops 26,79% → 24,25% (thấp là tốt); Sales doanh thu €3.937.263 → €4.338.940; SC giá trị tồn €424.128 → €448.525 (kém hơn). Theo lệnh CEO: bỏ qua xếp hạng phòng.
+Điểm 4 phòng (bộ đang nhập → CHỐT, model): Purchasing CI TB 0,9302 → 0,9050 (thấp là tốt); Ops 26,79% → 24,25% (thấp là tốt; đo trên bản Squeeze 83); Sales doanh thu €3.937.263 → €4.340.612; SC giá trị tồn €424.128 → €451.505 (kém hơn). Theo lệnh CEO: bỏ qua xếp hạng phòng.
 
 ## 6. Bộ DỰ PHÒNG và luật đổi
 
@@ -519,3 +521,22 @@ Phản biện độc lập do CEO gửi (`notes/prompt_chatgpt_R2_check.md` → 
 
 **Chưa kiểm được bằng model:** 2 khách cùng đỉnh promotion một tuần (σ ×1,25 và promo high là phép thử thay thế); luật chia hàng khi nhiều khách cùng thiếu.
 
+
+## 11. Muốn vượt 31%: đòn bẩy còn lại và mức cược (13/12 khuya)
+
+Mọi tính năng R2 mở khóa đã chấm (mục 7, 10). Đòn bẩy lớn duy nhất còn lại là **TopSpeed 1 thay Swiss Fill 2** (giữ mọi ô khác của CHỐT). Ẩn số: TopSpeed 1 tolerance Narrow hỏng gấp bao nhiêu lần dây chuyền Middle. Model đang dùng ×1,25 [ước lượng]; chưa round nào đo; tool game không tính breakdown.
+
+| Hỏng (× so với Middle) | ROI web | ROI hiệu chỉnh R1 | ROBUST | ROBUST hiệu chỉnh R1 |
+|---|---|---|---|---|
+| CHỐT (Swiss Fill 2) | 30,98 | 31,26 | 29,51 | 29,79 |
+| TopSpeed 1, ×1,0 | 32,50 | 32,78 | 30,75 | 31,03 |
+| TopSpeed 1, ×1,25 (model) | 32,31 | 32,59 | 30,32 | 30,60 |
+| TopSpeed 1, ×1,5 | 32,11 | 32,40 | 29,85 | 30,14 |
+| TopSpeed 1, ×1,75 | 31,91 | 32,21 | 29,32 | 29,61 |
+| TopSpeed 1, ×2,0 | 31,73 | 32,02 | 28,69 | 28,99 |
+| TopSpeed 1, ×2,5 | 31,22 | 31,53 | 27,14 | 27,44 |
+| TopSpeed 1, ×3,0 | 30,19 | 30,50 | 25,17 | 25,48 |
+
+- Hòa vốn: theo ROBUST khoảng ×1,6–1,7; theo ROI web khoảng ×2,6. Hỏng nhiều làm SL tụt khi có biến cố, nên ROBUST rơi nhanh hơn ROI web.
+- Bộ TẤN CÔNG vòng 1 (TopSpeed + SAVE order deadline 12.00, bỏ phần lợi ảo: bật lại kiểm Mango / Vitamin C, interval ≤ 15, Squeeze 85): ROI web 32,60%, ROBUST 30,98%. Bỏ đổi deadline: 31,67% / 30,24%. Thêm hỏng ×2,5: 31,49% / 28,21%. Phần deadline dựa trên bằng chứng yếu (mục 7).
+- Không có bộ nào lên 35% trong model.
