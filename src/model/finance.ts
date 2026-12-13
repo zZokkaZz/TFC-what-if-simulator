@@ -1,9 +1,10 @@
 // Finance (M4): P&L R0 → kịch bản. Dòng Ops (M1), Stock / Interest on components & products / Costs of scrap (M2, C2), mua NL /
 // Inbound orders / Payment terms (M3 Purchasing), Contracted sales / Penalty / Payment terms AR (M3 Sales), Distribution costs (M4)
 // bằng số model; Interest = 7,5% × Payment terms (kiểm chứng R0/R1/R2, 01/12). GIỮ SỐ R0 (người dùng chốt, có lý do trong LINE_BASIS):
-// Energy, Water, Other, Contracted suppliers, Outbound order lines/orders, Fixed. ROI = Operating profit / Investment.
+// Other, Contracted suppliers, Outbound order lines/orders, Fixed. Water theo số lô sản xuất, Energy theo giờ run (13/12). ROI = Operating profit / Investment.
 import type { Round0Data } from '../data/types';
 import { COEFFS } from './assumptions';
+import { ROUND } from './rules';
 import type { FinanceBasis, FinanceResults, FinanceRow, OpsResults, PurchasingResults, RoiNode, SalesResults, ScResults } from './types';
 
 /**
@@ -28,7 +29,9 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   { re: /^Costs of scrap$/i, basis: 'estimate', why: 'R0 × (giá trị obsolete/tuần mới ÷ R0) — obsolete theo tuổi tồn (C2)' },
   { re: /^Inbound order(s| lines)$/i, basis: 'estimate', why: 'R0 × (số chuyến giao NL mới ÷ baseline)' },
   { re: /^Distribution costs$/i, basis: 'estimate', why: 'R0 (tab 2) × (Σ phí phân phối khách tab 6 × pallet giao mới ÷ baseline) — theo €/pallet thực tế R0 (≈ €22,09), KHÔNG theo luật €31' },
-  { re: /^Energy$|^Water$|^Other$/i, basis: 'r0', why: 'Sheet và luật không cho cách tính → giữ số R0 (người dùng chốt 25/11). Đổi sản lượng / số ca KHÔNG làm đổi dòng này' },
+  { re: /^Water$/i, basis: 'model', why: 'R0 × (số lô sản xuất/round mới ÷ R0) — game ≈ €343–349 mỗi lô ở cả 5 round đã có (trial R0, R1, R2; official R0, R1), không hệ số hiệu chỉnh (13/12)' },
+  { re: /^Energy$/i, basis: 'estimate', why: 'R0 × (1 + COEFFS.energyPerRunHourShare × Δ giờ run dây chuyền/tuần) — khớp trial R2 và official R1 ±1,3k; số ca / sản lượng không làm đổi (13/12)' },
+  { re: /^Other$/i, basis: 'r0', why: 'Sheet và luật không cho cách tính → giữ số R0 (người dùng chốt 25/11). Game đổi ≤ €3,6k/round, chưa thấy theo quyết định nào' },
   { re: /^Interest$/i, basis: 'model', why: 'R0 × (Payment terms mới ÷ R0) = 7,5% × Payment terms (15%/năm ÷ 2) — khớp R0, R1, R2 (sai < 0,03%)' },
   { re: /^Contracted suppliers$/i, basis: 'r0', why: 'Luôn 5 NCC (1 NCC/nguyên liệu) → không đổi theo quyết định' },
   { re: /^Outbound order(s| lines)$/i, basis: 'r0', why: 'Số dòng đơn / đơn hàng khách giữ R0 trong mô hình (không ô quyết định nào làm đổi)' },
@@ -108,6 +111,18 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
     if (sc && /^Costs of scrap$/i.test(l.label) && sc.obsoleteValuePerWeekR0 > 0) {
       const k = sc.obsoleteValuePerWeek / sc.obsoleteValuePerWeekR0;
       value = Math.abs(k - 1) < 1e-12 ? l.value : l.value * Math.pow(k, COEFFS.scrapObsoleteElasticity.value);
+      modeled = true;
+    }
+    // 13/12: Water = R0 × (số lô sản xuất/round ÷ R0) — game ≈ €344/lô ở trial R0–R2 và official R0–R1 (lệch ≤ 1,7%)
+    if (sc && /^Water$/i.test(l.label)) {
+      const nR0 = data.supplyChain.products.reduce((s, p) => s + (p.productionIntervalDays > 0 ? ROUND.days / p.productionIntervalDays : 0), 0);
+      const n = sc.products.reduce((s, p) => s + p.batchesPerRound, 0);
+      if (nR0 > 0) { value = Math.abs(n - nR0) < 1e-9 ? l.value : l.value * (n / nR0); modeled = true; }
+    }
+    // 13/12: Energy = R0 × (1 + hệ số × Δ giờ run dây chuyền/tuần) — ước lượng (COEFFS.energyPerRunHourShare)
+    if (/^Energy$/i.test(l.label)) {
+      const dRun = ops.line.run - data.ops.results.line.run;
+      value = Math.abs(dRun) < 1e-9 ? l.value : Math.max(0, l.value * (1 + COEFFS.energyPerRunHourShare.value * dRun));
       modeled = true;
     }
     // M3 Sales: penalty service level từng khách (ước lượng theo mức thiếu SL); contracted sales = R0 × CI ÷ CI R0

@@ -1,5 +1,8 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
+> Cập nhật 13/12/2026 (khuya): **Model sửa 2 dòng có bằng chứng nhiều round** — Water theo số lô sản xuất (≈ €344/lô ở 5 round), Energy theo giờ run dây chuyền (`COEFFS.energyPerRunHourShare` 0,45%). Giữ nguyên tràn kho TP, scrap, obsolete, tồn NL (lệch ngược chiều / phá trial). ASSUMPTIONS 54, `tests/water-energy.test.ts`. CHỐT giữ nguyên ô, ROI web 31,20% / hiệu chỉnh R1 31,48%; bộ đang nhập 22,40% (hc 22,54% vs game 22,53%).
+> Cập nhật 13/12/2026 (tối): **CHỐT R2 xong** — `notes/round2_official_phuong_an.md` (bảng điền game, checklist, kỳ vọng, 12 KPI) + `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG). CHỐT ROI web 31,24% / ROBUST 29,74% / hiệu chỉnh R1 31,57% [model]; phản biện chéo `review/claude/r2_phan_bien.md`; ASSUMPTIONS 53. Model không đổi, 708 test. Chờ CEO: có sửa 6 chỗ model lệch game R1 không.
+> Cập nhật 13/12/2026: **Vòng 1a tối ưu R2 xong** — `review/claude/r2_phuong_an.md` (+ `.json` chạy bằng trọng tài `OFFICIAL_R2=1 npx tsx scripts/eval.ts`): TẤN CÔNG (khuyên dùng) ROBUST 30,96% / ROI 32,59% [model], CÂN BẰNG 30,29%, AN TOÀN 26,64%; gốc 21,05% / 22,39%. Script mới `scripts/*-r2.ts`, ASSUMPTIONS 52. Model không đổi, 708 test. Tiếp: Prompt B / C / D trong `notes/prompts_toi_uu_R2.md` (chờ lệnh).
 > Cập nhật 12/12/2026: **Bộ quyết định R2 đã đủ** — nhiều dây chuyền / máy trộn + gán SKU (Ops), category management (Sales), dual sourcing (Purchasing), ASSUMPTIONS 49. Rules thêm trường mới → người dùng Publish. 667 test, rules 94 đạt. Tiếp: lập phương án R2 (chờ lệnh).
 > Cập nhật 11/12/2026 (khuya): **File ROUND 2 chính thức đã đọc** (`notes/R2_official_doc_file.md`, ASSUMPTIONS 46). Web có tab "Round 2 mới", nút "Nạp R2 đang nhập" (ROI model 22,39%), máy trộn + dây chuyền đã mở khóa, promotion đổi được (CI bảng Negotiate R2). **Ô Forecast đã thêm** (tab Sales, `src/model/forecast.ts`, ASSUMPTIONS 47; rules `forecastPct` → người dùng Publish). Chưa mô hình: nhiều dây chuyền, cat.mgmt, dual sourcing. 623 test. Chờ người dùng chọn làm tiếp phần nào.
 > (Trước đó) Cập nhật 11/12/2026 (tối): **Round 1 chính thức xong (ROI 22,53% [game], hạng 6; đội top 28,4%). Model đã hiệu chỉnh theo R1 + sửa 2 mục P0 (backtest 22,39%, 582 test). Bước tiếp: người dùng upload file ROUND 2 (nhiều tính năng mới mở khóa). ĐỌC NGAY `notes/R2_official_khoi_dong.md`** — tóm tắt kết quả R1, bài học, model, hướng R2, thứ tự việc khi có file R2.
@@ -15,7 +18,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (623 test, 11/12 khuya) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (708 test, 13/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

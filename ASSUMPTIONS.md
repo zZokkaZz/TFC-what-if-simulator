@@ -1019,3 +1019,95 @@ Codex (ChatGPT) đọc repo, chạy model, ghi `01_boi_canh.md`, `02_model.md`, 
 - SL hứa 75–80%: CI dùng bảng `serviceLevelLow`, đường thưởng / phạt không dùng mức thấp. Cố ý: đưa vào thì thưởng vượt cả doanh thu hợp đồng (vô lý); CI ở mức hứa này đã sụp nên không tạo lợi ảo. Luật chống lợi ảo: không xếp hạng phương án hứa < 80%.
 - Bỏ hết SKU 1 khách: tồn TP / obsolete tăng mạnh (forecast không tự giảm, luật R2_Sales_catmgmt) — đúng luật game, giữ.
 - Cỡ đơn Orange Tank (model 60.000 L vs game 51.164 L) và overflow kho TP thiếu ~€11k: lệch đã biết, chưa đủ dữ liệu để hiệu chỉnh.
+
+## 52. Tối ưu Round 2 chính thức — Claude Code vòng 1 (12–13/12/2026): luật chống lợi ảo trong script, mục tiêu chịu biến động, phép thử rủi ro
+
+Chạy `notes/prompts_toi_uu_R2.md` (Prompt A). **Model, dữ liệu, test KHÔNG đổi**; chỉ thêm script trong `scripts/` (`optimize-r2.ts`, `sensitivity-r2.ts`, `interact-r2.ts`, `variants-r2.ts`, `plans-r2.ts`). Kết quả: `review/claude/r2_phuong_an.md` + `.json` (3 phương án), `review/claude/r2_bien_the.json` (bộ tham khảo + biến thể). Mọi số dưới đây là [model].
+
+**Luật chống lợi ảo cài trong `optimize-r2.ts`** (ngoài danh sách trong prompt):
+- Hợp đồng NCC là hàm của (NCC, ô game): CI ghim, reliability / rejection thực tế suy lại từ hợp đồng R1 đúng như `eval.ts apply()`. Bản đầu lấy theo trạng thái trước → (a) đổi NCC rồi quay về làm mất reliability thực tế R1 (Pack dùng 0,87 cam kết thay vì 0,806 thực tế → lợi ảo); (b) hạ rồi nâng lại agreed reliability làm thực tế thấp hơn R1 (chỉ bi quan). Đã sửa cả hai; patch chỉ ghi ô game.
+- Intake: model cộng intake vào lead time mọi NL kể cả Tank (mục 39) → GIẢM intake khi còn NL giao Tank = lợi ảo → loại.
+- Water: trừ thêm (một phía) Water R0 × giờ rửa máy trộn tăng so với gốc R2 ÷ giờ rửa R0 (R1 [game]: Water ×1,86 khi giờ rửa ×1,84). Energy không trừ (R1 [game] giảm ngược chiều); `plans-r2.ts` vẫn thử trừ một phía nếu giờ chạy tăng.
+- Loại khi: tuổi tồn > shelf life khách, mẻ trộn dưới tối thiểu, máy trộn / dây chuyền quá tải, availability NL < 95%, hạ quality NL, hạ agreed reliability > 5 điểm, agreed reliability 100%, CI ngoài bảng (estimate), cờ không cho phép theo hồ sơ (AN TOÀN cấm cả SL SKU giảm > 0,5 điểm).
+- Forecast = % gợi ý của model (≈ nhu cầu sau promotion, bước 5%); không khai thác forecast lệch nhu cầu (SS hiệu dụng ước lượng, mục 47).
+
+**Mục tiêu tối ưu.** Xếp hạng theo ROBUST (prompt). Nhưng luật game "promotion ↑ → biến động nhu cầu ↑" (CLAUDE.md mục 2) model CHƯA tính (giữ CV R0), và nhu cầu R2 có thể biến động hơn R1. Bộ tối đa ROBUST hứa SL sát, SS TP mỏng: σ nhu cầu ×1,25 → ROBUST 31,29% → 23,53% (có promotion), 29,56% → 17,89% (không tăng promotion). Vì vậy cả 3 phương án tối ưu theo `obj=hedgeAll` = TB ROBUST của 3 tình huống, MỌI bộ như nhau (bình thường; σ ×1,25; nhu cầu promotion ở biên thấp khoảng luật game), SL hứa chọn chung cho 3 tình huống; khác nhau ở hồ sơ đòn bẩy (safe / bal / all). Kết quả: AN TOÀN 26,64% (σ ×1,25: 23,77%), CÂN BẰNG 30,29% (26,69%), TẤN CÔNG 30,96% (27,15%) — TẤN CÔNG chỉ thấp hơn trần ROBUST 0,33 điểm. **Phép thử σ phải giữ mốc R0 cố định**: SL SKU model = SL R0 − (rủi ro phương án − rủi ro bộ R0) trên cùng dữ liệu; nhân σ trong dữ liệu làm tăng cả rủi ro bộ R0 → bộ SS dày "được" SL cao hơn khi σ tăng (sai chiều; bản đầu 12/12 dính, các lượt hedge / hedge4 lúc đó bỏ). Bản đúng (`sigmaSc`): chỉ tăng thiếu hàng TP của phương án, mốc giữ nguyên; khi σ ×1 khớp model đến 2e-16 (`checkSigmaReplica`). Thử thêm mục tiêu chỉ phạt σ cho bộ TĂNG promotion (`obj=hedge`): thắng là bộ không tăng promotion ROBUST 29,56%, nhưng σ ×1,25 rơi còn 17,89% → không chọn.
+
+**Phép thử rủi ro (`plans-r2.ts`, bản sao dữ liệu, không đổi model)**: promotion biên thấp / cao; σ nhu cầu ×1,1 / ×1,25 / ×1,5 + đường cong σ ×1…×1,5 (điểm hòa giữa các bộ); SAVE giao thấp hơn model 1,7 điểm (bài học R1); kho TP tràn như game R1 (giãn dao động pallet theo ngày ×2,03 để overflow của bộ R1 khớp game thay vì model 2.456); Energy theo giờ chạy; NCC mới giao thấp hơn cam kết 10 điểm.
+
+**Cảnh báo đỏ `sc-sl` của trọng tài** ở CÂN BẰNG / TẤN CÔNG ("SL TP giảm ở n SKU → penalty tăng") giải thích bằng số: CÂN BẰNG: penalty −113.776 = do hứa SL cao hơn −168.853 (đổi lại Contracted sales +337.705 vì CI khách tăng) + do SL SKU đổi (giữ hứa 92%) +55.077; TẤN CÔNG: penalty −121.040 = do hứa SL cao hơn −160.187 (đổi lại Contracted sales +320.373 vì CI khách tăng) + do SL SKU đổi (giữ hứa 92%) +39.147. Web (gốc R0) không có cảnh báo đỏ.
+
+**Không sửa model (chỉ ghi)**: 14 chỗ yếu ở `review/claude/r2_phuong_an.md` mục 7 (intake Tank, σ theo promotion, nhu cầu promotion điểm giữa, Energy / Water, deadline → SL, reliability ×2, TopSpeed × bao bì, overflow kho TP, obsolete, cỡ đơn Orange Tank, nhiều dây chuyền, cat. mgmt, SL hứa, σ tăng chung bị mốc R0 triệt tiêu).
+
+## 53. Round 2 chính thức — phản biện chéo (vòng 2) và CHỐT (vòng 3), 13/12/2026
+
+Chạy Prompt C + D trong `notes/prompts_toi_uu_R2.md`. **Model, dữ liệu, test KHÔNG đổi.** Script mới: `scripts/cross-r2.ts` (chấm chéo mọi bộ, cùng phép thử), `swap-r2.ts` (đổi từng ô 2 chiều + GHÉP tham lam), `chot-r2.ts` (số kỳ vọng chi tiết + 12 KPI + CI hòa vốn). `optimize-r2.ts` thêm tùy chọn `lockInspect`, `maxP`, `maxOut`, `adjR1`. Kết quả: `review/claude/r2_phan_bien.md`, `notes/round2_official_phuong_an.md`, `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG). Mọi số dưới đây là [model].
+
+**"ROI hiệu chỉnh R1" (`r1Adj` trong `optimize-r2.ts`) [ước lượng]:** neo 4 dòng mà model lệch game R1 với cùng quyết định.
+- Tràn kho TP: giãn dao động pallet theo ngày ×2,03 (R1: game €13.871, model €2.456).
+- Water: R1 [game] × (giờ rửa phương án ÷ giờ rửa bộ R1). Model giữ số R0 €18.147; R1 [game] €33.689.
+- Energy: R1 [game] + 1,058 € / giờ chạy / tuần × Δ giờ chạy. Model giữ số R0 €218.537; R1 [game] €199.884.
+- Scrap: theo tỉ lệ game / model R1 (€12.619 / €29.153).
+- Bộ R1 → 22,62% (game 22,53%; web 22,39%).
+- Chỉ dùng trong script để xếp hạng và báo cáo. Web vẫn hiện số model.
+
+**Luật chống lợi ảo thêm ở vòng này:**
+- Khóa kiểm NL (`lockInspect`): model không nối tắt kiểm với hàng lỗi → tắt kiểm Mango / Vitamin C (+0,01 mỗi NL) là lợi ảo.
+- Interval ≤ 15 ngày (frozen 3 tuần; model chưa mô hình frozen).
+- Thuê ngoài dây chuyền ≤ 0,34 giờ/tuần (= bộ R1; game R1 chỉ 0,1 giờ).
+- Hạ agreed reliability tối đa 5 điểm so với hợp đồng đang có / niêm yết NCC mới.
+
+**Mục tiêu:** hedge = TB ROBUST hiệu chỉnh R1 ở 3 tình huống (bình thường, σ ×1,25, promotion biên thấp).
+
+**CHỐT** (`notes/round2_official_patch.json` #0):
+- Swiss Fill 1 → Swiss Fill 2 (4 ca, SMED, speed).
+- Promotion Super None / Convi Heavy / SAVE Heavy, forecast +5% cả 6 SKU.
+- SL hứa 96 / 97 / 96, shelf life 72%, trade unit Pallet.
+- Hạ cam kết NCC lần 2: Tight 82, Transparant 88, Squeeze 83, C Plus Plus 85.
+- Interval 3 / 14 / 6 / 6 / 15 / 10 (thứ tự game); SS / lot theo bảng; kho NL 400, kho TP 1425.
+- Kết quả: ROI web **31,24%** (đã kiểm trên web), thận trọng 29,18%, ROBUST 29,74%, hiệu chỉnh R1 31,57% / 30,07%, hedge 28,26%.
+
+**Hạ cam kết NCC lần 2 là ngoại suy** (luật ×2 chỉ có bằng chứng cho lần hạ đầu):
+- R1 [game] lần hạ đầu tương ứng ×1,3–×2,7, trung bình ×1,9. Mốc "không hạ" = niêm yết − 1,3 (Bio Mango).
+- Hạ còn lợi tới ×2,8 (ROBUST) so với DỰ PHÒNG giữ cam kết R1 (29,33%). ×2,8 ↔ KPI Delivery reliability suppliers 71,2% (×3: 70,2%).
+- **CI 4 mức hạ đã đo trong game R2** (tab `R2_Pur_negotiate`): 0.9342 / 0.9648 / 0.9171 / 0.7060 [game] = đúng số model dùng.
+- CI 3 khách cộng dồn từ `R2_Sales_negotiate` (cộng dồn lệch 0.0000): Super 1.0492 (model 1.0491, vì gốc model là CI R1 0.9318, game R2 0.9319), Convi 1.0432, SAVE 0.9933.
+
+**Shelf life 72% + Orange PET 6 ngày:** chọn bằng tìm cục bộ ở 2 giả định obsolete. Mũ 0,35 hiện tại và mũ 0,75 (khớp từng SKU R1 hơn, mục 42). Tốt hơn bản 71% / 7 ngày ở cả hai. Không lấy bộ tối ưu riêng cho mũ 0,75: +0,82 ROI nếu mũ 0,75 đúng, nhưng −1,79 ROBUST nếu model đúng.
+
+**Không lấy** (số ở `notes/round2_official_phuong_an.md` mục 7):
+- TopSpeed 1: tolerance Narrow ×1,25 là ước lượng; hỏng ×2 → −1,04 ROBUST.
+- Đổi order deadline: deadline → SL là ước lượng; không tác dụng → −1,33.
+- 3 ca: ROI +1,09 nhưng ROBUST −0,88; σ ×1,25 → 17,22%.
+- NCC mới AA Packs (hạ 8–9 điểm so với niêm yết).
+- Dual sourcing.
+
+**Tool Production interval [công thức tool game]:** Swiss Fill 2, interval CHỐT → 95,8 giờ/tuần (forecast +5%) / 91,8 (forecast 0%).
+
+**Model lệch game R1 có bằng chứng — CHƯA sửa, chờ CEO** (ảnh hưởng ROI CHỐT nếu theo game):
+
+| Chỗ lệch | Ảnh hưởng ROI CHỐT |
+|---|---|
+| Tràn kho TP | −0,32 |
+| Water | −0,58 |
+| Energy | +0,63 |
+| Scrap | +0,60 |
+| Obsolete (mũ 0,75) | +2,00 |
+| Tồn NL (3,37 so với 4,00 tuần) | ~+0,29 |
+
+## 54. Kiểm 6 chỗ model lệch game R1 — chỉ sửa chỗ có bằng chứng nhiều round (13/12/2026, tối)
+
+Người dùng: "thấy thật sự hợp lý thì mới sửa … model phải sát thực tế nhất". Tiêu chí sửa: (1) cùng chiều lệch ở ≥ 2 round độc lập (trial R0–R2, official R0–R1), (2) có cơ chế rõ, ít hoặc không có hệ số tự chọn, (3) không làm hỏng ngưỡng test nào của các round khác, (4) baseline vẫn đúng số sheet.
+
+| Chỗ | Số game theo round | Quyết định |
+|---|---|---|
+| **Water** | Water ÷ số lô sản xuất (tab 2 ÷ tab 7 "batches"): trial R0 343,3 · R1 343,3 · R2 342,6 · official R0 349,0 · R1 344,1 € | **SỬA**: Water = R0 × (Σ lô/round mới ÷ R0). Không hệ số hiệu chỉnh. Model: trial R1 26.779 (game 26.777), R2 28.087 (28.060), official R1 35.160 (33.689 — lệch vì số lô model 100,8 vs game 97,9) |
+| **Energy** | ΔEnergy ÷ Energy R0 ÷ Δ giờ run model: trial R2 0,00424; official R1 0,00484 (2 game khác nhau). Số ca không giải thích được (official R1 3 → 4 ca, doanh thu +47%, Energy −8,5%) | **SỬA** [ước lượng]: Energy = R0 × (1 + 0,0045 × Δ giờ run/tuần) (`COEFFS.energyPerRunHourShare`). Model: trial R1 150.646 (150.178), R2 145.457 (145.777), official R1 201.198 (199.884). Chưa biết Energy/giờ có theo loại dây chuyền không (chưa round nào đổi dây chuyền) |
+| Overflow kho TP | model − game: trial R1 +2,6k, trial R2 −4,3k, official R1 −11,4k | KHÔNG sửa: lệch ngược chiều giữa các round; hệ số giãn 2,03 chỉ từ 1 điểm official R1 sẽ làm trial R1 tệ hơn |
+| Costs of scrap | trial R1 khớp (37,3k vs 37,2k), trial R2 khớp (24,7k vs 24,2k), official R1 model 2,3× game | KHÔNG sửa: gắn với obsolete (dưới) |
+| Obsolete | trial R2 KPI 4,33 vs 4,18% (khớp); official R1 4,0 vs 1,9% | KHÔNG sửa: mũ 0,35 (mục 42) đã là mức cao nhất giữ ngưỡng trial; tăng nữa phá trial |
+| Tồn NL | official R1 4,00 vs 3,37 tuần; trial R2 +9,2k; trial R1 tổng Stock khớp ±0,4% | KHÔNG sửa: nguyên nhân (cỡ đơn NL theo trade unit) chưa chốt được luật, tác động ROI ~0,3 điểm |
+
+- **Test:** `tests/water-energy.test.ts` (bằng chứng đọc từ file; baseline = tab 2; ±5% Water, ±1% Energy ở 3 round). 3 test cũ ghi giả định "Energy / Water giữ R0" đổi theo (lý do ghi trong test): `backtest-r2` (giới hạn "Energy model > game" → ±1%), `finance-m4` (danh sách dòng giữ R0 bỏ Energy, Water), `multi-machine` (ROI bộ gốc R2 22,39 → 22,40%).
+- **Ảnh hưởng ROI:** official R1 22,39 → 22,40% (game 22,53%), trial R1 5,40 → 5,41% (5,04%), trial R2 9,17 → 9,28% (9,17%). Dòng nào cũng sát hơn; ROI tổng gần như không đổi vì hai dòng bù nhau.
+- **Script tối ưu:** `r1Adj` (optimize-r2) bỏ phần Water / Energy (đã vào model), chỉ còn tràn kho TP + scrap; bỏ phần trừ Water một phía khi không dùng adjR1. Bộ gốc R2 hiệu chỉnh 22,54% (game R1 22,53%).
