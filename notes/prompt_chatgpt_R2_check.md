@@ -36,6 +36,16 @@ Model của chúng tôi (web app what-if, đã hiệu chỉnh theo 5 round thậ
 - Model đang lệch game R1 ở: obsolete (model 4,0% vs game 1,9%, model bi quan), tràn kho TP (model 2,5k vs game 13,9k),
   scrap (model 29k vs game 12,6k), tồn NL (model 4,00 vs game 3,37 tuần).
 
+CẬP NHẬT MỚI NHẤT (13/12 tối) — mọi số trong prompt này đã tính SAU bản sửa này:
+- Đã sửa 2 dòng có bằng chứng ở cả 5 round thật: Water = Water R0 × (số lô mới ÷ R0) (game ≈ €343–349/lô ở mọi round);
+  Energy = Energy R0 × (1 + 0,45% × Δ giờ chạy dây chuyền/tuần) (khớp trial R2 và chính thức R1 ±1%; số ca không làm đổi Energy).
+  Hệ quả: interval ngắn tốn Water hơn (CHỐT Water €41k, R1 €34k [game]); dây chuyền nhanh hơn tiết kiệm Energy (CHỐT €197k, R1 €200k [game]).
+- KHÔNG sửa 4 chỗ (tràn kho TP, scrap, obsolete, tồn NL) vì lệch ngược chiều giữa các round hoặc sửa sẽ làm sai round khác.
+- Sau sửa đã tối ưu lại từ bộ CHỐT (3 lần chạy): bộ CHỐT giữ nguyên. Thử riêng Orange 1L interval 4–5 ngày, Orange PET 7, shelf life 71%: đều thấp hơn.
+- ROI CHỐT 31,24% → 31,20%. Nếu chỉnh thêm tràn kho TP + scrap theo game R1: 31,48% (bộ R1 nhập lại ra 22,54% vs game 22,53%).
+- Câu hỏi riêng cho bạn: theo kinh nghiệm TFC, Water / Energy còn phụ thuộc gì khác (loại dây chuyền, máy trộn, sản lượng, kho lạnh)?
+  Có luật nào cho thấy đổi Swiss Fill 1 → Swiss Fill 2 làm Energy mỗi giờ khác đi không?
+
 Cách chấm: ROBUST = TB (ROI thận trọng, ROI khi SL thật thấp hơn model 1 điểm, 2 điểm). Chọn bộ có ROBUST cao nhất, không dựa vào lợi ảo.
 Thử thêm: nhu cầu biến động ×1,25 và ×1,5, promotion bán thêm ở biên thấp / cao, NCC giao kém thêm 5 điểm, hạ cam kết NCC tệ ×3 / ×4.
 
