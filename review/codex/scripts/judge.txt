@@ -1,0 +1,28 @@
+=== Gốc
+ROI 22.39% (thận trọng 20.71%; SL trượt 1 / 2 điểm: 21.60% / 20.86%) | ΔROI vs gốc R2 đang nhập-model 0.00 điểm | OP 813.483 | Investment 3.632.840 | Revenue 3.937.263
+Điểm phòng: Purchasing 0.9302 (= gốc) | Operations 26.79% (= gốc) | Sales 3.937.263 (= gốc) | Supply Chain 424.128 (= gốc)
+SL khách (order lines): Super 98.13% (hứa 92.00%, thưởng 35.664); Convi 98.78% (hứa 92.00%, thưởng 57.335); SAVE 97.69% (hứa 92.00%, thưởng 104.899)
+Adherence 91.10% | Obsolete 4.00% | Cube NL 80.63% TP 84.05% | Availability NL 100.00% | Tăng ca 1.4 h/tuần | Overflow NL 2.784 TP 2.456 | Thời vụ kho NL 8.020 TP 29.518
+Tuổi tồn TP tối đa: Orange 1L 3.6/6.4, C-power 1L 3.7/6.4, Mango 1L 5.2/6.4, Orange PET 3.6/6.4, C-power PET 5.7/6.4, Mango PET 4.4/6.4 | Mẻ trộn C-power PET 17869 L
+Cảnh báo đỏ: không
+=== AN TOÀN
+ROI 30.33% (thận trọng 27.50%; SL trượt 1 / 2 điểm: 29.44% / 28.59%) | ΔROI vs gốc R2 đang nhập-model 7.94 điểm | OP 1.097.098 | Investment 3.617.140 | Revenue 4.154.894
+Điểm phòng: Purchasing 0.9078 (tốt hơn gốc) | Operations 24.08% (tốt hơn gốc) | Sales 4.154.894 (tốt hơn gốc) | Supply Chain 394.872 (tốt hơn gốc)
+SL khách (order lines): Super 97.97% (hứa 96.00%, thưởng 6.223); Convi 98.45% (hứa 96.00%, thưởng 18.683); SAVE 98.31% (hứa 95.00%, thưởng 65.284)
+Adherence 92.20% | Obsolete 4.31% | Cube NL 95.53% TP 92.29% | Availability NL 100.00% | Tăng ca 0.4 h/tuần | Overflow NL 4.695 TP 9.841 | Thời vụ kho NL 9.302 TP 22.403
+Tuổi tồn TP tối đa: Orange 1L 3.1/5.8, C-power 1L 3.4/5.8, Mango 1L 4.3/5.8, Orange PET 3.2/5.8, C-power PET 5.4/5.8, Mango PET 3.6/5.8 | Mẻ trộn C-power PET 23410 L
+Cảnh báo đỏ: không
+=== CÂN BẰNG
+ROI 31.58% (thận trọng 28.85%; SL trượt 1 / 2 điểm: 30.66% / 29.76%) | ΔROI vs gốc R2 đang nhập-model 9.18 điểm | OP 1.171.830 | Investment 3.711.157 | Revenue 4.230.735
+Điểm phòng: Purchasing 0.9036 (tốt hơn gốc) | Operations 22.68% (tốt hơn gốc) | Sales 4.230.735 (tốt hơn gốc) | Supply Chain 420.271 (tốt hơn gốc)
+SL khách (order lines): Super 97.98% (hứa 96.00%, thưởng 6.269); Convi 98.65% (hứa 97.00%, thưởng 14.373); SAVE 98.42% (hứa 96.00%, thưởng 60.509)
+Adherence 91.49% | Obsolete 4.75% | Cube NL 96.99% TP 90.88% | Availability NL 100.00% | Tăng ca 0.4 h/tuần | Overflow NL 4.931 TP 14.626 | Thời vụ kho NL 10.386 TP 29.921
+Tuổi tồn TP tối đa: Orange 1L 3.6/6.2, C-power 1L 3.8/6.2, Mango 1L 5.2/6.2, Orange PET 3.4/6.2, C-power PET 5.7/6.2, Mango PET 4.6/6.2 | Mẻ trộn C-power PET 22846 L
+Cảnh báo đỏ: không
+=== TẤN CÔNG
+ROI 32.02% (thận trọng 28.05%; SL trượt 1 / 2 điểm: 30.87% / 29.17%) | ΔROI vs gốc R2 đang nhập-model 9.63 điểm | OP 1.187.742 | Investment 3.709.600 | Revenue 4.245.814
+Điểm phòng: Purchasing 0.9050 (tốt hơn gốc) | Operations 22.59% (tốt hơn gốc) | Sales 4.245.814 (tốt hơn gốc) | Supply Chain 418.137 (tốt hơn gốc)
+SL khách (order lines): Super 97.50% (hứa 97.00%, thưởng 1.586); Convi 98.60% (hứa 98.00%, thưởng 6.126); SAVE 98.71% (hứa 96.00%, thưởng 70.106)
+Adherence 91.50% | Obsolete 4.68% | Cube NL 96.89% TP 90.85% | Availability NL 100.00% | Tăng ca 0.4 h/tuần | Overflow NL 4.913 TP 14.628 | Thời vụ kho NL 10.346 TP 29.901
+Tuổi tồn TP tối đa: Orange 1L 3.6/6.2, C-power 1L 3.8/6.2, Mango 1L 5.2/6.2, Orange PET 3.3/6.2, C-power PET 5.7/6.2, Mango PET 4.6/6.2 | Mẻ trộn C-power PET 22846 L
+Cảnh báo đỏ: không
