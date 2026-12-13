@@ -540,3 +540,5 @@ Mọi tính năng R2 mở khóa đã chấm (mục 7, 10). Đòn bẩy lớn duy
 - Hòa vốn: theo ROBUST khoảng ×1,6–1,7; theo ROI web khoảng ×2,6. Hỏng nhiều làm SL tụt khi có biến cố, nên ROBUST rơi nhanh hơn ROI web.
 - Bộ TẤN CÔNG vòng 1 (TopSpeed + SAVE order deadline 12.00, bỏ phần lợi ảo: bật lại kiểm Mango / Vitamin C, interval ≤ 15, Squeeze 85): ROI web 32,60%, ROBUST 30,98%. Bỏ đổi deadline: 31,67% / 30,24%. Thêm hỏng ×2,5: 31,49% / 28,21%. Phần deadline dựa trên bằng chứng yếu (mục 7).
 - Không có bộ nào lên 35% trong model.
+
+So sánh đầy đủ A (Swiss Fill 2, CHỐT) với B (TopSpeed 1): `notes/round2_hai_phuong_an_day_chuyen.md`; bộ B = #2 trong `notes/round2_official_patch.json` (web 32,31%, thận trọng 29,52%).

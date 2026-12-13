@@ -52,6 +52,8 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**13/12 (11) — 2 phương án dây chuyền.** Viết `notes/round2_hai_phuong_an_day_chuyen.md`: quyết định đầy đủ A (Swiss Fill 2) và B (TopSpeed 1, patch #2), vì sao B +1,33 (bớt 4 operator €80.000, chắc theo game), rủi ro B (Narrow hỏng ×2 → ROBUST −0,82, ×3 → −4,34; hòa vốn ~×1,6–1,7). Web: A 30,98%, B 32,31%. Model không đổi.
+
 **13/12 (10) — Kiểm phản biện ChatGPT.** Số ChatGPT trích từ file đều đúng. Chạy 30 bộ (T01–T12 + 17 ô lẻ) × 6 cú sốc ghép bằng `scripts/gpt-check-r2.ts`. Chỉ lấy Squeeze 83 → 85 (bảo hiểm khi lần hạ cam kết thứ 2 giao kém hơn lần 1; gần như không mất nếu giống lần 1). Không lấy: Vitamin C 88/90, nâng cả 4 NCC, Mango 1L / C-power PET interval khác, kho TP 1500/1550, 4 FTE TP, PM A lot, SAVE 95, forecast +10%. CHỐT ROI web 31,20 → **30,98%**. ASSUMPTIONS 55. Model và test không đổi.
 
 **13/12 (9) — Sửa model theo bằng chứng (CEO: "thật sự hợp lý mới sửa").** Kiểm 6 chỗ model lệch game R1 trên cả 5 round thật. SỬA: Water theo số lô sản xuất (không hệ số tự chọn), Energy theo giờ run (0,45%/giờ, khớp trial R2 + official R1 ±1%). GIỮ: tràn kho TP (lệch ngược chiều giữa round), scrap / obsolete (sửa sẽ phá trial R2), tồn NL (chưa rõ luật). Bộ CHỐT không đổi ô: ROI web 31,24 → **31,20%**, hiệu chỉnh R1 31,48%. ASSUMPTIONS 54; 3 test giả định cũ "Energy/Water giữ R0" đổi theo, thêm `tests/water-energy.test.ts`.
