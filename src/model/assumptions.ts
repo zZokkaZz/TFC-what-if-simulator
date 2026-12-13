@@ -59,6 +59,15 @@ export const COEFFS = {
     usedIn: 'src/model/supplyChain.ts (SL thận trọng = min(B, C) — hiện kèm "thận trọng")',
     verifyWith: 'Như phương án B.',
   },
+  energyPerRunHourShare: {
+    value: 0.0045,
+    label: 'Energy theo giờ chạy dây chuyền (tỷ lệ của Energy R0 / giờ run/tuần)',
+    unit: '/giờ/tuần',
+    source: 'Hiệu chỉnh 13/12/2026 (người dùng cho sửa "nếu thật sự hợp lý"): Energy = R0 tab 2 × (1 + hệ số × Δ giờ run/tuần của model). Game: trial R2 giờ run model −8,02 → Energy −5.127 (hệ số 0,00424); official R1 −17,63 → −18.653 (0,00484) — 2 game khác nhau, cùng độ lớn. Kiểm thêm trial R1 (−0,38 giờ: model −258, game −726). Số ca, máy trộn, sản lượng KHÔNG giải thích được (official R1: 3 → 4 ca, +47% doanh thu mà Energy −8,5%). Chưa có round nào đổi dây chuyền để biết Energy/giờ có theo loại dây chuyền không.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/finance.ts (Energy)',
+    verifyWith: 'Energy round có đổi dây chuyền (Swiss Fill 1 → Swiss Fill 2) và giờ run đổi nhiều.',
+  },
   scrapObsoleteElasticity: {
     value: 0.7,
     label: 'C2 — Costs of scrap theo giá trị obsolete (mũ co giãn)',

@@ -100,8 +100,11 @@ describe('Backtest R2: model ≈ game (biết số NCC thật)', () => {
     expect(Math.abs(fin(/^Costs of scrap$/) / g2(/^Costs of scrap$/) - 1)).toBeLessThan(0.12);
     expect(Math.abs(r.purchasing.components.find((c) => c.key === 'PET')!.transportCost / r2.suppliers.PET.transportCosts - 1)).toBeLessThan(0.01);
   });
-  it('Giới hạn đã biết: Energy giữ R0 (game R2 thấp hơn); kho TP: tồn và giờ thời vụ model thấp hơn game', () => {
-    expect(fin(/^Energy$/)).toBeGreaterThan(g2(/^Energy$/));
+  // 13/12/2026: Energy / Water thôi giữ R0 (người dùng cho sửa khi có bằng chứng) — Energy theo giờ run, Water theo số lô; giới hạn cũ
+  // "Energy model > game" thay bằng kiểm độ khớp ±1% (tests/water-energy.test.ts kiểm cả trial R1 và official R1)
+  it('Energy (theo giờ run) và Water (theo số lô) ±1% game R2; giới hạn đã biết: kho TP giờ thời vụ model thấp hơn game', () => {
+    expect(Math.abs(fin(/^Energy$/) / g2(/^Energy$/) - 1)).toBeLessThan(0.01);
+    expect(Math.abs(fin(/^Water$/) / g2(/^Water$/) - 1)).toBeLessThan(0.01);
     expect(fin(/^Outbound flexible/)).toBeLessThan(g2(/^Outbound flexible/));
   });
   it('R1 vẫn khớp sau hiệu chỉnh R2: ROI ±0,5 điểm (cả khi đoán NCC)', () => {

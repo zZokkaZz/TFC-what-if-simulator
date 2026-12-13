@@ -77,7 +77,7 @@ export const WATER_R0 = d.finance.lines.find((l) => /^Water$/i.test(l.label))!.v
 // Overflow kho TP (game 13.871 vs model 2.456): giãn dao động pallet/ngày ×f để bộ gốc khớp game, áp cùng f; Water (33.689 vs 18.147):
 // Water game R1 × giờ rửa máy trộn ÷ giờ rửa bộ gốc; Energy (199.884 vs 218.537): Energy game R1 + (R0 − R1) ÷ (giờ chạy R0 − R1) × Δ giờ chạy;
 // Costs of scrap (12.619 vs 29.153): scrap game R1 × scrap model ÷ scrap model bộ gốc. Mỗi dòng 1 điểm dữ liệu → ước lượng, không phải luật game.
-// Bộ gốc sau hiệu chỉnh: 22,62% (game R1 22,53%).
+// Bộ gốc sau hiệu chỉnh: 22,62% (game R1 22,53%). 13/12 (tối): Water, Energy chuyển vào model → r1Adj chỉ còn tràn kho TP + scrap.
 const gFin = (label: string) => (gR1 as any).finance.find((x: any) => x.label === label) as { r1: number; r0: number };
 const finRow = (r: Results, re: RegExp) => r.finance.rows.filter((x) => !x.isTotal && re.test(x.label)).reduce((a, x) => a + x.value, 0);
 const runHours = (r: Results) => r.ops.lines.reduce((s, l) => s + l.run, 0);
@@ -92,8 +92,8 @@ const ADJ = (() => {
 /** Hiệu chỉnh R1 (€, cộng vào Operating profit model): tràn kho TP, Water, Energy, scrap — xem trên. */
 export function r1Adj(r: Results) {
   const fg = -(ADJ.spread(r, ADJ.f) - r.ops.fg.overflowCost);
-  const water = -(ADJ.water.r1 * cleanOf(r) / ADJ.cleanB - ADJ.water.r0);
-  const energy = -(ADJ.energy.r1 + ADJ.slope * (runHours(r) - ADJ.runB) - ADJ.energy.r0);
+  // 13/12 (tối): Water (theo số lô) và Energy (theo giờ run) đã vào MODEL (src/model/finance.ts, ASSUMPTIONS 54) → không cộng lần nữa ở đây
+  const water = 0, energy = 0;
   const sm = finRow(r, /^Costs of scrap$/), scrap = -(ADJ.scrapGame * sm / ADJ.scrapB - sm);
   return { fg, water, energy, scrap, total: fg + water + energy + scrap, fgF: ADJ.f, energySlope: ADJ.slope };
 }
@@ -382,7 +382,7 @@ export function evaluate(i: Inputs, o: Opts): Scored {
   if (bad) return BAD(`cờ không cho phép: ${bad}`);
   if (o.needPromoUp && !promoUp(i)) return BAD('không tăng promotion (lượt này bắt buộc tăng)');
   if (o.maxOut !== undefined && r.ops.line.outsourced > o.maxOut) return BAD('thuê ngoài > ngưỡng đỏ web');
-  const water = o.adjR1 ? -r1Adj(r).total : WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
+  const water = o.adjR1 ? -r1Adj(r).total : 0; // 13/12 (tối): Water đã theo số lô trong model → bỏ phần trừ Water một phía
   const runs: Run[] = [{ data: d, r }];
   if (o.obj === 'hedge4') { if (promoUp(i)) for (const st of STRESS4) runs.push(runOf(i, r, st)); }
   else if ((o.obj === 'hedge' && promoUp(i)) || o.obj === 'hedgeAll') for (const st of STRESS) runs.push(runOf(i, r, st));
@@ -410,7 +410,7 @@ export function evaluate(i: Inputs, o: Opts): Scored {
 /** Chấm CHÍNH XÁC (simulate đầy đủ với SL hứa đã chọn; Investment theo doanh thu mới) — dùng cho kết quả cuối. */
 export function exact(i: Inputs, adjR1 = false) {
   const r = simulate(i, d);
-  const water = adjR1 ? -r1Adj(r).total : WATER_R0 * Math.max(0, cleanOf(r) - CLEAN_BASE) / Math.max(1e-9, CLEAN_R0);
+  const water = adjR1 ? -r1Adj(r).total : 0; // 13/12 (tối): Water đã theo số lô trong model → bỏ phần trừ Water một phía
   const inv = r.finance.investment;
   const s1 = simulateSales(d, slipSc(r.sc, 0.01), i), s2 = simulateSales(d, slipSc(r.sc, 0.02), i);
   const op = r.finance.operatingProfit - water;

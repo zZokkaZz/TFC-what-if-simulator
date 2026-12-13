@@ -4,7 +4,8 @@
 > - Bộ quyết định máy đọc: `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG).
 > - Chạy lại: `OFFICIAL_R2=1 npx tsx scripts/chot-r2.ts notes/round2_official_patch.json#0` (số chi tiết) và `scripts/plans-r2.ts notes/round2_official_patch.json` (đóng góp nhóm + bảng điền).
 > - Lý do từng ô và so với Antigravity / Codex: `review/claude/r2_phan_bien.md`. Vòng 1 (3 phương án): `review/claude/r2_phuong_an.md`.
-> - Web (`?data=official`, chế độ một mình) đã kiểm 13/12: CHỐT hiện **31,24% (thận trọng 29,18%)**, DỰ PHÒNG 30,90% (28,69%), bộ đang nhập 22,39% (20,71%). Không lỗi console.
+> - Web (`?data=official`, chế độ một mình): CHỐT hiện **31,20% (thận trọng 29,14%)**, DỰ PHÒNG 30,86% (28,65%), bộ đang nhập 22,40% (20,71%).
+> - **Cập nhật 13/12 (tối):** model sửa 2 dòng có bằng chứng nhiều round: Water theo số lô sản xuất, Energy theo giờ chạy dây chuyền (mục 9, ASSUMPTIONS 54). Số ROI dưới đây đã chấm lại. Tối ưu lại từ CHỐT (3 seed): **bộ CHỐT giữ nguyên**, không ô nào cần đổi.
 
 ## 0. Tóm tắt (đọc 1 phút)
 
@@ -14,14 +15,14 @@
 
 | ROI [model] | **CHỐT** | DỰ PHÒNG | Bộ đang nhập (= R1) |
 |---|---|---|---|
-| ROI web (số web hiện) | **31,24%** | 30,90% | 22,39% |
-| ROI hiệu chỉnh theo game R1 (sát game nhất) | **31,57%** | 31,21% | 22,62% (game R1 thật: **22,53%** [game]) |
-| Thận trọng | 29,18% | 28,69% | 20,71% |
-| SL thật thấp hơn model 1 / 2 điểm | 30,41% / 29,62% | 30,07% / 29,24% | 21,60% / 20,86% |
-| **ROBUST** | **29,74%** | 29,33% | 21,05% |
-| ROBUST hiệu chỉnh R1 | 30,07% | 29,64% | 21,28% |
+| ROI web (số web hiện) | **31,20%** | 30,86% | 22,40% |
+| ROI hiệu chỉnh theo game R1 (sát game nhất) | **31,48%** | 31,11% | 22,54% (game R1 thật: **22,53%** [game]) |
+| Thận trọng | 29,14% | 28,65% | 20,71% |
+| SL thật thấp hơn model 1 / 2 điểm | 30,37% / 29,58% | 30,03% / 29,20% | 21,61% / 20,87% |
+| **ROBUST** | **29,70%** | 29,29% | 21,06% |
+| ROBUST hiệu chỉnh R1 | 29,98% | 29,55% | 21,20% |
 
-- "Hiệu chỉnh theo game R1": neo 4 dòng chi phí mà model lệch game R1 với cùng quyết định (tràn kho TP, Water, Energy, scrap; mục 9). Bộ đang nhập ra 22,62% so với game R1 thật 22,53%, nên đây là số gần game nhất hiện có.
+- "Hiệu chỉnh theo game R1": neo 2 dòng chi phí model còn lệch game R1 với cùng quyết định (tràn kho TP, scrap; mục 9). Water và Energy đã vào model từ 13/12 tối. Bộ đang nhập ra 22,54% so với game R1 thật 22,53%.
 - So sánh: đội hạng 1 R1 đạt 28,4% [game]; đội ta R1 22,53% [game].
 - **Khoảng rủi ro** (mục 4): ROI nhiều khả năng **29,4–33,5%**. Xấu nhất có lý (promotion làm nhu cầu biến động hơn ×1,25): ROBUST ~26%.
 
@@ -44,7 +45,7 @@ Các thay đổi nhỏ hơn:
 - Transparant 93 → 88: +0,12 / +0,15. Tight 87 → 82: +0,11 / +0,12. C Plus Plus 90 → 85: +0,06 / +0,07.
 - Kho TP 1465 → 1425: +0,06 / +0,06.
 
-Tổng: ROI 22,39 → 31,24 (+8,85 điểm).
+Tổng: ROI 22,39 → 31,24 (+8,85 điểm) — đo trước bản sửa Water / Energy 13/12 tối; sau sửa: 22,40 → 31,20 (+8,80).
 
 **Không lấy** (mục 7):
 - TopSpeed 1.
@@ -63,7 +64,7 @@ Tổng: ROI 22,39 → 31,24 (+8,85 điểm).
 2. Mỗi Negotiate: bấm **Calculate**, CI phải ra **đúng** cột "CI phải thấy". CI này đã đo sẵn trong game R2, mục 3. Đúng thì mới Deal.
 3. Ops: Select Swiss Fill 2 → 4 ca, SMED, speed → gán cả 6 SKU sang Swiss Fill 2 → **Discard Swiss Fill 1**.
    - Sau đó chạy tool Production interval. Kỳ vọng tổng **95,8 giờ/tuần** (forecast +5% đã lưu) hoặc **91,8** (forecast còn 0%).
-4. Nhập cùng bộ vào web (bản chung). ROI web phải ≈ **31,24%**, thận trọng ≈ 29,18%. Chụp snapshot "R2 – CHỐT".
+4. Nhập cùng bộ vào web (bản chung). ROI web phải ≈ **31,20%**, thận trọng ≈ 29,14%. Chụp snapshot "R2 – CHỐT".
 5. Giữ 12 KPI đang chọn (mục 5.1). Cả 12 đo đúng chỗ bộ CHỐT còn chưa chắc.
 
 ## 1. Bảng điền game 4 phòng (CHỐT)
@@ -206,7 +207,7 @@ Forecast phải thấy sau khi bấm (= Weekly demand [game] × 1,05):
 
 **Sau khi nhập**
 - [ ] Tải lại từng trang (không thấy thanh xanh là chưa lưu). Đọc lại từng ô so với mục 1.
-- [ ] Nhập cùng bộ vào web (bản chung). ROI web ≈ 31,24%, thận trọng ≈ 29,18%.
+- [ ] Nhập cùng bộ vào web (bản chung). ROI web ≈ 31,20%, thận trọng ≈ 29,14%.
   - Ô CI: web đang dùng đúng số bảng game. Super nhập 1.0492 thì ROI đổi < 0,01 điểm.
 - [ ] Chụp snapshot "R2 – CHỐT". Đội thống nhất rồi mới bấm Calculate chung của round (= nộp).
 
@@ -271,24 +272,24 @@ Trả về 1 bảng: mục | ô đã nhập | contract index / kết quả | ghi
 
 ## 4. ROI kỳ vọng và khoảng rủi ro
 
-Mỗi dòng lật 1 giả định chưa kiểm. Δ so với kỳ vọng của CHỐT (ROI web 31,24 / ROBUST 29,74).
+Mỗi dòng lật 1 giả định chưa kiểm. Δ so với kỳ vọng của CHỐT (ROI web 31,20 / ROBUST 29,70; Δ đo trên model trước 13/12 tối, cột ROI đã trừ 0,04).
 
 | Nếu (giả định chưa kiểm) | Δ ROI | Δ ROBUST | ROI | Nguồn |
 |---|---|---|---|---|
 | Promotion bán thêm ở biên cao (Heavy +5,5%) | +2,22 | +0,54 | ~33,5 | `plans-r2.ts` |
-| Obsolete như game R1 (mũ 0,75, khớp từng SKU R1 hơn) | +2,00 | +2,01 | 33,24 | `cross-r2.ts` |
+| Obsolete như game R1 (mũ 0,75, khớp từng SKU R1 hơn) | +2,00 | +2,01 | 33,20 | `cross-r2.ts` |
 | Tồn NL thật thấp như R1 (3,37 thay 4,00 tuần) | +0,29 | — | ~31,5 | ước lượng thô |
-| **Kỳ vọng** | 0 | 0 | **31,24** (hiệu chỉnh R1: 31,57) | |
-| Hạ cam kết lần 2 làm NCC giao tệ ×3 (thay ×2) | −0,23 | −0,54 | 31,01 | `relstress` |
+| **Kỳ vọng** | 0 | 0 | **31,20** (hiệu chỉnh R1: 31,48) | |
+| Hạ cam kết lần 2 làm NCC giao tệ ×3 (thay ×2) | −0,23 | −0,54 | 30,97 | `relstress` |
 | Tràn kho TP như game R1 (dao động ×2,03) | −0,32 | −0,32 | ~30,9 | `plans-r2.ts` |
 | Mọi NCC giao kém hơn model 5 điểm | — | −0,64 | — | `cross-r2.ts` |
-| SAVE giao thấp hơn model 1,7 điểm (bài học R1) | −0,88 | — | 30,36 | `cross-r2.ts` |
+| SAVE giao thấp hơn model 1,7 điểm (bài học R1) | −0,88 | — | 30,32 | `cross-r2.ts` |
 | Promotion làm nhu cầu biến động hơn: σ ×1,25 | −0,94 | −3,76 | ~30,3 | `plans-r2.ts` |
-| Hạ cam kết lần 2 tệ ×4 | −0,61 | −1,57 | 30,63 | `relstress` |
+| Hạ cam kết lần 2 tệ ×4 | −0,61 | −1,57 | 30,59 | `relstress` |
 | Promotion bán thêm ở biên thấp (Heavy +4,0%) | −1,81 | −1,67 | ~29,4 | `plans-r2.ts` |
 | σ ×1,5 (khó xảy ra: +5% trung bình chỉ làm σ ×1,02–1,07) | −4,27 | −16,12 | ~27,0 | `plans-r2.ts` |
 
-- Cột ROI có dấu "~" = 31,24 + Δ. Δ của `plans-r2.ts` tính trên ROI đã trừ thêm Water ước lượng (€5.887, như nhau ở mọi kịch bản).
+- Cột ROI có dấu "~" = 31,20 + Δ (làm tròn). Δ của `plans-r2.ts` tính trên ROI đã trừ thêm Water ước lượng cũ (€5.887, như nhau ở mọi kịch bản; nay Water đã trong model).
 - **Khoảng rủi ro:** ROI nhiều khả năng **29,4–33,5%**. Kịch bản xấu có lý (σ ×1,25 + SL trượt): ROBUST ~26%. Rất xấu (σ ×1,5): ROBUST ~13,6%.
 - Mọi bộ có Heavy promotion đều chịu chung rủi ro σ. Bộ của Antigravity / Codex tụt sâu hơn ở σ ×1,25 (21,9–25,6 so với 25,98) vì SS thành phẩm mỏng hơn.
 
@@ -416,7 +417,7 @@ Giao đúng hạn CHỐT = luật model "hạ 5 điểm → giao kém 10 điểm
 
 - hedge = TB ROBUST hiệu chỉnh R1 ở 3 kịch bản: thường, σ ×1,25, promotion biên thấp. Đây là mục tiêu tối ưu.
 - Cả 4 hợp đồng trả về R1 → dùng nguyên bộ **DỰ PHÒNG** (#1 trong patch; SS / kho tối ưu lại cho cam kết R1).
-  - ROI web 30,90%, thận trọng 28,69%, ROBUST 29,33%, hiệu chỉnh R1 31,21% / 29,64%.
+  - ROI web 30,86%, thận trọng 28,65%, ROBUST 29,29%, hiệu chỉnh R1 31,11% / 29,55%.
 
 DỰ PHÒNG khác CHỐT ở các ô sau (mọi ô khác như mục 1):
 
@@ -461,19 +462,21 @@ DỰ PHÒNG khác CHỐT ở các ô sau (mọi ô khác như mục 1):
   - Đổi lại contracted sales +€291.434 (CI cao hơn). Realized revenue +€401.677.
   - SL từng SKU giảm nhẹ (≤ 0,6 điểm) vì SS thành phẩm mỏng hơn ở 4 SKU. SL khách vẫn dư 1,6–2,1 điểm.
 
-## 9. Model lệch game R1 (có bằng chứng game) — CHƯA sửa, chờ CEO quyết
+## 9. Model lệch game R1 — đã kiểm từng chỗ, SỬA 2 / GIỮ 4 (13/12 tối, CEO: "thật sự hợp lý thì mới sửa")
 
-Theo lệnh: thấy model sai có bằng chứng game thì không sửa ngay; liệt kê và ước ảnh hưởng.
+Tiêu chí sửa: lệch cùng chiều ở ≥ 2 round thật (trial R0–R2, official R0–R1), có cơ chế rõ, không phá test của round khác, baseline vẫn đúng sheet. Chi tiết: ASSUMPTIONS 54, test `tests/water-energy.test.ts`.
 
-| Chỗ lệch | Game R1 [game] | Model, cùng quyết định R1 | Ảnh hưởng lên ROI CHỐT nếu theo game |
+| Chỗ lệch | Bằng chứng các round [game] | Quyết định | Ảnh hưởng ROI CHỐT |
 |---|---|---|---|
-| Tràn kho TP (Overflow finished goods warehouse) | €13.871 | €2.456 | −€11.718 → **−0,32 điểm** |
-| Water | €33.689 | €18.147 (giữ số R0) | −€21.183 → **−0,58** |
-| Energy | €199.884 | €218.537 (giữ số R0) | +€22.978 → **+0,63** |
-| Costs of scrap | €12.619 | €29.153 | +€21.981 → **+0,60** |
-| 4 dòng trên cộng lại | | | **+0,33** (31,24 → 31,57 = "ROI hiệu chỉnh R1") |
-| Obsolete products | 1,9% | 4,0% | ROI 33,24 (**+2,00**) nếu obsolete theo R1 (mũ 0,75) |
-| Tồn NL (Stock components; util kho NL) | 3,37 tuần; 66,4% | 4,00 tuần; 80,6% | Investment −€33.244 → **~+0,29** [ước lượng thô] |
+| **Water** | Water ÷ số lô sản xuất ≈ €343–349 ở cả 5 round | **ĐÃ SỬA**: theo số lô, không hệ số tự chọn. Official R1: model 35.160 vs game 33.689 (trước: 18.147) | Water CHỐT €41.047 (nhiều lô vì interval 3–6 ngày) |
+| **Energy** | Giảm theo giờ chạy dây chuyền ở trial R2 và official R1, cùng tỷ lệ (0,42–0,48%/giờ) | **ĐÃ SỬA** [ước lượng]: 0,45% Energy R0 mỗi giờ run/tuần. Official R1: model 201.198 vs game 199.884 (trước: 218.537) | Energy CHỐT €197.178 |
+| Tràn kho TP | model − game: trial R1 +2,6k, trial R2 −4,3k, official R1 −11,4k | GIỮ: lệch ngược chiều giữa các round | vẫn trong "hiệu chỉnh R1": −0,32 |
+| Costs of scrap | trial R1, R2 khớp; official R1 model gấp 2,3 | GIỮ: đi theo obsolete | vẫn trong "hiệu chỉnh R1": +0,60 |
+| Obsolete | trial R2 khớp (4,33 vs 4,18%); official R1 4,0 vs 1,9% | GIỮ: tăng mũ sẽ phá trial R2 | nếu như R1: +2,00 |
+| Tồn NL | official R1 4,00 vs 3,37 tuần; trial R1 khớp | GIỮ: chưa rõ luật cỡ đơn NL | ~+0,29 [thô] |
+
+- Sau sửa: CHỐT web 31,24 → **31,20%**, bộ đang nhập 22,39 → 22,40%; "hiệu chỉnh R1" 31,57 → **31,48%** (bộ đang nhập 22,54% vs game R1 22,53%).
+- Tối ưu lại từ CHỐT với model mới (3 seed × 7 phút): 2 seed trả về đúng CHỐT. 1 seed hơn ≤ 0,2 điểm nhưng phải đổi máy trộn sang MegaChurn 20 + 10 ô khác → **không lấy**. Thử từng ô: Orange 1L interval 4 / 5 ngày, Orange PET 7, shelf life 71 đều thấp hơn CHỐT.
 
 Chi tiết obsolete:
 - Mũ `obsoleteSpreadIntervalExp` hiện 0,35, là mức thỏa hiệp. Mũ 0,75 khớp từng SKU game R1 hơn: tổng bình phương sai 5,3 so với 20,5. Nhưng trial R2 chặn ở ≤ 0,35 (ASSUMPTIONS mục 42).
@@ -482,4 +485,4 @@ Chi tiết obsolete:
   - Nếu model đúng: −0,64 ROI / −1,79 ROBUST.
   - → **Chưa lấy.** Bộ CHỐT đã gần tốt nhất ở cả hai giả định (shelf life 72%, mục 3.5 phản biện).
 
-Sửa 4 dòng đầu (tràn kho TP, Water, Energy, scrap) chỉ đổi số web cho sát game, gần như không đổi quyết định. Với tràn kho TP như R1, kho TP tốt nhất vẫn trong 1375–1425 (phép thử `plans-r2.ts`).
+Với tràn kho TP như R1, kho TP tốt nhất vẫn trong 1375–1425 (phép thử `plans-r2.ts`).

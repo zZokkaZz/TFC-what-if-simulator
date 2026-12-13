@@ -1094,3 +1094,20 @@ Chạy Prompt C + D trong `notes/prompts_toi_uu_R2.md`. **Model, dữ liệu, te
 | Scrap | +0,60 |
 | Obsolete (mũ 0,75) | +2,00 |
 | Tồn NL (3,37 so với 4,00 tuần) | ~+0,29 |
+
+## 54. Kiểm 6 chỗ model lệch game R1 — chỉ sửa chỗ có bằng chứng nhiều round (13/12/2026, tối)
+
+Người dùng: "thấy thật sự hợp lý thì mới sửa … model phải sát thực tế nhất". Tiêu chí sửa: (1) cùng chiều lệch ở ≥ 2 round độc lập (trial R0–R2, official R0–R1), (2) có cơ chế rõ, ít hoặc không có hệ số tự chọn, (3) không làm hỏng ngưỡng test nào của các round khác, (4) baseline vẫn đúng số sheet.
+
+| Chỗ | Số game theo round | Quyết định |
+|---|---|---|
+| **Water** | Water ÷ số lô sản xuất (tab 2 ÷ tab 7 "batches"): trial R0 343,3 · R1 343,3 · R2 342,6 · official R0 349,0 · R1 344,1 € | **SỬA**: Water = R0 × (Σ lô/round mới ÷ R0). Không hệ số hiệu chỉnh. Model: trial R1 26.779 (game 26.777), R2 28.087 (28.060), official R1 35.160 (33.689 — lệch vì số lô model 100,8 vs game 97,9) |
+| **Energy** | ΔEnergy ÷ Energy R0 ÷ Δ giờ run model: trial R2 0,00424; official R1 0,00484 (2 game khác nhau). Số ca không giải thích được (official R1 3 → 4 ca, doanh thu +47%, Energy −8,5%) | **SỬA** [ước lượng]: Energy = R0 × (1 + 0,0045 × Δ giờ run/tuần) (`COEFFS.energyPerRunHourShare`). Model: trial R1 150.646 (150.178), R2 145.457 (145.777), official R1 201.198 (199.884). Chưa biết Energy/giờ có theo loại dây chuyền không (chưa round nào đổi dây chuyền) |
+| Overflow kho TP | model − game: trial R1 +2,6k, trial R2 −4,3k, official R1 −11,4k | KHÔNG sửa: lệch ngược chiều giữa các round; hệ số giãn 2,03 chỉ từ 1 điểm official R1 sẽ làm trial R1 tệ hơn |
+| Costs of scrap | trial R1 khớp (37,3k vs 37,2k), trial R2 khớp (24,7k vs 24,2k), official R1 model 2,3× game | KHÔNG sửa: gắn với obsolete (dưới) |
+| Obsolete | trial R2 KPI 4,33 vs 4,18% (khớp); official R1 4,0 vs 1,9% | KHÔNG sửa: mũ 0,35 (mục 42) đã là mức cao nhất giữ ngưỡng trial; tăng nữa phá trial |
+| Tồn NL | official R1 4,00 vs 3,37 tuần; trial R2 +9,2k; trial R1 tổng Stock khớp ±0,4% | KHÔNG sửa: nguyên nhân (cỡ đơn NL theo trade unit) chưa chốt được luật, tác động ROI ~0,3 điểm |
+
+- **Test:** `tests/water-energy.test.ts` (bằng chứng đọc từ file; baseline = tab 2; ±5% Water, ±1% Energy ở 3 round). 3 test cũ ghi giả định "Energy / Water giữ R0" đổi theo (lý do ghi trong test): `backtest-r2` (giới hạn "Energy model > game" → ±1%), `finance-m4` (danh sách dòng giữ R0 bỏ Energy, Water), `multi-machine` (ROI bộ gốc R2 22,39 → 22,40%).
+- **Ảnh hưởng ROI:** official R1 22,39 → 22,40% (game 22,53%), trial R1 5,40 → 5,41% (5,04%), trial R2 9,17 → 9,28% (9,17%). Dòng nào cũng sát hơn; ROI tổng gần như không đổi vì hai dòng bù nhau.
+- **Script tối ưu:** `r1Adj` (optimize-r2) bỏ phần Water / Energy (đã vào model), chỉ còn tràn kho TP + scrap; bỏ phần trừ Water một phía khi không dùng adjR1. Bộ gốc R2 hiệu chỉnh 22,54% (game R1 22,53%).
