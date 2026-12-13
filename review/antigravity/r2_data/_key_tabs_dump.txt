@@ -1,0 +1,783 @@
+
+================ TAB: R2_Ops_decisions (33 rows) ================
+R1: Round 2 — Operations > inbound, mixing, bottling, outbound. True = dấu ✓, False = dấu ✗. Round 1 lấy từ decision log Round 1 |  |  |  |  |  |  |  | 
+R2: Màn hình | Đối tượng | Tên ô | Giá trị đang nhập Round 2 | Giá trị Round 1 | Lựa chọn / khoảng cho phép | KHÓA hay MỞ (so với Round 1) | Chi phí / tác dụng | (i) / bóng đèn
+R3: inbound | Bio Mango | Raw materials inspection | True | True | True / False | MỞ (Round 1 đã mở) | Thêm 2 giờ công / order line. Giảm breakdown và rejects TP | (i) + bóng đèn
+R4: inbound | Tight | Raw materials inspection | False | False | True / False | MỞ (Round 1 đã mở) | Như trên | (i) + bóng đèn
+R5: inbound | C Plus Plus | Raw materials inspection | True | True | True / False | MỞ (Round 1 đã mở) | Như trên | (i) + bóng đèn
+R6: inbound | Squeeze | Raw materials inspection | False | False | True / False | MỞ (Round 1 đã mở) | Như trên | (i) + bóng đèn
+R7: inbound | Transparant | Raw materials inspection | False | False | True / False | MỞ (Round 1 đã mở) | Như trên | (i) + bóng đèn
+R8: inbound | Raw materials warehouse | Number of pallet locations | 500 | 500 | 0 đến 10000 | MỞ (Round 1 đã mở) | €200 / pallet location / năm; đổi số lượng không mất phí. Overflow €3 / pallet / ngày | (i)
+R9: inbound | Raw materials warehouse | Number of permanent employees (FTE) | 2 | 2 | 0 đến 50 | MỞ (Round 1 đã mở) | €40,000 / FTE / năm, 40 giờ / tuần. Flexible €42 / giờ | (i)
+R10: inbound | Raw materials warehouse | Intake time (days) | 3 | 3 | (i) ghi 1 đến 15 ngày; thử thực tế ô vẫn lưu 16 và 20, chặn 0 và 31 | MỞ (Round 1 đã mở) | Dài hơn: giảm đỉnh công, nguyên liệu sẵn sàng muộn hơn. Không áp dụng cho tank | (i)
+R11: inbound | Tank yard |  |  |  |  | Không có ô quyết định ở Round 1 và Round 2 | Tank yard thuê ngoài: xem R2_Ops_costs | 
+R12: mixing | Mixers available | Mixer đang dùng | Fruitmix MQ | Fruitmix MQ | Thêm: MegaChurn 20, FMM 4000 (nút Select), tối đa 3 mixer. Bỏ: nút Discard, phải gán hết SKU sang máy khác trước | MỚI MỞ ở Round 2 | Không có phí đổi. Phí năm, phí giờ, investment theo máy: xem R2_Ops_machines | bóng đèn
+R13: mixing | Fressie Orange 1 liter | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ (chỉ 1 mixer đang có) | MỚI ở Round 2 (không có trong decision log Round 1) | SKU không gán mixer thì không được sản xuất | bóng đèn
+R14: mixing | Fressie Orange/Mango 1 liter | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ | MỚI ở Round 2 | Như trên | bóng đèn
+R15: mixing | Fressie Orange/Mango+C 1L | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ | MỚI ở Round 2 | Như trên | bóng đèn
+R16: mixing | Fressie Orange PET | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ | MỚI ở Round 2 | Như trên | bóng đèn
+R17: mixing | Fressie Orange/C-power PET | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ | MỚI ở Round 2 | Như trên | bóng đèn
+R18: mixing | Fressie Orange/Mango PET | Allocate products to mixers | Fruitmix MQ |  | Fruitmix MQ | MỚI ở Round 2 | Như trên | bóng đèn
+R19: bottling | General settings | Preventive maintenance | A little | A little | None / A little / A lot | MỞ (Round 1 đã mở) | A little: 1 giờ / tuần / dây chuyền, giảm 30% số breakdown. A lot: 3 giờ / tuần, giảm 50% | (i)
+R20: bottling | General settings | Solve breakdowns training | Yes | Yes | No / Yes | MỞ (Round 1 đã mở) | €400 / nhân viên cố định; giảm 40% thời gian breakdown | (i)
+R21: bottling | Line settings | Bottling line | Swiss Fill 1 | Swiss Fill 1 | Thêm: TopSpeed 1, MultiFlex 1, Swiss Fill 2 (nút Select), tối đa 3 dây chuyền. Bỏ: nút Discard, phải gán hết SKU sang máy khác trước | MỚI MỞ ở Round 2 | Không có phí đổi. Xem R2_Ops_machines | bóng đèn
+R22: bottling | Swiss Fill 1 | Number of shifts | 4 | 4 | 1 / 2 / 3 / 4 / 5 | MỞ (Round 1 đã mở) | 1 ca = 40 giờ / tuần, 2 = 80, 3 = 120, 4 = 144, 5 = 168. €40,000 / operator / năm. Overtime €42 / giờ | (i)
+R23: bottling | Swiss Fill 1 | SMED action | True | True | True / False | MỞ (Round 1 đã mở) | €20,000 / năm; giảm 30% changeover | (i)
+R24: bottling | Swiss Fill 1 | Increase speed | True | True | True / False | MỞ (Round 1 đã mở) | €30,000 / năm; tăng 10% tốc độ | (i)
+R25: bottling | Fressie Orange 1 liter | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 (chỉ 1 dây chuyền đang có) | MỚI ở Round 2 (không có trong decision log Round 1) | SKU không gán dây chuyền thì không được sản xuất | bóng đèn
+R26: bottling | Fressie Orange/Mango 1 liter | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 | MỚI ở Round 2 | Như trên | bóng đèn
+R27: bottling | Fressie Orange/Mango+C 1L | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 | MỚI ở Round 2 | Như trên | bóng đèn
+R28: bottling | Fressie Orange PET | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 | MỚI ở Round 2 | Như trên | bóng đèn
+R29: bottling | Fressie Orange/C-power PET | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 | MỚI ở Round 2 | Như trên | bóng đèn
+R30: bottling | Fressie Orange/Mango PET | Allocate products to bottling lines | Swiss Fill 1 |  | Swiss Fill 1 | MỚI ở Round 2 | Như trên | bóng đèn
+R31: outbound | DC Netherlands | Number of pallet locations | 1465 | 1465 | 0 đến 10000 | MỞ (Round 1 đã mở) | €200 / pallet location / năm; đổi số lượng không mất phí. Overflow €3 / pallet location / ngày | (i) + bóng đèn DC
+R32: outbound | DC Netherlands | Number of permanent employees (FTE) | 3 | 3 | 0 đến 50 | MỞ (Round 1 đã mở) | €40,000 / FTE / năm, 40 giờ / tuần. Flexible €42 / giờ | (i) + bóng đèn DC
+R33: kpis | Operations | KPIs | Xem R2_Ops_kpi |  | ROI bắt buộc, chọn thêm tối đa 3 trong 69 KPI | MỞ (nút Edit bật). Không rõ Round 1 đã mở chưa | Đổi KPI thì round sau mới thấy số | (i)
+
+================ TAB: R2_Ops_machines (19 rows) ================
+R1: Round 2 — Operations > bottling > Select new bottling line; mixing > Select new mixer. Thông số từ bóng đèn từng máy |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+R2: Bottling line type | Trạng thái | Nút ở Round 2 | Capacity (liters per hour) | Number of operators | Operator costs per annum | Costs flexible labor per hours | Costs per annum | Investment | Formula changeover time (in hours) | Size changeover time (in hours) | Tolerances | Start up productivity loss | Phí đổi máy | Mô tả (tóm tắt)
+R3: Swiss Fill 1 | Đang dùng | Discard: BẬT | 2500 | 5 | 40000 | 42 | 100000 | 500000 | 2 | 3 | Middle | 0.1 | Không | Công nghệ chắc chắn, đáng tin, dễ vận hành; hãng có thể ra bản mới changeover ngắn hơn
+R4: TopSpeed 1 | Chưa chọn | Select: BẬT | 3000 | 4 | 40000 | 42 | 115000 | 575000 | 3 | 4 | Narrow | 0.15 | Không | Rất nhanh, ít hỏng, nhưng bao bì phải đúng chuẩn, nếu không sẽ hỏng nặng
+R5: MultiFlex 1 | Chưa chọn | Select: BẬT | 1200 | 4 | 40000 | 42 | 50000 | 100000 | 1 | 2 | Wide | 0.04 | Không | Rất linh hoạt, đổi cỡ nhanh, dung sai cao, hiếm khi dừng ngoài bảo trì
+R6: Swiss Fill 2 | Chưa chọn | Select: BẬT | 2800 | 5 | 40000 | 42 | 100000 | 500000 | 2 | 3 | Middle | 0.1 | Không | Mô tả giống Swiss Fill 1
+R8: Mixer type | Trạng thái | Nút ở Round 2 | Technical batch minimum (in liters) | Maximum lot size (in liters) | Yearly costs | Mixer costs per hour | Investment | Run time per batch (in hours) | Cleaning time (in hours) | Phí đổi máy | Mô tả (tóm tắt) |  |  | 
+R9: Fruitmix MQ | Đang dùng | Discard: BẬT | 8000 | 12000 | 62500 | 135 | 312500 | 2 | 2 | Không | Đa dụng, đã được kiểm chứng; chỉ chạy được mẻ 8,000 đến 12,000 lít |  |  | 
+R10: MegaChurn 20 | Chưa chọn | Select: BẬT | 15000 | 20000 | 75000 | 160 | 375000 | 2 | 3 | Không | Hiện đại, điều khiển từ xa, mẻ tới 20,000 lít, hợp với mọi sản phẩm của TFC; đầu tư lớn |  |  | 
+R11: FMM 4000 | Chưa chọn | Select: BẬT | 1500 | 4200 | 30000 | 100 | 100000 | 2 | 1 | Không | Công suất tối đa 4,200 lít; PLC kiểu cũ nên khó lấy dữ liệu sản xuất, nhưng đáng tin cậy |  |  | 
+R13: Chữ về chi phí / thời gian đổi máy |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+R14: Trên màn hình chọn máy | Không có dòng nào về phí hay thời gian đổi máy. |  |  |  |  |  |  |  |  |  |  |  |  | 
+R15: Thư Mixers and bottling lines (12/9/2026) | Không có phí mua hay bán khi đổi. Bỏ máy: investment trừ ngay khỏi tổng đầu tư. Thêm máy: investment cộng ngay. (tóm tắt) |  |  |  |  |  |  |  |  |  |  |  |  | 
+R16: Infocenter > Bottling line selection | "There are no additional costs for switching bottling lines" |  |  |  |  |  |  |  |  |  |  |  |  | 
+R17: Infocenter > Mixer selection | Mixer đổi, thêm hoặc bỏ được mỗi round khi quyết định chọn mixer được bật. Không nói về phí. (tóm tắt) |  |  |  |  |  |  |  |  |  |  |  |  | 
+R18: Thời gian đổi máy | Không thấy ghi ở màn hình, thư hay Infocenter. |  |  |  |  |  |  |  |  |  |  |  |  | 
+R19: Độ nhạy bao bì | Cột Tolerances. Bao bì không đúng chuẩn làm tăng breakdown (Infocenter). |  |  |  |  |  |  |  |  |  |  |  |  | 
+
+================ TAB: R2_Ops_moi (14 rows) ================
+R1: Round 2 — Operations > ô, màn hình, công cụ MỚI so với Round 1 |  |  |  |  | 
+R2: Hạng mục | Thấy ở Round 2? | Ô / lựa chọn | Chi phí | Tác dụng | Infocenter + thư liên quan (tóm tắt)
+R3: Chọn / bỏ mixer | CÓ, mới | Select new mixer (MegaChurn 20, FMM 4000); Discard Fruitmix MQ | Không có phí đổi; phí năm + phí giờ + investment theo máy | Đổi cỡ mẻ min / max, thời gian cleaning | Thư Mixers and bottling lines: từ round này thêm / bỏ được mixer. Infocenter: có thể dùng nhiều mixer, mỗi SKU phải gán một mixer
+R4: Chọn / bỏ dây chuyền | CÓ, mới | Select new bottling line (TopSpeed 1, MultiFlex 1, Swiss Fill 2); Discard Swiss Fill 1 | Không có phí đổi; phí năm + operator + investment theo máy | Đổi tốc độ, changeover, start-up loss, độ nhạy bao bì | Cùng thư trên: kiểm tra dây chuyền chạy được nhóm sản phẩm đang bán
+R5: Allocate products to mixers | CÓ, mới | Mỗi SKU chọn 1 mixer (hiện chỉ có Fruitmix MQ) |  | SKU không gán thì không được sản xuất | SKU bán ít mà gán mixer lớn có thể sản xuất thừa và vướng shelf life
+R6: Allocate products to bottling lines | CÓ, mới | Mỗi SKU chọn 1 dây chuyền (hiện chỉ có Swiss Fill 1) |  | SKU không gán thì không được sản xuất | Bỏ dây chuyền thì phải gán lại mọi SKU của nó
+R7: Production interval tool | CÓ, mới (menu trái) | Chọn dây chuyền, nhập production interval từng SKU, nút Calculate | Không ghi phí | Ước tính chi phí / năm và giờ / tuần | Xem R2_Ops_production_interval_tool. Thư: không tính breakdown và obsoletes, kết quả không khớp 100% thực tế
+R8: Outsourcing sản xuất | Không có ô |  | Infocenter: đắt gấp 2 lần tự làm | Tự xảy ra khi cần hơn 168 giờ / tuần | Infocenter > Number of shifts
+R9: Tank yard capacity | Không thấy |  |  |  | Tank yard là thuê ngoài, không có ô chỉnh công suất. Chi phí xem R2_Ops_costs
+R10: CO2 | Không thấy |  |  |  | Chỉ có trong danh sách KPI: Carbon footprint, Total CO2 emission, CO2 emission/turnover ratio
+R11: Order report trả phí | Không thấy |  |  |  | Infocenter nói báo cáo bên thứ ba mua rồi thì không hoàn lại; không thấy nút nào như vậy ở Operations
+R13: Căn cứ để ghi "mới" |  |  |  |  | 
+R14: Decision log Round 1 không có phần Allocate và không có lựa chọn máy; thư ngày 12/9/2026 nói các quyết định này mở từ round này. Không mở lại được màn hình nhập của Round 1 để so trực tiếp. |  |  |  |  | 
+
+================ TAB: R2_Ops_costs (40 rows) ================
+R1: Round 2 — Infocenter > Roles > Operations: các con số chi phí và định mức (tóm tắt) |  |  |  | 
+R2: Khu vực | Hạng mục | Số | Đơn vị | Ghi chú
+R3: Raw materials warehouse | Pallet location | 200 | € / pallet location | Đổi số lượng không mất phí
+R4: Raw materials warehouse | Overflow | 3 | € / pallet / ngày | 
+R5: Raw materials warehouse | Permanent employee | 40000 | € / FTE / năm | 40 giờ / tuần
+R6: Raw materials warehouse | Flexible labor | 42 | € / giờ | Năng suất thấp hơn nhân viên cố định
+R7: Raw materials warehouse | Nhập hàng | 1 | giờ / order line | 
+R8: Raw materials warehouse | Nhập hàng | 6 | phút / pallet | 
+R9: Raw materials warehouse | Cấp pallet cho sản xuất | 6 | phút / pallet | 
+R10: Raw materials warehouse | Cấp tank cho sản xuất | 12 | phút / tank | 
+R11: Raw materials warehouse | Việc cố định (kho + tank yard) | 4 | giờ / ngày | Xấp xỉ
+R12: Raw materials warehouse | Chuyển pallet sang / từ overflow | 6 | phút / pallet | Trung bình
+R13: Raw materials warehouse | Bơm IBC khi tank yard thiếu chỗ | 1 | giờ / IBC | 
+R14: Raw materials warehouse | Raw materials inspection | 2 | giờ / order line | Cộng thêm vào công nhập hàng
+R15: Outsourcing tank yard | Dùng tank | 25 | € / tank / ngày | Đối tác PulpStore
+R16: Outsourcing tank yard | Nhận hàng | 10 | € / lần giao | 
+R17: Outsourcing tank yard | Giao về TFC | 100 | € / lần giao | Gồm vận chuyển
+R18: Bottling line | 1 ca | 40 | giờ / tuần | 
+R19: Bottling line | 2 ca | 80 | giờ / tuần | 
+R20: Bottling line | 3 ca | 120 | giờ / tuần | 
+R21: Bottling line | 4 ca | 144 | giờ / tuần | 
+R22: Bottling line | 5 ca | 168 | giờ / tuần | Cần hơn 168 giờ thì phần dư phải outsource
+R23: Bottling line | Outsourcing | 2 | lần chi phí tự làm | 
+R24: Bottling line | Operator | 40000 | € / người / năm | 
+R25: Bottling line | Overtime (flexible) | 42 | € / giờ | Giảm plan adherence
+R26: Bottling line | Preventive maintenance: A little | 0.3 | giảm số breakdown | Tốn 1 giờ / tuần / dây chuyền
+R27: Bottling line | Preventive maintenance: A lot | 0.5 | giảm số breakdown | Tốn 3 giờ / tuần / dây chuyền
+R28: Bottling line | Solve breakdowns training | 400 | € / nhân viên cố định | Giảm 40% thời gian breakdown
+R29: Bottling line | Increase speed | 30000 | € / năm | Tăng 10% tốc độ
+R30: Bottling line | SMED action | 20000 | € / năm | Giảm 30% thời gian changeover
+R31: Finished goods warehouse | Pallet location | 200 | € / pallet location / năm | Đổi số lượng không mất phí
+R32: Finished goods warehouse | Overflow | 3 | € / pallet location / ngày | 
+R33: Finished goods warehouse | Permanent employee | 40000 | € / FTE / năm | 40 giờ / tuần
+R34: Finished goods warehouse | Flexible labor | 42 | € / giờ | Thiếu công làm giảm service level
+R35: Finished goods warehouse | Cất pallet từ sản xuất | 6 | phút / pallet | 
+R36: Finished goods warehouse | Picking | 10 | phút / order line | 
+R37: Finished goods warehouse | Picking | 6 | phút / pallet hoặc pallet layer | 
+R38: Finished goods warehouse | Picking | 3 | phút / outer box | 
+R39: Finished goods warehouse | Chuyển pallet overflow; xử lý pallet obsolete | 6 | phút / pallet | 
+R40: Finished goods warehouse | Dọn kho | 4 | giờ / ngày | 
+
+================ TAB: GHI_CHU_i_OPS (31 rows) ================
+R1: Round 2 — Operations: chú thích (i) tóm tắt tiếng Việt, giữ đủ số; bóng đèn chép đủ thông số. Máy: xem R2_Ops_machines |  |  |  |  |  |  |  |  |  |  |  | 
+R2: Màn hình | Tên ô (i) | Nội dung (tóm tắt) |  |  |  |  |  |  |  |  |  | 
+R3: inbound | Raw materials inspection | Kiểm ngay khi hàng đến xem nguyên liệu có đạt quy cách chất lượng |  |  |  |  |  |  |  |  |  | 
+R4: inbound | Number of pallet locations | Tổng số pallet location kho NL. Tối thiểu 0, tối đa 10000 |  |  |  |  |  |  |  |  |  | 
+R5: inbound | Number of permanent employees (FTE) | Số nhân viên cố định kho NL. Tối thiểu 0, tối đa 50 |  |  |  |  |  |  |  |  |  | 
+R6: inbound | Intake time (days) | Số ngày để nhập xong một lần giao pallet. Tối thiểu 1, tối đa 15 |  |  |  |  |  |  |  |  |  | 
+R7: bottling | Preventive maintenance | Giảm số breakdown của dây chuyền |  |  |  |  |  |  |  |  |  | 
+R8: bottling | Solve breakdowns training | Đào tạo operator tự xử lý breakdown |  |  |  |  |  |  |  |  |  | 
+R9: bottling | Number of shifts | Số ca của dây chuyền |  |  |  |  |  |  |  |  |  | 
+R10: bottling | SMED action | Giảm thời gian changeover |  |  |  |  |  |  |  |  |  | 
+R11: bottling | Increase speed | Tăng tốc dây chuyền để ra nhiều thành phẩm hơn mỗi giờ |  |  |  |  |  |  |  |  |  | 
+R12: outbound | Number of pallet locations | Tổng số pallet location kho TP. Khoảng 0 đến 10000 lấy từ giới hạn của ô nhập, (i) không ghi |  |  |  |  |  |  |  |  |  | 
+R13: outbound | Number of permanent employees (FTE) | Số nhân viên cố định kho TP. Tối thiểu 0, tối đa 50 |  |  |  |  |  |  |  |  |  | 
+R15: Bóng đèn NCC | Product range | Country | Market share world market | Start payment term | Lead time (days) | Costs per shipment | Transport costs per Pallet/Drum/IBC | Transport costs per FTL/Tank truck | Free capacity (excluding TFC) | Free capacity (including TFC) | Basic contract index | Certification
+R16: Bio Mango | Mango | Burkina Faso | 0.02 | At delivery | 30 | 200 | 63 | 1575 | 0.05 | 0.03 | 0.981 | No
+R17: Tight | Pack | The Netherlands | 0.01 | When ordering | 5 | 160 | 27 | 675 | 0.15 | 0.11 | 0.98 | No
+R18: C Plus Plus | Vitamin C | India | 0.01 | At delivery | 30 | 160 | 75 | 1875 | 0.28 | 0.25 | 0.75 | Yes
+R19: Squeeze | Orange | United States | 0.22 | When ordering | 25 | 200 | 52 | 1300 | 0.15 | 0.05 | 0.95 | Yes
+R20: Transparant | PET | Luxembourg | 0.15 | When ordering | 5 | 160 | 32 | 800 | 0.25 | 0.1 | 1.01 | Yes
+R22: Bóng đèn sản phẩm | Shelf life in weeks | Number per outer box | Number per pallet layer | Number per pallet | Liters per pack | Consumer liters per pack | Basic Sales price |  |  |  |  | 
+R23: Fressie Orange 1 liter | 20 | 10 | 120 | 600 | 1 | 1 | 0.5 |  |  |  |  | 
+R24: Fressie Orange/Mango 1 liter | 20 | 10 | 120 | 600 | 1 | 1 | 0.52 |  |  |  |  | 
+R25: Fressie Orange/Mango+C 1L | 20 | 10 | 120 | 600 | 1 | 1 | 0.6 |  |  |  |  | 
+R26: Fressie Orange PET | 20 | 48 | 576 | 2880 | 0.3 | 0.3 | 0.24 |  |  |  |  | 
+R27: Fressie Orange/C-power PET | 20 | 48 | 576 | 2880 | 0.3 | 0.3 | 0.35 |  |  |  |  | 
+R28: Fressie Orange/Mango PET | 20 | 48 | 576 | 2880 | 0.3 | 0.3 | 0.28 |  |  |  |  | 
+R30: Bóng đèn kho TP | Country | Basic distribution cost per pallet from the DC to the customer in The Netherlands |  |  |  |  |  |  |  |  |  | 
+R31: DC Netherlands | The Netherlands | 31 |  |  |  |  |  |  |  |  |  | 
+
+================ TAB: R2_Ops_o_nhap_thu (39 rows) ================
+R1: Round 2 — Operations > inbound, mixing, bottling, outbound: bấm thử từng ô, xem game nhận hay chặn, màn hình khác có đổi không |  |  |  |  | 
+R2: Màn hình | Ô / nút | Đã thử | Game nhận? | Kết quả | Giá trị đã trả về
+R3: inbound | Raw materials inspection | Tick cả 5 supplier | Nhận | Không màn hình nào khác đổi; tác dụng chỉ thấy sau khi chạy round | Bio Mango ✓, Tight ✗, C Plus Plus ✓, Squeeze ✗, Transparant ✗
+R4: inbound | Number of pallet locations | 0 | Nhận | Không màn hình khác đổi | 500
+R5: inbound | Number of pallet locations | 10000 | Nhận | Không màn hình khác đổi | 500
+R6: inbound | Number of pallet locations | 10001 | Chặn | Tối đa 10000 | 500
+R7: inbound | Number of permanent employees (FTE) | 0 | Nhận | Không màn hình khác đổi | 2
+R8: inbound | Number of permanent employees (FTE) | 50 | Nhận | Không màn hình khác đổi | 2
+R9: inbound | Number of permanent employees (FTE) | 51 | Chặn | Tối đa 50 | 2
+R10: inbound | Number of permanent employees (FTE) | 2.5 | Chặn | Chỉ nhận số nguyên | 2
+R11: inbound | Intake time (days) | 0 | Chặn | Tối thiểu 1 | 3
+R12: inbound | Intake time (days) | 1 | Nhận |  | 3
+R13: inbound | Intake time (days) | 15 | Nhận |  | 3
+R14: inbound | Intake time (days) | 16 | Nhận | (i) ghi tối đa 15 nhưng ô vẫn lưu | 3
+R15: inbound | Intake time (days) | 20 | Nhận | Như trên | 3
+R16: inbound | Intake time (days) | 31 | Chặn | Mức chặn nằm giữa 21 và 31, chưa dò chính xác | 3
+R17: mixing | Select new mixer: MegaChurn 20 | Thêm máy, gán cả 6 SKU | Nhận | Production interval tool và các màn hình khác không đổi | Đã Discard, 6 SKU về Fruitmix MQ
+R18: mixing | Select new mixer: FMM 4000 | Thêm máy, gán cả 6 SKU | Nhận | Như trên | Đã Discard, 6 SKU về Fruitmix MQ
+R19: mixing | Allocate products to mixers | O/Mango 1L + C-power PET sang FMM 4000, 4 SKU ở Fruitmix MQ | Nhận | Như trên | 6 SKU về Fruitmix MQ
+R20: mixing | Số mixer tối đa | Thêm cả 2 loại | Nhận | Mỗi loại chỉ thêm được 1 lần, tối đa 3 mixer | 1 mixer
+R21: mixing | Discard mixer còn SKU | Bấm Discard khi còn SKU gán | Chặn | Game báo phải gán SKU sang mixer khác trước | 
+R22: mixing | Discard mixer trống | Bấm Discard | Nhận | Có hộp hỏi xác nhận | 
+R23: bottling | Preventive maintenance | None, A lot | Nhận | Production interval tool không đổi | A little
+R24: bottling | Solve breakdowns training | No | Nhận | Production interval tool không đổi | Yes
+R25: bottling | Number of shifts | 1, 2, 3, 5 | Nhận | Chỉ utilization đổi: xem R2_Ops_day_chuyen_thu | 4
+R26: bottling | SMED action | Tắt | Nhận | Xem R2_Ops_day_chuyen_thu | ✓
+R27: bottling | Increase speed | Tắt | Nhận | Xem R2_Ops_day_chuyen_thu | ✓
+R28: bottling | Select new bottling line | TopSpeed 1, MultiFlex 1, Swiss Fill 2 | Nhận | Máy mới mặc định 2 ca, SMED ✗, Increase speed ✗, chưa có SKU. Không hiện phí đổi | Đã Discard hết, còn Swiss Fill 1
+R29: bottling | Số dây chuyền tối đa | Thêm tới 3 | Nhận | Đủ 3 dây chuyền thì nút Select new bottling line biến mất | 1 dây chuyền
+R30: bottling | Mua 2 máy cùng loại | Thêm TopSpeed 1 rồi mở lại danh sách |  | Danh sách hiện TopSpeed 2, tức mua được máy thứ hai cùng loại. Chưa thêm TopSpeed 2 | 
+R31: bottling | Discard dây chuyền còn SKU | Bấm Discard khi còn SKU gán | Chặn | Game báo phải gán SKU sang dây chuyền khác trước | 
+R32: bottling | Discard dây chuyền trống | Bấm Discard | Nhận | Có hộp hỏi xác nhận | 
+R33: outbound | Number of pallet locations | 0 | Nhận | Không màn hình khác đổi | 1465
+R34: outbound | Number of pallet locations | 10000 | Nhận | Không màn hình khác đổi | 1465
+R35: outbound | Number of pallet locations | 10001 | Chặn | Tối đa 10000 | 1465
+R36: outbound | Number of permanent employees (FTE) | 0 | Nhận | Không màn hình khác đổi | 3
+R37: outbound | Number of permanent employees (FTE) | 50 | Nhận | Không màn hình khác đổi | 3
+R38: outbound | Number of permanent employees (FTE) | 51 | Chặn | Tối đa 50 | 3
+R39: outbound | Number of permanent employees (FTE) | 2.5 | Chặn | Chỉ nhận số nguyên | 3
+
+================ TAB: R2_Ops_ket_luan_thu (24 rows) ================
+R1: Round 2 — Operations: kết luận từ các lần bấm thử. Cột Loại: Game = số game hiện, Tính = tự tính từ số game, chưa kiểm chứng bằng round |  |  | 
+R2: Chủ đề | Kết luận | Loại | Căn cứ
+R3: Số ca Swiss Fill 1 | Giảm 4 xuống 3 ca: bớt 5 operator, tiết kiệm 100000 / round (200000 / năm). | Tính | 5 operator × 40000. Finance Round 1 ghi Permanent employees 400000 / round cho 4 ca
+R4: Số ca Swiss Fill 1 | Ở 3 ca, tool báo utilization 83% nhưng chưa tính breakdown. | Game | R2_Ops_day_chuyen_thu
+R5: Số ca Swiss Fill 1 | Giờ thật Round 1 là 108.8 / tuần (93.0 chạy + 9.5 changeover + 6.3 breakdown), bằng 91% của 120 giờ. Còn dư 11.2 giờ / tuần nên tuần cao điểm dễ overtime và giảm plan adherence. | Tính | R1_Ops_mixing_bottling
+R6: Số ca Swiss Fill 1 | Overtime ăn hết 100000 khi trung bình khoảng 18 giờ / tuần. | Tính | 42 × 5 operator × 26 tuần. Giả định 42 / giờ là cho mỗi operator và 1 round = 26 tuần; chưa tính thiệt hại service level
+R7: Số ca Swiss Fill 1 | Round 0 trả permanent employees 300000 (ứng với 3 ca) nhưng tốn thêm flexible 137000 + outsourcing 66950. Round 0 không trả phí SMED, Increase speed, training. | Tính | R1_Finance cột Round 0. Số 3 ca là suy ra từ tiền lương
+R8: SMED | Tiết kiệm 13268 / năm trong tool, phí 20000 / năm: riêng phần tiền thì lỗ 6732 / năm. Đổi lại bớt 2.7 giờ / tuần. | Tính | 133409 − 120141
+R9: Increase speed | Bớt 9.1 giờ / tuần, phí 30000 / năm, start-up loss tăng 1655 / năm. Chỉ đáng khi nhờ đó giảm được ca. | Tính | Dòng Tắt Increase speed
+R10: SMED + Increase speed ở 3 ca | Tắt cả hai thì cần 111.3 giờ trước breakdown, bằng 93% của 120 giờ: gần như chắc overtime. Muốn 3 ca thì nên giữ cả hai. | Tính | Dòng Tắt cả hai
+R11: Preventive maintenance, training | Tool không phản ánh. Muốn biết tác dụng phải xem breakdown sau round. | Game | 3 lần thử, số không đổi
+R12: Một dây chuyền cho 6 SKU | Interval gốc, 4 ca, SMED + speed: Swiss Fill 1 120141, Swiss Fill 2 122325, TopSpeed 1 141626. MultiFlex 1 80816 nhưng cần 193.9 giờ, quá 168. | Game | R2_Ops_day_chuyen_thu
+R13: Swiss Fill 2 thay Swiss Fill 1 | Cần 89.8 thay vì 99.5 giờ / tuần, cùng phí năm 100000, cùng 5 operator, cùng investment 500000, tool đắt hơn 2184 / năm. Ở 3 ca là 75% thay vì 83%. | Tính | 89.8 / 120. Chưa rõ độ hay hỏng của Swiss Fill 2 so với Swiss Fill 1
+R14: TopSpeed 1 | Nhanh nhất và chỉ 4 operator nhưng start-up loss, changeover cao và tolerances Narrow; đắt hơn Swiss Fill 1 21485 / năm trong tool, phí năm thêm 15000, investment thêm 75000. Mỗi ca bớt 1 operator = 40000 / năm. | Tính | R2_Ops_machines
+R15: Chia 1L và PET ra 2 dây chuyền | Size changeover về 0. | Game | Chia 1, 2, 5, 6, 7
+R16: Cách chia rẻ nhất | 1L ở Swiss Fill 1 + PET ở MultiFlex 1: tool 91572 so với 120141, bớt 28569 / năm. | Game | Chia 5
+R17: Cách chia rẻ nhất | Mỗi máy 2 ca: 68.7 / 80 = 86% và 54.6 / 80 = 68%, chưa tính breakdown. Operator 10 + 8 = 18 so với 20 hiện nay, bớt 80000 / năm. Bù lại phí MultiFlex 50000 / năm, investment thêm 100000; bật SMED + speed cho MultiFlex thêm 50000 / năm. | Tính | Phí SMED và Increase speed giả định tính theo từng dây chuyền
+R18: Cách chia rẻ nhất | Cộng lại chỉ lợi khoảng 8569 / năm nếu bật SMED + speed cho cả hai máy. Giảm ca trên 1 máy có lợi hơn nhiều. | Tính | 28569 + 80000 − 50000 − 50000
+R19: Mixer | Thêm hay gán mixer không đổi số nào trước khi chạy round. Phải so bằng thông số trong R2_Ops_machines. | Game | R2_Ops_o_nhap_thu
+R20: Đổi Operations ảnh hưởng phòng khác | Không thấy màn hình Purchasing, Sales, Supply Chain nào đổi sau các lần Save. | Game | So ảnh chụp 12 màn hình trước và sau
+R21: Giới hạn của tool | Tool không tính breakdown, obsoletes, lương operator, phí năm của máy, phí SMED / Increase speed, investment. | Game | Thư và (i) của tool; số tool không đổi khi đổi ca
+R22: CHƯA THỬ | Discard Swiss Fill 1 và Fruitmix MQ (máy đang dùng): sợ chọn lại bị tính là máy mới hoặc mất cài đặt. |  | 
+R23: CHƯA THỬ | TopSpeed 2, nút Edit ở kpis, mức chặn chính xác của intake time. |  | 
+R24: KHÔNG BẤM | Calculate / nộp round. |  | 
+
+================ TAB: R2_Pur_decisions (7 rows) ================
+R1: Round 2 — Purchasing > agreements (GỐC, chép trước khi bấm Negotiate) |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+R2: Nguyên liệu | NCC | Contract index | Quality | Lead time (days) | Certification | Country | Transport mode | Free capacity | Payment term (weeks) | Trade unit | Agreed delivery reliability (%) | Delivery window | Nút Terminate | Nút Negotiate
+R3: Pack | Tight | 0.9692 | High | 5 | False | The Netherlands | Truck | 0.11 | 8 | FTL | 0.87 | 2 days | Có | Có
+R4: PET | Transparant | 0.9998 | High | 5 | True | Luxembourg | Truck | 0.1 | 8 | FTL | 0.93 | 1 day | Có | Có
+R5: Orange | Squeeze | 0.9521 | High | 25 | True | United States | Boat | 0.05 | 8 | Tank | 0.88 | 2 days | Có | Có
+R6: Mango | Bio Mango | 0.9891 | High | 30 | False | Burkina Faso | Boat | 0.03 | 8 | IBC | 0.98 | 1 week | Có | Có
+R7: Vitamin C | C Plus Plus | 0.741 | Middle | 30 | True | India | Boat | 0.25 | 8 | IBC | 0.9 | 2 days | Có | Có
+
+================ TAB: R2_Pur_market (24 rows) ================
+R1: Round 2 — Purchasing > supplier market (điều khoản đang hiển thị của 22 NCC; cột có chữ "Bóng đèn" lấy từ bóng đèn cạnh tên NCC; đã bỏ €) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+R2: Nguyên liệu | NCC | Đang dùng? | Contract index | Quality | Lead time (days) | Certification | Country | Transport mode | Free capacity | Payment term (weeks) | Trade unit | Agreed delivery reliability (%) | Delivery window | Bóng đèn: Market share world market | Bóng đèn: Start payment term | Bóng đèn: Mode of transport | Bóng đèn: Lead time (days) | Bóng đèn: Costs per shipment | Bóng đèn: Transport costs per Pallet/Drum/IBC | Bóng đèn: Transport costs per FTL/Tank truck | Bóng đèn: Free capacity (excluding TFC) | Bóng đèn: Free capacity (including TFC) | Bóng đèn: Basic contract index | Bóng đèn: Certification | Khác Round 1?
+R3: Pack | Boxed In | Không | 1.004 | High | 5 | False | The Netherlands | Truck | 0.2 | 4 | Pallet | 0.95 | 4 hours | 0.02 | When ordering |  | 5 | 160 | 27 | 675 | 0.25 | 0.2 | 1 | No | Không
+R4: Pack | Merk Pak | Không | 1.01 | Poor | 7 | True | Germany | Truck | 0.29 | 4 | Pallet | 0.98 | 4 hours | 0.02 | When ordering |  | 7 | 160 | 29 | 725 | 0.31 | 0.29 | 1.01 | Yes | Không
+R5: Pack | Tight | Có (current supplier) | 0.9692 | High | 5 | False | The Netherlands | Truck | 0.11 | 8 | FTL | 0.87 | 2 days | 0.01 | When ordering |  | 5 | 160 | 27 | 675 | 0.15 | 0.11 | 0.98 | No | CÓ (hợp đồng của team): CI 0.9804 → 0.9692; payment 4 → 8; trade unit Pallet → FTL; reliability 92% → 87%
+R6: Pack | AA Packs | Không | 0.978 | High | 4 | False | The Netherlands | Truck | 0.1 | 4 | Pallet | 0.9 | 1 week | 0.03 | At delivery |  | 4 | 160 | 29 | 725 | 0.12 | 0.1 | 0.98 | No | Không
+R7: Pack | Rapid Pack | Không | 1.02 | Poor | 10 | True | Germany | Truck | 0.19 | 4 | Pallet | 0.98 | 4 hours | 0.02 | When ordering |  | 10 | 160 | 27 | 675 | 0.22 | 0.19 | 1.02 | Yes | Không
+R8: PET | Pété | Không | 0.974 | Middle | 10 | True | Italy | Truck | 0.08 | 4 | Pallet | 0.96 | 1 week | 0.1 | At delivery |  | 10 | 200 | 38 | 950 | 0.12 | 0.08 | 0.98 | Yes | Không
+R9: PET | Transparant | Có (current supplier) | 0.9998 | High | 5 | True | Luxembourg | Truck | 0.1 | 8 | FTL | 0.93 | 1 day | 0.15 | When ordering |  | 5 | 160 | 32 | 800 | 0.25 | 0.1 | 1.01 | Yes | CÓ (hợp đồng của team): CI 1.0100 → 0.9998; quality Middle → High; payment 4 → 8; trade unit Pallet → FTL; reliability 98% → 93%
+R10: PET | L'astique | Không | 0.952 | High | 10 | False | France | Truck | 0.02 | 4 | Pallet | 0.94 | 1 day | 0.17 | At delivery |  | 10 | 250 | 40 | 1000 | 0.1 | 0.02 | 0.95 | No | Không (R1 là NCC hiện tại, nay không còn; điều khoản giữ nguyên)
+R11: Orange | Laranja Grande | Không | 0.982 | Poor | 40 | True | Brazil | Boat | 0.2 | 4 | Tank | 0.98 | 1 day | 0.25 | When ordering |  | 40 | 250 | 75 | 1875 | 0.25 | 0.2 | 1.006 | Yes | CÓ (không còn là NCC hiện tại): CI 1.0260 → 0.9820; quality High → Poor; trade unit IBC → Tank
+R12: Orange | Squeeze | Có (current supplier) | 0.9521 | High | 25 | True | United States | Boat | 0.05 | 8 | Tank | 0.88 | 2 days | 0.22 | When ordering |  | 25 | 200 | 52 | 1300 | 0.15 | 0.05 | 0.95 | Yes | CÓ (hợp đồng của team): CI 0.9660 → 0.9521; payment 4 → 8; reliability 93% → 88%; window 1 day → 2 days
+R13: Mango | Bio Mango | Có (current supplier) | 0.9891 | High | 30 | False | Burkina Faso | Boat | 0.03 | 8 | IBC | 0.98 | 1 week | 0.02 | At delivery |  | 30 | 200 | 63 | 1575 | 0.05 | 0.03 | 0.981 | No | CÓ (hợp đồng của team): CI 0.9410 → 0.9891; quality Poor → High; payment 4 → 8; reliability 96% → 98%
+R14: Mango | Sabrosa Fresca | Không | 1.27 | High | 10 | True | Spain | Truck | 0.04 | 4 | IBC | 0.97 | 1 day | 0.01 | When ordering | Truck / Boat | 10 / 20 | 160.00 / 160.00 | 45.00 / 30.00 | 1,125.00 / 750.00 | 0.09 | 0.04 | 1.25 | Yes | Không
+R15: Mango | Mr. Mango | Không | 0.9587 | Middle | 35 | False | Congo | Boat | 0.02 | 2 | IBC | 0.93 | 1 week | 0.03 | When ordering |  | 35 | 200 | 60 | 1500 | 0.05 | 0.02 | 0.98 | No | Không
+R16: Mango | Home Grown | Không | 0.9505 | Middle | 30 | False | Nigeria | Boat | 0.04 | 6 | IBC | 0.95 | 2 days | 0.04 | When ordering |  | 30 | 160 | 57 | 1425 | 0.09 | 0.04 | 0.95 | No | Không
+R17: Mango | Fruta del Sol | Không | 1.2705 | High | 10 | True | Spain | Truck | 0.04 | 6 | IBC | 0.98 | 2 days | 0.01 | When ordering | Truck / Boat | 10 / 20 | 160.00 / 200.00 | 40.00 / 30.00 | 1,000.00 / 750.00 | 0.08 | 0.04 | 1.25 | Yes | Không
+R18: Mango | Domanga | Không | 0.978 | Poor | 40 | True | Brazil | Boat | 0.04 | 6 | Tank | 0.9 | 2 days | 0.03 | At delivery |  | 40 | 200 | 57 | 1425 | 0.08 | 0.04 | 1 | Yes | Không
+R19: Vitamin C | L'asco | Không | 1.203 | Middle | 5 | True | France | Truck | 0.45 | 4 | Drum | 0.96 | 1 day | 0.03 | At delivery |  | 5 | 160 | 40 | 1000 | 0.5 | 0.45 | 1.2 | Yes | Không
+R20: Vitamin C | C Plus Plus | Có (current supplier) | 0.741 | Middle | 30 | True | India | Boat | 0.25 | 8 | IBC | 0.9 | 2 days | 0.01 | At delivery |  | 30 | 160 | 75 | 1875 | 0.28 | 0.25 | 0.75 | Yes | CÓ (hợp đồng của team): CI 0.7320 → 0.7410; quality Poor → Middle; payment 4 → 8; trade unit Drum → IBC; reliability 95% → 90%; window 4 hours → 2 days
+R21: Vitamin C | Pop C | Không | 0.7578 | Middle | 45 | False | China | Boat | 0.5 | 8 | Drum | 0.9 | 1 day | 0.01 | When ordering |  | 45 | 160 | 80 | 2000 | 0.52 | 0.5 | 0.75 | No | Không
+R22: Vitamin C | Novarcis | Không | 0.7738 | High | 35 | False | Bangladesh | Boat | 0.29 | 6 | IBC | 0.98 | 4 hours | 0.02 | When ordering |  | 35 | 160 | 74 | 1850 | 0.3 | 0.29 | 0.75 | No | Không
+R23: Vitamin C | Dose | Không | 1.1902 | Poor | 10 | False | United Kingdom | Truck | 0.29 | 6 | Tank | 0.98 | 4 hours | 0.02 | At delivery | Truck / Boat | 10 / 15 | 160.00 / 160.00 | 36.00 / 30.00 | 900.00 / 750.00 | 0.3 | 0.29 | 1.2124 | No | CÓ (không còn là NCC hiện tại): CI 1.2192 → 1.1902; quality Middle → Poor; trade unit Drum → Tank
+R24: Vitamin C | Caro | Không | 1.2238 | High | 5 | True | Germany | Truck | 0.29 | 6 | IBC | 0.98 | 4 hours | 0.02 | When ordering |  | 5 | 250 | 34 | 850 | 0.3 | 0.29 | 1.2 | Yes | Không
+
+================ TAB: R2_Pur_options (80 rows) ================
+R1: Round 2 — Purchasing > lựa chọn trong cửa sổ Negotiate (5 nguyên liệu; so với Round 1 lấy từ tab R0_Pur_options của sheet TFC Round 0 Official) |  |  |  |  | 
+R2: Nguyên liệu | Ô | Lựa chọn / khoảng | Mở hay khóa | So với Round 1 | Ghi chú
+R3: Pack | Quality | High | Middle | Poor | Mở | Giống Round 1 | 
+R4: Pack | Transport mode | Truck | khóa | Giống Round 1 | Cả 5 NCC Pack cố định Truck
+R5: Pack | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | 
+R6: Pack | Trade unit | Pallet | FTL | Mở | Giống Round 1 | 
+R7: Pack | Agreed delivery reliability (%) | Từ 1 đến 100 (cửa sổ ở agreements); từ 0 đến 100 (cửa sổ ở supplier market) | Mở | Giống Round 1 | Đặt 100 thì CI tăng khoảng 2 (bất thường)
+R8: Pack | Delivery window | 4 hours | 1 day | 2 days | 1 week | Mở | Giống Round 1 | 
+R9: Pack | Nút chốt | Deal | Mở (sau Calculate) | Giống Round 1 | Bao bì không có dual source. Không bấm
+R10: PET | Quality | High | Middle | Poor | Mở | Giống Round 1 | 
+R11: PET | Transport mode | Truck | khóa | Giống Round 1 | Cả 3 NCC PET cố định Truck
+R12: PET | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | 
+R13: PET | Trade unit | Pallet layer | Pallet | FTL | Mở | Giống Round 1 | 
+R14: PET | Agreed delivery reliability (%) | Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market) | Mở | Giống Round 1 | Đặt 100 thì CI tăng khoảng 2 (bất thường)
+R15: PET | Delivery window | 4 hours | 1 day | 2 days | 1 week | Mở | Giống Round 1 | 
+R16: PET | Nút chốt | Deal | Mở (sau Calculate) | Giống Round 1 | Bao bì không có dual source. Không bấm
+R17: Orange | Quality | High | Middle | Poor | Mở | Giống Round 1 | 
+R18: Orange | Transport mode | Boat | khóa | Giống Round 1 | Cả 2 NCC Orange cố định Boat
+R19: Orange | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | 
+R20: Orange | Trade unit | Drum | IBC | Tank | Mở | Giống Round 1 | 
+R21: Orange | Agreed delivery reliability (%) | Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market) | Mở | Giống Round 1 | Đặt 100 thì CI tăng khoảng 2 (bất thường)
+R22: Orange | Delivery window | 4 hours | 1 day | 2 days | 1 week | Mở | Giống Round 1 | 
+R23: Orange | Nút chốt | Deal principal | Deal dual source | Mở (sau Calculate) | MỚI: có thêm Deal dual source | Chỉ NCC không phải NCC hiện tại mới có nút dual source. Không bấm
+R24: Mango | Quality | High | Middle | Poor | Mở | Giống Round 1 | 
+R25: Mango | Transport mode | Sabrosa Fresca và Fruta del Sol: Truck | Boat. Các NCC khác: Boat | Mở với 2 NCC, còn lại khóa | Giống Round 1 | Bio Mango (hiện tại) khóa Boat. Đổi Truck sang Boat: CI không đổi, lead time 10 thành 20
+R26: Mango | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | 
+R27: Mango | Trade unit | Drum | IBC | Tank | Mở | Giống Round 1 | 
+R28: Mango | Agreed delivery reliability (%) | Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market) | Mở | Giống Round 1 | Đặt 100 thì CI tăng khoảng 2 (bất thường)
+R29: Mango | Delivery window | 4 hours | 1 day | 2 days | 1 week | Mở | Giống Round 1 | 
+R30: Mango | Nút chốt | Deal principal | Deal dual source | Mở (sau Calculate) | MỚI: có thêm Deal dual source | Bio Mango (hiện tại) chỉ có Deal principal. Không bấm
+R31: Vitamin C | Quality | High | Middle | Poor | Mở | Giống Round 1 | 
+R32: Vitamin C | Transport mode | Dose: Truck | Boat. L'asco, Caro: Truck. C Plus Plus, Pop C, Novarcis: Boat | Mở với Dose, còn lại khóa | Giống Round 1 | Dose đổi Truck sang Boat: CI không đổi, lead time 10 thành 15
+R33: Vitamin C | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | 
+R34: Vitamin C | Trade unit | Drum | IBC | Tank | Mở | Giống Round 1 | 
+R35: Vitamin C | Agreed delivery reliability (%) | Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market) | Mở | Giống Round 1 | Đặt 100 thì CI tăng khoảng 2 (bất thường)
+R36: Vitamin C | Delivery window | 4 hours | 1 day | 2 days | 1 week | Mở | Giống Round 1 | 
+R37: Vitamin C | Nút chốt | Deal principal | Deal dual source | Mở (sau Calculate) | MỚI: có thêm Deal dual source | Không bấm
+R38: Tất cả | Contract index, Lead time, Certification, Country, Free capacity | Chỉ hiển thị | khóa | Giống Round 1 | Contract index cập nhật sau Calculate; lead time chỉ đổi khi đổi transport mode
+R39: Tất cả | Contract duration | không thấy ô này | không có | Giống Round 1 | Infocenter có nhắc tới trong mục Negotiations nhưng cửa sổ Negotiate không có ô
+R40: Tất cả | Start payment term | Không chọn được | khóa | Giống Round 1 | Chỉ xem trong bóng đèn: When ordering hoặc At delivery, cố định theo NCC
+R41: Tất cả | VMI | không thấy | không có | Giống Round 1 | Tìm VMI trong Infocenter không có kết quả
+R42: Tất cả | Supplier development | không thấy | không có | Giống Round 1 | Tìm trong Infocenter không có kết quả
+R43: Tất cả | Review period | không thấy ô này | không có | Giống Round 1 | Infocenter có nhắc tới nhưng màn hình không có
+R44: Tất cả | Component (bộ lọc supplier market) | Pack | PET | Orange | Mango | Vitamin C | Mở | Giống Round 1 | 
+
+================ TAB: R2_Pur_moi (40 rows) ================
+R1: Round 2 — Purchasing > màn hình, ô và tính năng mới so với Round 1 |  |  |  |  |  | 
+R2: Mục | Ở đâu | Lựa chọn | Chi phí | Tác động | Infocenter nói gì (tóm tắt) | Inbox nói gì (tóm tắt)
+R3: Dual sourcing (NCC thứ hai) — MỚI | supplier market > Negotiate của NCC không phải NCC hiện tại, nút Deal dual source | Orange, Mango, Vitamin C: mỗi nguyên liệu tối đa 1 NCC phụ. Pack và PET: không có nút này | €40,000 / năm cho mỗi NCC phụ | NCC phụ chỉ nhận đơn khi nguyên liệu có nguy cơ hết hàng; mỗi đơn bằng 1 tuần nhu cầu kế hoạch. Không chia đều lượng mua | Roles > Purchasing > Dual sourcing: chọn thêm 1 NCC phụ cho mỗi nguyên liệu, đặt hàng bổ sung khi sắp hết, cỡ đơn 1 tuần nhu cầu kế hoạch, phí €40,000 / năm mỗi NCC. Mục này ghi là cho mọi nguyên liệu | Thư Dual sourcing: chỉ pulp, không áp dụng bao bì; phải có NCC chính trước; dùng cho đơn gấp; lượng đặt luôn bằng 1 tuần nhu cầu forecast; phí €40,000 / năm
+R4: Nút Deal principal | Negotiate của Orange, Mango, Vitamin C | Thay cho nút Deal cũ ở 3 nguyên liệu này | không thấy | Chốt làm NCC chính | không thấy mục riêng | Nhắc trong thư Dual sourcing
+R5: Màn hình mới trong Purchasing | Menu Purchasing | Vẫn 3 tab: agreements, supplier market, kpis | không thấy | không thấy màn mới | không thấy | không thấy
+R6: Ô mới trong cửa sổ Negotiate | agreements và supplier market | không thấy | không thấy | không thấy | không thấy | không thấy
+R7: NCC mới hoặc bị bỏ | supplier market | không thấy: vẫn 22 NCC như Round 1 | không thấy | Điều khoản niêm yết đổi ở Laranja Grande và Dose, xem R2_Pur_market | không thấy | không thấy
+R8: Contract duration | Đã tìm ở Negotiate | không thấy | không thấy | không thấy | Chỉ nhắc tên trong mục Negotiations | Thư cũ về chọn NCC: khi chưa thương lượng thời hạn thì chấm dứt hợp đồng không mất phí
+R9: VMI | Đã tìm ở Negotiate và Infocenter | không thấy | không thấy | không thấy | Không có kết quả | không thấy
+R10: Supplier development | Đã tìm ở Negotiate và Infocenter | không thấy | không thấy | không thấy | Không có kết quả | không thấy
+R11: Start payment term | Bóng đèn NCC | Không chọn được, cố định theo NCC | không thấy | Tính hạn trả từ lúc đặt hoặc lúc giao | Là đặc điểm cố định của từng NCC | không thấy
+
+================ TAB: GHI_CHU_i_PUR (120 rows) ================
+R1: Round 2 — Purchasing > chú thích (i) và Infocenter, tóm tắt tiếng Việt, giữ đủ số. Bóng đèn NCC: xem R2_Pur_market |  | 
+R2: Màn hình | Tên ô (i) | Nội dung (tóm tắt)
+R3: agreements / market | Contract index | Mức cộng thêm hoặc giảm so với giá mua cơ bản. Dưới 1 là giảm giá, trên 1 là trả thêm
+R4: agreements / market | Quality | Chất lượng nguyên liệu được giao
+R5: agreements / market | Lead time (days) | Số ngày từ đặt đến giao
+R6: agreements / market | Certification | NCC có chứng nhận kiểm soát sản xuất tốt hơn nên giữ thỏa thuận đáng tin hơn
+R7: agreements / market | Country | Nước của NCC
+R8: agreements / market | Transport mode | Cách chở nguyên liệu tới công ty
+R9: agreements / market | Free capacity | Công suất còn trống của NCC, đã tính hợp đồng với mình nếu có. Thấp thì kéo reliability xuống
+R10: agreements / market | Payment term (weeks) | Hạn phải trả tiền. Tối thiểu 1 tuần, tối đa 8 tuần
+R11: agreements / market | Trade unit | Đơn vị mà mỗi đơn hàng được làm tròn theo
+R12: agreements / market | Agreed delivery reliability (%) | Tỷ lệ số đơn vị giao đúng hoặc trước hạn theo thỏa thuận. Có đạt hay không tùy free capacity và certification
+R13: agreements / market | Delivery window | Biên cho phép quanh giờ giao đã hẹn
+R14: kpis | ROI (%) | Operating profit tính theo % của investment
+R15: kpis | Cost of Goods (%) | Giá vốn theo % doanh thu
+R16: kpis | Distribution costs (%) | Chi phí phân phối theo % doanh thu
+R17: kpis | Handling costs (%) | Chi phí bốc xếp theo % doanh thu
+R18: kpis | Raw material costs (%) | Chi phí mua theo % doanh thu
+R19: kpis | Overhead costs (%) | Overhead theo % doanh thu
+R20: kpis | Production costs (%) | Chi phí sản xuất theo % doanh thu
+R21: kpis | Stock costs (%) | Chi phí tồn kho theo % doanh thu
+R22: kpis | Profit (%) | Lợi nhuận theo % doanh thu
+R23: kpis | Rejection components (%) | Số nguyên liệu bị loại theo % số đã mua
+R24: kpis | Availability components (%) | Tỷ lệ nguyên liệu có sẵn khi sản xuất cần
+R25: kpis | Delivery reliability suppliers (%) | Mức đều đặn của việc giao đúng hoặc trước hạn
+R26: kpis | Inbound order lines | Số dòng đơn hàng nhận vào
+R27: kpis | Inbound deliveries | Số lần giao nhận vào
+R28: kpis | Utilization rate bottling lines | Mức sử dụng dây chuyền tính trên số ca đang chạy
+R29: kpis | Cube utilization raw materials warehouse | Mức dùng trung bình của kho NL, % tổng sức chứa
+R30: kpis | Utilization rate tank yard | Mức dùng trung bình của tank yard, % tổng sức chứa
+R31: kpis | Cube utilization finished goods warehouse | Mức dùng trung bình của kho TP, % tổng sức chứa
+R32: kpis | Change over capacity loss | % công suất mất do changeover
+R33: kpis | Breakdown capacity loss | % công suất mất do breakdown và bảo trì phòng ngừa
+R34: kpis | Flexible labor raw materials warehouse | Số FTE tạm thời ở kho NL
+R35: kpis | Flexible labor bottling lines | Số FTE tạm thời ở sản xuất
+R36: kpis | Flexible labor finished goods warehouse | Số FTE tạm thời ở kho TP
+R37: kpis | Pallets in stock | Số pallet tồn trung bình ở kho TP
+R38: kpis | Overflow raw materials warehouse (%) | Mức dùng kho overflow khi kho NL thiếu chỗ
+R39: kpis | Overflow finished goods warehouse (%) | Mức dùng kho overflow khi kho TP thiếu chỗ
+R40: kpis | Overtime production (%) | % giờ làm vượt ca thường
+R41: kpis | Production plan adherence | Sản xuất bám kế hoạch tới mức nào
+R42: kpis | Tanks overflow (%) | % lượng đặt phải bơm sang IBC vì tank yard hết chỗ
+R43: kpis | Capacity loss production | % công suất mất do changeover và breakdown
+R44: kpis | Obsolete components (%) | % nguyên liệu mua về phải hủy do obsolete
+R45: kpis | Obsolete components (value) | Giá trị nguyên liệu hủy do obsolete, mỗi tuần
+R46: kpis | Obsolete products (%) | % thành phẩm được yêu cầu phải hủy do obsolete
+R47: kpis | Obsolete products (value) | Giá trị thành phẩm hủy do obsolete, round trước
+R48: kpis | Forecast error products (MAPE) | Sai lệch forecast thành phẩm so với cầu thật, theo MAPE
+R49: kpis | Forecast error products (Bias) | Bias trung bình của forecast thành phẩm
+R50: kpis | Forecast error components (Bias) | Bias trung bình của forecast nguyên liệu
+R51: kpis | Stock components (value) | Giá trị tồn nguyên liệu trung bình
+R52: kpis | Stock components (weeks) | Tồn nguyên liệu trung bình tính theo tuần
+R53: kpis | Stock products (value) | Giá trị tồn thành phẩm trung bình
+R54: kpis | Stock products (weeks) | Tồn thành phẩm trung bình tính theo tuần
+R55: kpis | Economic inventory of products (weeks) | Tồn thành phẩm còn có thể hứa bán, tính theo tuần
+R56: kpis | Economic inventory of components (weeks) | Tồn nguyên liệu còn dùng được cho sản xuất tới, tính theo tuần
+R57: kpis | Assignable Contribution Rate | Gross margin mỗi giờ
+R58: kpis | Revenue (pallets) | Số pallet đã giao
+R59: kpis | Gross margin (product) | Doanh thu trừ giá vốn, theo sản phẩm
+R60: kpis | Gross margin (customer) | Doanh thu trừ giá vốn, theo khách
+R61: kpis | Revenue (product ) | Doanh thu theo sản phẩm
+R62: kpis | Revenue (customer) | Doanh thu theo khách
+R63: kpis | Shelf life customer (%) | % shelf life thực tế đạt cho khách
+R64: kpis | Service level outbound order lines | % dòng đơn đáp ứng đúng ngày và số lượng khách yêu cầu, từ tồn hoặc lịch sản xuất
+R65: kpis | Service level outbound orders | Như trên, tính theo đơn hàng
+R66: kpis | Service level outbound units | Như trên, tính theo đơn vị hàng
+R67: kpis | OSA per product (%) | Mức có hàng trên kệ của nhà bán lẻ, theo sản phẩm
+R68: kpis | OSA per customer (%) | Mức có hàng trên kệ của nhà bán lẻ, theo khách
+R69: kpis | Outbound order lines | Số dòng đơn xuất đi
+R70: kpis | Outbound deliveries | Số lần giao đi
+R71: kpis | Source cycle time (weeks) | Thời gian cần cho mua hàng
+R72: kpis | Make cycle time (weeks) | Thời gian cần cho sản xuất
+R73: kpis | Days sales outstanding | Số ngày trung bình để thu tiền sau khi bán
+R74: kpis | Days payable outstanding | Số ngày trung bình để trả tiền sau khi mua
+R75: kpis | Cash to cash cycle (days) | Thời gian từ lúc chi tiền đến lúc thu tiền
+R76: kpis | Return on fixed assets (%) | Lợi nhuận so với đầu tư tài sản cố định
+R77: kpis | Return on working capital (%) | Lợi nhuận so với vốn lưu động
+R78: kpis | OEE (Overall Equipment Effectiveness) | Hiệu quả thiết bị so với công suất thiết kế trong giờ đã lên lịch chạy
+R79: kpis | TEEP (Total Effective Equipment Performance) | Hiệu quả dây chuyền so với số ngày lịch
+R80: kpis | Carbon footprint | Số kg carbon trên số lít nước ép bán ra
+R81: kpis | Total CO2 emission | Tổng CO2 (kg)
+R82: kpis | CO2 emission/turnover ratio | CO2 so với doanh thu
+R83: Infocenter: Supplier Selection | Chọn NCC | Mỗi nguyên liệu 1 NCC, trừ khi có dual sourcing. Không chọn NCC thì nguyên liệu không được giao, sản phẩm dùng nó không làm và bán được
+R84: Infocenter: Negotiating | Contract index | Nhân vào giá cơ bản: 1.05 là thêm 5%, 0.95 là bớt 5%. Yêu cầu càng cao thì index càng cao
+R85: Infocenter: Negotiating | Delivery window | NCC thích window dài. Window ngắn giao chính xác hơn nhưng đắt hơn
+R86: Infocenter: Negotiating | Transport costs | NCC càng xa càng tốn. Đường biển thường rẻ hơn đường bộ nhưng lead time dài hơn
+R87: Infocenter: Negotiating | Transport mode | Một số NCC cho chọn boat hoặc truck. Boat rẻ và chậm, truck nhanh và đắt
+R88: Infocenter: Negotiating | Trade unit | Vừa là mức đặt tối thiểu vừa là bội số đặt. Drum 250 lít, IBC 1,000 lít, Tank 30,000 lít. Đơn vị lớn giảm chi phí bốc xếp và giá nhưng tăng tồn và chỗ kho
+R89: Infocenter: Negotiating | Quality | Không làm tăng giá bán thành phẩm, nhưng bao bì kém gây breakdown và giảm plan adherence. Thành phẩm không đạt kiểm tra thì hủy. Có thể thêm inspection lúc nhập hàng
+R90: Infocenter: Negotiating | Free capacity | Cao thì NCC dễ giao đúng mức thỏa thuận, thấp thì dễ chạm trần công suất
+R91: Infocenter: Negotiating | Certification | NCC có chứng nhận đáng tin hơn cả về giao hàng lẫn chất lượng
+R92: Infocenter: Negotiating | Payment terms (weeks) | NCC thích hạn trả ngắn
+R93: Infocenter: Negotiating | Payment terms effectuation | Hạn trả tính từ lúc đặt hoặc lúc giao, là đặc điểm cố định của NCC
+R94: Infocenter: Negotiating | Negotiations | Có nhắc contract duration và review period, nhưng cửa sổ Negotiate không có 2 ô này
+R95: Infocenter: Dual sourcing | Chọn NCC phụ | Tối đa 1 NCC phụ cho mỗi nguyên liệu, chọn ở supplier market. Phí €40,000 / năm mỗi NCC
+R96: Infocenter: Dual sourcing | Tác dụng | Khi sắp hết hàng thì đặt bổ sung từ NCC phụ, mỗi đơn 1 tuần nhu cầu kế hoạch của nguyên liệu đó
+R97: Infocenter: Category management | Bỏ một nguyên liệu | Nếu không SKU nào còn dùng thì nguyên liệu không được mua, nhưng hợp đồng NCC vẫn còn và vẫn tốn phí; muốn bỏ phí phải Terminate
+
+================ TAB: R2_Sales_decisions (40 rows) ================
+R1: Round 2 — Sales > agreements (GỐC, chép trước khi bấm Negotiate) |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+R2: Khách | Contract index | Service level type | Service level (%) | Shelf life (%) | Order deadline | Trade unit | Payment term (weeks) | Promotional pressure | Promotion horizon | Ô mới | Bóng đèn: Number of stores The Netherlands | Bóng đèn: Market share The Netherlands | Bóng đèn: Value for money | Khác Round 1?
+R3: Super | 0.9319 | Order lines | 92 | 68 | 17.00 pm | Box | 1 | Light | Middle | không thấy | 80 | 0.05 | No | Giá trị giống hợp đồng Round 1. Ô Promotional pressure mới mở khóa
+R4: Convi | 0.9479 | Order lines | 92 | 68 | 12.00 pm | Pallet layer | 1 | Light | Middle | không thấy | 210 | 0.12 | Yes | Giá trị giống hợp đồng Round 1. Ô Promotional pressure mới mở khóa
+R5: SAVE | 0.9253 | Order lines | 92 | 68 | 20.00 pm | Pallet | 1 | Light | Long | không thấy | 140 | 0.08 | Yes | Giá trị giống hợp đồng Round 1. Ô Promotional pressure mới mở khóa
+
+================ TAB: R2_Sales_options (60 rows) ================
+R1: Round 2 — Sales > lựa chọn từng ô (3 khách có cùng danh sách; so với Round 1 lấy từ tab R0_Sales_options của sheet TFC Round 0 Official) |  |  |  |  | 
+R2: Màn hình | Ô | Lựa chọn / khoảng | Mở hay khóa | So với Round 1 | Ghi chú
+R3: agreements (Super, Convi, SAVE) | Service level type | Units | Order lines | Orders | khóa | Vẫn khóa | Đang là Order lines
+R4: agreements (Super, Convi, SAVE) | Service level (%) | Từ 75 đến 100 | Mở | Giống Round 1 | 
+R5: agreements (Super, Convi, SAVE) | Shelf life (%) | Từ 40 đến 85 | Mở | Giống Round 1 | 
+R6: agreements (Super, Convi, SAVE) | Order deadline | 12.00 pm | 14.00 pm | 17.00 pm | 20.00 pm | Mở | Giống Round 1 | 
+R7: agreements (Super, Convi, SAVE) | Trade unit | Box | Pallet layer | Pallet | Mở | Giống Round 1 | 
+R8: agreements (Super, Convi, SAVE) | Payment term (weeks) | Số nguyên từ 1 đến 8 | Mở | Giống Round 1 | CI không tăng thêm từ 6 tuần trở lên
+R9: agreements (Super, Convi, SAVE) | Promotional pressure | None | Light | Middle | Heavy | Mở | MỚI MỞ KHÓA (Round 1 khóa) | 
+R10: agreements (Super, Convi, SAVE) | Promotion horizon | Short | Middle | Long | khóa | Vẫn khóa | Super và Convi: Middle. SAVE: Long
+R11: agreements (Super, Convi, SAVE) | Nút | Calculate | Deal | Cancel | Deal mở sau khi Calculate |  | Không bấm Deal
+R12: ord.mgmt | Shortage rule | Customer priority (5 bậc, mỗi bậc Super | Convi | SAVE) | Proportional | First come, first served | Mở | MỚI MỞ KHÓA (Round 1 khóa) | Đã lưu thử cả 3 lựa chọn rồi trả về Proportional
+R13: cat.mgmt | Từng SKU theo từng khách | Tick | bỏ tick | Mở 15 ô; khóa 3 ô | 15 ô MỚI MỞ KHÓA (Round 1 khóa cả 18 ô) | 3 ô khóa: Convi với ba SKU 1 liter. Đã thử cả 15 ô, xem R2_Sales_catmgmt_thu
+R14: forecasting | Increase or decrease (%) | Bước 5%. Thấp nhất -100%; phía tăng tới +305% chưa chạm trần | Mở | MÀN HÌNH MỚI | Bấm là lưu ngay. Xem R2_Sales_forecast_thu
+R15: kpis | Chọn KPI | 69 KPI, tối đa 4, ROI bắt buộc | Có nút Edit |  | Không bấm Edit
+
+================ TAB: R2_Sales_ordmgmt (30 rows) ================
+R1: Round 2 — Sales > ord.mgmt. (GỐC) |  |  |  | 
+R2: Ô | Giá trị | Lựa chọn | Khác Round 1? | Ghi chú
+R3: Shortage rule | Proportional | Customer priority | Proportional | First come, first served | Giá trị giống. MỚI MỞ KHÓA | Đã lưu thử cả 3, trả về Proportional
+R4: Customer priority 1 | (chỉ hiện khi chọn Customer priority) | Super | Convi | SAVE | MỚI | Để trống vẫn lưu được, game không cảnh báo
+R5: Customer priority 2 |  | Super | Convi | SAVE | MỚI | Chọn trùng khách bị chặn: You should select different customers
+R6: Customer priority 3 |  | Super | Convi | SAVE | MỚI | 
+R7: Customer priority 4 |  | Super | Convi | SAVE | MỚI | Team chỉ có 3 khách nên không dùng
+R8: Customer priority 5 |  | Super | Convi | SAVE | MỚI | Team chỉ có 3 khách nên không dùng
+
+================ TAB: R2_Sales_catmgmt (40 rows) ================
+R1: Round 2 — Sales > cat.mgmt (GỐC; True = dấu ✓, False = dấu ✗) |  |  |  |  | 
+R2: SKU | Super | Convi | SAVE | Mở hay khóa | Khác Round 1?
+R3: Fressie Orange 1 liter | True | False | True | Mở với Super và SAVE; khóa với Convi | Giá trị giống. MỚI MỞ KHÓA (Round 1 khóa cả hàng)
+R4: Fressie Orange/Mango 1 liter | True | False | True | Mở với Super và SAVE; khóa với Convi | Giá trị giống. MỚI MỞ KHÓA (Round 1 khóa cả hàng)
+R5: Fressie Orange/Mango+C 1L | True | False | True | Mở với Super và SAVE; khóa với Convi | Giá trị giống. MỚI MỞ KHÓA (Round 1 khóa cả hàng)
+R6: Fressie Orange PET | True | True | True | Mở cả 3 khách | Giá trị giống. MỚI MỞ KHÓA
+R7: Fressie Orange/C-power PET | True | True | True | Mở cả 3 khách | Giá trị giống. MỚI MỞ KHÓA
+R8: Fressie Orange/Mango PET | True | True | True | Mở cả 3 khách | Giá trị giống. MỚI MỞ KHÓA
+
+================ TAB: R2_Sales_forecasting (30 rows) ================
+R1: Round 2 — Sales > forecasting (GỐC; màn hình MỚI của Round 2) |  |  |  |  | 
+R2: Thị trường | SKU | Weekly demand | Increase or decrease (%) | Forecast | Ghi chú
+R3: The Netherlands | Fressie Orange 1 liter | 125900 | 0 | 125900 | Mỗi lần bấm đổi 5%, lưu ngay. Đã thử và trả về 0%: xem R2_Sales_forecast_thu
+R4: The Netherlands | Fressie Orange/Mango 1 liter | 11000 | 0 | 11000 | 
+R5: The Netherlands | Fressie Orange/Mango+C 1L | 41900 | 0 | 41900 | 
+R6: The Netherlands | Fressie Orange PET | 166100 | 0 | 166100 | 
+R7: The Netherlands | Fressie Orange/C-power PET | 18000 | 0 | 18000 | 
+R8: The Netherlands | Fressie Orange/Mango PET | 51300 | 0 | 51300 | 
+R9:  | Tổng (tự cộng) | 414200 |  | 414200 | 
+
+================ TAB: R2_Sales_moi (60 rows) ================
+R1: Round 2 — Sales > mới / khác so với Round 1 (Infocenter và thư: tóm tắt, giữ đủ số) |  |  |  |  | 
+R2: Mục | Trạng thái | Chi tiết trên màn hình | Infocenter nói gì (tóm tắt) | Inbox nói gì (tóm tắt) | Ảnh hưởng
+R3: Promotional pressure | MỚI MỞ KHÓA | None | Light | Middle | Heavy, cả 3 khách. Đang là Light | Áp lực càng cao thì CI càng giảm nhưng bán thêm được. None 0%; Light 0.5% đến 1.0%; Middle 1.5% đến 2.0%; Heavy 4.0% đến 5.5%. Khách Value for Money gấp đôi; cặp slowmover cũng gấp đôi | Thư Promotion pressure: từ round này đưa được vào hợp đồng; cùng bảng số; xem kết quả ở Customer Product report, cột Additional sales as a result of promotions | ΔCI đã đo ở R2_Sales_negotiate
+R4: forecasting | MÀN HÌNH MỚI | 6 SKU: Weekly demand, Increase or decrease (%), Forecast. Đang để 0% hết | Weekly demand là cầu trung bình tuần của round trước. Forecast được dùng trong Production interval tool và tồn kho. Bias dương: tồn thừa; bias âm: thiếu hàng | Thư Forecasting: từ nay phải lập forecast theo SKU cho từng round, dựa trên lịch sử bán, promotion, khách mới, đổi danh mục | Forecast là cơ sở cho sản xuất và tồn
+R5: cat.mgmt | MỚI MỞ KHÓA 15 / 18 ô | 3 ô Convi với SKU 1 liter vẫn khóa | Bỏ SKU với một khách thì khách đó không được giao; bỏ với mọi khách thì ngừng sản xuất. Bỏ cả khách thì thương lượng với họ không còn tác dụng | Thư Category management: bỏ SKU mất doanh thu nhưng giảm chi phí, nhất là SKU biên lợi nhuận thấp | 
+R6: ord.mgmt: Shortage rule | MỚI MỞ KHÓA | Customer priority | Proportional | First come, first served | Proportional: chia đều phần thiếu. First come, first served: đặt trước giao trước. Customer priority: giao theo thứ tự khách VP Sales xếp | không thấy | Chỉ có tác dụng khi thiếu hàng
+R7: Service level type | VẪN KHÓA | Đang là Order lines | Tính OTIF theo units, order lines hoặc orders; đơn vị càng nhỏ càng dễ đạt | không thấy | 
+R8: Promotion horizon | VẪN KHÓA | Super, Convi: Middle; SAVE: Long | Short 1 tuần, Middle 4 tuần, Long 7 tuần báo trước. Khách thích ngắn | Nhắc trong thư Service level: horizon dài thì có thêm thời gian chuẩn bị | 
+R9: Khách mới | không thấy | Vẫn Super, Convi, SAVE |  | không thấy | 
+R10: SKU mới | không thấy | Vẫn 6 SKU |  | không thấy | 
+R11: Thị phần khách | Không đổi | Bóng đèn: Super 5.0%, Convi 12.0%, SAVE 8.0%, bằng Round 1 |  | không thấy | 
+R12: Nhu cầu | Chưa thấy đổi | Weekly demand ở forecasting bằng cầu Round 1 làm tròn tới hàng trăm, và cầu Round 1 bằng Round 0 ở cả 6 SKU. Đây là số quá khứ, không phải cầu Round 2 | FAQ: thay đổi cầu do thị trường bên ngoài luôn được báo trước | không thấy thư báo đổi cầu | 
+R13: Market forces (±10%) | không thấy trong game | Không có menu hay báo cáo Market forces sales; không có volume factor cho Round 2 | Infocenter có mô tả Volume factor: đội tốt hơn trung bình được thêm tối đa 10% thị phần, kém hơn mất tối đa 10%; tính trên volume ban đầu, áp dụng cho round sau | không thấy | Chưa có dấu hiệu tính năng này đang bật
+R14: Bonus policy, Distribution pattern | không thấy ô này | Không có trong cửa sổ Negotiate | Infocenter có mô tả cả hai: bonus theo volume tăng CI nhưng làm cầu biến động; giao hàng đều thì khách thích nhưng tốn phí phân phối | không thấy | 
+
+================ TAB: GHI_CHU_i_SALES (150 rows) ================
+R1: Round 2 — Sales > chú thích (i), bóng đèn và Infocenter. (i) và Infocenter tóm tắt tiếng Việt, giữ đủ số; bóng đèn chép đủ thông số |  | 
+R2: Màn hình | Tên ô | Nội dung
+R3: agreements | Contract index | Mức cộng thêm hoặc giảm so với giá bán cơ bản. Dưới 1 là giảm giá, trên 1 là được trả thêm
+R4: agreements | Service level type | Đơn vị đo service level: orders, order lines hoặc items
+R5: agreements | Service level (%) | Tỷ lệ thỏa thuận đáp ứng đúng ngày và đúng số lượng. Tối thiểu 75%, tối đa 100%
+R6: agreements | Shelf life (%) | % tổng shelf life mà khách đòi. Tối thiểu 40%, tối đa 85%
+R7: agreements | Order deadline | Giờ muộn nhất khách được đặt hàng
+R8: agreements | Trade unit | Đơn vị khách đặt hàng
+R9: agreements | Payment term (weeks) | Hạn khách phải trả tiền. Tối thiểu 1 tuần, tối đa 8 tuần
+R10: agreements | Promotional pressure | Số lượng và mức độ các đợt khuyến mãi của khách
+R11: agreements | Promotion horizon | Số tuần khách báo trước khuyến mãi: Short 1 tuần, Middle 4 tuần, Long 7 tuần
+R12: ord.mgmt. | Shortage rule | Cách xử lý đơn hàng khi thiếu sản phẩm
+R13: forecasting | Weekly demand | Cầu trung bình mỗi tuần của sản phẩm trong round trước
+R14: forecasting | Increase or decrease (%) | Mức tăng cầu dự kiến trong kỳ tới
+R15: forecasting | Forecast | Cầu trung bình mỗi tuần dự kiến cho kỳ tới
+R16: Bóng đèn khách | Super | Number of stores The Netherlands 80; Value for money No; Market share The Netherlands 5.0%
+R17: Bóng đèn khách | Convi | Number of stores The Netherlands 210; Value for money Yes; Market share The Netherlands 12.0%
+R18: Bóng đèn khách | SAVE | Number of stores The Netherlands 140; Value for money Yes; Market share The Netherlands 8.0%
+R19: Bóng đèn SKU | Fressie Orange 1 liter | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.50
+R20: Bóng đèn SKU | Fressie Orange/Mango 1 liter | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.52
+R21: Bóng đèn SKU | Fressie Orange/Mango+C 1L | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.60
+R22: Bóng đèn SKU | Fressie Orange PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.24
+R23: Bóng đèn SKU | Fressie Orange/C-power PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.35
+R24: Bóng đèn SKU | Fressie Orange/Mango PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.28
+R25: Infocenter: Negotiating | Contract index | 1.05 là khách trả thêm 5%, 0.95 là giảm 5%. Không đạt service level thì bị phạt; vượt mức thì có thể được thưởng nhỏ, thường ít hơn so với hứa mức cao ngay từ đầu
+R26: Infocenter: Negotiating | Service level type | Ví dụ đơn 5 dòng giao đủ 4: order lines đạt 80%, orders đạt 0%
+R27: Infocenter: Negotiating | Requested shelf life | Shelf life 20 tuần, hứa 70% thì chỉ giao hàng còn ít nhất 14 tuần. Hứa càng cao thì mức tồn tối đa tính theo tuần càng thấp
+R28: Infocenter: Negotiating | Order deadline | Muộn thì CI cao hơn nhưng kho xuất có thể không kịp xử lý
+R29: Infocenter: Negotiating | Trade unit | Vừa là mức đặt tối thiểu vừa là bội số. Nhỏ thì CI cao hơn nhưng tốn công lấy hàng
+R30: Infocenter: Negotiating | Payment terms | Dài thì CI cao hơn, ngắn thì tốt cho dòng tiền
+R31: Infocenter: Negotiating | Promotional pressure, Promotion horizon | Xem R2_Sales_moi
+R32: Infocenter: Category management | Bỏ SKU, khách hoặc nguyên liệu | Xem R2_Sales_moi. Hợp đồng NCC của nguyên liệu không còn dùng vẫn tốn phí tới khi Purchasing Terminate
+R33: Infocenter: Order Management | Shortage rule, Priority | Xem R2_Sales_moi
+R34: Infocenter: Market forces sales | Volume factor | Mức đổi thị phần khách ở round sau, theo kết quả round trước so với các đội: tăng hoặc giảm tối đa 10%, tính trên volume ban đầu. Không thấy báo cáo này trong game
+R35: Infocenter: FAQ | Cầu của khách | Chịu ảnh hưởng chủ yếu từ category management và promotional pressure. Thay đổi từ bên ngoài luôn được báo trước
+R36: Infocenter: Product | Bias (%) | (forecast trừ demand) chia demand. Dương: forecast cao hơn cầu, tồn thừa. Âm: thiếu hàng
+R37: Infocenter: Product | Forecast error (MAPE) | Tổng sai số tuyệt đối theo tuần chia tổng cầu. 0% là lý tưởng
+R38: Infocenter: Product | Forecast | Cầu trung bình tuần cho kỳ tới, được đưa vào Production interval tool
+R39: kpis | 69 (i) của KPI | Bên dưới, lấy lại từ GHI_CHU_i_PUR vì tab kpis dùng chung danh sách 69 KPI; chưa mở lại từng (i) bằng tài khoản Sales
+R40: kpis | ROI (%) | Operating profit tính theo % của investment
+R41: kpis | Cost of Goods (%) | Giá vốn theo % doanh thu
+R42: kpis | Distribution costs (%) | Chi phí phân phối theo % doanh thu
+R43: kpis | Handling costs (%) | Chi phí bốc xếp theo % doanh thu
+R44: kpis | Raw material costs (%) | Chi phí mua theo % doanh thu
+R45: kpis | Overhead costs (%) | Overhead theo % doanh thu
+R46: kpis | Production costs (%) | Chi phí sản xuất theo % doanh thu
+R47: kpis | Stock costs (%) | Chi phí tồn kho theo % doanh thu
+R48: kpis | Profit (%) | Lợi nhuận theo % doanh thu
+R49: kpis | Rejection components (%) | Số nguyên liệu bị loại theo % số đã mua
+R50: kpis | Availability components (%) | Tỷ lệ nguyên liệu có sẵn khi sản xuất cần
+R51: kpis | Delivery reliability suppliers (%) | Mức đều đặn của việc giao đúng hoặc trước hạn
+R52: kpis | Inbound order lines | Số dòng đơn hàng nhận vào
+R53: kpis | Inbound deliveries | Số lần giao nhận vào
+R54: kpis | Utilization rate bottling lines | Mức sử dụng dây chuyền tính trên số ca đang chạy
+R55: kpis | Cube utilization raw materials warehouse | Mức dùng trung bình của kho NL, % tổng sức chứa
+R56: kpis | Utilization rate tank yard | Mức dùng trung bình của tank yard, % tổng sức chứa
+R57: kpis | Cube utilization finished goods warehouse | Mức dùng trung bình của kho TP, % tổng sức chứa
+R58: kpis | Change over capacity loss | % công suất mất do changeover
+R59: kpis | Breakdown capacity loss | % công suất mất do breakdown và bảo trì phòng ngừa
+R60: kpis | Flexible labor raw materials warehouse | Số FTE tạm thời ở kho NL
+R61: kpis | Flexible labor bottling lines | Số FTE tạm thời ở sản xuất
+R62: kpis | Flexible labor finished goods warehouse | Số FTE tạm thời ở kho TP
+R63: kpis | Pallets in stock | Số pallet tồn trung bình ở kho TP
+R64: kpis | Overflow raw materials warehouse (%) | Mức dùng kho overflow khi kho NL thiếu chỗ
+R65: kpis | Overflow finished goods warehouse (%) | Mức dùng kho overflow khi kho TP thiếu chỗ
+R66: kpis | Overtime production (%) | % giờ làm vượt ca thường
+R67: kpis | Production plan adherence | Sản xuất bám kế hoạch tới mức nào
+R68: kpis | Tanks overflow (%) | % lượng đặt phải bơm sang IBC vì tank yard hết chỗ
+R69: kpis | Capacity loss production | % công suất mất do changeover và breakdown
+R70: kpis | Obsolete components (%) | % nguyên liệu mua về phải hủy do obsolete
+R71: kpis | Obsolete components (value) | Giá trị nguyên liệu hủy do obsolete, mỗi tuần
+R72: kpis | Obsolete products (%) | % thành phẩm được yêu cầu phải hủy do obsolete
+R73: kpis | Obsolete products (value) | Giá trị thành phẩm hủy do obsolete, round trước
+R74: kpis | Forecast error products (MAPE) | Sai lệch forecast thành phẩm so với cầu thật, theo MAPE
+R75: kpis | Forecast error products (Bias) | Bias trung bình của forecast thành phẩm
+R76: kpis | Forecast error components (Bias) | Bias trung bình của forecast nguyên liệu
+R77: kpis | Stock components (value) | Giá trị tồn nguyên liệu trung bình
+R78: kpis | Stock components (weeks) | Tồn nguyên liệu trung bình tính theo tuần
+R79: kpis | Stock products (value) | Giá trị tồn thành phẩm trung bình
+R80: kpis | Stock products (weeks) | Tồn thành phẩm trung bình tính theo tuần
+R81: kpis | Economic inventory of products (weeks) | Tồn thành phẩm còn có thể hứa bán, tính theo tuần
+R82: kpis | Economic inventory of components (weeks) | Tồn nguyên liệu còn dùng được cho sản xuất tới, tính theo tuần
+R83: kpis | Assignable Contribution Rate | Gross margin mỗi giờ
+R84: kpis | Revenue (pallets) | Số pallet đã giao
+R85: kpis | Gross margin (product) | Doanh thu trừ giá vốn, theo sản phẩm
+R86: kpis | Gross margin (customer) | Doanh thu trừ giá vốn, theo khách
+R87: kpis | Revenue (product ) | Doanh thu theo sản phẩm
+R88: kpis | Revenue (customer) | Doanh thu theo khách
+R89: kpis | Shelf life customer (%) | % shelf life thực tế đạt cho khách
+R90: kpis | Service level outbound order lines | % dòng đơn đáp ứng đúng ngày và số lượng khách yêu cầu, từ tồn hoặc lịch sản xuất
+R91: kpis | Service level outbound orders | Như trên, tính theo đơn hàng
+R92: kpis | Service level outbound units | Như trên, tính theo đơn vị hàng
+R93: kpis | OSA per product (%) | Mức có hàng trên kệ của nhà bán lẻ, theo sản phẩm
+R94: kpis | OSA per customer (%) | Mức có hàng trên kệ của nhà bán lẻ, theo khách
+R95: kpis | Outbound order lines | Số dòng đơn xuất đi
+R96: kpis | Outbound deliveries | Số lần giao đi
+R97: kpis | Source cycle time (weeks) | Thời gian cần cho mua hàng
+R98: kpis | Make cycle time (weeks) | Thời gian cần cho sản xuất
+R99: kpis | Days sales outstanding | Số ngày trung bình để thu tiền sau khi bán
+R100: kpis | Days payable outstanding | Số ngày trung bình để trả tiền sau khi mua
+R101: kpis | Cash to cash cycle (days) | Thời gian từ lúc chi tiền đến lúc thu tiền
+R102: kpis | Return on fixed assets (%) | Lợi nhuận so với đầu tư tài sản cố định
+R103: kpis | Return on working capital (%) | Lợi nhuận so với vốn lưu động
+R104: kpis | OEE (Overall Equipment Effectiveness) | Hiệu quả thiết bị so với công suất thiết kế trong giờ đã lên lịch chạy
+R105: kpis | TEEP (Total Effective Equipment Performance) | Hiệu quả dây chuyền so với số ngày lịch
+R106: kpis | Carbon footprint | Số kg carbon trên số lít nước ép bán ra
+R107: kpis | Total CO2 emission | Tổng CO2 (kg)
+R108: kpis | CO2 emission/turnover ratio | CO2 so với doanh thu
+
+================ TAB: R2_Sales_ket_luan_thu (40 rows) ================
+R1: Round 2 — Sales > kết luận sau khi bấm thử các phần mới. Mọi ô đã trả về như cũ, chưa nộp round |  |  | 
+R2: Phần | Đã thử | Kết quả | Chứng cứ
+R3: forecasting | Bấm nút cộng và trừ | Mỗi lần bấm đổi 5 điểm %. Lưu ngay, không có nút Save; tải lại trang vẫn giữ | Toast của game: The forecast is increased
+R4: forecasting | Tìm giới hạn (Fressie Orange 1 liter) | Thấp nhất là -100% (forecast 0). Phía tăng: bấm tới +305% vẫn chưa chạm trần | 144 lượt ghi
+R5: forecasting | Công thức | Forecast = Weekly demand × (1 + %). 0% nghĩa là dùng đúng cầu trung bình round trước | R2_Sales_forecast_thu
+R6: forecasting | Ảnh hưởng ngoài Sales | Ô Demand của Production interval tool lấy đúng số forecast này. Đổi forecast chỉ đổi Stock costs và Run time; chi phí và giờ changeover không đổi | R2_Sales_forecast_thu
+R7: forecasting | Mức tác động khi cả 6 SKU cùng đổi | Tăng 10%: Total costs 125,911, 108.6 giờ, 75%. Tăng 20%: 131,682, 117.7 giờ, 82%. Giảm 10%: 114,370, 90.5 giờ, 63% | Gốc: 120,141, 99.5 giờ, 69%
+R8: cat.mgmt | Bỏ từng ô (15 ô) | Forecast KHÔNG tự giảm khi SKU vẫn còn bán cho khách khác. Sales phải tự giảm % ở forecasting, nếu không sẽ sản xuất thừa | R2_Sales_catmgmt_thu, cột % forecast phải tự giảm
+R9: cat.mgmt | Tỷ trọng cầu theo khách (Round 1) | SKU 1 liter: Super 20%, SAVE 80%. SKU PET: Super 20%, Convi 60%, SAVE 20%. Khớp bước 5% của forecasting | Tự tính từ R1_Sales_customer_product
+R10: cat.mgmt | Bỏ hẳn 1 SKU (6 SKU) | Dòng SKU biến mất ở forecasting, SC product, Ops mixing, Ops bottling và Production interval tool | R2_Sales_catmgmt_thu
+R11: cat.mgmt | Bỏ hết SKU dùng một nguyên liệu | Dòng nguyên liệu biến mất ở SC component. Hợp đồng NCC KHÔNG tự hủy, Purchasing phải tự Terminate | Trang agreements của Purchasing không đổi
+R12: cat.mgmt | Tick lại SKU đã bỏ | Interval, safety stock và phân máy của SKU trở lại đúng số cũ | So 12 màn hình trước và sau: không lệch
+R13: cat.mgmt | Có nên bỏ SKU không? | Chỉ xét 2 con số này thì không: Fressie Orange/Mango 1 liter là SKU rẻ nhất để bỏ, tiết kiệm 9,568 / năm trong tool nhưng mất 117,520 / năm gross margin theo Round 1. Tool chưa tính tiền kho, obsoletes, lương | Tự tính: gross margin tuần × 52
+R14: ord.mgmt | Customer priority | Hiện 5 bậc ưu tiên, mỗi bậc chọn Super, Convi hoặc SAVE. Đã lưu thử SAVE > Convi > Super | Lưu được
+R15: ord.mgmt | Customer priority, để trống cả 5 bậc | Game vẫn cho lưu, không cảnh báo. Dễ quên xếp thứ tự | Lưu được
+R16: ord.mgmt | Customer priority, chọn trùng khách | Bị chặn: You should select different customers | Không lưu được
+R17: ord.mgmt | First come, first served | Lưu được, không có ô phụ | Lưu được
+R18: ord.mgmt | Ảnh hưởng nhìn thấy ngay | Không đổi CI, forecast hay tool. Tác động chỉ hiện sau khi round chạy và có thiếu hàng | Kiểm với Customer priority
+R19: Promotional pressure | Deal thật Heavy cho Super, rồi Deal lại Light | Forecast KHÔNG tự tăng. Muốn tính phần bán thêm thì phải tự tăng % ở forecasting. CI xuống 0.9214 rồi về đúng 0.9319 | ΔCI mọi mức ở R2_Sales_negotiate
+R20: Promotional pressure | Phần bán thêm so với bước 5% | Theo thư game: Heavy 4.0% đến 5.5%, khách Value for Money (Convi, SAVE) gấp đôi 8% đến 11%. Forecast chỉ chỉnh được theo bội số 5% | R2_Sales_inbox
+R21: Kiểm tra cuối | So 12 màn hình của 4 phòng với bản chụp trước khi thử | Không lệch ô nào; tool về lại 120,141 / 99.5 giờ / 69% | ĐÃ KIỂM TRA: không đổi
+
+================ TAB: R2_SC_decisions (60 rows) ================
+R1: Round 2 — Supply Chain > component, production, product (GỐC, chép trước khi thử) |  |  |  |  |  |  | 
+R2: Màn hình | Đối tượng | Ô | Giá trị Round 2 | Giá trị Round 1 | Khoảng cho phép | KHÓA hay MỞ | Khác Round 1?
+R3: component | Pack 1L | Safety stock (weeks) | 2.1 | 2.1 | Từ 0 đến 8 | MỞ | Không
+R4: component | Pack 1L | Lot size (weeks) | 1.2 | 1.2 | Từ 0 đến 26 | MỞ | Không
+R5: component | PET | Safety stock (weeks) | 1.4 | 1.4 | Từ 0 đến 8 | MỞ | Không
+R6: component | PET | Lot size (weeks) | 0.3 | 0.3 | Từ 0 đến 26 | MỞ | Không
+R7: component | Orange | Safety stock (weeks) | 4 | 4 | Từ 0 đến 8 | MỞ | Không
+R8: component | Orange | Lot size (weeks) | 0.5 | 0.5 | Từ 0 đến 26 | MỞ | Không
+R9: component | Mango | Safety stock (weeks) | 4.6 | 4.6 | Từ 0 đến 8 | MỞ | Không
+R10: component | Mango | Lot size (weeks) | 2.6 | 2.6 | Từ 0 đến 26 | MỞ | Không
+R11: component | Vitamin C | Safety stock (weeks) | 4.4 | 4.4 | Từ 0 đến 8 | MỞ | Không
+R12: component | Vitamin C | Lot size (weeks) | 2.1 | 2.1 | Từ 0 đến 26 | MỞ | Không
+R13: production |  | Frozen period of production (weeks) | 3 | 3 | Từ 1 đến 6 | MỞ | Không
+R14: product | Fressie Orange 1 liter | Production interval (days) | 4 | 4 | Từ 1 đến 25 | MỞ | Không
+R15: product | Fressie Orange 1 liter | Safety stock (weeks), DC Netherlands | 2.8 | 2.8 | Từ 0 đến 8 | MỞ | Không
+R16: product | Fressie Orange/Mango 1 liter | Production interval (days) | 15 | 15 | Từ 1 đến 25 | MỞ | Không
+R17: product | Fressie Orange/Mango 1 liter | Safety stock (weeks), DC Netherlands | 2.2 | 2.2 | Từ 0 đến 8 | MỞ | Không
+R18: product | Fressie Orange/Mango+C 1L | Production interval (days) | 6 | 6 | Từ 1 đến 25 | MỞ | Không
+R19: product | Fressie Orange/Mango+C 1L | Safety stock (weeks), DC Netherlands | 2.5 | 2.5 | Từ 0 đến 8 | MỞ | Không
+R20: product | Fressie Orange PET | Production interval (days) | 8 | 8 | Từ 1 đến 25 | MỞ | Không
+R21: product | Fressie Orange PET | Safety stock (weeks), DC Netherlands | 2 | 2 | Từ 0 đến 8 | MỞ | Không
+R22: product | Fressie Orange/C-power PET | Production interval (days) | 15 | 15 | Từ 1 đến 25 | MỞ | Không
+R23: product | Fressie Orange/C-power PET | Safety stock (weeks), DC Netherlands | 2.7 | 2.7 | Từ 0 đến 8 | MỞ | Không
+R24: product | Fressie Orange/Mango PET | Production interval (days) | 10 | 10 | Từ 1 đến 25 | MỞ | Không
+R25: product | Fressie Orange/Mango PET | Safety stock (weeks), DC Netherlands | 2.4 | 2.4 | Từ 0 đến 8 | MỞ | Không
+R26:  |  | Strategy | không thấy ô này | không thấy |  |  | Không
+R27:  |  | VMI | không thấy ô này | không thấy |  |  | Không
+R28:  |  | Ô MỚI trong 3 màn hình | không thấy |  |  |  | 
+R29: ĐÃ KIỂM TRA: không đổi | component, production, product | Đọc lại sau khi thử xong | Mọi ô bằng cột Giá trị Round 2 ở trên |  |  |  | 
+
+================ TAB: R2_SC_moi (40 rows) ================
+R1: Round 2 — Supply Chain > mới / khác so với Round 1 (Infocenter và thư: tóm tắt, giữ đủ số) |  |  |  |  |  | 
+R2: Mục | Trạng thái | Ô và lựa chọn | Chi phí | Tác dụng | Infocenter nói gì | Inbox nói gì
+R3: Production interval tool | MỚI | Select bottling line (chỉ Swiss Fill 1); Demand 6 SKU (khóa); Production interval 6 SKU (nhập được); nút Calculate | Miễn phí. Cửa sổ, Infocenter và thư không nhắc tới phí | Tính chi phí năm và giờ dây chuyền theo interval | Là chỗ thử an toàn, không tự đổi interval thật; VP Supply Chain phải tự nhập và lưu. Có tính tới quyết định trong round của Operations (tăng tốc, SMED, số ca) và Sales (forecast). Kết quả là lý thuyết, chưa tính biến động cầu, đỉnh công suất, lot size, shelf life | Thư Production interval tool: công cụ tính đơn giản. Interval 1 được coi là ngày nào cũng sản xuất và đổi máy, thực tế chỉ sản xuất khi có cầu. Không tính breakdown và obsoletes; obsoletes cao thì giờ chạy thật nhiều hơn
+R4: Stock costs trong tool | MỚI | Chỉ hiển thị |  | Tăng đều theo interval | Lô lớn làm tồn trung bình cao hơn nên tốn chỗ chứa và lãi | 
+R5: Changeover costs trong tool | MỚI | Chỉ hiển thị |  | Giảm khi interval dài | Lô nhỏ thì đổi máy nhiều, tốn nhân công | 
+R6: Start up productivity loss trong tool | MỚI | Chỉ hiển thị |  | Giảm khi interval dài | Sau mỗi lần đổi máy, dây chuyền cần thời gian đạt tốc độ, một phần hàng không đạt phải bỏ | 
+R7: Forecast từ Sales | MỚI, ảnh hưởng SC | Nhập ở Sales > forecasting |  | Thành Demand trong tool; safety stock và lot size tính theo tuần forecast | Forecast là cơ sở cho năng lực và tồn. Bias dương: tồn thừa; bias âm: thiếu hàng | không có thư riêng cho SC
+R8: Ô mới ở component, production, product | không thấy | Vẫn safety stock, lot size, frozen period, production interval. Đều MỞ như Round 1 |  |  |  | không thấy
+R9: Strategy | không thấy | Không có ô này |  |  | Chỉ có bài nói chung: 4 phòng cần thống nhất chiến lược | không thấy
+R10: VMI | không thấy | Không có ô này |  |  | Tìm VMI không có kết quả | không thấy
+R11: Khoảng cho phép | không đổi ở product | Interval 1 đến 25, safety stock 0 đến 8. Component và frozen period: Round 1 chưa ghi giới hạn nên không so được |  |  |  | 
+
+================ TAB: GHI_CHU_i_SC (150 rows) ================
+R1: Round 2 — Supply Chain > chú thích (i), bóng đèn và Infocenter. (i) và Infocenter tóm tắt tiếng Việt; bóng đèn chép đủ thông số |  | 
+R2: Màn hình | Tên ô | Nội dung
+R3: component | Safety stock (weeks) | Tồn dự phòng chống biến động cầu hoặc cung, tính theo tuần forecast. Tối thiểu 0, tối đa 8 tuần
+R4: component | Lot size (weeks) | Lượng tối thiểu mỗi lần đặt bổ sung, tính theo tuần nhu cầu. Tối thiểu 0, tối đa 26 tuần
+R5: production | Frozen period of production (weeks) | Số tuần kế hoạch sản xuất bị khóa. Tối thiểu 1, tối đa 6 tuần
+R6: product | Production interval (days) | Số ngày làm việc giữa hai lần sản xuất một SKU. Tối thiểu 1, tối đa 25 ngày làm việc
+R7: product | Safety stock (weeks) | Như ở component. Tối thiểu 0, tối đa 8 tuần
+R8: Bóng đèn nguyên liệu | Pack 1L | Pallet content 20,000; Basic price 0.025
+R9: Bóng đèn nguyên liệu | PET | Pallet layer content 288; Pallet content 1,440; Basic price 0.030
+R10: Bóng đèn nguyên liệu | Orange | Content drum 250 lít; IBC 1,000 lít; tank truck 30,000 lít; Shelf life in weeks 52; Basic price 0.450
+R11: Bóng đèn nguyên liệu | Mango | Content drum 250 lít; IBC 1,000 lít; tank truck 30,000 lít; Shelf life in weeks 52; Basic price 1.100
+R12: Bóng đèn nguyên liệu | Vitamin C | Content drum 250 lít; IBC 1,000 lít; tank truck 30,000 lít; Shelf life in weeks 52; Basic price 4.000
+R13: Bóng đèn kho | DC Netherlands | Country The Netherlands; phí phân phối cơ bản mỗi pallet từ DC tới khách ở The Netherlands 31.0
+R14: Bóng đèn SKU | Fressie Orange 1 liter | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.50
+R15: Bóng đèn SKU | Fressie Orange/Mango 1 liter | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.52
+R16: Bóng đèn SKU | Fressie Orange/Mango+C 1L | Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.60
+R17: Bóng đèn SKU | Fressie Orange PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.24
+R18: Bóng đèn SKU | Fressie Orange/C-power PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.35
+R19: Bóng đèn SKU | Fressie Orange/Mango PET | Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.28
+R20: Infocenter: Production interval tool | Function | Thử interval an toàn để tìm mức hiệu quả; không tự đổi quyết định thật, VP Supply Chain phải lưu riêng
+R21: Infocenter: Production interval tool | Settings | Tăng tốc dây chuyền làm giảm giờ chạy; SMED làm giảm giờ đổi máy; Sales đổi forecast thì demand đổi theo
+R22: Infocenter: Production interval tool | Expected demand | Là forecast do VP Sales lập
+R23: Infocenter: Production interval tool | Costs và Disclaimer | Xem R2_SC_moi
+R24: Infocenter: Stock management finished products | Production interval | 1 là sản xuất hằng ngày, 5 là mỗi tuần, 15 là 3 tuần một lần. Tuần làm việc 5 ngày
+R25: Infocenter: Stock management components | Order quantity (weeks) | Lot size là lượng đặt theo tuần; lượng thật có thể lớn hơn do trade unit hoặc thỏa thuận với NCC
+R26: Infocenter: Production planning | Frozen period | Dài: biết chính xác nhu cầu nguyên liệu, tải sản xuất đều hơn. Đổi lại kém linh hoạt khi cầu tăng đột ngột, service có thể giảm
+R27: Infocenter: Customer/product | Economic inventory | Tồn hiện có + sản xuất theo kế hoạch - backorder, tính theo tuần
+R28: Infocenter: The mission | Strategy | Bốn VP tự quyết định nhưng phải thống nhất. Ví dụ Sales hứa service cao mà Supply Chain giảm tồn thì dễ thiếu hàng
+R29: kpis | 69 (i) của KPI | Bên dưới, lấy lại từ GHI_CHU_i_PUR vì cùng danh sách 69 KPI; chưa mở lại từng (i) bằng tài khoản Supply Chain
+R30: kpis | ROI (%) | Operating profit tính theo % của investment
+R31: kpis | Cost of Goods (%) | Giá vốn theo % doanh thu
+R32: kpis | Distribution costs (%) | Chi phí phân phối theo % doanh thu
+R33: kpis | Handling costs (%) | Chi phí bốc xếp theo % doanh thu
+R34: kpis | Raw material costs (%) | Chi phí mua theo % doanh thu
+R35: kpis | Overhead costs (%) | Overhead theo % doanh thu
+R36: kpis | Production costs (%) | Chi phí sản xuất theo % doanh thu
+R37: kpis | Stock costs (%) | Chi phí tồn kho theo % doanh thu
+R38: kpis | Profit (%) | Lợi nhuận theo % doanh thu
+R39: kpis | Rejection components (%) | Số nguyên liệu bị loại theo % số đã mua
+R40: kpis | Availability components (%) | Tỷ lệ nguyên liệu có sẵn khi sản xuất cần
+R41: kpis | Delivery reliability suppliers (%) | Mức đều đặn của việc giao đúng hoặc trước hạn
+R42: kpis | Inbound order lines | Số dòng đơn hàng nhận vào
+R43: kpis | Inbound deliveries | Số lần giao nhận vào
+R44: kpis | Utilization rate bottling lines | Mức sử dụng dây chuyền tính trên số ca đang chạy
+R45: kpis | Cube utilization raw materials warehouse | Mức dùng trung bình của kho NL, % tổng sức chứa
+R46: kpis | Utilization rate tank yard | Mức dùng trung bình của tank yard, % tổng sức chứa
+R47: kpis | Cube utilization finished goods warehouse | Mức dùng trung bình của kho TP, % tổng sức chứa
+R48: kpis | Change over capacity loss | % công suất mất do changeover
+R49: kpis | Breakdown capacity loss | % công suất mất do breakdown và bảo trì phòng ngừa
+R50: kpis | Flexible labor raw materials warehouse | Số FTE tạm thời ở kho NL
+R51: kpis | Flexible labor bottling lines | Số FTE tạm thời ở sản xuất
+R52: kpis | Flexible labor finished goods warehouse | Số FTE tạm thời ở kho TP
+R53: kpis | Pallets in stock | Số pallet tồn trung bình ở kho TP
+R54: kpis | Overflow raw materials warehouse (%) | Mức dùng kho overflow khi kho NL thiếu chỗ
+R55: kpis | Overflow finished goods warehouse (%) | Mức dùng kho overflow khi kho TP thiếu chỗ
+R56: kpis | Overtime production (%) | % giờ làm vượt ca thường
+R57: kpis | Production plan adherence | Sản xuất bám kế hoạch tới mức nào
+R58: kpis | Tanks overflow (%) | % lượng đặt phải bơm sang IBC vì tank yard hết chỗ
+R59: kpis | Capacity loss production | % công suất mất do changeover và breakdown
+R60: kpis | Obsolete components (%) | % nguyên liệu mua về phải hủy do obsolete
+R61: kpis | Obsolete components (value) | Giá trị nguyên liệu hủy do obsolete, mỗi tuần
+R62: kpis | Obsolete products (%) | % thành phẩm được yêu cầu phải hủy do obsolete
+R63: kpis | Obsolete products (value) | Giá trị thành phẩm hủy do obsolete, round trước
+R64: kpis | Forecast error products (MAPE) | Sai lệch forecast thành phẩm so với cầu thật, theo MAPE
+R65: kpis | Forecast error products (Bias) | Bias trung bình của forecast thành phẩm
+R66: kpis | Forecast error components (Bias) | Bias trung bình của forecast nguyên liệu
+R67: kpis | Stock components (value) | Giá trị tồn nguyên liệu trung bình
+R68: kpis | Stock components (weeks) | Tồn nguyên liệu trung bình tính theo tuần
+R69: kpis | Stock products (value) | Giá trị tồn thành phẩm trung bình
+R70: kpis | Stock products (weeks) | Tồn thành phẩm trung bình tính theo tuần
+R71: kpis | Economic inventory of products (weeks) | Tồn thành phẩm còn có thể hứa bán, tính theo tuần
+R72: kpis | Economic inventory of components (weeks) | Tồn nguyên liệu còn dùng được cho sản xuất tới, tính theo tuần
+R73: kpis | Assignable Contribution Rate | Gross margin mỗi giờ
+R74: kpis | Revenue (pallets) | Số pallet đã giao
+R75: kpis | Gross margin (product) | Doanh thu trừ giá vốn, theo sản phẩm
+R76: kpis | Gross margin (customer) | Doanh thu trừ giá vốn, theo khách
+R77: kpis | Revenue (product ) | Doanh thu theo sản phẩm
+R78: kpis | Revenue (customer) | Doanh thu theo khách
+R79: kpis | Shelf life customer (%) | % shelf life thực tế đạt cho khách
+R80: kpis | Service level outbound order lines | % dòng đơn đáp ứng đúng ngày và số lượng khách yêu cầu, từ tồn hoặc lịch sản xuất
+R81: kpis | Service level outbound orders | Như trên, tính theo đơn hàng
+R82: kpis | Service level outbound units | Như trên, tính theo đơn vị hàng
+R83: kpis | OSA per product (%) | Mức có hàng trên kệ của nhà bán lẻ, theo sản phẩm
+R84: kpis | OSA per customer (%) | Mức có hàng trên kệ của nhà bán lẻ, theo khách
+R85: kpis | Outbound order lines | Số dòng đơn xuất đi
+R86: kpis | Outbound deliveries | Số lần giao đi
+R87: kpis | Source cycle time (weeks) | Thời gian cần cho mua hàng
+R88: kpis | Make cycle time (weeks) | Thời gian cần cho sản xuất
+R89: kpis | Days sales outstanding | Số ngày trung bình để thu tiền sau khi bán
+R90: kpis | Days payable outstanding | Số ngày trung bình để trả tiền sau khi mua
+R91: kpis | Cash to cash cycle (days) | Thời gian từ lúc chi tiền đến lúc thu tiền
+R92: kpis | Return on fixed assets (%) | Lợi nhuận so với đầu tư tài sản cố định
+R93: kpis | Return on working capital (%) | Lợi nhuận so với vốn lưu động
+R94: kpis | OEE (Overall Equipment Effectiveness) | Hiệu quả thiết bị so với công suất thiết kế trong giờ đã lên lịch chạy
+R95: kpis | TEEP (Total Effective Equipment Performance) | Hiệu quả dây chuyền so với số ngày lịch
+R96: kpis | Carbon footprint | Số kg carbon trên số lít nước ép bán ra
+R97: kpis | Total CO2 emission | Tổng CO2 (kg)
+R98: kpis | CO2 emission/turnover ratio | CO2 so với doanh thu
+
+================ TAB: R2_SC_thu_o_nhap (60 rows) ================
+R1: Round 2 — Supply Chain > nhập thử và Save các ô quyết định, rồi trả về như cũ |  |  |  |  |  | 
+R2: Màn hình | Ô thử | Giá trị gốc | Nhập thử | Kết quả | Màn hình hiện lại | Phòng khác / tool đổi theo?
+R3: product | Production interval, Fressie Orange 1 liter | 4 | 5 | Lưu được | 5 | Có: Production interval tool mở ra lấy luôn 5, Total costs 120,669, 99.2 giờ
+R4: product | Production interval, Fressie Orange 1 liter | 4 | 25 | Lưu được | 25 | 
+R5: product | Production interval, Fressie Orange 1 liter | 4 | 26 | Bị chặn, ô đỏ |  | 
+R6: product | Production interval, Fressie Orange 1 liter | 4 | 0 | Bị chặn |  | 
+R7: product | Production interval, Fressie Orange 1 liter | 4 | 4.5 | Bị chặn, chỉ nhận số nguyên |  | 
+R8: product | Safety stock, Fressie Orange 1 liter | 2.8 | 8 | Lưu được | 8 | Không
+R9: product | Safety stock, Fressie Orange 1 liter | 2.8 | 8.1 | Bị chặn |  | 
+R10: product | Safety stock, Fressie Orange 1 liter | 2.8 | 0 | Lưu được | 0 | 
+R11: product | Safety stock, Fressie Orange 1 liter | 2.8 | -0.1 | Bị chặn |  | 
+R12: product | Safety stock, Fressie Orange 1 liter | 2.8 | 2.15 | Lưu được | 2.2 | Màn hình làm tròn 1 số lẻ
+R13: component | Safety stock, Pack 1L | 2.1 | 8 | Lưu được | 8 | 
+R14: component | Safety stock, Pack 1L | 2.1 | 8.1 | Bị chặn, ô đỏ |  | 
+R15: component | Lot size, Pack 1L | 1.2 | 26 | Lưu được | 26 | Không
+R16: component | Lot size, Pack 1L | 1.2 | 26.1 | Bị chặn |  | 
+R17: component | Lot size, Pack 1L | 1.2 | 0 | Lưu được | 0 | 
+R18: component | Lot size, Pack 1L | 1.2 | 1.25 | Lưu được | 1.3 | Màn hình làm tròn 1 số lẻ
+R19: production | Frozen period of production (weeks) | 3 | 6 | Lưu được | 6 | Không
+R20: production | Frozen period of production (weeks) | 3 | 1 | Lưu được | 1 | 
+R21: production | Frozen period of production (weeks) | 3 | 7 | Bị chặn |  | 
+R22: production | Frozen period of production (weeks) | 3 | 0 | Bị chặn |  | 
+R23: production | Frozen period of production (weeks) | 3 | 2.5 | Bị chặn, chỉ nhận số nguyên |  | 
+R24: Production interval tool | Interval Fressie Orange 1 liter | 4 | 26, 30, 100 | Tính được |  | Tool không chặn trên 25, nhưng SC > product thì chặn
+R25: Production interval tool | Interval Fressie Orange 1 liter | 4 | 0 | Tính được, số vô nghĩa |  | Tool bỏ luôn chi phí của SKU này
+R26: Production interval tool | Interval Fressie Orange 1 liter | 4 | 2.5 và -1 | Bị chặn, hiện dấu ! |  | 
+R27: Production interval tool | Interval Fressie Orange 1 liter | 4 | "2,5", để trống, chữ | Trang báo An error has occurred; chưa tách được giá trị nào gây lỗi |  | Tải lại trang là hết, không đổi quyết định
+R29: KẾT LUẬN | Đổi production interval ở SC > product và Save |  |  | Tool đổi theo ngay |  | 
+R30: KẾT LUẬN | Đổi interval trong tool rồi Calculate |  |  | SC > product KHÔNG đổi. VP Supply Chain phải tự nhập lại và Save |  | 
+R31: KẾT LUẬN | Đổi safety stock, lot size, frozen period |  |  | Không màn hình nào khác đổi. Tác động chỉ biết sau khi nộp round |  | 
+R32: KẾT LUẬN | Trả về như cũ |  |  | So 12 màn hình của 4 phòng và tool: không lệch |  | 
+R33: LƯU Ý | Độ chính xác khi trả về |  |  | Trả về theo số màn hình hiện (1 số lẻ). Nếu trước đó team từng nhập 2 số lẻ ở safety stock hoặc lot size thì cần nhập lại |  | 

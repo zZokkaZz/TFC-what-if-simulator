@@ -1,0 +1,30 @@
+"README_OPS — Operations Round 2 (đọc tối 10/12/2026, chưa nộp round)",
+Mục,Nội dung
+CẦN KIỂM TRA: tên đội,"Tài khoản đang đăng nhập là Đào Nhật Đức (Operations, CEO/CFO). Bảng xếp hạng ghi đội này là Team 102, không phải Team 48."
+Tab và số dòng,Xem TIEN_DO_OPS.
+,
+KẾT QUẢ CHÍNH,
+Ô mới mở ở Round 2,Chọn / bỏ mixer; chọn / bỏ dây chuyền; gán SKU vào mixer; gán SKU vào dây chuyền; Production interval tool.
+Phí đổi máy,"Không có. Chỉ thay đổi phí năm, phí giờ, operator và investment theo máy."
+Giá trị đang nhập,Mọi ô đã có ở Round 1 hiện vẫn giống giá trị Round 1.
+Ô khóa,Không thấy ô nào bị khóa ở 4 màn hình quyết định. Ô Demand trong Production interval tool bị khóa. Tank yard không có ô quyết định.
+,
+PHƯƠNG PHÁP,
+Lựa chọn và khoảng cho phép,"Đọc danh sách dropdown và giới hạn của ô nhập có sẵn trong trang, không bấm Edit."
+KHÓA hay MỞ so với Round 1,"Suy từ decision log Round 1, decision log Round 0 và thư ngày 12/9/2026, vì không mở lại được màn hình nhập của Round 1."
+Số thập phân,File dùng locale Việt Nam nên hiện dấu phẩy; giá trị trong ô là số thật.
+,
+KHÁC VỚI YÊU CẦU,
+"Thư, Infocenter, (i), mô tả máy: tóm tắt","Là tài liệu có bản quyền của nhà phát hành game nên không chép nguyên văn, trừ một câu ngắn về phí đổi dây chuyền. Mọi con số được giữ."
+Ô thiếu,Giá trị Round 1 của 12 dòng Allocate để trống vì Round 1 chưa có ô này. Thời gian đổi máy: không thấy ghi ở đâu.
+(i) của tab kpis,Không mở: 69 chú thích là định nghĩa KPI. Định nghĩa có ở Infocenter > KPIs and alerts.
+THAO TÁC TRONG GAME,
+"Đã bấm, chỉ để xem",Select new mixer và Select new bottling line (chỉ mở ngăn kéo liệt kê máy); bóng đèn; (i).
+Cố ý không bấm,"Select của từng máy, Discard, Edit, Save, Cancel."
+Lỡ đổi gì không,"Không. Đã mở lại inbound, mixing, bottling sau khi xem: giá trị vẫn như lúc đầu."
+Đã bấm Calculate trong Production interval tool,"Tính thử theo yêu cầu. Tool không lưu: production interval ở Supply Chain vẫn 4 / 15 / 6 / 8 / 15 / 10. Kết quả ở R2_Ops_interval_thu, tóm tắt ở R2_Ops_production_interval_tool."
+BẤM THỬ LẦN 2 (11/12/2026),
+Đã bấm,"Có Save, Select, Discard ở inbound, mixing, bottling, outbound. Thay cho dòng ""Cố ý không bấm"" ở trên, vốn chỉ đúng cho lần đọc 10/12."
+Trả về như cũ,Mọi quyết định đã đặt lại. So ảnh chụp 12 màn hình và tool trước / sau: không khác.
+Lỡ tay,"Intake time 16 được lưu ngoài dự kiến (tưởng game chặn), đã trả về 3 và kiểm tra lại."
+Không bấm,Calculate / nộp round; Discard Swiss Fill 1 và Fruitmix MQ; Edit ở kpis.

@@ -1,0 +1,150 @@
+"Round 2 — Sales > chú thích (i), bóng đèn và Infocenter. (i) và Infocenter tóm tắt tiếng Việt, giữ đủ số; bóng đèn chép đủ thông số",,
+Màn hình,Tên ô,Nội dung
+agreements,Contract index,"Mức cộng thêm hoặc giảm so với giá bán cơ bản. Dưới 1 là giảm giá, trên 1 là được trả thêm"
+agreements,Service level type,"Đơn vị đo service level: orders, order lines hoặc items"
+agreements,Service level (%),"Tỷ lệ thỏa thuận đáp ứng đúng ngày và đúng số lượng. Tối thiểu 75%, tối đa 100%"
+agreements,Shelf life (%),"% tổng shelf life mà khách đòi. Tối thiểu 40%, tối đa 85%"
+agreements,Order deadline,Giờ muộn nhất khách được đặt hàng
+agreements,Trade unit,Đơn vị khách đặt hàng
+agreements,Payment term (weeks),"Hạn khách phải trả tiền. Tối thiểu 1 tuần, tối đa 8 tuần"
+agreements,Promotional pressure,Số lượng và mức độ các đợt khuyến mãi của khách
+agreements,Promotion horizon,"Số tuần khách báo trước khuyến mãi: Short 1 tuần, Middle 4 tuần, Long 7 tuần"
+ord.mgmt.,Shortage rule,Cách xử lý đơn hàng khi thiếu sản phẩm
+forecasting,Weekly demand,Cầu trung bình mỗi tuần của sản phẩm trong round trước
+forecasting,Increase or decrease (%),Mức tăng cầu dự kiến trong kỳ tới
+forecasting,Forecast,Cầu trung bình mỗi tuần dự kiến cho kỳ tới
+Bóng đèn khách,Super,Number of stores The Netherlands 80; Value for money No; Market share The Netherlands 5.0%
+Bóng đèn khách,Convi,Number of stores The Netherlands 210; Value for money Yes; Market share The Netherlands 12.0%
+Bóng đèn khách,SAVE,Number of stores The Netherlands 140; Value for money Yes; Market share The Netherlands 8.0%
+Bóng đèn SKU,Fressie Orange 1 liter,Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.50
+Bóng đèn SKU,Fressie Orange/Mango 1 liter,Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.52
+Bóng đèn SKU,Fressie Orange/Mango+C 1L,Shelf life in weeks 20; Number per outer box 10; per pallet layer 120; per pallet 600; Liters per pack 1.00; Consumer liters per pack 1.00; Basic Sales price 0.60
+Bóng đèn SKU,Fressie Orange PET,Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.24
+Bóng đèn SKU,Fressie Orange/C-power PET,Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.35
+Bóng đèn SKU,Fressie Orange/Mango PET,Shelf life in weeks 20; Number per outer box 48; per pallet layer 576; per pallet 2880; Liters per pack 0.30; Consumer liters per pack 0.30; Basic Sales price 0.28
+Infocenter: Negotiating,Contract index,"1.05 là khách trả thêm 5%, 0.95 là giảm 5%. Không đạt service level thì bị phạt; vượt mức thì có thể được thưởng nhỏ, thường ít hơn so với hứa mức cao ngay từ đầu"
+Infocenter: Negotiating,Service level type,"Ví dụ đơn 5 dòng giao đủ 4: order lines đạt 80%, orders đạt 0%"
+Infocenter: Negotiating,Requested shelf life,"Shelf life 20 tuần, hứa 70% thì chỉ giao hàng còn ít nhất 14 tuần. Hứa càng cao thì mức tồn tối đa tính theo tuần càng thấp"
+Infocenter: Negotiating,Order deadline,Muộn thì CI cao hơn nhưng kho xuất có thể không kịp xử lý
+Infocenter: Negotiating,Trade unit,Vừa là mức đặt tối thiểu vừa là bội số. Nhỏ thì CI cao hơn nhưng tốn công lấy hàng
+Infocenter: Negotiating,Payment terms,"Dài thì CI cao hơn, ngắn thì tốt cho dòng tiền"
+Infocenter: Negotiating,"Promotional pressure, Promotion horizon",Xem R2_Sales_moi
+Infocenter: Category management,"Bỏ SKU, khách hoặc nguyên liệu",Xem R2_Sales_moi. Hợp đồng NCC của nguyên liệu không còn dùng vẫn tốn phí tới khi Purchasing Terminate
+Infocenter: Order Management,"Shortage rule, Priority",Xem R2_Sales_moi
+Infocenter: Market forces sales,Volume factor,"Mức đổi thị phần khách ở round sau, theo kết quả round trước so với các đội: tăng hoặc giảm tối đa 10%, tính trên volume ban đầu. Không thấy báo cáo này trong game"
+Infocenter: FAQ,Cầu của khách,Chịu ảnh hưởng chủ yếu từ category management và promotional pressure. Thay đổi từ bên ngoài luôn được báo trước
+Infocenter: Product,Bias (%),"(forecast trừ demand) chia demand. Dương: forecast cao hơn cầu, tồn thừa. Âm: thiếu hàng"
+Infocenter: Product,Forecast error (MAPE),Tổng sai số tuyệt đối theo tuần chia tổng cầu. 0% là lý tưởng
+Infocenter: Product,Forecast,"Cầu trung bình tuần cho kỳ tới, được đưa vào Production interval tool"
+kpis,69 (i) của KPI,"Bên dưới, lấy lại từ GHI_CHU_i_PUR vì tab kpis dùng chung danh sách 69 KPI; chưa mở lại từng (i) bằng tài khoản Sales"
+kpis,ROI (%),Operating profit tính theo % của investment
+kpis,Cost of Goods (%),Giá vốn theo % doanh thu
+kpis,Distribution costs (%),Chi phí phân phối theo % doanh thu
+kpis,Handling costs (%),Chi phí bốc xếp theo % doanh thu
+kpis,Raw material costs (%),Chi phí mua theo % doanh thu
+kpis,Overhead costs (%),Overhead theo % doanh thu
+kpis,Production costs (%),Chi phí sản xuất theo % doanh thu
+kpis,Stock costs (%),Chi phí tồn kho theo % doanh thu
+kpis,Profit (%),Lợi nhuận theo % doanh thu
+kpis,Rejection components (%),Số nguyên liệu bị loại theo % số đã mua
+kpis,Availability components (%),Tỷ lệ nguyên liệu có sẵn khi sản xuất cần
+kpis,Delivery reliability suppliers (%),Mức đều đặn của việc giao đúng hoặc trước hạn
+kpis,Inbound order lines,Số dòng đơn hàng nhận vào
+kpis,Inbound deliveries,Số lần giao nhận vào
+kpis,Utilization rate bottling lines,Mức sử dụng dây chuyền tính trên số ca đang chạy
+kpis,Cube utilization raw materials warehouse,"Mức dùng trung bình của kho NL, % tổng sức chứa"
+kpis,Utilization rate tank yard,"Mức dùng trung bình của tank yard, % tổng sức chứa"
+kpis,Cube utilization finished goods warehouse,"Mức dùng trung bình của kho TP, % tổng sức chứa"
+kpis,Change over capacity loss,% công suất mất do changeover
+kpis,Breakdown capacity loss,% công suất mất do breakdown và bảo trì phòng ngừa
+kpis,Flexible labor raw materials warehouse,Số FTE tạm thời ở kho NL
+kpis,Flexible labor bottling lines,Số FTE tạm thời ở sản xuất
+kpis,Flexible labor finished goods warehouse,Số FTE tạm thời ở kho TP
+kpis,Pallets in stock,Số pallet tồn trung bình ở kho TP
+kpis,Overflow raw materials warehouse (%),Mức dùng kho overflow khi kho NL thiếu chỗ
+kpis,Overflow finished goods warehouse (%),Mức dùng kho overflow khi kho TP thiếu chỗ
+kpis,Overtime production (%),% giờ làm vượt ca thường
+kpis,Production plan adherence,Sản xuất bám kế hoạch tới mức nào
+kpis,Tanks overflow (%),% lượng đặt phải bơm sang IBC vì tank yard hết chỗ
+kpis,Capacity loss production,% công suất mất do changeover và breakdown
+kpis,Obsolete components (%),% nguyên liệu mua về phải hủy do obsolete
+kpis,Obsolete components (value),"Giá trị nguyên liệu hủy do obsolete, mỗi tuần"
+kpis,Obsolete products (%),% thành phẩm được yêu cầu phải hủy do obsolete
+kpis,Obsolete products (value),"Giá trị thành phẩm hủy do obsolete, round trước"
+kpis,Forecast error products (MAPE),"Sai lệch forecast thành phẩm so với cầu thật, theo MAPE"
+kpis,Forecast error products (Bias),Bias trung bình của forecast thành phẩm
+kpis,Forecast error components (Bias),Bias trung bình của forecast nguyên liệu
+kpis,Stock components (value),Giá trị tồn nguyên liệu trung bình
+kpis,Stock components (weeks),Tồn nguyên liệu trung bình tính theo tuần
+kpis,Stock products (value),Giá trị tồn thành phẩm trung bình
+kpis,Stock products (weeks),Tồn thành phẩm trung bình tính theo tuần
+kpis,Economic inventory of products (weeks),"Tồn thành phẩm còn có thể hứa bán, tính theo tuần"
+kpis,Economic inventory of components (weeks),"Tồn nguyên liệu còn dùng được cho sản xuất tới, tính theo tuần"
+kpis,Assignable Contribution Rate,Gross margin mỗi giờ
+kpis,Revenue (pallets),Số pallet đã giao
+kpis,Gross margin (product),"Doanh thu trừ giá vốn, theo sản phẩm"
+kpis,Gross margin (customer),"Doanh thu trừ giá vốn, theo khách"
+kpis,Revenue (product ),Doanh thu theo sản phẩm
+kpis,Revenue (customer),Doanh thu theo khách
+kpis,Shelf life customer (%),% shelf life thực tế đạt cho khách
+kpis,Service level outbound order lines,"% dòng đơn đáp ứng đúng ngày và số lượng khách yêu cầu, từ tồn hoặc lịch sản xuất"
+kpis,Service level outbound orders,"Như trên, tính theo đơn hàng"
+kpis,Service level outbound units,"Như trên, tính theo đơn vị hàng"
+kpis,OSA per product (%),"Mức có hàng trên kệ của nhà bán lẻ, theo sản phẩm"
+kpis,OSA per customer (%),"Mức có hàng trên kệ của nhà bán lẻ, theo khách"
+kpis,Outbound order lines,Số dòng đơn xuất đi
+kpis,Outbound deliveries,Số lần giao đi
+kpis,Source cycle time (weeks),Thời gian cần cho mua hàng
+kpis,Make cycle time (weeks),Thời gian cần cho sản xuất
+kpis,Days sales outstanding,Số ngày trung bình để thu tiền sau khi bán
+kpis,Days payable outstanding,Số ngày trung bình để trả tiền sau khi mua
+kpis,Cash to cash cycle (days),Thời gian từ lúc chi tiền đến lúc thu tiền
+kpis,Return on fixed assets (%),Lợi nhuận so với đầu tư tài sản cố định
+kpis,Return on working capital (%),Lợi nhuận so với vốn lưu động
+kpis,OEE (Overall Equipment Effectiveness),Hiệu quả thiết bị so với công suất thiết kế trong giờ đã lên lịch chạy
+kpis,TEEP (Total Effective Equipment Performance),Hiệu quả dây chuyền so với số ngày lịch
+kpis,Carbon footprint,Số kg carbon trên số lít nước ép bán ra
+kpis,Total CO2 emission,Tổng CO2 (kg)
+kpis,CO2 emission/turnover ratio,CO2 so với doanh thu
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,
+,,

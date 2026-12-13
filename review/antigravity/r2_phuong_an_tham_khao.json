@@ -1,0 +1,651 @@
+[
+  {
+    "name": "THAM KHẢO 1 (LOẠI: double-cut Squeeze 83%/VitC 86% + P=16 + đỏ sc-sl) — TS1 4ca 32.39%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 480,
+        "bottlingLine": "TopSpeed 1",
+        "fgPalletLocations": 1380
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.5
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.8
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2,
+            "lotSizeWeeks": 2.5
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.8,
+            "lotSizeWeeks": 2
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "safetyStockWeeks": 2.3
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7
+          },
+          "C-power PET": {
+            "productionIntervalDays": 16,
+            "safetyStockWeeks": 2.5
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2
+          }
+        }
+      },
+      "purchasing": {
+        "terms": {
+          "Orange": {
+            "agreedReliability": 0.83
+          },
+          "Vitamin C": {
+            "deliveryWindow": "1 day",
+            "agreedReliability": 0.86
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "14.00"
+          },
+          "SAVE": {
+            "serviceLevel": 0.97,
+            "promotionalPressure": "Heavy",
+            "orderDeadline": "12.00"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 2 (LOẠI: 3 ca đỏ sc-sl 6 SKU + tăng ca 3.6h) — TS1 3ca 31.80%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 450,
+        "bottlingLine": "TopSpeed 1",
+        "shifts": 3,
+        "fgPalletLocations": 1300
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 3
+          },
+          "PET": {
+            "safetyStockWeeks": 1.2,
+            "lotSizeWeeks": 0.4
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2,
+            "lotSizeWeeks": 2.5
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.2,
+            "lotSizeWeeks": 2
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "safetyStockWeeks": 2.7
+          },
+          "C-power 1L": {
+            "safetyStockWeeks": 2.1
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14
+          },
+          "C-power PET": {
+            "productionIntervalDays": 16,
+            "safetyStockWeeks": 2.3
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2.3
+          }
+        }
+      },
+      "purchasing": {
+        "terms": {
+          "Pack": {
+            "agreedReliability": 0.82
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.95,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "14.00"
+          },
+          "Convi": {
+            "serviceLevel": 0.95,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.95,
+            "promotionalPressure": "Heavy",
+            "orderDeadline": "14.00"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 3 (LOẠI: tắt RM inspection Mango/VitC lợi ảo + 3 ca) — TS1 3ca stage2 31.10%",
+    "patch": {
+      "ops": {
+        "rmInspection": {
+          "Mango": false,
+          "Vitamin C": false
+        },
+        "rmPalletLocations": 430,
+        "bottlingLine": "TopSpeed 1",
+        "shifts": 3,
+        "fgPalletLocations": 1200
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 3
+          },
+          "PET": {
+            "safetyStockWeeks": 1.2
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "lotSizeWeeks": 2.5
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.8
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "productionIntervalDays": 8,
+            "safetyStockWeeks": 2
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14,
+            "safetyStockWeeks": 1.9
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7,
+            "safetyStockWeeks": 1.9
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.1
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2
+          }
+        }
+      },
+      "purchasing": {
+        "terms": {
+          "Pack": {
+            "agreedReliability": 0.82
+          },
+          "Mango": {
+            "agreedReliability": 0.96
+          },
+          "Vitamin C": {
+            "agreedReliability": 0.85
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.95,
+            "shelfLife": 0.7,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "14.00"
+          },
+          "Convi": {
+            "serviceLevel": 0.95,
+            "shelfLife": 0.7,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.95,
+            "shelfLife": 0.7,
+            "promotionalPressure": "Middle",
+            "orderDeadline": "14.00"
+          }
+        },
+        "forecastPct": {
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 4 (LOẠI: 3 ca đỏ sc-sl 6 SKU + tăng ca 4.3h) — SF2 3ca 30.86%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 460,
+        "bottlingLine": "Swiss Fill 2",
+        "shifts": 3,
+        "fgPalletLocations": 1420
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.5
+          },
+          "PET": {
+            "safetyStockWeeks": 1.2,
+            "lotSizeWeeks": 0.4
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.2,
+            "lotSizeWeeks": 2
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "safetyStockWeeks": 2.3
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14,
+            "safetyStockWeeks": 2
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7,
+            "safetyStockWeeks": 2.1
+          },
+          "C-power PET": {
+            "productionIntervalDays": 16,
+            "safetyStockWeeks": 2.1
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2.1
+          }
+        }
+      },
+      "purchasing": {
+        "suppliers": {
+          "Pack": "AA Packs"
+        },
+        "terms": {
+          "Pack": {
+            "transport": "Truck",
+            "tradeUnit": "FTL",
+            "quality": "High",
+            "deliveryWindow": "2 days",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.85
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.95,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.95,
+            "promotionalPressure": "Heavy"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 5 (Biến thể TẤN CÔNG giữ deadline gốc, dùng TS1 4ca, 0 đỏ) — 31.02%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 480,
+        "bottlingLine": "TopSpeed 1",
+        "fgPalletLocations": 1390
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.8
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "safetyStockWeeks": 2.4
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.5
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2.1
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 6 (Biến thể TẤN CÔNG đổi TS1→SF2, vẫn đổi deadline SAVE 12.00, 0 đỏ) — 30.82%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 480,
+        "bottlingLine": "Swiss Fill 2",
+        "fgPalletLocations": 1390
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.8
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "safetyStockWeeks": 2.4
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.5
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2.1
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "14.00"
+          },
+          "SAVE": {
+            "serviceLevel": 0.97,
+            "promotionalPressure": "Heavy",
+            "orderDeadline": "12.00"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 7 (Biến thể CÂN BẰNG Super=None, SF2 4ca, 0 đỏ) — 30.57%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 510,
+        "bottlingLine": "Swiss Fill 2",
+        "fgPalletLocations": 1410
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "PET": {
+            "lotSizeWeeks": 0.4
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "productionIntervalDays": 3,
+            "safetyStockWeeks": 2.9
+          },
+          "C-power 1L": {
+            "productionIntervalDays": 5,
+            "safetyStockWeeks": 2.3
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 13,
+            "safetyStockWeeks": 2
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7,
+            "safetyStockWeeks": 1.9
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.1
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.97,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "THAM KHẢO 8 (Biến thể CÂN BẰNG giữ Trade unit gốc Box/Layer, 0 đỏ) — 30.47%",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 510,
+        "bottlingLine": "Swiss Fill 2",
+        "fgPalletLocations": 1410
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "PET": {
+            "lotSizeWeeks": 0.4
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "productionIntervalDays": 3,
+            "safetyStockWeeks": 2.9
+          },
+          "C-power 1L": {
+            "productionIntervalDays": 5,
+            "safetyStockWeeks": 2.3
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 13,
+            "safetyStockWeeks": 2
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7,
+            "safetyStockWeeks": 1.9
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.1
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy"
+          },
+          "Convi": {
+            "serviceLevel": 0.97,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy"
+          },
+          "SAVE": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  }
+]

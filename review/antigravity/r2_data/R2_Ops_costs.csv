@@ -1,0 +1,40 @@
+Round 2 — Infocenter > Roles > Operations: các con số chi phí và định mức (tóm tắt),,,,
+Khu vực,Hạng mục,Số,Đơn vị,Ghi chú
+Raw materials warehouse,Pallet location,200,€ / pallet location,Đổi số lượng không mất phí
+Raw materials warehouse,Overflow,3,€ / pallet / ngày,
+Raw materials warehouse,Permanent employee,40000,€ / FTE / năm,40 giờ / tuần
+Raw materials warehouse,Flexible labor,42,€ / giờ,Năng suất thấp hơn nhân viên cố định
+Raw materials warehouse,Nhập hàng,1,giờ / order line,
+Raw materials warehouse,Nhập hàng,6,phút / pallet,
+Raw materials warehouse,Cấp pallet cho sản xuất,6,phút / pallet,
+Raw materials warehouse,Cấp tank cho sản xuất,12,phút / tank,
+Raw materials warehouse,Việc cố định (kho + tank yard),4,giờ / ngày,Xấp xỉ
+Raw materials warehouse,Chuyển pallet sang / từ overflow,6,phút / pallet,Trung bình
+Raw materials warehouse,Bơm IBC khi tank yard thiếu chỗ,1,giờ / IBC,
+Raw materials warehouse,Raw materials inspection,2,giờ / order line,Cộng thêm vào công nhập hàng
+Outsourcing tank yard,Dùng tank,25,€ / tank / ngày,Đối tác PulpStore
+Outsourcing tank yard,Nhận hàng,10,€ / lần giao,
+Outsourcing tank yard,Giao về TFC,100,€ / lần giao,Gồm vận chuyển
+Bottling line,1 ca,40,giờ / tuần,
+Bottling line,2 ca,80,giờ / tuần,
+Bottling line,3 ca,120,giờ / tuần,
+Bottling line,4 ca,144,giờ / tuần,
+Bottling line,5 ca,168,giờ / tuần,Cần hơn 168 giờ thì phần dư phải outsource
+Bottling line,Outsourcing,2,lần chi phí tự làm,
+Bottling line,Operator,40000,€ / người / năm,
+Bottling line,Overtime (flexible),42,€ / giờ,Giảm plan adherence
+Bottling line,Preventive maintenance: A little,30%,giảm số breakdown,Tốn 1 giờ / tuần / dây chuyền
+Bottling line,Preventive maintenance: A lot,50%,giảm số breakdown,Tốn 3 giờ / tuần / dây chuyền
+Bottling line,Solve breakdowns training,400,€ / nhân viên cố định,Giảm 40% thời gian breakdown
+Bottling line,Increase speed,30000,€ / năm,Tăng 10% tốc độ
+Bottling line,SMED action,20000,€ / năm,Giảm 30% thời gian changeover
+Finished goods warehouse,Pallet location,200,€ / pallet location / năm,Đổi số lượng không mất phí
+Finished goods warehouse,Overflow,3,€ / pallet location / ngày,
+Finished goods warehouse,Permanent employee,40000,€ / FTE / năm,40 giờ / tuần
+Finished goods warehouse,Flexible labor,42,€ / giờ,Thiếu công làm giảm service level
+Finished goods warehouse,Cất pallet từ sản xuất,6,phút / pallet,
+Finished goods warehouse,Picking,10,phút / order line,
+Finished goods warehouse,Picking,6,phút / pallet hoặc pallet layer,
+Finished goods warehouse,Picking,3,phút / outer box,
+Finished goods warehouse,Chuyển pallet overflow; xử lý pallet obsolete,6,phút / pallet,
+Finished goods warehouse,Dọn kho,4,giờ / ngày,

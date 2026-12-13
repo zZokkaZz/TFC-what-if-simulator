@@ -1,0 +1,20 @@
+Round 2 — Sales > tiến độ,,,
+Bước,Trạng thái,Số dòng,Ghi chú
+R2_Sales_decisions (gốc),Xong,3,Chép trước khi bấm Negotiate
+R2_Sales_ordmgmt,Xong,2,
+R2_Sales_catmgmt,Xong,6,
+R2_Sales_forecasting,Xong,7,Màn hình mới
+R2_Sales_options,Xong,13,
+R2_Sales_moi,Xong,12,
+R2_Sales_kpi,Xong,6,
+R2_Sales_inbox,Xong,6,
+Negotiate: Super,Xong,49,Gồm 3 tổ hợp
+Negotiate: Convi,Xong,49,Gồm 3 tổ hợp
+Negotiate: SAVE,Xong,49,Gồm 3 tổ hợp
+GHI_CHU_i_SALES,Xong,106,
+README_SALES,Xong,,
+Kiểm tra lại 4 màn hình,Xong: không đổi,,
+Thử forecasting,"Xong, đã trả về 0%",44,R2_Sales_forecast_thu
+Thử cat.mgmt,"Xong, đã tick lại",30,R2_Sales_catmgmt_thu
+Thử ord.mgmt và Deal promo,"Xong, đã trả về",,R2_Sales_ket_luan_thu
+So 12 màn hình sau khi thử,Xong: không đổi,,

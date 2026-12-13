@@ -1,0 +1,7 @@
+"Round 2 — Purchasing > agreements (GỐC, chép trước khi bấm Negotiate)",,,,,,,,,,,,,,
+Nguyên liệu,NCC,Contract index,Quality,Lead time (days),Certification,Country,Transport mode,Free capacity,Payment term (weeks),Trade unit,Agreed delivery reliability (%),Delivery window,Nút Terminate,Nút Negotiate
+Pack,Tight,0.9692,High,5,False,The Netherlands,Truck,11%,8,FTL,87.0%,2 days,Có,Có
+PET,Transparant,0.9998,High,5,True,Luxembourg,Truck,10%,8,FTL,93.0%,1 day,Có,Có
+Orange,Squeeze,0.9521,High,25,True,United States,Boat,5%,8,Tank,88.0%,2 days,Có,Có
+Mango,Bio Mango,0.9891,High,30,False,Burkina Faso,Boat,3%,8,IBC,98.0%,1 week,Có,Có
+Vitamin C,C Plus Plus,0.7410,Middle,30,True,India,Boat,25%,8,IBC,90.0%,2 days,Có,Có

@@ -1,0 +1,14 @@
+Tiến độ Operations Round 2. Số dòng tính cả dòng tiêu đề 1 và 2,,,
+Tab,Trạng thái,Số dòng,Ghi chú
+R2_Ops_decisions,xong,33,
+R2_Ops_machines,xong,19,"4 dây chuyền, 3 mixer"
+R2_Ops_moi,xong,14,
+R2_Ops_kpi,xong,8,
+R2_Ops_inbox,xong (tóm tắt),17,15 thư mới
+R2_Ops_production_interval_tool,xong,39,Số game hiện sẵn + bảng tính nhanh + kết luận
+R2_Ops_costs,xong,40,"Ngoài danh sách, số từ Infocenter"
+GHI_CHU_i_OPS,"xong, trừ (i) của kpis",31,"(i) tóm tắt, bóng đèn đủ số. Chưa mở 69 (i) ở tab kpis"
+R2_Ops_interval_thu,xong,105,103 lần tính thử interval
+R2_Ops_day_chuyen_thu,xong,57,"55 lần đọc tool: đổi cài đặt, 3 dây chuyền mới, 7 cách chia SKU. 2 dòng có số tính lại theo tỉ lệ, đã ghi chú"
+R2_Ops_o_nhap_thu,xong,39,"Bấm thử inbound, mixing, bottling, outbound: giới hạn và tác dụng"
+R2_Ops_ket_luan_thu,xong,24,"Kết luận, và những gì chưa thử"

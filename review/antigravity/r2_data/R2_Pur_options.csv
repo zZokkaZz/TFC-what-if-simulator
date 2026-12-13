@@ -1,0 +1,80 @@
+Round 2 — Purchasing > lựa chọn trong cửa sổ Negotiate (5 nguyên liệu; so với Round 1 lấy từ tab R0_Pur_options của sheet TFC Round 0 Official),,,,,
+Nguyên liệu,Ô,Lựa chọn / khoảng,Mở hay khóa,So với Round 1,Ghi chú
+Pack,Quality,High | Middle | Poor,Mở,Giống Round 1,
+Pack,Transport mode,Truck,khóa,Giống Round 1,Cả 5 NCC Pack cố định Truck
+Pack,Payment term (weeks),Số nguyên từ 1 đến 8,Mở,Giống Round 1,
+Pack,Trade unit,Pallet | FTL,Mở,Giống Round 1,
+Pack,Agreed delivery reliability (%),Từ 1 đến 100 (cửa sổ ở agreements); từ 0 đến 100 (cửa sổ ở supplier market),Mở,Giống Round 1,Đặt 100 thì CI tăng khoảng 2 (bất thường)
+Pack,Delivery window,4 hours | 1 day | 2 days | 1 week,Mở,Giống Round 1,
+Pack,Nút chốt,Deal,Mở (sau Calculate),Giống Round 1,Bao bì không có dual source. Không bấm
+PET,Quality,High | Middle | Poor,Mở,Giống Round 1,
+PET,Transport mode,Truck,khóa,Giống Round 1,Cả 3 NCC PET cố định Truck
+PET,Payment term (weeks),Số nguyên từ 1 đến 8,Mở,Giống Round 1,
+PET,Trade unit,Pallet layer | Pallet | FTL,Mở,Giống Round 1,
+PET,Agreed delivery reliability (%),Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market),Mở,Giống Round 1,Đặt 100 thì CI tăng khoảng 2 (bất thường)
+PET,Delivery window,4 hours | 1 day | 2 days | 1 week,Mở,Giống Round 1,
+PET,Nút chốt,Deal,Mở (sau Calculate),Giống Round 1,Bao bì không có dual source. Không bấm
+Orange,Quality,High | Middle | Poor,Mở,Giống Round 1,
+Orange,Transport mode,Boat,khóa,Giống Round 1,Cả 2 NCC Orange cố định Boat
+Orange,Payment term (weeks),Số nguyên từ 1 đến 8,Mở,Giống Round 1,
+Orange,Trade unit,Drum | IBC | Tank,Mở,Giống Round 1,
+Orange,Agreed delivery reliability (%),Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market),Mở,Giống Round 1,Đặt 100 thì CI tăng khoảng 2 (bất thường)
+Orange,Delivery window,4 hours | 1 day | 2 days | 1 week,Mở,Giống Round 1,
+Orange,Nút chốt,Deal principal | Deal dual source,Mở (sau Calculate),MỚI: có thêm Deal dual source,Chỉ NCC không phải NCC hiện tại mới có nút dual source. Không bấm
+Mango,Quality,High | Middle | Poor,Mở,Giống Round 1,
+Mango,Transport mode,Sabrosa Fresca và Fruta del Sol: Truck | Boat. Các NCC khác: Boat,"Mở với 2 NCC, còn lại khóa",Giống Round 1,"Bio Mango (hiện tại) khóa Boat. Đổi Truck sang Boat: CI không đổi, lead time 10 thành 20"
+Mango,Payment term (weeks),Số nguyên từ 1 đến 8,Mở,Giống Round 1,
+Mango,Trade unit,Drum | IBC | Tank,Mở,Giống Round 1,
+Mango,Agreed delivery reliability (%),Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market),Mở,Giống Round 1,Đặt 100 thì CI tăng khoảng 2 (bất thường)
+Mango,Delivery window,4 hours | 1 day | 2 days | 1 week,Mở,Giống Round 1,
+Mango,Nút chốt,Deal principal | Deal dual source,Mở (sau Calculate),MỚI: có thêm Deal dual source,Bio Mango (hiện tại) chỉ có Deal principal. Không bấm
+Vitamin C,Quality,High | Middle | Poor,Mở,Giống Round 1,
+Vitamin C,Transport mode,"Dose: Truck | Boat. L'asco, Caro: Truck. C Plus Plus, Pop C, Novarcis: Boat","Mở với Dose, còn lại khóa",Giống Round 1,"Dose đổi Truck sang Boat: CI không đổi, lead time 10 thành 15"
+Vitamin C,Payment term (weeks),Số nguyên từ 1 đến 8,Mở,Giống Round 1,
+Vitamin C,Trade unit,Drum | IBC | Tank,Mở,Giống Round 1,
+Vitamin C,Agreed delivery reliability (%),Từ 1 đến 100 (agreements); từ 0 đến 100 (supplier market),Mở,Giống Round 1,Đặt 100 thì CI tăng khoảng 2 (bất thường)
+Vitamin C,Delivery window,4 hours | 1 day | 2 days | 1 week,Mở,Giống Round 1,
+Vitamin C,Nút chốt,Deal principal | Deal dual source,Mở (sau Calculate),MỚI: có thêm Deal dual source,Không bấm
+Tất cả,"Contract index, Lead time, Certification, Country, Free capacity",Chỉ hiển thị,khóa,Giống Round 1,Contract index cập nhật sau Calculate; lead time chỉ đổi khi đổi transport mode
+Tất cả,Contract duration,không thấy ô này,không có,Giống Round 1,Infocenter có nhắc tới trong mục Negotiations nhưng cửa sổ Negotiate không có ô
+Tất cả,Start payment term,Không chọn được,khóa,Giống Round 1,"Chỉ xem trong bóng đèn: When ordering hoặc At delivery, cố định theo NCC"
+Tất cả,VMI,không thấy,không có,Giống Round 1,Tìm VMI trong Infocenter không có kết quả
+Tất cả,Supplier development,không thấy,không có,Giống Round 1,Tìm trong Infocenter không có kết quả
+Tất cả,Review period,không thấy ô này,không có,Giống Round 1,Infocenter có nhắc tới nhưng màn hình không có
+Tất cả,Component (bộ lọc supplier market),Pack | PET | Orange | Mango | Vitamin C,Mở,Giống Round 1,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,

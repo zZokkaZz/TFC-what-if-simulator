@@ -1,0 +1,3087 @@
+﻿=== EXACT ROW INDEX DUMPS FOR FINANCE / OPS / SUPPLIERS ===
+R0_Fin all rows:
+  R1: ["TFC | BÁO CÁO TÀI CHÍNH ROUND 0 (€)",null,null,null]
+  R2: ["Nhóm","Dòng","Round 0 (€)","Ghi chú"]
+  R3: ["Tổng","ROI",-0.07682767295,"Operating profit / Investment. Game: -7,68%"]
+  R4: ["Doanh thu","Contracted sales – Food & Groceries",1297902,null]
+  R5: ["Doanh thu","Contracted sales – LAND Market",632821,null]
+  R6: ["Doanh thu","Contracted sales – Dominick's",698240,null]
+  R7: ["Doanh thu","Penalty service level – Food & Groceries",-252766,"Giao không đạt 95% bị phạt"]
+  R8: ["Doanh thu","Penalty service level – LAND Market",-46360,null]
+  R9: ["Doanh thu","Penalty service level – Dominick's",-23582,null]
+  R10: ["TỔNG","Realized revenue",2306255,"Game: 2.306.255"]
+  R11: ["COGS – mua NL","Mono Packaging Materials (Pack)",110692,null]
+  R12: ["COGS – mua NL","Trio PET PLC (PET)",307931,null]
+  R13: ["COGS – mua NL","Miami Oranges (Orange)",409042,null]
+  R14: ["COGS – mua NL","NO8DO Mango (Mango)",81658,null]
+  R15: ["COGS – mua NL","Seitan Vitamins (Vitamin C)",2295,null]
+  R16: ["Tổng phụ","Purchase value",911618,"Game: 911.617 (lệch 1 do làm tròn)"]
+  R17: ["COGS – sản xuất","Bottling line fixed costs",49000,"Swiss Fill 2: 98.000/năm × 0,5"]
+  R18: ["COGS – sản xuất","Permanent employees (bottling)",200000,"2 ca × 5 người × 40.000 × 0,5"]
+  R19: ["COGS – sản xuất","Flexible manpower (bottling)",66670,"Thời vụ €42/giờ"]
+  R20: ["COGS – sản xuất","Mixer fixed costs",31250,"Fruitmix MQ 62.500/năm × 0,5"]
+  R21: ["COGS – sản xuất","Mixer variable costs",144569,"€135/giờ chạy máy"]
+  R22: ["Tổng phụ","Production costs",491489,"Game: 491.489"]
+  R23: ["TỔNG","Cost of goods sold (COGS)",1403107,"Game: 1.403.107"]
+  R24: ["TỔNG","Gross margin",903148,"Revenue trừ COGS. Game: 903.148"]
+  R25: ["Indirect – overhead","Energy",150904,null]
+  R26: ["Indirect – overhead","Water",26779,null]
+  R27: ["Indirect – overhead","Other",146619,null]
+  R28: ["Indirect – tồn kho","Interest on components",11181,null]
+  R29: ["Indirect – tồn kho","Interest on products",12926,null]
+  R30: ["Indirect – kho","Pallet locations raw materials warehouse",90000,"900 chỗ × 200 × 0,5"]
+  R31: ["Indirect – kho","Overflow raw materials warehouse",35423,"€3/pallet/ngày"]
+  R32: ["Indirect – kho","Outsourcing tank yard",25282,"€25/tank/ngày + phí nhận, giao"]
+  R33: ["Indirect – kho","Pallet locations finished goods warehouse",150000,"1.500 chỗ × 200 × 0,5"]
+  R34: ["Indirect – kho","Overflow finished goods warehouse",607,null]
+  R35: ["Indirect – rủi ro","Costs of scrap",40203,"Hàng hỏng, lỗi thời"]
+  R36: ["Indirect – handling","Inbound permanent employees",100000,"5 FTE × 40.000 × 0,5"]
+  R37: ["Indirect – handling","Inbound flexible manpower",6753,null]
+  R38: ["Indirect – handling","Outbound permanent employees",80000,"4 FTE × 40.000 × 0,5"]
+  R39: ["Indirect – handling","Outbound flexible manpower",3725,null]
+  R40: ["Indirect – admin","Inbound order lines",271,null]
+  R41: ["Indirect – admin","Inbound orders",1353,null]
+  R42: ["Indirect – admin","Contracted suppliers",100000,null]
+  R43: ["Indirect – admin","Outbound order lines",927,null]
+  R44: ["Indirect – admin","Outbound orders",7167,null]
+  R45: ["Indirect","Distribution costs",192114,"DC Netherlands → khách hàng"]
+  R46: ["Indirect","Interest",27419,null]
+  R47: ["TỔNG","Indirect cost",1209653,"Game: 1.209.651 (lệch 2 do làm tròn)"]
+  R48: ["TỔNG","Operating profit",-306505,"Gross margin trừ Indirect cost. Game: -306.503"]
+  R49: ["Investment","Fixed",2500000,null]
+  R50: ["Investment","Stock",321424,"Giá trị tồn kho NL + TP (xem 7_Supply Chain)"]
+  R51: ["Investment","Machines",802500,"Mixer 312.500 + dây chuyền 490.000"]
+  R52: ["Investment","Payment terms",365589,"Phải thu khách trừ phải trả NCC"]
+  R53: ["TỔNG","Investment",3989513,"Game: 3.989.513"]
+  R55: ["Ghi chú",null,null,null]
+  R56: ["Nguồn","Game TFC, Finance report Round 0 (Expand all), đọc 24/11/2026. Round -1 giống hệt Round 0.",null,null]
+  R57: ["Cách tính","1 round = 6 tháng: chi phí cố định theo năm × 0,5. Dòng TỔNG tính bằng công thức từ các dòng chi tiết.",null,null]
+  R58: ["Làm tròn","Game làm tròn từng dòng nên tổng tự tính có thể lệch 1–2 € so với số game in ra (cột Ghi chú).",null,null]
+R1_Fin all rows (non-null):
+  R1: ["Round 1 — Finance > Finance report (Expand all)",null,null,null,null,null]
+  R2: ["Round",1,0,"Difference","Cấp (từ class HTML: 1 tổng, 2, 4, 6 = càng sâu càng chi tiết)",null]
+  R3: ["ROI",0.0504,-0.0768,0.1272,1,null]
+  R4: ["#ERROR!",2646940,2306255,340685,1,null]
+  R5: ["#ERROR!",2628963,2628963,0,2,null]
+  R6: ["Food & Groceries",1297902,1297902,0,4,null]
+  R7: ["LAND Market",632821,632821,0,4,null]
+  R8: ["Dominick's",698240,698240,0,4,null]
+  R9: ["#ERROR!",17977,-322708,340685,2,null]
+  R10: ["#ERROR!",17977,-322708,340685,4,null]
+  R11: ["Food & Groceries",9200,-252766,261966,6,null]
+  R12: ["LAND Market",4075,-46360,50435,6,null]
+  R13: ["Dominick's",4702,-23582,28285,6,null]
+  R14: ["#ERROR!",1335030,903148,431881,1,null]
+  R15: ["#ERROR!",1311910,1403107,-91196,2,null]
+  R16: ["#ERROR!",858846,911617,-52771,4,null]
+  R17: ["Mono Packaging Materials",110598,110692,-94,6,null]
+  R18: ["Philyp Jones Plastics",260842,0,260842,6,null]
+  R19: ["Trio PET PLC",0,307931,-307931,6,null]
+  R20: ["Miami Oranges",405783,409042,-3259,6,null]
+  R21: ["NO8DO Mango",80263,81658,-1394,6,null]
+  R22: ["SYI",1360,0,1360,6,null]
+  R23: ["Seitan Vitamins",0,2295,-2295,6,null]
+  R24: ["#ERROR!",453064,491489,-38425,4,null]
+  R25: ["Bottling lines fixed costs",49000,49000,0,6,null]
+  R26: ["Permanent employees",200000,200000,0,6,null]
+  R27: ["Flexible manpower",28704,66670,-37966,6,null]
+  R28: ["Mixer fixed costs",31250,31250,0,6,null]
+  R29: ["Mixer variable costs",144110,144569,-459,6,null]
+  R30: ["#ERROR!",1134836,1209651,-74816,1,null]
+  R31: ["#ERROR!",323574,324302,-728,2,null]
+  R32: ["Energy",150178,150904,-726,4,null]
+  R33: ["Water",26777,26779,-2,4,null]
+  R34: ["Other",146619,146619,0,4,null]
+  R35: ["#ERROR!",313643,365621,-51979,2,null]
+  R36: ["#ERROR!",21510,24107,-2597,4,null]
+  R37: ["Interest components",9179,11181,-2001,6,null]
+  R38: ["Interest products",12330,12926,-596,6,null]
+  R39: ["#NAME?",254891,301311,-46420,4,null]
+  R40: ["Pallet locations raw materials warehouse",80000,90000,-10000,6,null]
+  R41: ["Overflow raw materials warehouse",15694,35423,-19730,6,null]
+  R42: ["Outsourcing tank yard",21228,25282,-4054,6,null]
+  R43: ["Pallet locations finished goods warehouse",135000,150000,-15000,6,null]
+  R44: ["Overflow finished goods warehouse",2970,607,2363,6,null]
+  R45: ["#NAME?",37242,40203,-2961,4,null]
+  R46: ["Costs of scrap",37242,40203,-2961,6,null]
+  R47: ["#ERROR!",152645,190477,-37832,2,null]
+  R48: ["#ERROR!",77809,106753,-28943,4,null]
+  R49: ["Inbound permanent employees",60000,100000,-40000,6,null]
+  R50: ["Inbound flexible manpower",17809,6753,11057,6,null]
+  R51: ["#ERROR!",74836,83725,-8889,4,null]
+  R52: ["Outbound permanent employees",60000,80000,-20000,6,null]
+  R53: ["Outbound flexible manpower",14836,3725,11111,6,null]
+  R54: ["#ERROR!",110201,109717,484,2,null]
+  R55: ["#NAME?",102108,101624,484,4,null]
+  R56: ["Inbound order lines",351,271,81,6,null]
+  R57: ["Inbound orders",1757,1353,403,6,null]
+  R58: ["Contracted suppliers",100000,100000,0,6,null]
+  R59: ["#NAME?",8093,8093,0,4,null]
+  R60: ["Outbound order lines",927,927,0,6,null]
+  R61: ["Outbound orders",7167,7167,0,6,null]
+  R62: ["Distribution costs",192114,192114,0,2,null]
+  R63: ["#ERROR!",14000,0,14000,2,null]
+  R64: ["Solve breakdowns training",4000,0,4000,4,null]
+  R65: ["SMED",10000,0,10000,4,null]
+  R66: ["Interest",28658,27419,1239,2,null]
+  R67: ["Operating profit",200194,-306503,506697,1,null]
+  R68: ["#NAME?",3971406,3989513,-18108,1,null]
+  R69: ["Fixed",2500000,2500000,0,2,null]
+  R70: ["Stock",286794,321424,-34630,2,null]
+  R71: ["Machines",802500,802500,0,2,null]
+  R72: ["Payment terms",382112,365589,16523,2,null]
+R2_Fin all rows (non-null):
+  R1: ["Round 2 — Finance > Finance report (Expand all; đọc bảng trực tiếp từ trang, Round 2 Read-only)",null,null,null,null]
+  R2: ["Round",2,1,"Difference","Cấp"]
+  R3: ["ROI Round 2 riêng (Finance report)",0.0917,null,null,"nguồn: Finance report, dòng ROI"]
+  R4: ["Weighted ROI (bảng xếp hạng)",0.0917,null,null,"nguồn: /v9/General/Rankings, nhóm VILAS - TrialVSCC2027, Team 48 hạng 5"]
+  R5: ["ROI",0.0917,0.0504,0.0413,1]
+  R6: ["Realized revenue",2618562,2646940,-28378,1]
+  R7: ["Contracted sales revenue",2666285,2628963,37322,2]
+  R8: ["Food & Groceries",1312583,1297902,14681,3]
+  R9: ["LAND Market",636293,632821,3473,3]
+  R10: ["Dominick's",717409,698240,19169,3]
+  R11: ["Bonus or penalties",-47723,17977,-65700,2]
+  R12: ["Service level",-47723,17977,-65700,3]
+  R13: ["Food & Groceries",-22669,9200,-31869,4]
+  R14: ["LAND Market",-4317,4075,-8392,4]
+  R15: ["Dominick's",-20737,4702,-25439,4]
+  R16: ["Gross margin",1349592,1335030,14562,1]
+  R17: ["Cost of goods sold",1268970,1311910,-42940,2]
+  R18: ["Purchase value",839777,858846,-19070,3]
+  R19: ["Mono Packaging Materials",106351,110598,-4248,4]
+  R20: ["Philyp Jones Plastics",257270,260842,-3572,4]
+  R21: ["Medina Portogal",399728,0,399728,4]
+  R22: ["Miami Oranges",0,405783,-405783,4]
+  R23: ["Tampa Fruits",75081,0,75081,4]
+  R24: ["NO8DO Mango",0,80263,-80263,4]
+  R25: ["SYI",1346,1360,-13,4]
+  R26: ["Production costs",429194,453064,-23870,3]
+  R27: ["Bottling lines fixed costs",49000,49000,0,4]
+  R28: ["Permanent employees",200000,200000,0,4]
+  R29: ["Flexible manpower",6271,28704,-22434,4]
+  R30: ["Mixer fixed costs",31250,31250,0,4]
+  R31: ["Mixer variable costs",142673,144110,-1437,4]
+  R32: ["Indirect cost",1024865,1134836,-109971,1]
+  R33: ["Overhead costs",321575,323574,-1999,2]
+  R34: ["Energy",145777,150178,-4402,3]
+  R35: ["Water",28060,26777,1284,3]
+  R36: ["Other",147739,146619,1120,3]
+  R37: ["Stock costs",230473,313643,-83170,2]
+  R38: ["Interest on stock value",16503,21510,-5006,3]
+  R39: ["Interest components",5984,9179,-3195,4]
+  R40: ["Interest products",10519,12330,-1811,4]
+  R41: ["Space",189749,254891,-65142,3]
+  R42: ["Pallet locations raw materials warehouse",50000,80000,-30000,4]
+  R43: ["Overflow raw materials warehouse",4537,15694,-11157,4]
+  R44: ["Outsourcing tank yard",16903,21228,-4325,4]
+  R45: ["Pallet locations finished goods warehouse",110000,135000,-25000,4]
+  R46: ["Overflow finished goods warehouse",8309,2970,5339,4]
+  R47: ["Risk",24220,37242,-13022,3]
+  R48: ["Costs of scrap",24220,37242,-13022,4]
+  R49: ["Handling costs",139189,152645,-13456,2]
+  R50: ["Inbound handling",64820,77809,-12989,3]
+  R51: ["Inbound permanent employees",40000,60000,-20000,4]
+  R52: ["Inbound flexible manpower",24820,17809,7011,4]
+  R53: ["Outbound handling",74369,74836,-467,3]
+  R54: ["Outbound permanent employees",60000,60000,0,4]
+  R55: ["Outbound flexible manpower",14369,14836,-467,4]
+  R56: ["Administration costs",112316,110201,2115,2]
+  R57: ["Inbound",104239,102108,2131,3]
+  R58: ["Inbound order lines",706,351,355,4]
+  R59: ["Inbound orders",3532,1757,1775,4]
+  R60: ["Contracted suppliers",100000,100000,0,4]
+  R61: ["Outbound",8078,8093,-15,3]
+  R62: ["Outbound order lines",922,927,-5,4]
+  R63: ["Outbound orders",7156,7167,-11,4]
+  R64: ["Distribution costs",191021,192114,-1093,2]
+  R65: ["Project costs",29000,14000,15000,2]
+  R66: ["Solve breakdowns training",4000,4000,0,3]
+  R67: ["SMED",10000,10000,0,3]
+  R68: ["Increase speed",15000,0,15000,3]
+  R69: ["Interest",1290,28658,-27368,2]
+  R70: ["Operating profit",324727,200194,124533,1]
+  R71: ["Investment",3539750,3971406,-431656,1]
+  R72: ["Fixed",2500000,2500000,0,2]
+  R73: ["Stock",220046,286794,-66748,2]
+  R74: ["Machines",802500,802500,0,2]
+  R75: ["Payment terms",17204,382112,-364908,2]
+  R77: ["Kiểm tra cộng: Contracted 3 khách = 2666285 khớp; Penalty 3 khách = -47723 khớp; Production costs khớp; Investment khớp; Purchase value cộng NCC = 839776 vs 839777 (lệch 1, làm tròn); Indirect cost cộng các dòng cấp 2 = 1024864 vs 1024865 (lệch 1, làm tròn). 71 dòng bảng + header, 4 cột số = khớp màn hình.",null,null,null,null]
+R0_Ops all rows:
+  R1: ["TFC | OPERATIONS: KHO, MÁY TRỘN, DÂY CHUYỀN ĐÓNG CHAI",null,null,null,null,null,null,null]
+  R2: ["QUYẾT ĐỊNH HIỆN TẠI (Round 1 mặc định)",null,null,null,null,null,null,null]
+  R3: ["Khu vực","Thông số","Giá trị","Lựa chọn và chi phí (Info Center)",null,null,null,null]
+  R4: ["Inbound","Raw materials inspection","Tắt cả 5 NCC","Bật: thêm 2 giờ công/dòng đơn nhận hàng; giảm hỏng dây chuyền và hàng lỗi",null,null,null,null]
+  R5: ["Inbound","Pallet locations kho NL",900,"€200/chỗ/năm; thiếu chỗ dùng overflow €3/pallet/ngày",null,null,null,null]
+  R6: ["Inbound","Nhân viên cố định kho NL (FTE)",5,"€40.000/năm/người (40 giờ/tuần); thiếu người thuê thời vụ €42/giờ",null,null,null,null]
+  R7: ["Inbound","Intake time (ngày)",5,"Dài hơn: giảm đỉnh tải nhân công, nhưng NL sẵn sàng muộn hơn",null,null,null,null]
+  R8: ["Mixing","Máy trộn","Fruitmix MQ","Xem bảng MÁY TRỘN",null,null,null,null]
+  R9: ["Bottling","Preventive maintenance","None","Minimal: 1 giờ/tuần, giảm 30% hỏng. Extensive: 3 giờ/tuần, giảm 50% hỏng",null,null,null,null]
+  R10: ["Bottling","Solve breakdowns training","No","€400/người, thời gian sửa giảm 40%",null,null,null,null]
+  R11: ["Bottling","Dây chuyền","Swiss Fill 2","Xem bảng DÂY CHUYỀN",null,null,null,null]
+  R12: ["Bottling","Số ca",2,"1 ca 40 giờ, 2 ca 80, 3 ca 120, 4 ca 144, 5 ca 168 giờ/tuần. Vượt 168 giờ phải thuê ngoài, chi phí gấp 2",null,null,null,null]
+  R13: ["Bottling","SMED action","Không","€20.000/năm, giảm 30% thời gian chuyển đổi",null,null,null,null]
+  R14: ["Bottling","Increase speed","Không","€30.000/năm, tăng 10% tốc độ (lít/giờ)",null,null,null,null]
+  R15: ["Outbound","Pallet locations kho TP (DC Netherlands)",1500,"€200/chỗ/năm; thiếu chỗ dùng overflow €3/pallet/ngày",null,null,null,null]
+  R16: ["Outbound","Nhân viên cố định kho TP (FTE)",4,"€40.000/năm/người; thiếu người thuê thời vụ €42/giờ",null,null,null,null]
+  R18: ["KẾT QUẢ ROUND 0",null,null,null,null,null,null,null]
+  R19: ["Khu vực","Chỉ số","Giá trị","Ghi chú",null,null,null,null]
+  R20: ["Kho NL","Capacity (pallet)",900,null,null,null,null,null]
+  R21: ["Kho NL","Usage trung bình (pallet)",840,null,null,null,null,null]
+  R22: ["Kho NL","Utilization",0.934,"Khá đầy (cube utilization theo game)",null,null,null,null]
+  R23: ["Kho NL","Overflow",0.108,"Phí overflow 35.423 (2_Finance)",null,null,null,null]
+  R24: ["Kho NL","Order lines nhận/tuần",1,null,null,null,null,null]
+  R25: ["Kho NL","Pallet nhận/tuần",212.4,null,null,null,null,null]
+  R26: ["Kho NL","Giờ công cần/tuần",74,null,null,null,null,null]
+  R27: ["Kho NL","Giờ công cố định đang có/tuần",200,"Số FTE × 40 giờ",null,null,null,null]
+  R28: ["Kho NL","Thời vụ (FTE)",0.2,"Thuê lúc cao điểm",null,null,null,null]
+  R29: ["Tank yard","Tank-days/tuần",29,"Thuê ngoài (PulpStore). Game R0: capacity 20 tank, usage TB 5,85 tank, cube util 0%, overflow 0%, 0,21 dòng đơn/tuần, 1,2 tank nhận/tuần",null,null,null,null]
+  R30: ["Kho TP","Capacity (pallet)",1500,null,null,null,null,null]
+  R31: ["Kho TP","Usage trung bình (pallet)",1061,null,null,null,null,null]
+  R32: ["Kho TP","Utilization",0.707,"Khá trống",null,null,null,null]
+  R33: ["Kho TP","Overflow",0.001,null,null,null,null,null]
+  R34: ["Kho TP","Order lines/tuần",17.8,null,null,null,null,null]
+  R35: ["Kho TP","Pallet/tuần",334.5,null,null,null,null,null]
+  R36: ["Kho TP","Giờ công cần/tuần",100,null,null,null,null,null]
+  R37: ["Kho TP","Giờ công cố định đang có/tuần",160,"Số FTE × 40 giờ",null,null,null,null]
+  R38: ["Kho TP","Thời vụ (FTE)",0.1,"Thuê lúc cao điểm",null,null,null,null]
+  R39: ["Swiss Fill 2","Run time (giờ/tuần)",62.6,"78,2% thời gian",null,null,null,null]
+  R40: ["Swiss Fill 2","Changeover (giờ/tuần)",12.1,0.151,null,null,null,null]
+  R41: ["Swiss Fill 2","Breakdown (giờ/tuần)",10.8,0.136,null,null,null,null]
+  R42: ["Swiss Fill 2","Unused (giờ/tuần)",3.9,0.049,null,null,null,null]
+  R43: ["Swiss Fill 2","Overtime (giờ/tuần)",9.4,"11,7%, đã nằm trong 4 dòng trên",null,null,null,null]
+  R44: ["Swiss Fill 2","Tổng giờ dây chuyền/tuần",89.4,"≈ 80 giờ (2 ca) cộng overtime",null,null,null,null]
+  R45: ["Swiss Fill 2","Production plan adherence",0.787,"Thấp",null,null,null,null]
+  R46: ["Swiss Fill 2","Start-up productivity loss (€)",8435,null,null,null,null,null]
+  R47: ["Fruitmix MQ","Cleaning time",0.145,null,null,null,null,null]
+  R48: ["Fruitmix MQ","Lô trung bình (L)",11022,"Min 8.000, max 12.000",null,null,null,null]
+  R50: ["MÁY TRỘN CÓ THỂ CHỌN (dòng vàng = đang dùng)",null,null,null,null,null,null,null]
+  R51: ["Máy","Đang dùng","Mẻ tối thiểu (L)","Mẻ tối đa (L)","Phí/năm (€)","Phí/giờ chạy (€)","Đầu tư (€)","Trộn/mẻ (giờ)"]
+  R52: ["Fruitmix MQ","Đang dùng",8000,12000,62500,135,312500,2]
+  R53: ["MegaChurn 20",null,15000,20000,75000,160,375000,2]
+  R54: ["FMM 4000",null,3000,6000,50000,100,250000,2]
+  R56: ["DÂY CHUYỀN ĐÓNG CHAI CÓ THỂ CHỌN (dòng vàng = đang dùng)",null,null,null,null,null,null,null]
+  R57: ["Dây chuyền","Đang dùng","Tốc độ (L/giờ)","Công nhân/ca","Phí/năm (€)","Đầu tư (€)","Formula changeover (giờ)","Size changeover (giờ)"]
+  R58: ["Swiss Fill 2","Đang dùng",3100,5,98000,490000,2,4]
+  R59: ["TopSpeed 1",null,3250,4,114000,570000,4,6]
+  R60: ["MultiFlex 1",null,2950,6,85000,425000,1,2]
+  R61: ["Swiss Fill 1",null,3100,5,98000,490000,2,4]
+  R63: ["ĐỊNH MỨC THỜI GIAN & CHI PHÍ (Info Center)",null,null,null,null,null,null,null]
+  R64: ["Khu vực","Công việc","Định mức",null,null,null,null,null]
+  R65: ["Kho NL","Nhận hàng","1 giờ/dòng đơn và 6 phút/pallet",null,null,null,null,null]
+  R66: ["Kho NL","Cấp cho sản xuất","6 phút/pallet; 12 phút/tank",null,null,null,null,null]
+  R67: ["Kho NL","Việc cố định (dọn dẹp, vận hành)","Khoảng 4 giờ/ngày",null,null,null,null,null]
+  R68: ["Kho NL","Chuyển ra/vào overflow","6 phút/pallet",null,null,null,null,null]
+  R69: ["Kho NL","Đổ IBC khi tank yard thiếu chỗ","1 giờ/IBC",null,null,null,null,null]
+  R70: ["Kho NL","Raw materials inspection","Thêm 2 giờ/dòng đơn",null,null,null,null,null]
+  R71: ["Tank yard (PulpStore)","Chi phí","€25/tank/ngày; €10/lần nhận; €100/lần giao",null,null,null,null,null]
+  R72: ["Kho TP","Nhập hàng từ sản xuất","6 phút/pallet",null,null,null,null,null]
+  R73: ["Kho TP","Soạn hàng","10 phút/dòng đơn, 6 phút/pallet hoặc layer, 3 phút/thùng",null,null,null,null,null]
+  R74: ["Kho TP","Chuyển overflow hoặc hủy hàng lỗi thời","6 phút/pallet",null,null,null,null,null]
+  R75: ["Kho TP","Việc cố định","4 giờ/ngày",null,null,null,null,null]
+  R76: ["Kho TP","Phân phối DC Netherlands tới khách","€31/pallet",null,null,null,null,null]
+  R77: ["Bottling","Vượt 168 giờ/tuần","Thuê ngoài, chi phí gấp 2",null,null,null,null,null]
+  R78: ["Bottling","Sau mỗi lần changeover","Giờ đầu tiên bị hao hụt (start-up loss)",null,null,null,null,null]
+  R79: ["Bottling","Formula vs size changeover","Formula: cùng bao bì, đổi vị (nhanh). Size: đổi bao bì 1L và PET (lâu hơn)",null,null,null,null,null]
+  R80: ["Chung","Nhân viên cố định","40 giờ/tuần, €40.000/năm",null,null,null,null,null]
+  R81: ["Chung","Thời vụ","€42/giờ, năng suất thấp hơn nhân viên cố định",null,null,null,null,null]
+  R82: ["Chung","Pallet location","€200/năm; tăng giảm mỗi round không mất phí",null,null,null,null,null]
+  R83: ["Chung","Overflow","€3/pallet/ngày",null,null,null,null,null]
+  R85: ["Ghi chú",null,null,null,null,null,null,null]
+  R86: ["Nguồn","Game TFC: Operations decisions, nút (i) và bóng đèn, Info Center (Operations), Operations reports Round 0, đọc 24/11/2026.",null,null,null,null,null,null]
+  R87: ["Công thức","Giờ công cố định và lương công nhân lấy theo số FTE, số ca ở bảng QUYẾT ĐỊNH: đổi ô C6, C12, C16 là các số này tự đổi.",null,null,null,null,null,null]
+R1_OpsW all rows:
+  R1: ["Round 1 — Operations > warehousing",null,null,null,null,null,null,null,null,null]
+  R2: ["Inbound/Outbound","Capacity","Usage","Cube utilization (%)","Overflow (%)","Order lines per week","Pallets/tanks per week","Hours per week","Flexible manpower (FTE)","Outsourcing tank yard (tank-days per week)"]
+  R3: ["Raw materials warehouse",800,694,0.868,0.058,1.4,204.7,74,0.4,null]
+  R4: ["Outsourcing tank yard",null,null,null,null,null,null,null,null,23]
+  R5: ["DC Netherlands (dòng tiêu đề in nghiêng, có đèn)",null,null,null,null,null,null,null,null,null]
+  R6: ["Finished goods warehouse",1350,1085,0.804,0.007,17.8,334.5,102,0.3,null]
+  R8: ["Popup (i) / đèn — nguyên văn","Nội dung",null,null,null,null,null,null,null,null]
+  R9: ["Capacity","The capacity of the warehouse or tank yard, so the number of pallet locations or tanks.",null,null,null,null,null,null,null,null]
+  R10: ["Usage","The average number of pallets on stock or the average number of tanks used. A higher usage number than capacity number, means a capacity shortage and this leads to overflow: a shortage in tank capacity means pulp needs to be stored in IBCs in the inbound warehouse, a shortage in the inbound warehouse leads to overflow to another warehouse.",null,null,null,null,null,null,null,null]
+  R11: ["Cube utilization (%)","A measurement of the utilization of the total storage capacity of a warehouse or storage facility",null,null,null,null,null,null,null,null]
+  R12: ["Overflow (%)","For the warehouses this is the number of pallet location days in the overflow warehouse as a percentage of the total demand for pallet location days.",null,null,null,null,null,null,null,null]
+  R13: ["Order lines per week","Average number of inbound order lines in the raw materials warehouse per week.",null,null,null,null,null,null,null,null]
+  R14: ["Pallets/tanks per week","Average number of inbound pallets or tanks per week for the raw materials warehouse and tank yard.",null,null,null,null,null,null,null,null]
+  R15: ["Hours per week","Average needed labor capacitity per week",null,null,null,null,null,null,null,null]
+  R16: ["Flexible manpower (FTE)","The average number of flexible workers contracted to undertake work in the raw materials warehouse.",null,null,null,null,null,null,null,null]
+  R17: ["Outsourcing tank yard (tank-days per week)","Total number of tank-days used at the outsourcing partner (per week)",null,null,null,null,null,null,null,null]
+  R18: ["Đèn bóng ở 'DC Netherlands'","Specifications. Warehouse DC Netherlands. Country: The Netherlands. Basic distribution cost per pallet from the DC to the customer in The Netherlands: 31.0",null,null,null,null,null,null,null,null]
+  R20: ["Biểu đồ 'Warehouse' (hours per day theo ngày, x từ 0 đến 130 = 131 điểm mỗi đường; giá trị làm tròn 2 chữ số thập phân)",null,null,null,null,null,null,null,null,null]
+  R21: ["days (x)","Raw materials warehouse (hours per day)","DC Netherlands (hours per day)",null,null,null,null,null,null,null]
+  R22: [0,4.92,19.48,null,null,null,null,null,null,null]
+  R23: [1,4.92,19.48,null,null,null,null,null,null,null]
+  R24: [2,4.92,7.62,null,null,null,null,null,null,null]
+  R25: [3,4.92,10.93,null,null,null,null,null,null,null]
+  R26: [4,16.2,23.75,null,null,null,null,null,null,null]
+  R27: [5,4,19.78,null,null,null,null,null,null,null]
+  R28: [6,4,8.05,null,null,null,null,null,null,null]
+  R29: [7,15,9.58,null,null,null,null,null,null,null]
+  R30: [8,26.1,14.57,null,null,null,null,null,null,null]
+  R31: [9,15.8,25.42,null,null,null,null,null,null,null]
+  R32: [10,20.76,23.9,null,null,null,null,null,null,null]
+  R33: [11,15.46,10.98,null,null,null,null,null,null,null]
+  R34: [12,4.46,10.23,null,null,null,null,null,null,null]
+  R35: [13,33.26,22.4,null,null,null,null,null,null,null]
+  R36: [14,4.46,24.58,null,null,null,null,null,null,null]
+  R37: [15,4,14.85,null,null,null,null,null,null,null]
+  R38: [16,5.3,12.22,null,null,null,null,null,null,null]
+  R39: [17,30,19.75,null,null,null,null,null,null,null]
+  R40: [18,45.5,27.48,null,null,null,null,null,null,null]
+  R41: [19,4,21.37,null,null,null,null,null,null,null]
+  R42: [20,4,13.02,null,null,null,null,null,null,null]
+  R43: [21,6.92,26.87,null,null,null,null,null,null,null]
+  R44: [22,4.92,25.42,null,null,null,null,null,null,null]
+  R45: [23,13.76,11.83,null,null,null,null,null,null,null]
+  R46: [24,16.76,11.63,null,null,null,null,null,null,null]
+  R47: [25,13.76,19.23,null,null,null,null,null,null,null]
+  R48: [26,12.84,19.78,null,null,null,null,null,null,null]
+  R49: [27,47.84,29.07,null,null,null,null,null,null,null]
+  R50: [28,4,26.6,null,null,null,null,null,null,null]
+  R51: [29,4,7.53,null,null,null,null,null,null,null]
+  R52: [30,4,17.8,null,null,null,null,null,null,null]
+  R53: [31,14.4,25.77,null,null,null,null,null,null,null]
+  R54: [32,17.2,31.67,null,null,null,null,null,null,null]
+  R55: [33,16.9,26.83,null,null,null,null,null,null,null]
+  R56: [34,13.7,13.25,null,null,null,null,null,null,null]
+  R57: [35,13.74,23.65,null,null,null,null,null,null,null]
+  R58: [36,4.54,23.5,null,null,null,null,null,null,null]
+  R59: [37,38.74,19.25,null,null,null,null,null,null,null]
+  R60: [38,4.54,18.28,null,null,null,null,null,null,null]
+  R61: [39,27.04,21.32,null,null,null,null,null,null,null]
+  R62: [40,7.9,22.87,null,null,null,null,null,null,null]
+  R63: [41,4,9.9,null,null,null,null,null,null,null]
+  R64: [42,4,10.38,null,null,null,null,null,null,null]
+  R65: [43,4,11.75,null,null,null,null,null,null,null]
+  R66: [44,4.5,9.22,null,null,null,null,null,null,null]
+  R67: [45,4,8.3,null,null,null,null,null,null,null]
+  R68: [46,4,11.52,null,null,null,null,null,null,null]
+  R69: [47,12.5,17.07,null,null,null,null,null,null,null]
+  R70: [48,28.7,45.45,null,null,null,null,null,null,null]
+  R71: [49,14.4,41.5,null,null,null,null,null,null,null]
+  R72: [50,14.4,10.67,null,null,null,null,null,null,null]
+  R73: [51,14.4,7.7,null,null,null,null,null,null,null]
+  R74: [52,15.6,17.4,null,null,null,null,null,null,null]
+  R75: [53,17.6,23.88,null,null,null,null,null,null,null]
+  R76: [54,4,13.4,null,null,null,null,null,null,null]
+  R77: [55,13.1,8.22,null,null,null,null,null,null,null]
+  R78: [56,13.8,8.05,null,null,null,null,null,null,null]
+  R79: [57,28.7,12.5,null,null,null,null,null,null,null]
+  R80: [58,36.4,22.35,null,null,null,null,null,null,null]
+  R81: [59,13.8,20.75,null,null,null,null,null,null,null]
+  R82: [60,16.54,27.6,null,null,null,null,null,null,null]
+  R83: [61,5.34,26.08,null,null,null,null,null,null,null]
+  R84: [62,33.74,10.07,null,null,null,null,null,null,null]
+  R85: [63,13.94,22.48,null,null,null,null,null,null,null]
+  R86: [64,53.84,32.23,null,null,null,null,null,null,null]
+  R87: [65,4.4,23.87,null,null,null,null,null,null,null]
+  R88: [66,14.9,22.23,null,null,null,null,null,null,null]
+  R89: [67,4,15.3,null,null,null,null,null,null,null]
+  R90: [68,4,13.67,null,null,null,null,null,null,null]
+  R91: [69,4,17.52,null,null,null,null,null,null,null]
+  R92: [70,5.7,21.58,null,null,null,null,null,null,null]
+  R93: [71,4,27.2,null,null,null,null,null,null,null]
+  R94: [72,6.24,28.63,null,null,null,null,null,null,null]
+  R95: [73,4.84,24.22,null,null,null,null,null,null,null]
+  R96: [74,7.64,13.2,null,null,null,null,null,null,null]
+  R97: [75,16.44,13.18,null,null,null,null,null,null,null]
+  R98: [76,35.34,20.03,null,null,null,null,null,null,null]
+  R99: [77,15.6,16.65,null,null,null,null,null,null,null]
+  R100: [78,24.5,11.27,null,null,null,null,null,null,null]
+  R101: [79,17.1,26.33,null,null,null,null,null,null,null]
+  R102: [80,4,23.75,null,null,null,null,null,null,null]
+  R103: [81,10.4,18.97,null,null,null,null,null,null,null]
+  R104: [82,4.48,21.67,null,null,null,null,null,null,null]
+  R105: [83,6.68,16.53,null,null,null,null,null,null,null]
+  R106: [84,55.78,28.72,null,null,null,null,null,null,null]
+  R107: [85,18.12,26.12,null,null,null,null,null,null,null]
+  R108: [86,17.52,15.67,null,null,null,null,null,null,null]
+  R109: [87,29.74,16.5,null,null,null,null,null,null,null]
+  R110: [88,17.84,20.02,null,null,null,null,null,null,null]
+  R111: [89,5.44,25.37,null,null,null,null,null,null,null]
+  R112: [90,27.1,38.97,null,null,null,null,null,null,null]
+  R113: [91,4.2,36.12,null,null,null,null,null,null,null]
+  R114: [92,11.5,22.57,null,null,null,null,null,null,null]
+  R115: [93,4,18.02,null,null,null,null,null,null,null]
+  R116: [94,4.84,11,null,null,null,null,null,null,null]
+  R117: [95,50.34,21.85,null,null,null,null,null,null,null]
+  R118: [96,18.14,32.85,null,null,null,null,null,null,null]
+  R119: [97,4.84,21.88,null,null,null,null,null,null,null]
+  R120: [98,4.84,12.62,null,null,null,null,null,null,null]
+  R121: [99,13.2,13.3,null,null,null,null,null,null,null]
+  R122: [100,14.3,29.2,null,null,null,null,null,null,null]
+  R123: [101,15,34.42,null,null,null,null,null,null,null]
+  R124: [102,14.1,16.07,null,null,null,null,null,null,null]
+  R125: [103,14.1,15.42,null,null,null,null,null,null,null]
+  R126: [104,5.2,25.08,null,null,null,null,null,null,null]
+  R127: [105,28.4,25.68,null,null,null,null,null,null,null]
+  R128: [106,4,16.05,null,null,null,null,null,null,null]
+  R129: [107,4.98,10.47,null,null,null,null,null,null,null]
+  R130: [108,4.48,17.52,null,null,null,null,null,null,null]
+  R131: [109,12.78,31.48,null,null,null,null,null,null,null]
+  R132: [110,4.48,28.27,null,null,null,null,null,null,null]
+  R133: [111,4.48,13.67,null,null,null,null,null,null,null]
+  R134: [112,5.8,28.05,null,null,null,null,null,null,null]
+  R135: [113,6.8,30.92,null,null,null,null,null,null,null]
+  R136: [114,4.3,15.97,null,null,null,null,null,null,null]
+  R137: [115,18.2,20.35,null,null,null,null,null,null,null]
+  R138: [116,4,17.18,null,null,null,null,null,null,null]
+  R139: [117,14.9,14.8,null,null,null,null,null,null,null]
+  R140: [118,15,17.08,null,null,null,null,null,null,null]
+  R141: [119,15,11.52,null,null,null,null,null,null,null]
+  R142: [120,15,13.2,null,null,null,null,null,null,null]
+  R143: [121,19.1,19.47,null,null,null,null,null,null,null]
+  R144: [122,17.56,25.03,null,null,null,null,null,null,null]
+  R145: [123,15.26,18.08,null,null,null,null,null,null,null]
+  R146: [124,27.96,8.85,null,null,null,null,null,null,null]
+  R147: [125,15.66,15.13,null,null,null,null,null,null,null]
+  R148: [126,40.16,20.82,null,null,null,null,null,null,null]
+  R149: [127,14.4,15.37,null,null,null,null,null,null,null]
+  R150: [128,5.72,22.65,null,null,null,null,null,null,null]
+  R151: [129,41.72,26.62,null,null,null,null,null,null,null]
+  R152: [130,4.52,15.68,null,null,null,null,null,null,null]
+R2_OpsW all rows:
+  R1: ["Round 2 — Operations > warehousing (bảng 'Warehousing', đọc trực tiếp từ trang)",null,null,null,null,null,null,null,null,null,null]
+  R2: ["Inbound/Outbound","Capacity","Usage","Cube utilization (%)","Overflow (%)","Order lines per week","Pallets/tanks per week","Hours per week","Flexible manpower (FTE)","Outsourcing tank yard (tank-days per week)","Cấp"]
+  R3: ["Raw materials warehouse",500,376,0.751,0.031,2.6,201.8,64,0.6,null,1]
+  R4: ["Outsourcing tank yard",null,null,null,null,null,null,null,null,16,1]
+  R5: ["DC Netherlands",null,null,null,null,null,null,null,null,null,1]
+  R6: ["Finished goods warehouse",1100,956,0.87,0.022,17.7,332.5,103,0.3,null,2]
+  R8: ["Bóng đèn DC Netherlands (nguyên văn): Warehouse DC Netherlands Country The Netherlands Basic distribution cost per pallet from the DC to the customer in The Netherlands 31.0",null,null,null,null,null,null,null,null,null,null]
+  R9: ["Ghi chú: trên màn hình warehousing KHÔNG có cột inspection; tank yard chỉ có 'Outsourcing tank yard (tank-days per week)' = 16. Analysis POV Warehouse cho tank yard: Capacity 20, Usage 3 (xem R2_Ops_analysis). Biểu đồ theo ngày ở R2_Ops_warehousing_daily. Kiểm tra: 4 dòng × 10 cột khớp màn hình.",null,null,null,null,null,null,null,null,null,null]
+R1_OpsM all rows:
+  R1: ["Round 1 — Operations > mixing and bottling",null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Line","Run time (hours)","Changeover time (hours)","Breakdown time (hours)","Unused capacity (hours)","Overtime (hours)","Run time (%)","Changeover time (%)","Breakdown time (%)","Unused capacity (%)","Overtime (%)","Start up productivity loss (value)","Production plan adherence (%)"]
+  R3: ["Swiss Fill 2",62.2,9.4,4.7,7.7,4,0.778,0.118,0.059,0.097,0.051,7812,0.896]
+  R5: ["Biểu đồ Swiss Fill 2 (Hours per week)","Giá trị",null,null,null,null,null,null,null,null,null,null,null]
+  R6: ["Overtime",4,null,null,null,null,null,null,null,null,null,null,null]
+  R7: ["Unutilized",7.7,null,null,null,null,null,null,null,null,null,null,null]
+  R8: ["Breakdown",4.7,null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["Changeover",9.4,null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Run time",62.2,null,null,null,null,null,null,null,null,null,null,null]
+  R12: ["Mixer",0.146,11013,null,null,null,null,null,null,null,null,null,null]
+  R13: ["Fruitmix MQ","14.6%",11013,null,null,null,null,null,null,null,null,null,null]
+  R15: ["Popup (i) / đèn — nguyên văn","Nội dung",null,null,null,null,null,null,null,null,null,null,null]
+  R16: ["Run time (hours)","The average time per week used for filling the packs or bottles.",null,null,null,null,null,null,null,null,null,null,null]
+  R17: ["Changeover time (hours)","The average time per week used for changing over the bottling line.",null,null,null,null,null,null,null,null,null,null,null]
+  R18: ["Breakdown time (hours)","The average time per week that the machine is broken down.",null,null,null,null,null,null,null,null,null,null,null]
+  R19: ["Unused capacity (hours)","The unutilized capacity is the average time during which the bottling line is idle.",null,null,null,null,null,null,null,null,null,null,null]
+  R20: ["Overtime (hours)","The average time per week that the line is not operated by one of the permanent shifts.",null,null,null,null,null,null,null,null,null,null,null]
+  R21: ["Run time (%)","Average time per week used for filling the packs or bottles as a percentage of the total capacity (i.",null,null,null,null,null,null,null,null,null,null,null]
+  R22: ["Changeover time (%)","The average time per week used for changing over the bottling line as a percentage of the total capacity (i.",null,null,null,null,null,null,null,null,null,null,null]
+  R23: ["Breakdown time (%)","The average time per week the machine is broken down as a percentage of the total capacity (i.",null,null,null,null,null,null,null,null,null,null,null]
+  R24: ["Unused capacity (%)","Average time during which the bottling line is idle as a percentage of the total capacity (i.",null,null,null,null,null,null,null,null,null,null,null]
+  R25: ["Overtime (%)","Average time per week that the line is not operated by one of the permanent shifts as a percentage of the total capacity (i.",null,null,null,null,null,null,null,null,null,null,null]
+  R26: ["Start up productivity loss (value)","The cost of the materials lost during the start up of a production batch.",null,null,null,null,null,null,null,null,null,null,null]
+  R27: ["Production plan adherence (%)","The percentage of production runs that is completed on time and in full.",null,null,null,null,null,null,null,null,null,null,null]
+  R28: ["Cleaning time (%)","The time during which the mixer is cleaned as a percentage of the total time that the mixer is operational.",null,null,null,null,null,null,null,null,null,null,null]
+  R29: ["Average lot size (liter)","The average number of liters of juice created in the mixer.",null,null,null,null,null,null,null,null,null,null,null]
+  R30: ["Đèn bóng cạnh 'Swiss Fill 2'","Specifications. Bottling line type: Swiss Fill 2. Capacity (liters per hour): 3,100. Number of operators: 5. Operator costs per annum: €40,000.00. Costs flexible labor per hours: €42.00. Costs per annum: €98,000.00. Investment: €490,000.00. Formula changeover time (in hours): 2.0. Size changeover time (in hours): 4.0. Tolerances: Middle. Start up productivity loss: 10.0%. Description: Its manufacturer describes the Swiss Fill 2 bottling line as the bee’s knees. And that’s no exaggeration – the technology is solid and reliable and the operators serving the machine are amazed at how simple their work is. Swiss Fill 2 is, however, considering releasing a new version to enable shorter changeover times.",null,null,null,null,null,null,null,null,null,null,null]
+  R31: ["Đèn bóng cạnh 'Fruitmix MQ'","Specifications. Mixer type: Fruitmix MQ. Technical batch minimum (in liters): 8,000. Maximum lot size (in liters): 12,000. Yearly costs: €62,500.00. Mixer costs per hour: €135.00. Investment: €312,500.00. Run time per batch (in hours): 2.0. Cleaning time (in hours): 2.0. Description: The German manufacturer, FruityMachinery, has been selling the Fruitmix MQ for years. The tried and tested concept of the so-called self-reinforcing blades (which, according to the importer, save on energy) is unique. The mixer is extremely versatile, although it has mostly been used in the food and feed industries. The capacity of the Fruitmix MQ ranges from 8,000 to 12,000 liters. Under its lowest limit, the blades are too large, while if the maximum is exceeded the container would be too small.",null,null,null,null,null,null,null,null,null,null,null]
+R2_OpsM all rows:
+  R1: ["Round 2 — Operations > mixing and bottling (bảng 'Mixing and Bottling', 'Mixer' và biểu đồ cột Swiss Fill 2; đọc trực tiếp từ trang/dữ liệu Highcharts)",null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Line","Run time (hours)","Changeover time (hours)","Breakdown time (hours)","Unused capacity (hours)","Overtime (hours)","Run time (%)","Changeover time (%)","Breakdown time (%)","Unused capacity (%)","Overtime (%)","Start up productivity loss (value)","Production plan adherence (%)"]
+  R3: ["Swiss Fill 2",54.9,9.9,4.3,11.9,0.9,0.686,0.123,0.053,0.149,0.011,8599,0.911]
+  R5: ["Biểu đồ 'Swiss Fill 2' (Hours per week)","Giá trị",null,null,null,null,null,null,null,null,null,null,null]
+  R6: ["Overtime",0.9,null,null,null,null,null,null,null,null,null,null,null]
+  R7: ["Unutilized",11.9,null,null,null,null,null,null,null,null,null,null,null]
+  R8: ["Breakdown",4.3,null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["Changeover",9.9,null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Run time",54.9,null,null,null,null,null,null,null,null,null,null,null]
+  R12: ["Mixer","Cleaning time (%)","Average lot size (liter)",null,null,null,null,null,null,null,null,null,null]
+  R13: ["Fruitmix MQ",0.155,10903,null,null,null,null,null,null,null,null,null,null]
+  R15: ["Bóng đèn Swiss Fill 2 (nguyên văn)","Bottling line type Swiss Fill 2 Capacity (liters per hour) 3,100 Number of operators 5 Operator costs per annum €40,000.00 Costs flexible labor per hours €42.00 Costs per annum €98,000.00 Investment €490,000.00 Formula changeover time (in hours) 2.0 Size changeover time (in hours) 4.0 Tolerances Middle Start up productivity loss 10.0% | Its manufacturer describes the Swiss Fill 2 bottling line as the bee’s knees. And that’s no exaggeration – the technology is solid and reliable and the operators serving the machine are amazed at how simple their work is. Swiss Fill 2 is, however, considering releasing a new version to enable shorter changeover times.",null,null,null,null,null,null,null,null,null,null,null]
+  R16: ["Bóng đèn Fruitmix MQ (nguyên văn)","Mixer type Fruitmix MQ Technical batch minimum (in liters) 8,000 Maximum lot size (in liters) 12,000 Yearly costs €62,500.00 Mixer costs per hour €135.00 Investment €312,500.00 Run time per batch (in hours) 2.0 Cleaning time (in hours) 2.0 | The German manufacturer, FruityMachinery, has been selling the Fruitmix MQ for years. The tried and tested concept of the so-called self-reinforcing blades (which, according to the importer, save on energy) is unique. The mixer is extremely versatile, although it has mostly been used in the food and feed industries. The capacity of the Fruitmix MQ ranges from 8,000 to 12,000 liters. Under its lowest limit, the blades are too large, while if the maximum is exceeded the container would be too small.",null,null,null,null,null,null,null,null,null,null,null]
+  R18: ["Ghi chú: màn hình này KHÔNG có ô outsourced/preventive maintenance/giờ chạy máy trộn/utilization máy trộn (analysis POV Bottling line có Outsourced (hours) = 0, Outsourced (%) = 0.0%). LỆCH giữa màn hình này và analysis: Breakdown time 4.3 h (ở đây) vs 4 h (analysis); Changeover time 12.3% (ở đây) vs 12.4% (analysis) — chép nguyên cả hai, không sửa. Kiểm tra: giờ 54.9+9.9+4.3+11.9 = 81.0 (+0.9 overtime); 68.6+12.3+5.3+14.9 = 101.1% (làm tròn/nền khác).",null,null,null,null,null,null,null,null,null,null,null,null]
+Analysis Mixers:
+  R1: ["Mixer","Round","Cleaning time (%)","Average lot size"]
+  R2: ["Fruitmix MQ",-2,0.1436,11015.0756]
+  R3: ["Fruitmix MQ",-1,0.1449,11021.9944]
+  R4: ["Fruitmix MQ",0,0.1449,11021.9944]
+  R5: ["Fruitmix MQ",1,0.1461,11013.1207]
+  R6: ["Fruitmix MQ",2,0.1548,10902.7354]
+R0_Pur all supplier option rows:
+  R1: ["TFC | PURCHASING: NHÀ CUNG CẤP, HỢP ĐỒNG & THỊ TRƯỜNG",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["HỢP ĐỒNG HIỆN TẠI (Round 1 mặc định = Round 0)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R3: ["Component","Nhà cung cấp","Contract index","Quality","Lead time (ngày)","Certification","Quốc gia","Vận chuyển","Free capacity","Payment term (tuần)","Trade unit","Agreed delivery reliability","Delivery window","Vận chuyển chọn được",null,null]
+  R4: ["Pack 1L","Mono Packaging Materials",0.994,"High",15,"Không","France","Truck",0.18,4,"Pallet",0.95,"4 hours","Truck",null,null]
+  R5: ["PET","Trio PET PLC",0.962,"Poor",10,"Không","Spain","Truck",0.03,4,"Pallet",0.94,"1 day","Truck",null,null]
+  R6: ["Orange","Miami Oranges",1.004,"High",30,"Có","United States","Boat",0.38,4,"Tank",0.98,"1 day","Boat",null,null]
+  R7: ["Mango","NO8DO Mango",1.058,"High",10,"Có","Spain","Truck",0.04,4,"IBC",0.96,"1 day","Truck / Boat",null,null]
+  R8: ["Vitamin C","Seitan Vitamins",0.9658,"High",60,"Không","China","Boat",0.5,8,"Drum",0.9,"1 day","Boat",null,null]
+  R10: ["KẾT QUẢ THỰC TẾ ROUND 0 (dashboard: rejection TB 2,9%; reliability TB 92,1%; chi phí NL 39,5% doanh thu)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R11: ["Nhà cung cấp","Reliability thực tế","Rejection","Purchase value (€)","Transport cost (€)","Transport / purchase","Nhu cầu/tuần (cái hoặc L)","Giá thực trả (€)","Cỡ đơn hàng","Reliability thực tế trừ cam kết","Số lần giao/tuần (deliveries)","Order lines/tuần","Đã mua trong round (cái hoặc L)",null,null,null]
+  R12: ["Mono Packaging Materials",0.923,0.036,110692,4552,0.0411231164,132257,0.0311,619636,-0.027,5.7,5.7,3559348,null,null,null]
+  R13: ["Trio PET PLC",0.841,0.059,307931,145393,0.4721609711,204297,0.0547,951612,-0.099,5.9,5.9,5631948,null,null,null]
+  R14: ["Miami Oranges",0.978,0.01,409042,35046,0.08567824331,35360,0.4392,172581,-0.002,5.4,5.4,931265,null,null,null]
+  R15: ["NO8DO Mango",0.937,0.005,81658,3314,0.0405838987,3165,0.9925,15497,-0.023,5.3,5.3,82276,null,null,null]
+  R16: ["Seitan Vitamins",0.815,0.012,2295,1592,0.6936819172,184,0.4729,1032,-0.085,4.7,4.7,4852,null,null,null]
+  R17: ["TỔNG",null,null,911618,189897,0.2083076464,null,null,null,null,null,null,null,null,null,null]
+  R19: ["THỊ TRƯỜNG NHÀ CUNG CẤP (điều kiện mặc định trước khi đàm phán; dòng vàng = đang dùng)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R20: ["Component","Nhà cung cấp","Đang dùng","Contract index","Quality","Lead time (ngày)","Certification","Quốc gia","Vận chuyển","Free capacity","Payment term (tuần)","Trade unit","Agreed delivery reliability","Delivery window",null,null]
+  R21: ["Pack 1L","Brit Pack",null,1.014,"High",5,"Có","United Kingdom","Truck",0.2,4,"Pallet",0.95,"4 hours",null,null]
+  R22: ["Pack 1L","Mono Packaging Materials","Đang dùng",0.994,"High",15,"Không","France","Truck",0.18,4,"Pallet",0.95,"4 hours",null,null]
+  R23: ["Pack 1L","Smurfat Kippa Cartons",null,1.02,"Poor",10,"Có","Germany","Truck",0.21,4,"Pallet",0.98,"4 hours",null,null]
+  R24: ["Pack 1L","Wimberley-Park Packaging",null,0.9904,"High",15,"Không","United Kingdom","Truck",0.08,4,"Pallet",0.92,"2 days",null,null]
+  R25: ["Pack 1L","Swenska Cartons",null,0.988,"High",10,"Không","Sweden","Truck",0.04,4,"Pallet",0.9,"1 week",null,null]
+  R26: ["PET","Plantin PET",null,0.988,"Middle",15,"Có","France","Truck",0.06,4,"Pallet",0.96,"1 week",null,null]
+  R27: ["PET","Philyp Jones Plastics",null,1.024,"Middle",5,"Có","The Netherlands","Truck",0.05,4,"Pallet",0.98,"1 day",null,null]
+  R28: ["PET","Trio PET PLC","Đang dùng",0.962,"Poor",10,"Không","Spain","Truck",0.03,4,"Pallet",0.94,"1 day",null,null]
+  R29: ["Orange","Aranzon Export",null,0.958,"Poor",60,"Không","Brazil","Boat",0.14,4,"Tank",0.92,"1 day",null,null]
+  R30: ["Orange","Cabana International",null,0.928,"Poor",50,"Không","Brazil","Boat",0.11,4,"Tank",0.94,"1 week",null,null]
+  R31: ["Orange","Arancia d'Espana",null,1.07,"High",10,"Có","Spain","Truck",0.22,4,"IBC",0.98,"4 hours",null,null]
+  R32: ["Orange","Miami Oranges","Đang dùng",1.004,"High",30,"Có","United States","Boat",0.38,4,"Tank",0.98,"1 day",null,null]
+  R33: ["Orange","Esferico y Naranjado",null,1.0515,"High",15,"Không","Spain","Truck",0.17,4,"Drum",0.96,"4 hours",null,null]
+  R34: ["Orange","Jugo Puro",null,0.957,"Poor",40,"Không","Costa Rica","Boat",0.09,4,"IBC",0.93,"4 hours",null,null]
+  R35: ["Orange","Medina Portogal",null,1.03,"Middle",15,"Có","Spain","Truck",0.2,4,"Tank",0.96,"4 hours",null,null]
+  R36: ["Mango","Mossi Mango",null,0.943,"High",40,"Không","Burkina Faso","Boat",0.03,4,"Tank",0.9,"1 week",null,null]
+  R37: ["Mango","NO8DO Mango","Đang dùng",1.058,"High",10,"Có","Spain","Truck",0.04,4,"IBC",0.96,"1 day",null,null]
+  R38: ["Mango","Tampa Fruits",null,0.9587,"Middle",25,"Không","United States","Boat",0.02,2,"IBC",0.93,"1 week",null,null]
+  R39: ["Mango","Dalima Mango",null,1.0205,"Middle",15,"Có","Nigeria","Truck",0.04,6,"IBC",0.95,"2 days",null,null]
+  R40: ["Vitamin C","AIL Vitamins",null,1.023,"Middle",20,"Có","France","Truck",0.45,4,"Drum",0.96,"1 day",null,null]
+  R41: ["Vitamin C","YoBoMa",null,0.984,"Poor",40,"Có","India","Boat",0.25,4,"Drum",0.95,"4 hours",null,null]
+  R42: ["Vitamin C","Seitan Vitamins","Đang dùng",0.9658,"High",60,"Không","China","Boat",0.5,8,"Drum",0.9,"1 day",null,null]
+  R43: ["Vitamin C","SYI",null,1.0518,"High",4,"Không","The Netherlands","Truck",0.29,6,"IBC",0.98,"4 hours",null,null]
+  R45: ["THÔNG SỐ CHI TIẾT 23 NHÀ CUNG CẤP (popup Specifications: bấm biểu tượng i cạnh tên NCC trong supplier market; dòng vàng = đang dùng)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R46: ["Component","Nhà cung cấp","Đang dùng","Basic contract index","Contract index (thị trường, mặc định)","Giá cơ bản NL (€/cái hoặc L)","Vận chuyển","Lead time (ngày)","Phí mỗi chuyến (€)","Vận chuyển / Pallet-Drum-IBC (€)","Vận chuyển / FTL-Tank (€)","Free capacity (không tính TFC)","Free capacity (tính cả TFC)","Start payment term","Thị phần thế giới","Certification"]
+  R47: ["Pack 1L","Brit Pack",null,1,1.014,0.03,"Truck",5,100,18,400,0.25,0.2,"When ordering",0.02,"Có"]
+  R48: ["Pack 1L","Mono Packaging Materials","Đang dùng",0.98,0.994,0.03,"Truck",15,100,20,500,0.26,0.18,"At delivery",0.01,"Không"]
+  R49: ["Pack 1L","Smurfat Kippa Cartons",null,1.01,1.02,0.03,"Truck",10,100,19,450,0.31,0.21,"When ordering",0.01,"Có"]
+  R50: ["Pack 1L","Wimberley-Park Packaging",null,0.98,0.9904,0.03,"Truck",15,100,18,400,0.15,0.08,"When ordering",0.01,"Không"]
+  R51: ["Pack 1L","Swenska Cartons",null,0.98,0.988,0.03,"Truck",10,100,19,450,0.12,0.04,"At delivery",0.01,"Không"]
+  R52: ["PET","Plantin PET",null,0.98,0.988,0.03,"Truck",15,125,25,625,0.12,0.06,"At delivery",0.01,"Có"]
+  R53: ["PET","Philyp Jones Plastics",null,1.01,1.024,0.03,"Truck",5,100,20,500,0.08,0.05,"When ordering",0.01,"Có"]
+  R54: ["PET","Trio PET PLC","Đang dùng",0.95,0.962,0.03,"Truck",10,150,30,750,0.1,0.03,"At delivery",0.01,"Không"]
+  R55: ["Orange","Aranzon Export",null,0.97,0.958,0.4,"Boat",60,125,50,1250,0.25,0.14,"When ordering",0.3,"Không"]
+  R56: ["Orange","Cabana International",null,0.95,0.928,0.4,"Boat",50,125,50,1250,0.18,0.11,"At delivery",0.25,"Không"]
+  R57: ["Orange","Arancia d'Espana",null,1.06,1.07,0.4,"Truck / Boat","Truck 10 · Boat 25",125,"Truck 30 · Boat 20","Truck 750 · Boat 500",0.3,0.22,"At delivery",0.28,"Có"]
+  R58: ["Orange","Miami Oranges","Đang dùng",1,1.004,0.4,"Boat",30,125,40,1000,0.4,0.38,"When ordering",0.08,"Có"]
+  R59: ["Orange","Esferico y Naranjado",null,1.04,1.0515,0.4,"Truck / Boat","Truck 15 · Boat 30",125,"Truck 30 · Boat 20","Truck 750 · Boat 500",0.21,0.17,"When ordering",0.08,"Không"]
+  R60: ["Orange","Jugo Puro",null,0.96,0.957,0.4,"Boat",40,125,40,1000,0.17,0.09,"At delivery",0.08,"Không"]
+  R61: ["Orange","Medina Portogal",null,1.03,1.03,0.4,"Truck / Boat","Truck 15 · Boat 30",125,"Truck 30 · Boat 20","Truck 750 · Boat 500",0.28,0.2,"When ordering",0.08,"Có"]
+  R62: ["Mango","Mossi Mango",null,0.96,0.943,0.9,"Boat",40,125,50,1250,0.05,0.03,"At delivery",0.1,"Không"]
+  R63: ["Mango","NO8DO Mango","Đang dùng",1.05,1.058,0.9,"Truck / Boat","Truck 10 · Boat 25",100,"Truck 30 · Boat 20","Truck 750 · Boat 500",0.09,0.04,"When ordering",0.08,"Có"]
+  R64: ["Mango","Tampa Fruits",null,0.98,0.9587,0.9,"Boat",25,125,40,1000,0.05,0.02,"When ordering",0.06,"Không"]
+  R65: ["Mango","Dalima Mango",null,1.02,1.0205,0.9,"Truck / Boat","Truck 15 · Boat 30","Truck 125 · Boat 100","Truck 50 · Boat 20","Truck 1250 · Boat 500",0.08,0.04,"When ordering",0.1,"Có"]
+  R66: ["Vitamin C","AIL Vitamins",null,1,1.023,0.15,"Truck",20,100,24,600,0.5,0.45,"At delivery",0.2,"Có"]
+  R67: ["Vitamin C","YoBoMa",null,0.97,0.984,0.15,"Boat",40,100,50,1250,0.28,0.25,"At delivery",0.25,"Có"]
+  R68: ["Vitamin C","Seitan Vitamins","Đang dùng",0.93,0.9658,0.15,"Boat",60,100,50,1250,0.52,0.5,"When ordering",0.18,"Không"]
+  R69: ["Vitamin C","SYI",null,1.02,1.0518,0.15,"Truck",4,100,20,500,0.3,0.29,"When ordering",0.05,"Không"]
+  R71: ["LỰA CHỌN KHI ĐÀM PHÁN (nút Negotiate, cả hợp đồng hiện tại và supplier market)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R72: ["Component","Trade unit chọn được","Quality","Delivery window","Payment term (tuần)","Agreed delivery reliability (%)","Vận chuyển",null,null,null,null,null,null,null,null,null]
+  R73: ["Pack 1L","Pallet / FTL","High / Middle / Poor","4 hours / 1 day / 2 days / 1 week","Nhập số","Nhập số","Cố định theo NCC (Truck)",null,null,null,null,null,null,null,null,null]
+  R74: ["PET","Pallet layer / Pallet / FTL","High / Middle / Poor","4 hours / 1 day / 2 days / 1 week","Nhập số","Nhập số","Cố định theo NCC (Truck)",null,null,null,null,null,null,null,null,null]
+  R75: ["Orange","Drum / IBC / Tank","High / Middle / Poor","4 hours / 1 day / 2 days / 1 week","Nhập số","Nhập số","Truck hoặc Boat với Arancia d'Espana, Esferico y Naranjado, Medina Portogal; NCC khác cố định",null,null,null,null,null,null,null,null,null]
+  R76: ["Mango","Drum / IBC / Tank","High / Middle / Poor","4 hours / 1 day / 2 days / 1 week","Nhập số","Nhập số","Truck hoặc Boat với NO8DO Mango, Dalima Mango; NCC khác cố định",null,null,null,null,null,null,null,null,null]
+  R77: ["Vitamin C","Drum / IBC / Tank","High / Middle / Poor","4 hours / 1 day / 2 days / 1 week","Nhập số","Nhập số","Cố định theo NCC",null,null,null,null,null,null,null,null,null]
+  R78: ["Đọc nhanh","Quality, trade unit, delivery window, payment term, reliability (và vận chuyển nếu có) đều là ô đàm phán, đổi thì contract index (giá) đổi: phải bấm Calculate mới thấy giá mới. Deal = chốt hợp đồng, chỉ VP Purchasing làm. Free capacity thị trường hiển thị = cột 'tính cả TFC'.",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R81: ["Ghi chú",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R82: ["Nguồn","Game TFC: Purchasing agreements, supplier market, Purchasing reports Round 0, đọc 24/11/2026.",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R83: ["Đọc nhanh","Free capacity thấp hoặc không certification thì NCC dễ giao trễ. Quality Poor ở bao bì gây hỏng dây chuyền. Contract index là hệ số nhân giá gốc.",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R84: ["Certification","Đọc từ biểu tượng trên trang game.",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+
+[SIM] R0_model:
+  ROI: -7.6828% | Cons ROI: -7.6828% | OP: -306505 | Inv: 3989513
+  P&L core: {
+  realizedRev: 2306255,
+  contractedRev: 2628963,
+  bonusPen: -322708,
+  purchaseValue: 911618,
+  productionCost: 491489,
+  cogs: 1403107,
+  grossMargin: 903148,
+  indirectCost: 1209653
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1297902,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 632821,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 698240,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: -252766,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: -46360,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: -23582,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 110692,
+    r0: 110692
+  },
+  { id: 'r7', label: 'Trio PET PLC (PET)', val: 307931, r0: 307931 },
+  {
+    id: 'r8',
+    label: 'Miami Oranges (Orange)',
+    val: 409042,
+    r0: 409042
+  },
+  { id: 'r9', label: 'NO8DO Mango (Mango)', val: 81658, r0: 81658 },
+  {
+    id: 'r10',
+    label: 'Seitan Vitamins (Vitamin C)',
+    val: 2295,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 66670,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144569, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 11181, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 12926, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 90000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 35423,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 25282, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 150000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 607,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 40203, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 100000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 6753,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 80000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 3725,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 271, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 1353, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 0, r0: 0 },
+  { id: 'speed', label: 'Increase speed (dòng mới)', val: 0, r0: 0 },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 0,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 27419, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 321424, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 365589, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2306255, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 911618, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 491489, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1403107,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 903148, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1209653, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: -306505, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3989513, r0: 3989513 }
+]
+  Line: {
+  run: 62.6,
+  co: 12.1,
+  bd: 10.8,
+  maint: 0,
+  unused: 3.9,
+  ot: 9.4,
+  capAdh: 84.08,
+  planAdh: 78.7,
+  startupLoss: 8435,
+  cleanShare: 14.5,
+  avgLotL: 11022
+}
+  Warehouses: {
+  rmUsage: 840,
+  rmUtil: 93.4,
+  rmOvfPct: 10.8,
+  rmOvfCost: 35423,
+  rmHrs: 74,
+  rmFlex: 6753,
+  tankCost: 25282,
+  fgUsage: 1061,
+  fgUtil: 70.7,
+  fgOvfPct: 0.1,
+  fgOvfCost: 607,
+  fgHrs: 100,
+  fgFlex: 3725
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0085,
+    attCI: 0.812,
+    slP: 94.8,
+    slOL: 91.2,
+    bp: -252766,
+    rev: 1045136,
+    rule: 'sheet'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9615,
+    attCI: 0.891,
+    slP: 94.4,
+    slOL: 92.1,
+    bp: -46360,
+    rev: 586461,
+    rule: 'sheet'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0166,
+    attCI: 0.982,
+    slP: 96.7,
+    slOL: 93.2,
+    bp: -23582,
+    rev: 674658,
+    rule: 'sheet'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 93.4,
+    slOL: 92.1,
+    stkW: 3.2,
+    stkVal: 49522,
+    obs: 8.4,
+    obsWk: 1319,
+    maxAge: 5,
+    adh: 82.9
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 83.8,
+    slOL: 80.3,
+    stkW: 2.5,
+    stkVal: 7466,
+    obs: 7.1,
+    obsWk: 210,
+    maxAge: 5,
+    adh: 69.8
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 97.4,
+    slOL: 97,
+    stkW: 3.3,
+    stkVal: 37556,
+    obs: 8.8,
+    obsWk: 993,
+    maxAge: 5,
+    adh: 82.9
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98,
+    slOL: 97.5,
+    stkW: 3.4,
+    stkVal: 49505,
+    obs: 8.2,
+    obsWk: 1201,
+    maxAge: 5,
+    adh: 83.3
+  },
+  {
+    sku: 'C-power PET',
+    slP: 83.6,
+    slOL: 80.6,
+    stkW: 2.3,
+    stkVal: 5761,
+    obs: 5.5,
+    obsWk: 137,
+    maxAge: 5,
+    adh: 70.1
+  },
+  {
+    sku: 'Mango PET',
+    slP: 97.1,
+    slOL: 96.1,
+    stkW: 3.2,
+    stkVal: 22539,
+    obs: 8,
+    obsWk: 561,
+    maxAge: 5,
+    adh: 83.3
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 92.3,
+    rej: 3.6,
+    pv: 110692,
+    stkW: 4.26,
+    stkVal: 17553,
+    avail: 99.5
+  },
+  {
+    comp: 'PET',
+    sup: 'Trio PET PLC',
+    rel: 84.1,
+    rej: 5.9,
+    pv: 307931,
+    stkW: 4.2,
+    stkVal: 46566,
+    avail: 99.5
+  },
+  {
+    comp: 'Orange',
+    sup: 'Miami Oranges',
+    rel: 97.8,
+    rej: 1,
+    pv: 409042,
+    stkW: 4.41,
+    stkVal: 70610,
+    avail: 99.3
+  },
+  {
+    comp: 'Mango',
+    sup: 'NO8DO Mango',
+    rel: 93.7,
+    rej: 0.5,
+    pv: 81658,
+    stkW: 4.45,
+    stkVal: 13983,
+    avail: 100
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'Seitan Vitamins',
+    rel: 81.5,
+    rej: 1.2,
+    pv: 2295,
+    stkW: 4.77,
+    stkVal: 364,
+    avail: 84.3
+  }
+]
+
+[SIM] R1_noActuals:
+  ROI: 5.1262% | Cons ROI: 4.7214% | OP: 203834 | Inv: 3976319
+  P&L core: {
+  realizedRev: 2651256,
+  contractedRev: 2628963,
+  bonusPen: 22293,
+  purchaseValue: 864405,
+  productionCost: 465152,
+  cogs: 1315558,
+  grossMargin: 1335698,
+  indirectCost: 1131864
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1297902,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 632821,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 698240,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: 13414,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: 4066,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: 4812,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 110576,
+    r0: 110692
+  },
+  {
+    id: 'r7',
+    label: 'Philyp Jones Plastics (PET) — thay Trio PET PLC',
+    val: 265152,
+    r0: 307931
+  },
+  {
+    id: 'r8',
+    label: 'Miami Oranges (Orange)',
+    val: 407487,
+    r0: 409042
+  },
+  { id: 'r9', label: 'NO8DO Mango (Mango)', val: 80065, r0: 81658 },
+  {
+    id: 'r10',
+    label: 'SYI (Vitamin C) — thay Seitan Vitamins',
+    val: 1126,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 26333,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144569, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 9074, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 12827, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 80000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 13756,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 20850, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 135000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 5487,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 37222, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 60000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 13553,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 60000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 14953,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 333, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 1663, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 10000, r0: 0 },
+  { id: 'speed', label: 'Increase speed (dòng mới)', val: 0, r0: 0 },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 4000,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 28636, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 292008, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 381811, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2651256, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 864405, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 451152, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1315558,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 1335698, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1131864, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: 203834, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3976319, r0: 3989513 }
+]
+  Line: {
+  run: 62.21,
+  co: 8.47,
+  bd: 4.09,
+  maint: 1,
+  unused: 7.92,
+  ot: 3.71,
+  capAdh: 90.92,
+  planAdh: 90.25,
+  startupLoss: 7967,
+  cleanShare: 14.5,
+  avgLotL: 10953
+}
+  Warehouses: {
+  rmUsage: 653,
+  rmUtil: 81.67,
+  rmOvfPct: 5.4,
+  rmOvfCost: 13756,
+  rmHrs: 67.9,
+  rmFlex: 13553,
+  tankCost: 20850,
+  fgUsage: 1078,
+  fgUtil: 79.83,
+  fgOvfPct: 0.89,
+  fgOvfCost: 5487,
+  fgHrs: 102.2,
+  fgFlex: 14953
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0085,
+    attCI: 1.0188,
+    slP: 97.88,
+    slOL: 96.4,
+    bp: 13414,
+    rev: 1311316,
+    rule: 'table'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9615,
+    attCI: 0.9676,
+    slP: 97.68,
+    slOL: 96.73,
+    bp: 4066,
+    rev: 636887,
+    rule: 'table'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0166,
+    attCI: 1.0233,
+    slP: 98.81,
+    slOL: 97.49,
+    bp: 4812,
+    rev: 703052,
+    rule: 'table'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 95.9,
+    slOL: 95.09,
+    stkW: 3.48,
+    stkVal: 53839,
+    obs: 9.13,
+    obsWk: 1433,
+    maxAge: 5,
+    adh: 90.08
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 95.03,
+    slOL: 93.96,
+    stkW: 3.22,
+    stkVal: 9537,
+    obs: 9.15,
+    obsWk: 271,
+    maxAge: 5,
+    adh: 89.97
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 98.33,
+    slOL: 98.07,
+    stkW: 3.14,
+    stkVal: 35724,
+    obs: 6.79,
+    obsWk: 767,
+    maxAge: 4.5,
+    adh: 90.08
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98.86,
+    slOL: 98.57,
+    stkW: 3.23,
+    stkVal: 44518,
+    obs: 6.13,
+    obsWk: 898,
+    maxAge: 4.5,
+    adh: 90.53
+  },
+  {
+    sku: 'C-power PET',
+    slP: 94.91,
+    slOL: 93.98,
+    stkW: 2.97,
+    stkVal: 7030,
+    obs: 7.09,
+    obsWk: 177,
+    maxAge: 5,
+    adh: 90.37
+  },
+  {
+    sku: 'Mango PET',
+    slP: 98.03,
+    slOL: 97.35,
+    stkW: 3.04,
+    stkVal: 20379,
+    obs: 5.91,
+    obsWk: 415,
+    maxAge: 4.5,
+    adh: 90.52
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 92.3,
+    rej: 3.6,
+    pv: 110576,
+    stkW: 5.26,
+    stkVal: 21648,
+    avail: 99.99
+  },
+  {
+    comp: 'PET',
+    sup: 'Philyp Jones Plastics',
+    rel: 95.3,
+    rej: 5.9,
+    pv: 265152,
+    stkW: 3.23,
+    stkVal: 30883,
+    avail: 100
+  },
+  {
+    comp: 'Orange',
+    sup: 'Miami Oranges',
+    rel: 97.8,
+    rej: 1,
+    pv: 407487,
+    stkW: 3.41,
+    stkVal: 54392,
+    avail: 99.3
+  },
+  {
+    comp: 'Mango',
+    sup: 'NO8DO Mango',
+    rel: 93.7,
+    rej: 0.5,
+    pv: 80065,
+    stkW: 4.45,
+    stkVal: 13710,
+    avail: 100
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'SYI',
+    rel: 95.3,
+    rej: 1.2,
+    pv: 1126,
+    stkW: 9.32,
+    stkVal: 349,
+    avail: 100
+  }
+]
+
+[SIM] R1_withActuals:
+  ROI: 5.2709% | Cons ROI: 4.8662% | OP: 209636 | Inv: 3977222
+  P&L core: {
+  realizedRev: 2651256,
+  contractedRev: 2628963,
+  bonusPen: 22293,
+  purchaseValue: 858271,
+  productionCost: 465152,
+  cogs: 1309424,
+  grossMargin: 1341832,
+  indirectCost: 1132197
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1297902,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 632821,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 698240,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: 13415,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: 4066,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: 4812,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 110576,
+    r0: 110692
+  },
+  {
+    id: 'r7',
+    label: 'Philyp Jones Plastics (PET) — thay Trio PET PLC',
+    val: 259363,
+    r0: 307931
+  },
+  {
+    id: 'r8',
+    label: 'Miami Oranges (Orange)',
+    val: 407077,
+    r0: 409042
+  },
+  { id: 'r9', label: 'NO8DO Mango (Mango)', val: 80143, r0: 81658 },
+  {
+    id: 'r10',
+    label: 'SYI (Vitamin C) — thay Seitan Vitamins',
+    val: 1113,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 26333,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144569, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 9094, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 12827, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 80000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 14238,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 20849, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 135000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 5487,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 37222, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 60000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 13352,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 60000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 14953,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 330, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 1650, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 10000, r0: 0 },
+  { id: 'speed', label: 'Increase speed (dòng mới)', val: 0, r0: 0 },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 4000,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 28683, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 292278, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 382444, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2651256, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 858271, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 451152, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1309424,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 1341832, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1132197, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: 209636, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3977222, r0: 3989513 }
+]
+  Line: {
+  run: 62.21,
+  co: 8.47,
+  bd: 4.09,
+  maint: 1,
+  unused: 7.92,
+  ot: 3.71,
+  capAdh: 90.92,
+  planAdh: 90.25,
+  startupLoss: 7967,
+  cleanShare: 14.5,
+  avgLotL: 10953
+}
+  Warehouses: {
+  rmUsage: 658,
+  rmUtil: 82.32,
+  rmOvfPct: 5.54,
+  rmOvfCost: 14238,
+  rmHrs: 67.5,
+  rmFlex: 13352,
+  tankCost: 20849,
+  fgUsage: 1078,
+  fgUtil: 79.83,
+  fgOvfPct: 0.89,
+  fgOvfCost: 5487,
+  fgHrs: 102.2,
+  fgFlex: 14953
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0085,
+    attCI: 1.0188,
+    slP: 97.88,
+    slOL: 96.4,
+    bp: 13415,
+    rev: 1311317,
+    rule: 'table'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9615,
+    attCI: 0.9676,
+    slP: 97.68,
+    slOL: 96.73,
+    bp: 4066,
+    rev: 636887,
+    rule: 'table'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0166,
+    attCI: 1.0233,
+    slP: 98.81,
+    slOL: 97.49,
+    bp: 4812,
+    rev: 703052,
+    rule: 'table'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 95.9,
+    slOL: 95.09,
+    stkW: 3.48,
+    stkVal: 53839,
+    obs: 9.13,
+    obsWk: 1433,
+    maxAge: 5,
+    adh: 90.08
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 95.03,
+    slOL: 93.96,
+    stkW: 3.22,
+    stkVal: 9537,
+    obs: 9.15,
+    obsWk: 271,
+    maxAge: 5,
+    adh: 89.97
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 98.33,
+    slOL: 98.07,
+    stkW: 3.14,
+    stkVal: 35724,
+    obs: 6.79,
+    obsWk: 767,
+    maxAge: 4.5,
+    adh: 90.08
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98.86,
+    slOL: 98.57,
+    stkW: 3.23,
+    stkVal: 44518,
+    obs: 6.13,
+    obsWk: 898,
+    maxAge: 4.5,
+    adh: 90.53
+  },
+  {
+    sku: 'C-power PET',
+    slP: 94.91,
+    slOL: 93.98,
+    stkW: 2.97,
+    stkVal: 7030,
+    obs: 7.09,
+    obsWk: 177,
+    maxAge: 5,
+    adh: 90.37
+  },
+  {
+    sku: 'Mango PET',
+    slP: 98.03,
+    slOL: 97.34,
+    stkW: 3.04,
+    stkVal: 20379,
+    obs: 5.91,
+    obsWk: 415,
+    maxAge: 4.5,
+    adh: 90.52
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 92.4,
+    rej: 3.6,
+    pv: 110576,
+    stkW: 5.26,
+    stkVal: 21648,
+    avail: 99.99
+  },
+  {
+    comp: 'PET',
+    sup: 'Philyp Jones Plastics',
+    rel: 96.4,
+    rej: 3.8,
+    pv: 259363,
+    stkW: 3.26,
+    stkVal: 31146,
+    avail: 100
+  },
+  {
+    comp: 'Orange',
+    sup: 'Miami Oranges',
+    rel: 97.8,
+    rej: 0.9,
+    pv: 407077,
+    stkW: 3.41,
+    stkVal: 54399,
+    avail: 99.3
+  },
+  {
+    comp: 'Mango',
+    sup: 'NO8DO Mango',
+    rel: 93.5,
+    rej: 0.6,
+    pv: 80143,
+    stkW: 4.45,
+    stkVal: 13708,
+    avail: 100
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'SYI',
+    rel: 98.2,
+    rej: 0,
+    pv: 1113,
+    stkW: 9.38,
+    stkVal: 351,
+    avail: 100
+  }
+]
+
+[SIM] R2_M1_submission (M1-MQ patch applied on R1):
+  ROI: 10.5145% | Cons ROI: 6.8822% | OP: 373682 | Inv: 3553970
+  P&L core: {
+  realizedRev: 2654060,
+  contractedRev: 2666491,
+  bonusPen: -12431,
+  purchaseValue: 824665,
+  productionCost: 462112,
+  cogs: 1257777,
+  grossMargin: 1396284,
+  indirectCost: 1022602
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1312573,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 636309,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 717609,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: -12633,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: 63,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: 139,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 104902,
+    r0: 110692
+  },
+  {
+    id: 'r7',
+    label: 'Philyp Jones Plastics (PET) — thay Trio PET PLC',
+    val: 255346,
+    r0: 307931
+  },
+  {
+    id: 'r8',
+    label: 'Medina Portogal (Orange) — thay Miami Oranges',
+    val: 390680,
+    r0: 409042
+  },
+  {
+    id: 'r9',
+    label: 'Tampa Fruits (Mango) — thay NO8DO Mango',
+    val: 72658,
+    r0: 81658
+  },
+  {
+    id: 'r10',
+    label: 'SYI (Vitamin C) — thay Seitan Vitamins',
+    val: 1079,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 8525,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144337, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 6619, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 10721, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 50000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 3668,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 17024, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 110000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 4572,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 26537, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 40000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 23690,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 60000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 10437,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 718, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 3586, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 10000, r0: 0 },
+  {
+    id: 'speed',
+    label: 'Increase speed (dòng mới)',
+    val: 15000,
+    r0: 0
+  },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 4000,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 1521, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 231193, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 20277, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2654060, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 824665, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 433112, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1257777,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 1396284, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1022602, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: 373682, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3553970, r0: 3989513 }
+]
+  Line: {
+  run: 54.85,
+  co: 8.88,
+  bd: 3.6,
+  maint: 1,
+  unused: 12.87,
+  ot: 1.2,
+  capAdh: 92.05,
+  planAdh: 90.72,
+  startupLoss: 8949,
+  cleanShare: 15.23,
+  avgLotL: 10722
+}
+  Warehouses: {
+  rmUsage: 382,
+  rmUtil: 76.46,
+  rmOvfPct: 2.46,
+  rmOvfCost: 3668,
+  rmHrs: 65.3,
+  rmFlex: 23690,
+  tankCost: 17024,
+  fgUsage: 912,
+  fgUtil: 82.89,
+  fgOvfPct: 0.88,
+  fgOvfCost: 4572,
+  fgHrs: 99.2,
+  fgFlex: 10437
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0199,
+    attCI: 1.01,
+    slP: 97.44,
+    slOL: 95.67,
+    bp: -12633,
+    rev: 1299940,
+    rule: 'table'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9668,
+    attCI: 0.9668,
+    slP: 97.18,
+    slOL: 96.03,
+    bp: 63,
+    rev: 636372,
+    rule: 'table'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0448,
+    attCI: 1.0447,
+    slP: 98.63,
+    slOL: 97.12,
+    bp: 139,
+    rev: 717748,
+    rule: 'table'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 95.73,
+    slOL: 94.89,
+    stkW: 2.8,
+    stkVal: 43090,
+    obs: 4.77,
+    obsWk: 750,
+    maxAge: 3.9,
+    adh: 90.63
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 93.68,
+    slOL: 92.31,
+    stkW: 2.67,
+    stkVal: 7872,
+    obs: 5.23,
+    obsWk: 155,
+    maxAge: 4.6,
+    adh: 90.47
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 97.44,
+    slOL: 97.04,
+    stkW: 2.67,
+    stkVal: 29892,
+    obs: 4.54,
+    obsWk: 512,
+    maxAge: 4,
+    adh: 89.58
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98.84,
+    slOL: 98.55,
+    stkW: 2.52,
+    stkVal: 34761,
+    obs: 2.78,
+    obsWk: 407,
+    maxAge: 3.4,
+    adh: 91.63
+  },
+  {
+    sku: 'C-power PET',
+    slP: 93.82,
+    slOL: 92.69,
+    stkW: 3,
+    stkVal: 7113,
+    obs: 8.22,
+    obsWk: 205,
+    maxAge: 5.5,
+    adh: 91.42
+  },
+  {
+    sku: 'Mango PET',
+    slP: 97.78,
+    slOL: 97.01,
+    stkW: 3.04,
+    stkVal: 20220,
+    obs: 5.92,
+    obsWk: 415,
+    maxAge: 4.5,
+    adh: 90.57
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 82.3,
+    rej: 3.6,
+    pv: 104902,
+    stkW: 4.46,
+    stkVal: 17415,
+    avail: 99.39
+  },
+  {
+    comp: 'PET',
+    sup: 'Philyp Jones Plastics',
+    rel: 91.4,
+    rej: 3.8,
+    pv: 255346,
+    stkW: 1.86,
+    stkVal: 17472,
+    avail: 100
+  },
+  {
+    comp: 'Orange',
+    sup: 'Medina Portogal',
+    rel: 83.3,
+    rej: 1,
+    pv: 390680,
+    stkW: 2.66,
+    stkVal: 40680,
+    avail: 99.27
+  },
+  {
+    comp: 'Mango',
+    sup: 'Tampa Fruits',
+    rel: 86.3,
+    rej: 0.5,
+    pv: 72658,
+    stkW: 4.45,
+    stkVal: 12442,
+    avail: 98.85
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'SYI',
+    rel: 93.2,
+    rej: 0,
+    pv: 1079,
+    stkW: 6.51,
+    stkVal: 236,
+    avail: 99.95
+  }
+]
+
+[SIM] R2_noActuals:
+  ROI: 10.3348% | Cons ROI: 6.6897% | OP: 367127 | Inv: 3552330
+  P&L core: {
+  realizedRev: 2653652,
+  contractedRev: 2666285,
+  bonusPen: -12633,
+  purchaseValue: 830372,
+  productionCost: 462112,
+  cogs: 1263484,
+  grossMargin: 1390168,
+  indirectCost: 1023041
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1312573,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 636309,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 717403,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: -12820,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: 55,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: 132,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 104902,
+    r0: 110692
+  },
+  {
+    id: 'r7',
+    label: 'Philyp Jones Plastics (PET) — thay Trio PET PLC',
+    val: 261042,
+    r0: 307931
+  },
+  {
+    id: 'r8',
+    label: 'Medina Portogal (Orange) — thay Miami Oranges',
+    val: 390678,
+    r0: 409042
+  },
+  {
+    id: 'r9',
+    label: 'Tampa Fruits (Mango) — thay NO8DO Mango',
+    val: 72658,
+    r0: 81658
+  },
+  {
+    id: 'r10',
+    label: 'SYI (Vitamin C) — thay Seitan Vitamins',
+    val: 1092,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 8525,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144337, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 6613, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 10720, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 50000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 3580,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 17024, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 110000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 4569,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 26535, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 40000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 24296,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 60000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 10435,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 727, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 3628, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 10000, r0: 0 },
+  {
+    id: 'speed',
+    label: 'Increase speed (dòng mới)',
+    val: 15000,
+    r0: 0
+  },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 4000,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 1404, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 231105, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 18725, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2653652, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 830372, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 433112, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1263484,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 1390168, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1023041, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: 367127, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3552330, r0: 3989513 }
+]
+  Line: {
+  run: 54.85,
+  co: 8.88,
+  bd: 3.6,
+  maint: 1,
+  unused: 12.87,
+  ot: 1.2,
+  capAdh: 92.05,
+  planAdh: 90.71,
+  startupLoss: 8949,
+  cleanShare: 15.23,
+  avgLotL: 10722
+}
+  Warehouses: {
+  rmUsage: 381,
+  rmUtil: 76.18,
+  rmOvfPct: 2.41,
+  rmOvfCost: 3580,
+  rmHrs: 65.7,
+  rmFlex: 24296,
+  tankCost: 17024,
+  fgUsage: 912,
+  fgUtil: 82.88,
+  fgOvfPct: 0.88,
+  fgOvfCost: 4569,
+  fgHrs: 99.2,
+  fgFlex: 10435
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0199,
+    attCI: 1.0098,
+    slP: 97.43,
+    slOL: 95.66,
+    bp: -12820,
+    rev: 1299753,
+    rule: 'table'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9668,
+    attCI: 0.9668,
+    slP: 97.18,
+    slOL: 96.03,
+    bp: 55,
+    rev: 636365,
+    rule: 'table'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0445,
+    attCI: 1.0444,
+    slP: 98.62,
+    slOL: 97.11,
+    bp: 132,
+    rev: 717534,
+    rule: 'table'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 95.73,
+    slOL: 94.89,
+    stkW: 2.8,
+    stkVal: 43090,
+    obs: 4.77,
+    obsWk: 750,
+    maxAge: 3.9,
+    adh: 90.63
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 93.65,
+    slOL: 92.28,
+    stkW: 2.67,
+    stkVal: 7867,
+    obs: 5.22,
+    obsWk: 155,
+    maxAge: 4.6,
+    adh: 90.42
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 97.44,
+    slOL: 97.04,
+    stkW: 2.67,
+    stkVal: 29892,
+    obs: 4.54,
+    obsWk: 512,
+    maxAge: 4,
+    adh: 89.58
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98.84,
+    slOL: 98.54,
+    stkW: 2.52,
+    stkVal: 34760,
+    obs: 2.78,
+    obsWk: 407,
+    maxAge: 3.4,
+    adh: 91.62
+  },
+  {
+    sku: 'C-power PET',
+    slP: 93.8,
+    slOL: 92.66,
+    stkW: 3,
+    stkVal: 7108,
+    obs: 8.21,
+    obsWk: 205,
+    maxAge: 5.5,
+    adh: 91.36
+  },
+  {
+    sku: 'Mango PET',
+    slP: 97.77,
+    slOL: 97.01,
+    stkW: 3.04,
+    stkVal: 20220,
+    obs: 5.92,
+    obsWk: 415,
+    maxAge: 4.5,
+    adh: 90.57
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 82.3,
+    rej: 3.6,
+    pv: 104902,
+    stkW: 4.46,
+    stkVal: 17415,
+    avail: 99.39
+  },
+  {
+    comp: 'PET',
+    sup: 'Philyp Jones Plastics',
+    rel: 85.3,
+    rej: 5.9,
+    pv: 261042,
+    stkW: 1.85,
+    stkVal: 17398,
+    avail: 100
+  },
+  {
+    comp: 'Orange',
+    sup: 'Medina Portogal',
+    rel: 83.3,
+    rej: 1,
+    pv: 390678,
+    stkW: 2.66,
+    stkVal: 40680,
+    avail: 99.27
+  },
+  {
+    comp: 'Mango',
+    sup: 'Tampa Fruits',
+    rel: 86.3,
+    rej: 0.5,
+    pv: 72658,
+    stkW: 4.45,
+    stkVal: 12442,
+    avail: 98.85
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'SYI',
+    rel: 85.3,
+    rej: 1.2,
+    pv: 1092,
+    stkW: 6.44,
+    stkVal: 234,
+    avail: 99.89
+  }
+]
+
+[SIM] R2_withActuals:
+  ROI: 9.1992% | Cons ROI: 4.134% | OP: 326616 | Inv: 3550499
+  P&L core: {
+  realizedRev: 2613321,
+  contractedRev: 2666285,
+  bonusPen: -52964,
+  purchaseValue: 832465,
+  productionCost: 462061,
+  cogs: 1265526,
+  grossMargin: 1347795,
+  indirectCost: 1021179
+}
+  Finance rows (key): [
+  {
+    id: 'r0',
+    label: 'Contracted sales – Food & Groceries',
+    val: 1312573,
+    r0: 1297902
+  },
+  {
+    id: 'r1',
+    label: 'Contracted sales – LAND Market',
+    val: 636309,
+    r0: 632821
+  },
+  {
+    id: 'r2',
+    label: "Contracted sales – Dominick's",
+    val: 717403,
+    r0: 698240
+  },
+  {
+    id: 'r3',
+    label: 'Penalty service level – Food & Groceries',
+    val: -44315,
+    r0: -252766
+  },
+  {
+    id: 'r4',
+    label: 'Penalty service level – LAND Market',
+    val: -5837,
+    r0: -46360
+  },
+  {
+    id: 'r5',
+    label: "Penalty service level – Dominick's",
+    val: -2811,
+    r0: -23582
+  },
+  {
+    id: 'r6',
+    label: 'Mono Packaging Materials (Pack)',
+    val: 105059,
+    r0: 110692
+  },
+  {
+    id: 'r7',
+    label: 'Philyp Jones Plastics (PET) — thay Trio PET PLC',
+    val: 255750,
+    r0: 307931
+  },
+  {
+    id: 'r8',
+    label: 'Medina Portogal (Orange) — thay Miami Oranges',
+    val: 396909,
+    r0: 409042
+  },
+  {
+    id: 'r9',
+    label: 'Tampa Fruits (Mango) — thay NO8DO Mango',
+    val: 73661,
+    r0: 81658
+  },
+  {
+    id: 'r10',
+    label: 'SYI (Vitamin C) — thay Seitan Vitamins',
+    val: 1086,
+    r0: 2295
+  },
+  {
+    id: 'r11',
+    label: 'Bottling line fixed costs',
+    val: 49000,
+    r0: 49000
+  },
+  {
+    id: 'r12',
+    label: 'Permanent employees (bottling)',
+    val: 200000,
+    r0: 200000
+  },
+  {
+    id: 'r13',
+    label: 'Flexible manpower (bottling)',
+    val: 8474,
+    r0: 66670
+  },
+  { id: 'r14', label: 'Mixer fixed costs', val: 31250, r0: 31250 },
+  { id: 'r15', label: 'Mixer variable costs', val: 144337, r0: 144569 },
+  { id: 'r16', label: 'Energy', val: 150904, r0: 150904 },
+  { id: 'r17', label: 'Water', val: 26779, r0: 26779 },
+  { id: 'r18', label: 'Other', val: 146619, r0: 146619 },
+  { id: 'r19', label: 'Interest on components', val: 6603, r0: 11181 },
+  { id: 'r20', label: 'Interest on products', val: 10588, r0: 12926 },
+  {
+    id: 'r21',
+    label: 'Pallet locations raw materials warehouse',
+    val: 50000,
+    r0: 90000
+  },
+  {
+    id: 'r22',
+    label: 'Overflow raw materials warehouse',
+    val: 3643,
+    r0: 35423
+  },
+  { id: 'r23', label: 'Outsourcing tank yard', val: 17027, r0: 25282 },
+  {
+    id: 'r24',
+    label: 'Pallet locations finished goods warehouse',
+    val: 110000,
+    r0: 150000
+  },
+  {
+    id: 'r25',
+    label: 'Overflow finished goods warehouse',
+    val: 3883,
+    r0: 607
+  },
+  { id: 'r26', label: 'Costs of scrap', val: 26284, r0: 40203 },
+  {
+    id: 'r27',
+    label: 'Inbound permanent employees',
+    val: 40000,
+    r0: 100000
+  },
+  {
+    id: 'r28',
+    label: 'Inbound flexible manpower',
+    val: 23721,
+    r0: 6753
+  },
+  {
+    id: 'r29',
+    label: 'Outbound permanent employees',
+    val: 60000,
+    r0: 80000
+  },
+  {
+    id: 'r30',
+    label: 'Outbound flexible manpower',
+    val: 10188,
+    r0: 3725
+  },
+  { id: 'r31', label: 'Inbound order lines', val: 721, r0: 271 },
+  { id: 'r32', label: 'Inbound orders', val: 3601, r0: 1353 },
+  { id: 'r33', label: 'Contracted suppliers', val: 100000, r0: 100000 },
+  { id: 'r34', label: 'Outbound order lines', val: 927, r0: 927 },
+  { id: 'r35', label: 'Outbound orders', val: 7167, r0: 7167 },
+  { id: 'r36', label: 'Distribution costs', val: 192114, r0: 192114 },
+  { id: 'smed', label: 'SMED action (dòng mới)', val: 10000, r0: 0 },
+  {
+    id: 'speed',
+    label: 'Increase speed (dòng mới)',
+    val: 15000,
+    r0: 0
+  },
+  {
+    id: 'training',
+    label: 'Solve breakdowns training (dòng mới)',
+    val: 4000,
+    r0: 0
+  },
+  { id: 'r37', label: 'Interest', val: 1409, r0: 27419 },
+  { id: 'r38', label: 'Fixed', val: 2500000, r0: 2500000 },
+  { id: 'r39', label: 'Stock', val: 229211, r0: 321424 },
+  { id: 'r40', label: 'Machines', val: 802500, r0: 802500 },
+  { id: 'r41', label: 'Payment terms', val: 18789, r0: 365589 },
+  { id: 't-rev', label: 'Realized revenue', val: 2613321, r0: 2306255 },
+  { id: 't-pur', label: 'Purchase value', val: 832465, r0: 911618 },
+  { id: 't-prod', label: 'Production costs', val: 433061, r0: 491489 },
+  {
+    id: 't-cogs',
+    label: 'Cost of goods sold (COGS)',
+    val: 1265526,
+    r0: 1403107
+  },
+  { id: 't-gm', label: 'Gross margin', val: 1347795, r0: 903148 },
+  { id: 't-ind', label: 'Indirect cost', val: 1021179, r0: 1209653 },
+  { id: 't-op', label: 'Operating profit', val: 326616, r0: -306505 },
+  { id: 't-inv', label: 'Investment', val: 3550499, r0: 3989513 }
+]
+  Line: {
+  run: 54.82,
+  co: 8.88,
+  bd: 3.6,
+  maint: 1,
+  unused: 12.9,
+  ot: 1.19,
+  capAdh: 92.05,
+  planAdh: 89.74,
+  startupLoss: 8949,
+  cleanShare: 15.23,
+  avgLotL: 10716
+}
+  Warehouses: {
+  rmUsage: 382,
+  rmUtil: 76.39,
+  rmOvfPct: 2.44,
+  rmOvfCost: 3643,
+  rmHrs: 65.3,
+  rmFlex: 23721,
+  tankCost: 17027,
+  fgUsage: 900,
+  fgUtil: 81.77,
+  fgOvfPct: 0.75,
+  fgOvfCost: 3883,
+  fgHrs: 98.8,
+  fgFlex: 10188
+}
+  Customers: [
+  {
+    c: 'Food & Groceries',
+    contrCI: 1.0199,
+    attCI: 0.9854,
+    slP: 96.99,
+    slOL: 94.91,
+    bp: -44315,
+    rev: 1268258,
+    rule: 'table'
+  },
+  {
+    c: 'LAND Market',
+    contrCI: 0.9668,
+    attCI: 0.9579,
+    slP: 96.7,
+    slOL: 95.36,
+    bp: -5837,
+    rev: 630472,
+    rule: 'table'
+  },
+  {
+    c: "Dominick's",
+    contrCI: 1.0445,
+    attCI: 1.0401,
+    slP: 98.36,
+    slOL: 96.49,
+    bp: -2811,
+    rev: 714591,
+    rule: 'table'
+  }
+]
+  SKUs: [
+  {
+    sku: 'Orange 1L',
+    slP: 95.75,
+    slOL: 94.91,
+    stkW: 2.8,
+    stkVal: 43118,
+    obs: 4.78,
+    obsWk: 750,
+    maxAge: 3.9,
+    adh: 90.69
+  },
+  {
+    sku: 'C-power 1L',
+    slP: 93.69,
+    slOL: 92.32,
+    stkW: 2.67,
+    stkVal: 7875,
+    obs: 5.23,
+    obsWk: 155,
+    maxAge: 4.6,
+    adh: 90.5
+  },
+  {
+    sku: 'Mango 1L',
+    slP: 96.11,
+    slOL: 95.52,
+    stkW: 2.57,
+    stkVal: 28708,
+    obs: 4.36,
+    obsWk: 492,
+    maxAge: 4,
+    adh: 86.04
+  },
+  {
+    sku: 'Orange PET',
+    slP: 98.94,
+    slOL: 98.67,
+    stkW: 2.53,
+    stkVal: 34872,
+    obs: 2.78,
+    obsWk: 408,
+    maxAge: 3.4,
+    adh: 91.92
+  },
+  {
+    sku: 'C-power PET',
+    slP: 93.92,
+    slOL: 92.81,
+    stkW: 3.01,
+    stkVal: 7133,
+    obs: 8.24,
+    obsWk: 205,
+    maxAge: 5.5,
+    adh: 91.68
+  },
+  {
+    sku: 'Mango PET',
+    slP: 96.54,
+    slOL: 95.34,
+    stkW: 2.93,
+    stkVal: 19470,
+    obs: 5.7,
+    obsWk: 399,
+    maxAge: 4.5,
+    adh: 87.21
+  }
+]
+  Components & Suppliers: [
+  {
+    comp: 'Pack',
+    sup: 'Mono Packaging Materials',
+    rel: 79.1,
+    rej: 3.8,
+    pv: 105059,
+    stkW: 4.46,
+    stkVal: 17393,
+    avail: 99.14
+  },
+  {
+    comp: 'PET',
+    sup: 'Philyp Jones Plastics',
+    rel: 86.6,
+    rej: 4,
+    pv: 255750,
+    stkW: 1.86,
+    stkVal: 17458,
+    avail: 100
+  },
+  {
+    comp: 'Orange',
+    sup: 'Medina Portogal',
+    rel: 87.5,
+    rej: 2.6,
+    pv: 396909,
+    stkW: 2.65,
+    stkVal: 40559,
+    avail: 99.58
+  },
+  {
+    comp: 'Mango',
+    sup: 'Tampa Fruits',
+    rel: 76.2,
+    rej: 2.1,
+    pv: 73661,
+    stkW: 4.44,
+    stkVal: 12391,
+    avail: 94.88
+  },
+  {
+    comp: 'Vitamin C',
+    sup: 'SYI',
+    rel: 88.1,
+    rej: 0.6,
+    pv: 1086,
+    stkW: 6.47,
+    stkVal: 235,
+    avail: 99.92
+  }
+]
+
+=== COEFFS & EST ===
+COEFFS: {
+  "outOfRangeFactor": {
+    "value": 2,
+    "label": "Mốc \"ngoài vùng dữ liệu R0\" (mức thiếu SL ÷ mức thiếu R0)",
+    "unit": "lần",
+    "source": "Quy ước hiển thị do Claude đề xuất khi rà soát 25/11 — không phải luật game. Penalty mỗi khách chỉ có 1 điểm R0, ngoại suy tuyến tính quá 2 lần mức thiếu R0 bị coi là kém tin cậy.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (cờ outOfRange)",
+    "verifyWith": "Penalty và SL order lines từng khách ở các vòng trial: nếu quan hệ penalty–mức thiếu vẫn tuyến tính ở mức thiếu lớn hơn thì nới mốc."
+  },
+  "penaltyShortfallExponent": {
+    "value": 1.25,
+    "label": "Số mũ penalty theo mức thiếu SL (1 = tuyến tính)",
+    "source": "Hiệu chỉnh R2 (01/12): penalty = penalty R0 × (mức thiếu mới ÷ mức thiếu R0)^mũ. Tỷ lệ phạt = 1 − attained CI ÷ CI (game, khớp Finance). F&G: R0 thiếu 3,83 điểm → 19,48%, R2 thiếu 0,58 → 1,73% ⇒ mũ 1,28; LAND: 2,95 → 7,32%, 0,44 → 0,68% ⇒ mũ 1,25. Bảng Analysis round −2 (CI giả định = R0) cho cùng kết quả: F&G 1,27, LAND 1,22. Dominick's KHÔNG khớp (R2 thiếu 2,35 điểm mà phạt 2,89% < R0 3,37% ở 1,81 điểm) → mũ 1,25 phạt Dominick's cao hơn game ~€12,7k ở R2; ghi ROUND2_BACKTEST.md. Mũ cũ 1 (tuyến tính) phạt quá tay khi thiếu ít (F&G R2: 2,95% thay vì 1,73%).",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (penalty)",
+    "verifyWith": "Round có khách thiếu SL ở mức khác (≥ 1,5 điểm khi hứa > 95%); kiểm lại Dominick's."
+  },
+  "capacitySlopeB": {
+    "value": 0.5,
+    "label": "V1 phương án B — độ dốc SL theo plan adherence phần capacity, tại R0",
+    "unit": "điểm SL / điểm adherence",
+    "source": "Đề xuất (rà soát 25/11): R0 KHÔNG có điểm dữ liệu cho phần capacity (mọi SKU cùng capacity); chọn ≈ ½ độ dốc phần thiếu NL (0,974, hồi quy 6 SKU R0). Dạng bão hòa mũ: tỷ lệ thiếu × e^(−dốc/thiếu TB R0 × Δadherence).",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/supplyChain.ts (SL dự kiến — SỐ CHÍNH, người dùng chọn 25/11)",
+    "verifyWith": "Vòng trial có đổi số ca / SMED / PM: so plan adherence và SL pieces trước–sau."
+  },
+  "capacitySlopeC": {
+    "value": 0.25,
+    "label": "V1 phương án C — độ dốc SL theo plan adherence phần capacity, tại R0 (thận trọng)",
+    "unit": "điểm SL / điểm adherence",
+    "source": "Như phương án B nhưng giảm một nửa (≈ ¼ độ dốc phần thiếu NL), cùng dạng bão hòa mũ.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/supplyChain.ts (SL thận trọng = min(B, C) — hiện kèm \"thận trọng\")",
+    "verifyWith": "Như phương án B."
+  },
+  "scrapObsoleteElasticity": {
+    "value": 0.7,
+    "label": "C2 — Costs of scrap theo giá trị obsolete (mũ co giãn)",
+    "source": "Hiệu chỉnh R1 (28/11), thay giá trị 1: Costs of scrap = số R0 tab 2 (€40.203) × (giá trị obsolete/tuần mới ÷ R0)^mũ. Backtest R1 (game €37.242): mũ 1 → €35.979; 0,7 → €37.197; 0,5 → €38.032. Game-với-game (R1 ÷ R0: scrap 0,926, obsolete/tuần 0,848) cho mũ ≈ 0,47 — scrap còn gồm phần không theo obsolete (rejects…). tests/backtest-r1.test.ts kiểm lại.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/finance.ts (Costs of scrap)",
+    "verifyWith": "Costs of scrap ở round obsolete thay đổi nhiều (vd đổi shelf life khách, interval)."
+  },
+  "obsoleteAgeSpreadScale": {
+    "value": 4,
+    "label": "C2 — độ phân tán tuổi tồn kịch bản so với σ hiệu chỉnh R0",
+    "unit": "lần",
+    "source": "Hiệu chỉnh R1 (27/11), thay giá trị 2 chốt ngày 25/11: tuổi lúc xuất ~ Đều[SS, SS + chu kỳ] + Chuẩn(0, σ); σ từng SKU hiệu chỉnh để khớp obsolete R0 tab 7. R1 game: SS TP 3 → 2,5 (Mango 1L, Orange PET, Mango PET) chỉ giảm obsolete 20–26% (8,8 → 7,0; 8,2 → 6,2; 8,0 → 5,9%), hệ số 2 cho giảm 55–59%. Quét 1…10 (sau khi nhân obsolete theo plan adherence): 4 cho sai số 6 SKU nhỏ nhất (RMSE 0,43 điểm; 3 → 0,83; 5 → 0,55). tests/backtest-r1.test.ts kiểm lại.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/supplyChain.ts (obsolete theo tuổi tồn)",
+    "verifyWith": "Obsolete từng SKU ở round có production interval khác 10 ngày (R1 chỉ đổi safety stock)."
+  },
+  "salesBonusRate": {
+    "value": 0.00675,
+    "label": "Sales — thưởng khi service level đạt/vượt mức hứa (tỷ lệ trên contracted sales)",
+    "unit": "× contracted",
+    "source": "Hiệu chỉnh R1 (27/11): Info Center Sales \"if service levels exceed expectations, the customer may offer a small bonus\". Finance R1: F&G +9.200 / 1.297.902 = 0,709%; LAND +4.075 / 632.821 = 0,644%; Dominick's +4.702 / 698.240 = 0,673% khi SL order lines vượt 0,9 / 1,7 / 2,4 điểm → gần như phẳng, lấy trung bình 0,675%. Chưa có dữ liệu khi vượt < 0,9 điểm hay > 2,4 điểm (có thể có trần). tests/backtest-r1.test.ts kiểm số này = TB 3 khách từ file R1.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (thưởng SL)",
+    "verifyWith": "Thưởng ở round sau với mức vượt SL khác (vd vượt < 0,5 điểm hoặc > 3 điểm)."
+  },
+  "salesPenaltyCiMultiplier": {
+    "value": 2,
+    "label": "Sales — thiếu SL hứa: attained CI tụt = hệ số × (CI hứa − CI bảng tại SL đạt)",
+    "unit": "lần",
+    "source": "Tài liệu mentor VSCC (\"làm tệ 1 bị phạt 2\"), kiểm bằng số của đội 03/12: trial R2 (SL game, bảng Negotiate R2) F&G 1,0007 vs game 1,002; LAND 0,9604 vs 0,960; Dominick's 1,0126 vs 1,014. Official R0: Super 0,7395 vs 0,745; Convi 0,7734 vs 0,779; SAVE 0,497 vs 0,588 (lệch — neo R0 từng khách bù phần này). Xem notes/mentor_sharing_phan_tich.md mục 2.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (luật attained CI theo bảng)",
+    "verifyWith": "Kết quả Round 1 chính thức: attained CI từng khách so với CI bảng tại SL đạt."
+  },
+  "salesBonusCiShare": {
+    "value": 0.5,
+    "label": "Sales — vượt SL hứa: attained CI tăng = tỷ lệ × (CI bảng tại SL đạt − CI hứa)",
+    "unit": "× độ tăng CI",
+    "source": "Mentor ghi 1/3 (năm trước); số của đội (trial R1, SL game, bảng Negotiate R2): ½ cho F&G 1,0157 vs game 1,016; LAND 0,9676 vs 0,968; Dominick's 1,0234 vs 1,023 — 1/3 lệch 0,002–0,003 → chọn ½. Official chưa có điểm vượt SL.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (luật attained CI theo bảng — phần thưởng, bật 03/12 theo đồng ý của người dùng)",
+    "verifyWith": "Round chính thức có khách vượt SL hứa."
+  },
+  "rmLotDispersionExp": {
+    "value": 0.5,
+    "label": "Kho NL — dao động tồn & giờ nhận hàng theo ngày co giãn theo (cỡ đơn mới ÷ cỡ đơn R0)^mũ",
+    "unit": "mũ",
+    "source": "Hiệu chỉnh R1 (27/11), thay mũ 1 (tỷ lệ thuận) dùng từ M1: R1 game PET + Orange lot 4 → 2 tuần, kho NL 800 chỗ: overflow 5,8%, phí overflow €15.694. Mũ 1 cho 2,7% / €7.002; mũ 0,5 cho 5,7% / €14.827; mũ 0 cho 10,0% / €26.177. Giải thích: tồn NL theo ngày là tổng 5 NL giao lệch pha, giảm lô 1 NL không thu nhỏ toàn bộ dao động. 1 điểm dữ liệu — chỉ là hệ số khớp, chưa phải luật.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/ops.ts (tồn & giờ công kho NL theo ngày)",
+    "verifyWith": "Overflow kho NL ở round đổi lot size NL khác (vd tăng lot size, hoặc đổi nhiều NL cùng lúc)."
+  },
+  "deliveryWindowSpread": {
+    "value": 1,
+    "label": "Delivery window → độ lệch ngày giao (× σ của phân phối đều ±window)",
+    "unit": "lần",
+    "source": "Ước lượng (28/11): thư game \"Delivery window\": window 1 tuần thì NCC được giao sớm hoặc trễ tới 1 tuần → lệch ngày ~ Đều[−W, W], σ = W/√3, cộng (bình phương) vào độ lệch lead time do reliability → cần safety stock NL nhiều hơn. Game KHÔNG cho độ lớn; CI theo window lấy từ bảng Negotiate R2. R0/R1 dùng window 4 hours / 1 day (σ nhỏ) và nằm trong baseline nên R0 vẫn đúng từng ô.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/supplyChain.ts (componentRisk — availability NL)",
+    "verifyWith": "Availability / hết hàng NL ở round có NCC dùng window 2 days hoặc 1 week."
+  },
+  "reliabilityDelaySpread": {
+    "value": 2.5,
+    "label": "Reliability NCC → độ lệch ngày giao: σ = hệ số × (1 − reliability) × min(lead time, chu kỳ giao)",
+    "unit": "lần",
+    "source": "Hiệu chỉnh R2 (01/12), cùng lúc thêm \"chặn theo chu kỳ giao\" (giao dày thì chuyến sau bù chuyến trễ). R2 game (reliability thực tế → availability): Mono 79,1% → Pack 99,05% (model 99,14%); Tampa 76,2% + window 1 week → Mango 94,15% (model 94,88%); Medina 87,5%, 22,5 chuyến → Orange 99,93% (model 99,58%); PET, Vitamin C 100%. Hệ số 1 (cũ) cho Mango 99,6% dù đã biết reliability 76,2%. R0 vẫn đúng từng ô (neo baseline), R1 không đổi (≤ 0,02 điểm).",
+    "status": "đã xác minh",
+    "usedIn": "src/model/supplyChain.ts (componentRisk — availability NL)",
+    "verifyWith": "Availability NL ở round có NCC reliability thấp và lot / số chuyến khác R2."
+  },
+  "materialSlScale": {
+    "value": 0.65,
+    "label": "Thiếu NL → SL thành phẩm: hệ số nhân lên độ dốc hồi quy R0 (SL pieces theo plan adherence phần NL)",
+    "unit": "lần",
+    "source": "Hiệu chỉnh R1 + R2 (01/12): độ dốc hồi quy 6 SKU R0 (≈ 0,97) phóng đại phần SL lấy lại khi hết thiếu NL. Tồn thành phẩm (SS 2–3 tuần) đệm được thiếu NL ngắn. Sai số SL order lines 6 SKU (RMSE): hệ số 1 → R1 1,57 / R2 2,83 điểm; 0,65 → R1 0,89 / R2 1,33 (cùng k = 2,5, mũ khách 1,4). C-power R1: model 94,0 / 94,0 vs game 95,7 / 94,4; Mango R2: 95,5 / 95,3 vs 95,2 / 94,4.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/supplyChain.ts (SL TP dự kiến)",
+    "verifyWith": "SKU bị thiếu NL ở mức khác (vd availability 97–99%)."
+  },
+  "customerShortageExp": {
+    "value": 1.4,
+    "label": "Mức thiếu SL của khách theo mức thiếu SL SKU (gia quyền nhu cầu khách): mũ của tỷ số so với R0",
+    "unit": "mũ",
+    "source": "Hiệu chỉnh R1 + R2 (01/12) từ bảng Analysis của game (Customer, Product): thiếu khách ÷ thiếu SKU gia quyền = 1,45 / 1,23 / 1,53 (R0) nhưng 1,27 / 0,97 / 1,07 (R1), 1,12 / 1,09 / 1,26 (R2) → tỷ lệ thuận neo R0 phóng đại thiếu khách. Thiếu khách = thiếu R0 × (thiếu SKU mới ÷ R0)^mũ; mũ từng điểm: F&G 1,21 / 1,66, LAND 1,38 / 1,26, Dom R1 1,63 (Dom R2 = 5,2 bất thường: Dom ưu tiên cuối khi thiếu Mango) → trung bình 1,43, lấy 1,4.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (SL khách → penalty)",
+    "verifyWith": "Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick's khi có thiếu NL (ưu tiên cuối)."
+  },
+  "shortagePriorityShare": {
+    "value": 0,
+    "label": "Shortage rule = Customer priority: phần thiếu hàng dồn sang khách xếp sau (0 = như Proportional, 1 = dồn hết)",
+    "unit": "tỷ lệ",
+    "source": "Hiệu chỉnh trial R1 + R2 (03/12): đội dùng Customer priority F&G > LAND > Dominick's ở cả 2 round. Game R1: SL order lines F&G 95,9 < LAND 96,7 < Dom 97,4 (khách ưu tiên 1 lại thấp nhất); R2: 95,4 / 95,6 / 94,7. Model 0% khớp tốt nhất; 10% / 20% / 100% lệch xa dần (100%: R1 F&G 100 vs 95,9, LAND 90,1 vs 96,7; R2 LAND 85,9 vs 95,6). Kết luận: ưu tiên khách gần như không đổi SL từng khách trong game (SL khách do cơ cấu SKU quyết định). Web hiện thêm trường hợp xấu nhất (dồn hết) để cân nhắc.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/sales.ts (shortageAllocation); src/model/warnings.ts (trường hợp xấu nhất)",
+    "verifyWith": "Round chính thức đổi Proportional → Customer priority: so SL từng khách trước / sau."
+  },
+  "reliabilityCutFactor": {
+    "value": 2,
+    "label": "Hạ agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC giảm bao nhiêu điểm",
+    "unit": "điểm / điểm",
+    "source": "Hiệu chỉnh R2 (01/12): cùng NCC, R1 → R2 hạ cam kết 5 điểm: Philyp 96,36 → 86,62 (1,95×), SYI 98,22 → 88,10 (2,02×), Mono 92,44 → 79,13 (2,66×); NCC mới so với niêm yết: Medina 1,16×, Tampa ~7× (Tampa vốn kém tin cậy theo mô tả game). Lấy trung vị ≈ 2 (trước đây giả định 1×). Nâng cam kết: giữ 1× (chưa có dữ liệu).",
+    "status": "đã xác minh",
+    "usedIn": "src/model/purchasing.ts (reliability NCC khi đổi cam kết)",
+    "verifyWith": "Round có NCC nâng cam kết, hoặc hạ cam kết ở mức khác 5 điểm."
+  },
+  "reliabilityRaiseFactor": {
+    "value": 0,
+    "label": "Nâng agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC tăng bao nhiêu điểm",
+    "unit": "lần",
+    "source": "Info Center official (đội đọc bằng Claude in Chrome 03/12): \"Agreed delivery reliability… whether the supplier keeps it depends on free capacity and certification\"; \"delivery reliability is only a promise\" (Entities > Suppliers); Inbox \"Explanation on negotiations\": không có gì đảm bảo NCC giữ thỏa thuận. Bản Info Center năm trước trong tài liệu mentor ghi giống hệt. Trial: thực tế luôn thấp hơn cam kết 1–15 điểm, chưa lần nào nâng cam kết với cùng NCC. → nâng cam kết chỉ tăng giá, không tăng độ tin cậy (trước 03/12 model cho +1:1, chưa có dữ liệu). Hạ cam kết vẫn × reliabilityCutFactor (đã kiểm trial).",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/purchasing.ts (reliabilityShift)",
+    "verifyWith": "Round chính thức có nâng agreed reliability với cùng NCC: so reliability thực tế trước–sau."
+  },
+  "overtimeDisruptionWeight": {
+    "value": 1,
+    "label": "Giờ overtime (lao động linh hoạt) và giờ thuê ngoài tính vào \"gián đoạn\" của plan adherence, so với giờ hỏng đột xuất",
+    "unit": "× giờ hỏng",
+    "source": "Trước 03/12 viết cứng = 1 trong ops.ts / calibration.ts; đưa ra COEFFS để thử độ nhạy (lệnh 2), giá trị KHÔNG đổi. Info Center official (Reports > Bottling \"Production plan adherence\"; Roles > Operations > Bottling lines \"Overtime\"): overtime làm rối kế hoạch, lao động linh hoạt kém hiệu quả → adherence giảm. Trial R0, R1, R2: hệ số k ổn định nhất khi trọng số ≥ 1 (notes/kiem_dinh_doc_lap.md). Độ lớn trọng số chưa đo trực tiếp.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/ops.ts (plan adherence), src/model/calibration.ts (k plan adherence)",
+    "verifyWith": "Round chính thức đổi số ca (overtime đổi nhiều) mà ít đổi hỏng máy / changeover: so plan adherence game với model."
+  },
+  "maintenanceDisruptionWeight": {
+    "value": 1,
+    "label": "Giờ bảo trì có kế hoạch (PM) tính vào \"gián đoạn\" của plan adherence, so với giờ hỏng đột xuất",
+    "unit": "× giờ hỏng",
+    "source": "Hiệu chỉnh R1 (27/11), thay giá trị 0 chốt ngày 25/11: game không có ô \"bảo trì\" riêng trên biểu đồ dây chuyền (R1: run 62,2 + changeover 9,4 + hỏng 4,7 + unused 7,7 = 84 = 80 + overtime 4) và changeover R1 9,4 ≈ 12,1 × 0,7 (SMED) + 1 giờ PM → giờ PM nằm trong \"changeover\", tức là giờ mất như changeover. Plan adherence = 1 − k × (hỏng + changeover + PM × hệ số + overtime + thuê ngoài) ÷ (giờ ca + overtime); k hiệu chỉnh R0. Với hệ số 1: R1 model 90,7% vs game 89,6%; với 0: 91,3%.",
+    "status": "đã xác minh",
+    "usedIn": "src/model/ops.ts (plan adherence)",
+    "verifyWith": "Plan adherence vòng trial có bật PM Minimal hoặc Extensive (so với R0 None)."
+  },
+  "salesCiPerStepTradeUnit": {
+    "value": 0,
+    "label": "Sales — contract index khách đổi theo mỗi bậc trade unit nhỏ hơn (Pallet → Pallet layer → Box)",
+    "unit": "× CI R0 mỗi bậc",
+    "source": "Info Center (tab 6 F61): trade unit nhỏ → contract index cao — chỉ cho HƯỚNG, không cho độ lớn; game không công bố công thức (tab 6 B70). R0 chỉ có 1 tổ hợp mỗi khách, CI 3 khách khác nhau còn do value for money, thị phần, SKU → không tách được phần do trade unit. Đặt 0 = KHÔNG tự cộng CI khi đổi trade unit (chỉ có chi phí soạn hàng); doanh thu chỉ đổi khi đội nhập \"CI game hiển thị\".",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)",
+    "verifyWith": "CI game hiển thị sau đàm phán khi chỉ đổi trade unit của 1 khách (vòng trial): hệ số = CI mới ÷ CI R0 − 1 trên mỗi bậc."
+  },
+  "salesCiPerStepOrderDeadline": {
+    "value": 0,
+    "label": "Sales — contract index khách đổi theo mỗi bậc order deadline muộn hơn (12.00 → 14.00 → 17.00 → 20.00)",
+    "unit": "× CI R0 mỗi bậc",
+    "source": "Info Center (tab 6 F60): deadline muộn → contract index cao — chỉ cho HƯỚNG, không cho độ lớn; game không công bố công thức (tab 6 B70). Đặt 0 = KHÔNG tự cộng CI khi đổi deadline; doanh thu chỉ đổi khi đội nhập \"CI game hiển thị\".",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)",
+    "verifyWith": "CI game hiển thị sau đàm phán khi chỉ đổi order deadline của 1 khách (vòng trial)."
+  },
+  "salesCiPerPointServiceLevel": {
+    "value": 0,
+    "label": "Sales — contract index khách đổi theo mỗi điểm % service level hứa cao hơn",
+    "unit": "× CI R0 mỗi điểm %",
+    "source": "Info Center (tab 6 F58): hứa cao → contract index cao — chỉ cho HƯỚNG; game không công bố công thức (tab 6 B70). Người dùng chốt (25/11): hệ số CI của các ô hợp đồng Sales = 0, web ghi \"chưa tính phần giá\", đội nhập \"CI game hiển thị\".",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)",
+    "verifyWith": "CI game hiển thị khi chỉ đổi SL hứa của 1 khách (vòng trial)."
+  },
+  "salesCiPerStepSlType": {
+    "value": 0,
+    "label": "Sales — contract index khách theo mỗi bậc SL type khó đo hơn (Units → Order lines → Orders)",
+    "unit": "× CI R0 mỗi bậc",
+    "source": "Info Center (tab 6 F57) chỉ nói Units dễ đạt nhất, Orders khó nhất — KHÔNG nói CI đổi thế nào; hướng \"khó hơn → CI cao hơn\" là giả định. Người dùng chốt hệ số CI Sales = 0.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)",
+    "verifyWith": "Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi"
+  },
+  "salesCiPerPointShelfLife": {
+    "value": 0,
+    "label": "Sales — contract index khách theo mỗi điểm % shelf life yêu cầu cao hơn",
+    "unit": "× CI R0 mỗi điểm %",
+    "source": "Info Center (tab 6 F59): shelf life cao → contract index cao — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)",
+    "verifyWith": "CI game hiển thị khi chỉ đổi shelf life của 1 khách."
+  },
+  "salesCiPerWeekPaymentTerm": {
+    "value": 0,
+    "label": "Sales — contract index khách theo mỗi tuần payment term dài hơn",
+    "unit": "× CI R0 mỗi tuần",
+    "source": "Info Center (tab 6 F62): payment term dài → contract index cao — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (CHỈ khi mức đổi nằm NGOÀI bảng CI game R2 — trong bảng thì CI lấy từ src/model/ciLookup.ts, đã kiểm chứng cộng dồn ≤ 0,0002)",
+    "verifyWith": "CI game hiển thị khi chỉ đổi payment term của 1 khách."
+  },
+  "salesCiPerStepPromotion": {
+    "value": 0,
+    "label": "Sales — contract index khách theo mỗi bậc promotional pressure THẤP hơn (Heavy → Middle → Light → None)",
+    "unit": "× CI R0 mỗi bậc",
+    "source": "Info Center (tab 6 F63): promotion tăng → contract index giảm (TFC gánh một phần giảm giá) — chỉ cho HƯỚNG. Người dùng chốt hệ số CI Sales = 0.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)",
+    "verifyWith": "Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi"
+  },
+  "salesCiPerStepPromotionHorizon": {
+    "value": 0,
+    "label": "Sales — contract index khách theo mỗi bậc promotion horizon ngắn hơn (Long → Middle → Short)",
+    "unit": "× CI R0 mỗi bậc",
+    "source": "Info Center (tab 6 F64): \"khách thích Short\" — hướng \"ngắn hơn → CI cao hơn\" là suy diễn từ câu này, không có độ lớn. Người dùng chốt hệ số CI Sales = 0.",
+    "status": "chưa xác minh",
+    "usedIn": "src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)",
+    "verifyWith": "Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi"
+  }
+}
+EST: {
+  "qualityBreakdownMult": {
+    "High": 1,
+    "Middle": 1.25,
+    "Poor": 1.6
+  },
+  "inspectionQualityRelief": 0.5,
+  "toleranceMult": {
+    "Narrow": 1.25,
+    "Middle": 1,
+    "Wide": 0.8
+  },
+  "drumsPerPallet": 4,
+  "ibcPerPallet": 1,
+  "overflowMovesPerPallet": 1,
+  "pickRemainderPallet": 0.5,
+  "intakeSmoothingExp": 0.5,
+  "flexWarnShare": 0.5,
+  "capacityMargin": 0.1
+}
+
+=== OFFICIAL R0 vs OFFICIAL R1 PATCH ===
+Official R0 ROI: -24.1436% OP: -1034494 Inv: 4284753
+Official R1 ROI: 18.5178% Cons: 16.9509% OP: 673634 Inv: 3637769
+Official R1 Line adh: 89.93% vs R0: 74% capAdh: 91.45%
+Official R1 Customers: [
+  {
+    c: 'Super',
+    slP: 96.58,
+    slOL: 95.8,
+    prom: 92,
+    attCI: 0.9669,
+    contrCI: 0.9318,
+    bp: 27715,
+    rule: 'table'
+  },
+  {
+    c: 'Convi',
+    slP: 96.49,
+    slOL: 95.69,
+    prom: 92,
+    attCI: 0.9755,
+    contrCI: 0.9389,
+    bp: 34684,
+    rule: 'table'
+  },
+  {
+    c: 'SAVE',
+    slP: 96.69,
+    slOL: 95.75,
+    prom: 92,
+    attCI: 0.9545,
+    contrCI: 0.9253,
+    bp: 65596,
+    rule: 'table'
+  }
+]

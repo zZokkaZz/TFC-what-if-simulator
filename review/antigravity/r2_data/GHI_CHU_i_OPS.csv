@@ -1,0 +1,31 @@
+"Round 2 — Operations: chú thích (i) tóm tắt tiếng Việt, giữ đủ số; bóng đèn chép đủ thông số. Máy: xem R2_Ops_machines",,,,,,,,,,,,
+Màn hình,Tên ô (i),Nội dung (tóm tắt),,,,,,,,,,
+inbound,Raw materials inspection,Kiểm ngay khi hàng đến xem nguyên liệu có đạt quy cách chất lượng,,,,,,,,,,
+inbound,Number of pallet locations,"Tổng số pallet location kho NL. Tối thiểu 0, tối đa 10000",,,,,,,,,,
+inbound,Number of permanent employees (FTE),"Số nhân viên cố định kho NL. Tối thiểu 0, tối đa 50",,,,,,,,,,
+inbound,Intake time (days),"Số ngày để nhập xong một lần giao pallet. Tối thiểu 1, tối đa 15",,,,,,,,,,
+bottling,Preventive maintenance,Giảm số breakdown của dây chuyền,,,,,,,,,,
+bottling,Solve breakdowns training,Đào tạo operator tự xử lý breakdown,,,,,,,,,,
+bottling,Number of shifts,Số ca của dây chuyền,,,,,,,,,,
+bottling,SMED action,Giảm thời gian changeover,,,,,,,,,,
+bottling,Increase speed,Tăng tốc dây chuyền để ra nhiều thành phẩm hơn mỗi giờ,,,,,,,,,,
+outbound,Number of pallet locations,"Tổng số pallet location kho TP. Khoảng 0 đến 10000 lấy từ giới hạn của ô nhập, (i) không ghi",,,,,,,,,,
+outbound,Number of permanent employees (FTE),"Số nhân viên cố định kho TP. Tối thiểu 0, tối đa 50",,,,,,,,,,
+,,,,,,,,,,,,
+Bóng đèn NCC,Product range,Country,Market share world market,Start payment term,Lead time (days),Costs per shipment,Transport costs per Pallet/Drum/IBC,Transport costs per FTL/Tank truck,Free capacity (excluding TFC),Free capacity (including TFC),Basic contract index,Certification
+Bio Mango,Mango,Burkina Faso,2.00%,At delivery,30,200,63,1575,5.00%,3.00%,0.9810,No
+Tight,Pack,The Netherlands,1.00%,When ordering,5,160,27,675,15.00%,11.00%,0.9800,No
+C Plus Plus,Vitamin C,India,1.00%,At delivery,30,160,75,1875,28.00%,25.00%,0.7500,Yes
+Squeeze,Orange,United States,22.00%,When ordering,25,200,52,1300,15.00%,5.00%,0.9500,Yes
+Transparant,PET,Luxembourg,15.00%,When ordering,5,160,32,800,25.00%,10.00%,1.0100,Yes
+,,,,,,,,,,,,
+Bóng đèn sản phẩm,Shelf life in weeks,Number per outer box,Number per pallet layer,Number per pallet,Liters per pack,Consumer liters per pack,Basic Sales price,,,,,
+Fressie Orange 1 liter,20,10,120,600,1.00,1.00,0.50,,,,,
+Fressie Orange/Mango 1 liter,20,10,120,600,1.00,1.00,0.52,,,,,
+Fressie Orange/Mango+C 1L,20,10,120,600,1.00,1.00,0.60,,,,,
+Fressie Orange PET,20,48,576,2880,0.30,0.30,0.24,,,,,
+Fressie Orange/C-power PET,20,48,576,2880,0.30,0.30,0.35,,,,,
+Fressie Orange/Mango PET,20,48,576,2880,0.30,0.30,0.28,,,,,
+,,,,,,,,,,,,
+Bóng đèn kho TP,Country,Basic distribution cost per pallet from the DC to the customer in The Netherlands,,,,,,,,,,
+DC Netherlands,The Netherlands,31,,,,,,,,,,

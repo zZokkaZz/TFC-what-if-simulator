@@ -1,0 +1,24 @@
+"Round 2 — Purchasing > supplier market (điều khoản đang hiển thị của 22 NCC; cột có chữ ""Bóng đèn"" lấy từ bóng đèn cạnh tên NCC; đã bỏ €)",,,,,,,,,,,,,,,,,,,,,,,,,
+Nguyên liệu,NCC,Đang dùng?,Contract index,Quality,Lead time (days),Certification,Country,Transport mode,Free capacity,Payment term (weeks),Trade unit,Agreed delivery reliability (%),Delivery window,Bóng đèn: Market share world market,Bóng đèn: Start payment term,Bóng đèn: Mode of transport,Bóng đèn: Lead time (days),Bóng đèn: Costs per shipment,Bóng đèn: Transport costs per Pallet/Drum/IBC,Bóng đèn: Transport costs per FTL/Tank truck,Bóng đèn: Free capacity (excluding TFC),Bóng đèn: Free capacity (including TFC),Bóng đèn: Basic contract index,Bóng đèn: Certification,Khác Round 1?
+Pack,Boxed In,Không,1.0040,High,5,False,The Netherlands,Truck,20%,4,Pallet,95.0%,4 hours,2.0%,When ordering,,5,160,27,675,25.0%,20.0%,1.0000,No,Không
+Pack,Merk Pak,Không,1.0100,Poor,7,True,Germany,Truck,29%,4,Pallet,98.0%,4 hours,2.0%,When ordering,,7,160,29,725,31.0%,29.0%,1.0100,Yes,Không
+Pack,Tight,Có (current supplier),0.9692,High,5,False,The Netherlands,Truck,11%,8,FTL,87.0%,2 days,1.0%,When ordering,,5,160,27,675,15.0%,11.0%,0.9800,No,CÓ (hợp đồng của team): CI 0.9804 → 0.9692; payment 4 → 8; trade unit Pallet → FTL; reliability 92% → 87%
+Pack,AA Packs,Không,0.9780,High,4,False,The Netherlands,Truck,10%,4,Pallet,90.0%,1 week,3.0%,At delivery,,4,160,29,725,12.0%,10.0%,0.9800,No,Không
+Pack,Rapid Pack,Không,1.0200,Poor,10,True,Germany,Truck,19%,4,Pallet,98.0%,4 hours,2.0%,When ordering,,10,160,27,675,22.0%,19.0%,1.0200,Yes,Không
+PET,Pété,Không,0.9740,Middle,10,True,Italy,Truck,8%,4,Pallet,96.0%,1 week,10.0%,At delivery,,10,200,38,950,12.0%,8.0%,0.9800,Yes,Không
+PET,Transparant,Có (current supplier),0.9998,High,5,True,Luxembourg,Truck,10%,8,FTL,93.0%,1 day,15.0%,When ordering,,5,160,32,800,25.0%,10.0%,1.0100,Yes,CÓ (hợp đồng của team): CI 1.0100 → 0.9998; quality Middle → High; payment 4 → 8; trade unit Pallet → FTL; reliability 98% → 93%
+PET,L'astique,Không,0.9520,High,10,False,France,Truck,2%,4,Pallet,94.0%,1 day,17.0%,At delivery,,10,250,40,1000,10.0%,2.0%,0.9500,No,"Không (R1 là NCC hiện tại, nay không còn; điều khoản giữ nguyên)"
+Orange,Laranja Grande,Không,0.9820,Poor,40,True,Brazil,Boat,20%,4,Tank,98.0%,1 day,25.0%,When ordering,,40,250,75,1875,25.0%,20.0%,1.0060,Yes,CÓ (không còn là NCC hiện tại): CI 1.0260 → 0.9820; quality High → Poor; trade unit IBC → Tank
+Orange,Squeeze,Có (current supplier),0.9521,High,25,True,United States,Boat,5%,8,Tank,88.0%,2 days,22.0%,When ordering,,25,200,52,1300,15.0%,5.0%,0.9500,Yes,CÓ (hợp đồng của team): CI 0.9660 → 0.9521; payment 4 → 8; reliability 93% → 88%; window 1 day → 2 days
+Mango,Bio Mango,Có (current supplier),0.9891,High,30,False,Burkina Faso,Boat,3%,8,IBC,98.0%,1 week,2.0%,At delivery,,30,200,63,1575,5.0%,3.0%,0.9810,No,CÓ (hợp đồng của team): CI 0.9410 → 0.9891; quality Poor → High; payment 4 → 8; reliability 96% → 98%
+Mango,Sabrosa Fresca,Không,1.2700,High,10,True,Spain,Truck,4%,4,IBC,97.0%,1 day,1.0%,When ordering,Truck / Boat,10 / 20,160.00 / 160.00,45.00 / 30.00,"1,125.00 / 750.00",9.0%,4.0%,1.2500,Yes,Không
+Mango,Mr. Mango,Không,0.9587,Middle,35,False,Congo,Boat,2%,2,IBC,93.0%,1 week,3.0%,When ordering,,35,200,60,1500,5.0%,2.0%,0.9800,No,Không
+Mango,Home Grown,Không,0.9505,Middle,30,False,Nigeria,Boat,4%,6,IBC,95.0%,2 days,4.0%,When ordering,,30,160,57,1425,9.0%,4.0%,0.9500,No,Không
+Mango,Fruta del Sol,Không,1.2705,High,10,True,Spain,Truck,4%,6,IBC,98.0%,2 days,1.0%,When ordering,Truck / Boat,10 / 20,160.00 / 200.00,40.00 / 30.00,"1,000.00 / 750.00",8.0%,4.0%,1.2500,Yes,Không
+Mango,Domanga,Không,0.9780,Poor,40,True,Brazil,Boat,4%,6,Tank,90.0%,2 days,3.0%,At delivery,,40,200,57,1425,8.0%,4.0%,1.0000,Yes,Không
+Vitamin C,L'asco,Không,1.2030,Middle,5,True,France,Truck,45%,4,Drum,96.0%,1 day,3.0%,At delivery,,5,160,40,1000,50.0%,45.0%,1.2000,Yes,Không
+Vitamin C,C Plus Plus,Có (current supplier),0.7410,Middle,30,True,India,Boat,25%,8,IBC,90.0%,2 days,1.0%,At delivery,,30,160,75,1875,28.0%,25.0%,0.7500,Yes,CÓ (hợp đồng của team): CI 0.7320 → 0.7410; quality Poor → Middle; payment 4 → 8; trade unit Drum → IBC; reliability 95% → 90%; window 4 hours → 2 days
+Vitamin C,Pop C,Không,0.7578,Middle,45,False,China,Boat,50%,8,Drum,90.0%,1 day,1.0%,When ordering,,45,160,80,2000,52.0%,50.0%,0.7500,No,Không
+Vitamin C,Novarcis,Không,0.7738,High,35,False,Bangladesh,Boat,29%,6,IBC,98.0%,4 hours,2.0%,When ordering,,35,160,74,1850,30.0%,29.0%,0.7500,No,Không
+Vitamin C,Dose,Không,1.1902,Poor,10,False,United Kingdom,Truck,29%,6,Tank,98.0%,4 hours,2.0%,At delivery,Truck / Boat,10 / 15,160.00 / 160.00,36.00 / 30.00,900.00 / 750.00,30.0%,29.0%,1.2124,No,CÓ (không còn là NCC hiện tại): CI 1.2192 → 1.1902; quality Middle → Poor; trade unit Drum → Tank
+Vitamin C,Caro,Không,1.2238,High,5,True,Germany,Truck,29%,6,IBC,98.0%,4 hours,2.0%,When ordering,,5,250,34,850,30.0%,29.0%,1.2000,Yes,Không

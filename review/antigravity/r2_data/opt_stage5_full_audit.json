@@ -1,0 +1,2684 @@
+{
+  "baseAudit": {
+    "metrics": {
+      "main": 22.39,
+      "cons": 20.71,
+      "slip1": 21.6,
+      "slip2": 20.86,
+      "robust": 21.05,
+      "op": 813483,
+      "investment": 3632840,
+      "revenue": 3937263
+    },
+    "roleScores": [
+      {
+        "dept": "Purchasing",
+        "val": 0.9302400000000001,
+        "unit": "index"
+      },
+      {
+        "dept": "Operations",
+        "val": 0.2678723920385782,
+        "unit": "pct"
+      },
+      {
+        "dept": "Sales",
+        "val": 3937262.6777587463,
+        "unit": "eur"
+      },
+      {
+        "dept": "Supply Chain",
+        "val": 424128.4628202226,
+        "unit": "eur"
+      }
+    ],
+    "fullInputs": {
+      "ops": {
+        "rmInspection": {
+          "Pack": false,
+          "PET": false,
+          "Orange": false,
+          "Mango": true,
+          "Vitamin C": true
+        },
+        "rmPalletLocations": 500,
+        "rmFte": 2,
+        "intakeDays": 3,
+        "mixer": "Fruitmix MQ",
+        "preventiveMaintenance": "Minimal",
+        "breakdownTraining": true,
+        "bottlingLine": "Swiss Fill 1",
+        "shifts": 4,
+        "smed": true,
+        "increaseSpeed": true,
+        "fgPalletLocations": 1465,
+        "fgFte": 3,
+        "extraLines": [],
+        "extraMixers": [],
+        "skuLine": {},
+        "skuMixer": {}
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.1,
+            "lotSizeWeeks": 1.2
+          },
+          "PET": {
+            "safetyStockWeeks": 1.4,
+            "lotSizeWeeks": 0.3
+          },
+          "Orange": {
+            "safetyStockWeeks": 4,
+            "lotSizeWeeks": 0.5
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.6,
+            "lotSizeWeeks": 2.6
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.4,
+            "lotSizeWeeks": 2.1
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "productionIntervalDays": 4,
+            "safetyStockWeeks": 2.8
+          },
+          "C-power 1L": {
+            "productionIntervalDays": 6,
+            "safetyStockWeeks": 2.5
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 15,
+            "safetyStockWeeks": 2.2
+          },
+          "Orange PET": {
+            "productionIntervalDays": 8,
+            "safetyStockWeeks": 2
+          },
+          "C-power PET": {
+            "productionIntervalDays": 15,
+            "safetyStockWeeks": 2.7
+          },
+          "Mango PET": {
+            "productionIntervalDays": 10,
+            "safetyStockWeeks": 2.4
+          }
+        },
+        "frozenPeriodWeeks": 3
+      },
+      "purchasing": {
+        "suppliers": {
+          "Pack": "Tight",
+          "PET": "Transparant",
+          "Orange": "Squeeze",
+          "Mango": "Bio Mango",
+          "Vitamin C": "C Plus Plus"
+        },
+        "terms": {
+          "Pack": {
+            "transport": "Truck",
+            "tradeUnit": "FTL",
+            "quality": "High",
+            "deliveryWindow": "2 days",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.87,
+            "ciGame": 0.9692,
+            "reliabilityActual": 0.806,
+            "rejectionActual": 0.035
+          },
+          "PET": {
+            "transport": "Truck",
+            "tradeUnit": "FTL",
+            "quality": "High",
+            "deliveryWindow": "1 day",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.93,
+            "ciGame": 0.9998,
+            "reliabilityActual": 0.893,
+            "rejectionActual": 0.028
+          },
+          "Orange": {
+            "transport": "Boat",
+            "tradeUnit": "Tank",
+            "quality": "High",
+            "deliveryWindow": "2 days",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.88,
+            "ciGame": 0.9521,
+            "reliabilityActual": 0.78,
+            "rejectionActual": 0.009
+          },
+          "Mango": {
+            "transport": "Boat",
+            "tradeUnit": "IBC",
+            "quality": "High",
+            "deliveryWindow": "1 week",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.98,
+            "ciGame": 0.9891,
+            "reliabilityActual": 0.967,
+            "rejectionActual": 0.018
+          },
+          "Vitamin C": {
+            "transport": "Boat",
+            "tradeUnit": "IBC",
+            "quality": "Middle",
+            "deliveryWindow": "2 days",
+            "paymentTermWeeks": 8,
+            "agreedReliability": 0.9,
+            "ciGame": 0.741,
+            "reliabilityActual": 0.872,
+            "rejectionActual": 0.074
+          }
+        },
+        "secondary": {}
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevelType": "Order lines",
+            "serviceLevel": 0.92,
+            "shelfLife": 0.68,
+            "paymentTermWeeks": 1,
+            "promotionalPressure": "Light",
+            "promotionHorizon": "Middle",
+            "tradeUnit": "Box",
+            "orderDeadline": "17.00",
+            "ciGame": null
+          },
+          "Convi": {
+            "serviceLevelType": "Order lines",
+            "serviceLevel": 0.92,
+            "shelfLife": 0.68,
+            "paymentTermWeeks": 1,
+            "promotionalPressure": "Light",
+            "promotionHorizon": "Middle",
+            "tradeUnit": "Pallet layer",
+            "orderDeadline": "12.00",
+            "ciGame": null
+          },
+          "SAVE": {
+            "serviceLevelType": "Order lines",
+            "serviceLevel": 0.92,
+            "shelfLife": 0.68,
+            "paymentTermWeeks": 1,
+            "promotionalPressure": "Light",
+            "promotionHorizon": "Long",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "20.00",
+            "ciGame": null
+          }
+        },
+        "shortageRule": "Proportional",
+        "customerPriority": [
+          "Super",
+          "Convi",
+          "SAVE"
+        ],
+        "forecastPct": {
+          "Orange 1L": 0,
+          "C-power 1L": 0,
+          "Mango 1L": 0,
+          "Orange PET": 0,
+          "C-power PET": 0,
+          "Mango PET": 0
+        },
+        "catMgmtOff": []
+      }
+    }
+  },
+  "audit": {
+    "AN TOÀN — SF2 4ca, không Heavy, không TopSpeed, không đổi deadline": {
+      "metrics": {
+        "main": 28.35,
+        "cons": 26.24,
+        "slip1": 27.56,
+        "slip2": 26.81,
+        "slip3": 24.88,
+        "slip4": 21.96,
+        "robust": 26.87,
+        "saveSlip17": 27.5,
+        "saveSlip25": 26.81,
+        "waterAdjRoi": 28.35,
+        "waterExtraEur": 0,
+        "cleanHours": 7.75,
+        "op": 1031173,
+        "investment": 3637429,
+        "revenue": 4192992,
+        "grossMargin": 2237505,
+        "indirect": 1206331
+      },
+      "roleScores": [
+        {
+          "dept": "Purchasing",
+          "val": 0.9302400000000001,
+          "unit": "index"
+        },
+        {
+          "dept": "Operations",
+          "val": 0.24785453518767467,
+          "unit": "pct"
+        },
+        {
+          "dept": "Sales",
+          "val": 4192992.019771627,
+          "unit": "eur"
+        },
+        {
+          "dept": "Supply Chain",
+          "val": 421746.62110638694,
+          "unit": "eur"
+        }
+      ],
+      "customers": [
+        {
+          "customer": "Super",
+          "ci": 1.0491,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 98.25,
+          "margin": 2.25,
+          "revenue": 837844,
+          "bonus": 7511
+        },
+        {
+          "customer": "Convi",
+          "ci": 1.0447,
+          "ciBasis": "table",
+          "promised": 97,
+          "slModel": 98.92,
+          "margin": 1.92,
+          "revenue": 1017581,
+          "bonus": 17553
+        },
+        {
+          "customer": "SAVE",
+          "ci": 0.9948,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 97.8,
+          "margin": 1.8,
+          "revenue": 2337567,
+          "bonus": 39477
+        }
+      ],
+      "purchasing": [
+        {
+          "key": "Pack",
+          "supplier": "Tight",
+          "ci": 0.9692,
+          "ciBasis": "game",
+          "rel": 80.6,
+          "pv": 132498
+        },
+        {
+          "key": "PET",
+          "supplier": "Transparant",
+          "ci": 0.9998,
+          "ciBasis": "game",
+          "rel": 89.3,
+          "pv": 345988
+        },
+        {
+          "key": "Orange",
+          "supplier": "Squeeze",
+          "ci": 0.9521,
+          "ciBasis": "game",
+          "rel": 78,
+          "pv": 612323
+        },
+        {
+          "key": "Mango",
+          "supplier": "Bio Mango",
+          "ci": 0.9891,
+          "ciBasis": "game",
+          "rel": 96.7,
+          "pv": 124982
+        },
+        {
+          "key": "Vitamin C",
+          "supplier": "C Plus Plus",
+          "ci": 0.741,
+          "ciBasis": "game",
+          "rel": 87.2,
+          "pv": 57438
+        }
+      ],
+      "ops": {
+        "line": "Swiss Fill 2",
+        "shifts": 4,
+        "runH": 87.27,
+        "coH": 9.9,
+        "bdH": 5.49,
+        "pmH": 1,
+        "needH": 103.66,
+        "otH": 0.63,
+        "outH": 0.09,
+        "adh": 91.91,
+        "mixerUtil": 38.43,
+        "mixerExcess": 0,
+        "rmCube": null,
+        "fgCube": null,
+        "rmOv": 3553,
+        "fgOv": 2568,
+        "rmFlex": 10085,
+        "fgFlex": 21449
+      },
+      "scProducts": [
+        {
+          "sku": "Orange 1L",
+          "P": 4,
+          "ss": 2.7,
+          "maxAge": 3.43,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 6.06,
+          "slPct": 97.94,
+          "batchL": 106313
+        },
+        {
+          "sku": "C-power 1L",
+          "P": 6,
+          "ss": 2.4,
+          "maxAge": 3.53,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 6.18,
+          "slPct": 97.54,
+          "batchL": 53731
+        },
+        {
+          "sku": "Mango 1L",
+          "P": 15,
+          "ss": 2,
+          "maxAge": 4.91,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 9.86,
+          "slPct": 96.23,
+          "batchL": 37161
+        },
+        {
+          "sku": "Orange PET",
+          "P": 8,
+          "ss": 2,
+          "maxAge": 3.53,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 4.3,
+          "slPct": 97.45,
+          "batchL": 85071
+        },
+        {
+          "sku": "C-power PET",
+          "P": 15,
+          "ss": 1.9,
+          "maxAge": 4.81,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 6.19,
+          "slPct": 96.58,
+          "batchL": 18019
+        },
+        {
+          "sku": "Mango PET",
+          "P": 10,
+          "ss": 2.4,
+          "maxAge": 4.31,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 7.72,
+          "slPct": 97.97,
+          "batchL": 34010
+        }
+      ],
+      "warnings": {
+        "critical": [],
+        "warn": [
+          {
+            "id": "sc-fg",
+            "title": "Tồn TP đổi → đỉnh pallet kho TP 1.597 → 1.568"
+          },
+          {
+            "id": "sales-promo-Super",
+            "title": "Promotional pressure Super: Light → None"
+          },
+          {
+            "id": "sales-promo-Convi",
+            "title": "Promotional pressure Convi: Light → Middle"
+          },
+          {
+            "id": "sales-promo-SAVE",
+            "title": "Promotional pressure SAVE: Light → Middle"
+          }
+        ]
+      },
+      "ablation": [
+        {
+          "group": "sl",
+          "label": "Nâng SL hứa (Sales)",
+          "withoutMain": 24.58,
+          "withoutRobust": 23.19,
+          "dMain": 3.77,
+          "dRobust": 3.68,
+          "redsWithout": []
+        },
+        {
+          "group": "line",
+          "label": "Đổi dây chuyền chính (Ops: SF1 → SF2 / TS1)",
+          "withoutMain": 27.65,
+          "withoutRobust": 25.87,
+          "dMain": 0.7,
+          "dRobust": 1,
+          "redsWithout": [
+            "sc-sl"
+          ]
+        },
+        {
+          "group": "promo_fc",
+          "label": "Promotional pressure + Forecast +5% (Sales)",
+          "withoutMain": 27.45,
+          "withoutRobust": 26.09,
+          "dMain": 0.9,
+          "dRobust": 0.78,
+          "redsWithout": []
+        },
+        {
+          "group": "tradeUnit",
+          "label": "Đổi Trade unit → Pallet (Sales → kho TP)",
+          "withoutMain": 28.09,
+          "withoutRobust": 26.61,
+          "dMain": 0.26,
+          "dRobust": 0.26,
+          "redsWithout": []
+        },
+        {
+          "group": "shelf",
+          "label": "Nâng Shelf life khách lên 72% (Sales)",
+          "withoutMain": 28.09,
+          "withoutRobust": 26.62,
+          "dMain": 0.26,
+          "dRobust": 0.25,
+          "redsWithout": []
+        },
+        {
+          "group": "sc_prod",
+          "label": "Chỉnh Interval & SS TP 6 SKU (Supply Chain)",
+          "withoutMain": 28.09,
+          "withoutRobust": 26.71,
+          "dMain": 0.26,
+          "dRobust": 0.16,
+          "redsWithout": [
+            "sc-age"
+          ]
+        },
+        {
+          "group": "warehouse",
+          "label": "Tối ưu sức chứa kho NL / TP (Ops)",
+          "withoutMain": 28.24,
+          "withoutRobust": 26.76,
+          "dMain": 0.11,
+          "dRobust": 0.11,
+          "redsWithout": []
+        },
+        {
+          "group": "sc_comp",
+          "label": "Chỉnh SS & Lot size 5 NL (Supply Chain)",
+          "withoutMain": 28.29,
+          "withoutRobust": 26.78,
+          "dMain": 0.06,
+          "dRobust": 0.09,
+          "redsWithout": []
+        }
+      ],
+      "variants": {
+        "noTradeUnit": {
+          "label": "Giữ tradeUnit gốc (Super Box, Convi Layer)",
+          "main": 28.09,
+          "robust": 26.61,
+          "cons": 25.98,
+          "saveSlip17": 27.24,
+          "reds": []
+        }
+      },
+      "stress": {
+        "promoLow": {
+          "main": 28.09,
+          "robust": 26.65
+        },
+        "promoHigh": {
+          "main": 28.6,
+          "robust": 27.08
+        },
+        "promoCvSpike": {
+          "main": 25.04,
+          "robust": 24.28,
+          "saveSl": 95.63
+        },
+        "topSpeedNarrow2": {
+          "main": 28.35,
+          "robust": 26.87,
+          "adh": 91.91
+        },
+        "topSpeedNarrow3": {
+          "main": 28.35,
+          "robust": 26.87,
+          "adh": 91.91
+        },
+        "deadlineEffectZero": {
+          "main": 29.37,
+          "robust": 27.56,
+          "saveSl": 98.91
+        },
+        "saveNoDlGain": 28.35,
+        "saveDoubleWhammy": 27.5,
+        "obsExp0": {
+          "main": 26.42,
+          "robust": 24.91,
+          "obs": 8.54
+        },
+        "obsExp075": {
+          "main": 30.2,
+          "robust": 28.74,
+          "obs": 4.83
+        },
+        "rob20": {
+          "worst": 9.06,
+          "worstId": "slope01",
+          "mean": 26.8,
+          "combo": 5.39,
+          "all20": {
+            "bonusFlat": 27.34,
+            "bonusThird": 27.76,
+            "penaltyOld": 27.34,
+            "noAnchor": 28.35,
+            "slope01": 9.06,
+            "otOff": 24.79,
+            "fgNoShrink": 27.5,
+            "otHalf": 27.56,
+            "changeover120": 28.14,
+            "smed077": 28.24,
+            "relCut3": 28.35,
+            "pmHalf": 27.85,
+            "obs2": 31.01,
+            "obs8": 25.97,
+            "custExp1": 26.56,
+            "mat033": 28.3,
+            "window0": 28.37,
+            "window2": 28.24,
+            "ptFloor0": 27.42,
+            "newSupp10": 28.35
+          }
+        }
+      },
+      "productionTool": [
+        {
+          "name": "Swiss Fill 2",
+          "skus": [
+            "Orange 1L",
+            "C-power 1L",
+            "Mango 1L",
+            "Orange PET",
+            "C-power PET",
+            "Mango PET"
+          ],
+          "shifts": 4,
+          "runH": 80.98051948051946,
+          "formulaChangeoverH": 5.961538461538462,
+          "sizeChangeoverH": 2.8846153846153846,
+          "totalH": 89.82667332667332,
+          "utilization": 0.6237963425463424
+        }
+      ],
+      "forecastTable": [
+        {
+          "sku": "Orange 1L",
+          "baseW": 125891,
+          "demandW": 127340,
+          "fcPct": 0,
+          "fcW": 125900,
+          "sugPct": 0,
+          "biasPct": -1.14
+        },
+        {
+          "sku": "C-power 1L",
+          "baseW": 41877,
+          "demandW": 42358,
+          "fcPct": 0,
+          "fcW": 41900,
+          "sugPct": 0,
+          "biasPct": -1.13
+        },
+        {
+          "sku": "Mango 1L",
+          "baseW": 11009,
+          "demandW": 11135,
+          "fcPct": 0,
+          "fcW": 11000,
+          "sugPct": 0,
+          "biasPct": -1.13
+        },
+        {
+          "sku": "Orange PET",
+          "baseW": 166053,
+          "demandW": 167919,
+          "fcPct": 0,
+          "fcW": 166100,
+          "sugPct": 0,
+          "biasPct": -1.11
+        },
+        {
+          "sku": "C-power PET",
+          "baseW": 18042,
+          "demandW": 18244,
+          "fcPct": 0,
+          "fcW": 18000,
+          "sugPct": 0,
+          "biasPct": -1.11
+        },
+        {
+          "sku": "Mango PET",
+          "baseW": 51313,
+          "demandW": 51954,
+          "fcPct": 0,
+          "fcW": 51300,
+          "sugPct": 0,
+          "biasPct": -1.23
+        }
+      ],
+      "kpis12": [
+        {
+          "label": "ROI (%)",
+          "val": 0.2834896707059523,
+          "unit": "pct"
+        },
+        {
+          "label": "Rejection components (%)",
+          "val": 0.020638127840203198,
+          "unit": "pct"
+        },
+        {
+          "label": "Raw material costs (%)",
+          "val": 0.30366901754837095,
+          "unit": "pct"
+        },
+        {
+          "label": "Delivery reliability suppliers (%)",
+          "val": 0.8360423262732138,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization raw materials warehouse",
+          "val": 0.8329269989847442,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization finished goods warehouse",
+          "val": 0.831617342658874,
+          "unit": "pct"
+        },
+        {
+          "label": "Production plan adherence",
+          "val": 0.9190664363692382,
+          "unit": "pct"
+        },
+        {
+          "label": "Gross margin (customer)",
+          "val": 2237504.793339886,
+          "unit": "eur"
+        },
+        {
+          "label": "Obsolete products (%)",
+          "val": 0.06003832519399095,
+          "unit": "pct"
+        },
+        {
+          "label": "Service level outbound order lines",
+          "val": 0.9836892465767232,
+          "unit": "pct"
+        },
+        {
+          "label": "Availability components (%)",
+          "val": 1,
+          "unit": "pct"
+        },
+        {
+          "label": "Stock components (weeks)",
+          "val": 3.9819866949753755,
+          "unit": "weeks"
+        },
+        {
+          "label": "Stock products (weeks)",
+          "val": 3.0240442822513436,
+          "unit": "weeks"
+        }
+      ],
+      "pnl": {
+        "Contracted sales – Super": 830332,
+        "Contracted sales – Convi": 1000028,
+        "Contracted sales – SAVE": 2298090,
+        "Penalty service level – Super": 7511,
+        "Penalty service level – Convi": 17553,
+        "Penalty service level – SAVE": 39477,
+        "Tight (Pack)": 132498,
+        "Transparant (PET) — thay L'astique": 345988,
+        "Squeeze (Orange) — thay Laranja Grande": 612323,
+        "Bio Mango (Mango)": 124982,
+        "C Plus Plus (Vitamin C) — thay Dose": 57438,
+        "Bottling line fixed costs": 50000,
+        "Permanent employees (bottling)": 400000,
+        "Flexible manpower (bottling)": 4458,
+        "Outsourcing (bottling)": 1282,
+        "Mixer fixed costs": 31250,
+        "Mixer variable costs": 195270,
+        "Energy": 218537,
+        "Water": 18147,
+        "Other": 176343,
+        "Interest on components": 14258,
+        "Interest on products": 17374,
+        "Pallet locations raw materials warehouse": 47000,
+        "Overflow raw materials warehouse": 3553,
+        "Outsourcing tank yard": 29338,
+        "Pallet locations finished goods warehouse": 143000,
+        "Overflow finished goods warehouse": 2568,
+        "Costs of scrap": 39416,
+        "Inbound permanent employees": 40000,
+        "Inbound flexible manpower": 10085,
+        "Outbound permanent employees": 60000,
+        "Outbound flexible manpower": 21449,
+        "Inbound order lines": 693,
+        "Inbound orders": 3461,
+        "Contracted suppliers": 100000,
+        "Outbound order lines": 1068,
+        "Outbound orders": 8719,
+        "Distribution costs": 225585,
+        "SMED action (dòng mới)": 10000,
+        "Increase speed (dòng mới)": 15000,
+        "Solve breakdowns training (dòng mới)": 8000,
+        "Interest": -7261,
+        "Fixed": 2500000,
+        "Stock": 421747,
+        "Machines": 812500,
+        "Payment terms": -96818,
+        "Realized revenue": 4192992,
+        "Purchase value": 1273228,
+        "Production costs": 682260,
+        "Cost of goods sold (COGS)": 1955487,
+        "Gross margin": 2237505,
+        "Indirect cost": 1206331,
+        "Operating profit": 1031173,
+        "Investment": 3637429
+      },
+      "fullInputs": {
+        "ops": {
+          "rmInspection": {
+            "Pack": false,
+            "PET": false,
+            "Orange": false,
+            "Mango": true,
+            "Vitamin C": true
+          },
+          "rmPalletLocations": 470,
+          "rmFte": 2,
+          "intakeDays": 3,
+          "mixer": "Fruitmix MQ",
+          "preventiveMaintenance": "Minimal",
+          "breakdownTraining": true,
+          "bottlingLine": "Swiss Fill 2",
+          "shifts": 4,
+          "smed": true,
+          "increaseSpeed": true,
+          "fgPalletLocations": 1430,
+          "fgFte": 3,
+          "extraLines": [],
+          "extraMixers": [],
+          "skuLine": {},
+          "skuMixer": {}
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.6,
+              "lotSizeWeeks": 1.2
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2,
+              "lotSizeWeeks": 0.3
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 0.5
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.6
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 3.6,
+              "lotSizeWeeks": 2.1
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "productionIntervalDays": 4,
+              "safetyStockWeeks": 2.7
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 6,
+              "safetyStockWeeks": 2.4
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 15,
+              "safetyStockWeeks": 2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 8,
+              "safetyStockWeeks": 2
+            },
+            "C-power PET": {
+              "productionIntervalDays": 15,
+              "safetyStockWeeks": 1.9
+            },
+            "Mango PET": {
+              "productionIntervalDays": 10,
+              "safetyStockWeeks": 2.4
+            }
+          },
+          "frozenPeriodWeeks": 3
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "Tight",
+            "PET": "Transparant",
+            "Orange": "Squeeze",
+            "Mango": "Bio Mango",
+            "Vitamin C": "C Plus Plus"
+          },
+          "terms": {
+            "Pack": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.87,
+              "ciGame": 0.9692,
+              "reliabilityActual": 0.806,
+              "rejectionActual": 0.035
+            },
+            "PET": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "1 day",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.93,
+              "ciGame": 0.9998,
+              "reliabilityActual": 0.893,
+              "rejectionActual": 0.028
+            },
+            "Orange": {
+              "transport": "Boat",
+              "tradeUnit": "Tank",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.88,
+              "ciGame": 0.9521,
+              "reliabilityActual": 0.78,
+              "rejectionActual": 0.009
+            },
+            "Mango": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "High",
+              "deliveryWindow": "1 week",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.98,
+              "ciGame": 0.9891,
+              "reliabilityActual": 0.967,
+              "rejectionActual": 0.018
+            },
+            "Vitamin C": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "Middle",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.9,
+              "ciGame": 0.741,
+              "reliabilityActual": 0.872,
+              "rejectionActual": 0.074
+            }
+          },
+          "secondary": {}
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "None",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "17.00",
+              "ciGame": null
+            },
+            "Convi": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.97,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Middle",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "12.00",
+              "ciGame": null
+            },
+            "SAVE": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Middle",
+              "promotionHorizon": "Long",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "20.00",
+              "ciGame": null
+            }
+          },
+          "shortageRule": "Proportional",
+          "customerPriority": [
+            "Super",
+            "Convi",
+            "SAVE"
+          ],
+          "forecastPct": {
+            "Orange 1L": 0,
+            "C-power 1L": 0,
+            "Mango 1L": 0,
+            "Orange PET": 0,
+            "C-power PET": 0,
+            "Mango PET": 0
+          },
+          "catMgmtOff": []
+        }
+      }
+    },
+    "CÂN BẰNG (Khuyên dùng) — SF2 4ca, Promo Heavy/Heavy/Heavy + forecast +5%, không TopSpeed, không đổi deadline": {
+      "metrics": {
+        "main": 30.75,
+        "cons": 28.2,
+        "slip1": 29.92,
+        "slip2": 29,
+        "slip3": 26.45,
+        "slip4": 22.88,
+        "robust": 29.04,
+        "saveSlip17": 29.86,
+        "saveSlip25": 28.84,
+        "waterAdjRoi": 30.58,
+        "waterExtraEur": 6294,
+        "cleanHours": 9.2,
+        "op": 1121546,
+        "investment": 3646967,
+        "revenue": 4351162,
+        "grossMargin": 2340143,
+        "indirect": 1218597
+      },
+      "roleScores": [
+        {
+          "dept": "Purchasing",
+          "val": 0.9302400000000001,
+          "unit": "index"
+        },
+        {
+          "dept": "Operations",
+          "val": 0.24231729749874958,
+          "unit": "pct"
+        },
+        {
+          "dept": "Sales",
+          "val": 4351162.109070772,
+          "unit": "eur"
+        },
+        {
+          "dept": "Supply Chain",
+          "val": 433788.3668532218,
+          "unit": "eur"
+        }
+      ],
+      "customers": [
+        {
+          "customer": "Super",
+          "ci": 1.0281,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 98.02,
+          "margin": 2.02,
+          "revenue": 852273,
+          "bonus": 6668
+        },
+        {
+          "customer": "Convi",
+          "ci": 1.0432,
+          "ciBasis": "table",
+          "promised": 97,
+          "slModel": 98.62,
+          "margin": 1.62,
+          "revenue": 1058301,
+          "bonus": 15076
+        },
+        {
+          "customer": "SAVE",
+          "ci": 0.9933,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 97.61,
+          "margin": 1.61,
+          "revenue": 2440589,
+          "bonus": 36214
+        }
+      ],
+      "purchasing": [
+        {
+          "key": "Pack",
+          "supplier": "Tight",
+          "ci": 0.9692,
+          "ciBasis": "game",
+          "rel": 80.6,
+          "pv": 137345
+        },
+        {
+          "key": "PET",
+          "supplier": "Transparant",
+          "ci": 0.9998,
+          "ciBasis": "game",
+          "rel": 89.3,
+          "pv": 358099
+        },
+        {
+          "key": "Orange",
+          "supplier": "Squeeze",
+          "ci": 0.9521,
+          "ciBasis": "game",
+          "rel": 78,
+          "pv": 634647
+        },
+        {
+          "key": "Mango",
+          "supplier": "Bio Mango",
+          "ci": 0.9891,
+          "ciBasis": "game",
+          "rel": 96.7,
+          "pv": 128914
+        },
+        {
+          "key": "Vitamin C",
+          "supplier": "C Plus Plus",
+          "ci": 0.741,
+          "ciBasis": "game",
+          "rel": 87.2,
+          "pv": 59025
+        }
+      ],
+      "ops": {
+        "line": "Swiss Fill 2",
+        "shifts": 4,
+        "runH": 90.48,
+        "coH": 11.75,
+        "bdH": 5.7,
+        "pmH": 1,
+        "needH": 108.92,
+        "otH": 1.1,
+        "outH": 0.2176,
+        "adh": 91,
+        "mixerUtil": 39.4,
+        "mixerExcess": 0,
+        "rmCube": null,
+        "fgCube": null,
+        "rmOv": 3901,
+        "fgOv": 2343,
+        "rmFlex": 10375,
+        "fgFlex": 22271
+      },
+      "scProducts": [
+        {
+          "sku": "Orange 1L",
+          "P": 3,
+          "ss": 2.9,
+          "maxAge": 3.46,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 5.48,
+          "slPct": 97.85,
+          "batchL": 82805
+        },
+        {
+          "sku": "C-power 1L",
+          "P": 5,
+          "ss": 2.3,
+          "maxAge": 3.26,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 4.84,
+          "slPct": 97.05,
+          "batchL": 46135
+        },
+        {
+          "sku": "Mango 1L",
+          "P": 13,
+          "ss": 2,
+          "maxAge": 4.48,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 8.36,
+          "slPct": 95.55,
+          "batchL": 33443
+        },
+        {
+          "sku": "Orange PET",
+          "P": 7,
+          "ss": 1.9,
+          "maxAge": 3.26,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 3.38,
+          "slPct": 97.08,
+          "batchL": 76973
+        },
+        {
+          "sku": "C-power PET",
+          "P": 15,
+          "ss": 2.1,
+          "maxAge": 5.05,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 7.03,
+          "slPct": 96.42,
+          "batchL": 18976
+        },
+        {
+          "sku": "Mango PET",
+          "P": 10,
+          "ss": 2,
+          "maxAge": 3.93,
+          "allowedAge": 5.6000000000000005,
+          "obsPct": 6.18,
+          "slPct": 97.46,
+          "batchL": 35083
+        }
+      ],
+      "warnings": {
+        "critical": [],
+        "warn": [
+          {
+            "id": "sc-line",
+            "title": "Production interval đổi → changeover 9,9 → 11,8 giờ/tuần"
+          },
+          {
+            "id": "sc-fg",
+            "title": "Tồn TP đổi → đỉnh pallet kho TP 1.597 → 1.555"
+          },
+          {
+            "id": "sales-promo-Super",
+            "title": "Promotional pressure Super: Light → Heavy"
+          },
+          {
+            "id": "sales-promo-Convi",
+            "title": "Promotional pressure Convi: Light → Heavy"
+          },
+          {
+            "id": "sales-promo-SAVE",
+            "title": "Promotional pressure SAVE: Light → Heavy"
+          }
+        ]
+      },
+      "ablation": [
+        {
+          "group": "sl",
+          "label": "Nâng SL hứa (Sales)",
+          "withoutMain": 26.83,
+          "withoutRobust": 25.41,
+          "dMain": 3.92,
+          "dRobust": 3.64,
+          "redsWithout": []
+        },
+        {
+          "group": "promo_fc",
+          "label": "Promotional pressure + Forecast +5% (Sales)",
+          "withoutMain": 27.74,
+          "withoutRobust": 26.29,
+          "dMain": 3.01,
+          "dRobust": 2.75,
+          "redsWithout": []
+        },
+        {
+          "group": "line",
+          "label": "Đổi dây chuyền chính (Ops: SF1 → SF2 / TS1)",
+          "withoutMain": 29.67,
+          "withoutRobust": 27.36,
+          "dMain": 1.08,
+          "dRobust": 1.68,
+          "redsWithout": [
+            "sc-sl"
+          ]
+        },
+        {
+          "group": "sc_prod",
+          "label": "Chỉnh Interval & SS TP 6 SKU (Supply Chain)",
+          "withoutMain": 29.79,
+          "withoutRobust": 28.35,
+          "dMain": 0.97,
+          "dRobust": 0.69,
+          "redsWithout": [
+            "sc-age"
+          ]
+        },
+        {
+          "group": "shelf",
+          "label": "Nâng Shelf life khách lên 72% (Sales)",
+          "withoutMain": 30.27,
+          "withoutRobust": 28.6,
+          "dMain": 0.48,
+          "dRobust": 0.44,
+          "redsWithout": []
+        },
+        {
+          "group": "tradeUnit",
+          "label": "Đổi Trade unit → Pallet (Sales → kho TP)",
+          "withoutMain": 30.47,
+          "withoutRobust": 28.76,
+          "dMain": 0.28,
+          "dRobust": 0.28,
+          "redsWithout": []
+        },
+        {
+          "group": "sc_comp",
+          "label": "Chỉnh SS & Lot size 5 NL (Supply Chain)",
+          "withoutMain": 30.78,
+          "withoutRobust": 28.95,
+          "dMain": -0.03,
+          "dRobust": 0.09,
+          "redsWithout": [
+            "sc-sl"
+          ]
+        },
+        {
+          "group": "warehouse",
+          "label": "Tối ưu sức chứa kho NL / TP (Ops)",
+          "withoutMain": 30.67,
+          "withoutRobust": 28.96,
+          "dMain": 0.08,
+          "dRobust": 0.08,
+          "redsWithout": []
+        }
+      ],
+      "variants": {
+        "noHeavyPromo": {
+          "label": "Hạ Heavy → Middle + forecast 0% (bỏ rủi ro khuyến mãi Heavy)",
+          "main": 28.45,
+          "robust": 26.8,
+          "cons": 25.93,
+          "saveSlip17": 27.6,
+          "reds": []
+        },
+        "noTradeUnit": {
+          "label": "Giữ tradeUnit gốc (Super Box, Convi Layer)",
+          "main": 30.47,
+          "robust": 28.76,
+          "cons": 27.92,
+          "saveSlip17": 29.58,
+          "reds": []
+        }
+      },
+      "stress": {
+        "promoLow": {
+          "main": 29.92,
+          "robust": 28.39
+        },
+        "promoHigh": {
+          "main": 31.56,
+          "robust": 29.61
+        },
+        "promoCvSpike": {
+          "main": 26.78,
+          "robust": 25.97,
+          "saveSl": 95.37
+        },
+        "topSpeedNarrow2": {
+          "main": 30.75,
+          "robust": 29.04,
+          "adh": 91
+        },
+        "topSpeedNarrow3": {
+          "main": 30.75,
+          "robust": 29.04,
+          "adh": 91
+        },
+        "deadlineEffectZero": {
+          "main": 31.77,
+          "robust": 29.82,
+          "saveSl": 98.7
+        },
+        "saveNoDlGain": 30.75,
+        "saveDoubleWhammy": 29.86,
+        "obsExp0": {
+          "main": 27.72,
+          "robust": 25.6,
+          "obs": 8.06
+        },
+        "obsExp075": {
+          "main": 32.69,
+          "robust": 31.04,
+          "obs": 3.85
+        },
+        "rob20": {
+          "worst": 11.15,
+          "worstId": "slope01",
+          "mean": 29,
+          "combo": 5.94,
+          "all20": {
+            "bonusFlat": 29.96,
+            "bonusThird": 30.22,
+            "penaltyOld": 29.96,
+            "noAnchor": 30.75,
+            "slope01": 11.15,
+            "otOff": 25.5,
+            "fgNoShrink": 29.89,
+            "otHalf": 29.88,
+            "changeover120": 30.47,
+            "smed077": 30.59,
+            "relCut3": 30.75,
+            "pmHalf": 30.1,
+            "obs2": 33.26,
+            "obs8": 27.33,
+            "custExp1": 28.46,
+            "mat033": 30.66,
+            "window0": 30.77,
+            "window2": 30.65,
+            "ptFloor0": 29.74,
+            "newSupp10": 30.75
+          }
+        }
+      },
+      "productionTool": [
+        {
+          "name": "Swiss Fill 2",
+          "skus": [
+            "Orange 1L",
+            "C-power 1L",
+            "Mango 1L",
+            "Orange PET",
+            "C-power PET",
+            "Mango PET"
+          ],
+          "shifts": 4,
+          "runH": 85.02954545454544,
+          "formulaChangeoverH": 7.075232459847845,
+          "sizeChangeoverH": 3.2967032967032965,
+          "totalH": 95.40148121109658,
+          "utilization": 0.6625102861881706
+        }
+      ],
+      "forecastTable": [
+        {
+          "sku": "Orange 1L",
+          "baseW": 125891,
+          "demandW": 133071,
+          "fcPct": 5,
+          "fcW": 132195,
+          "sugPct": 5,
+          "biasPct": -0.67
+        },
+        {
+          "sku": "C-power 1L",
+          "baseW": 41877,
+          "demandW": 44263,
+          "fcPct": 5,
+          "fcW": 43995,
+          "sugPct": 5,
+          "biasPct": -0.66
+        },
+        {
+          "sku": "Mango 1L",
+          "baseW": 11009,
+          "demandW": 11739,
+          "fcPct": 5,
+          "fcW": 11550,
+          "sugPct": 5,
+          "biasPct": -1.53
+        },
+        {
+          "sku": "Orange PET",
+          "baseW": 166053,
+          "demandW": 175351,
+          "fcPct": 5,
+          "fcW": 174405,
+          "sugPct": 5,
+          "biasPct": -0.57
+        },
+        {
+          "sku": "C-power PET",
+          "baseW": 18042,
+          "demandW": 19051,
+          "fcPct": 5,
+          "fcW": 18900,
+          "sugPct": 5,
+          "biasPct": -0.56
+        },
+        {
+          "sku": "Mango PET",
+          "baseW": 51313,
+          "demandW": 54449,
+          "fcPct": 5,
+          "fcW": 53865,
+          "sugPct": 5,
+          "biasPct": -1.05
+        }
+      ],
+      "kpis12": [
+        {
+          "label": "ROI (%)",
+          "val": 0.30752853526931845,
+          "unit": "pct"
+        },
+        {
+          "label": "Rejection components (%)",
+          "val": 0.02061629636173577,
+          "unit": "pct"
+        },
+        {
+          "label": "Raw material costs (%)",
+          "val": 0.3029273290332124,
+          "unit": "pct"
+        },
+        {
+          "label": "Delivery reliability suppliers (%)",
+          "val": 0.8359441829248756,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization raw materials warehouse",
+          "val": 0.8639853186326212,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization finished goods warehouse",
+          "val": 0.8695402548201496,
+          "unit": "pct"
+        },
+        {
+          "label": "Production plan adherence",
+          "val": 0.9099739445302323,
+          "unit": "pct"
+        },
+        {
+          "label": "Gross margin (customer)",
+          "val": 2340142.975079772,
+          "unit": "eur"
+        },
+        {
+          "label": "Obsolete products (%)",
+          "val": 0.05131608698214525,
+          "unit": "pct"
+        },
+        {
+          "label": "Service level outbound order lines",
+          "val": 0.9812724734943105,
+          "unit": "pct"
+        },
+        {
+          "label": "Availability components (%)",
+          "val": 1,
+          "unit": "pct"
+        },
+        {
+          "label": "Stock components (weeks)",
+          "val": 4.1175179920702965,
+          "unit": "weeks"
+        },
+        {
+          "label": "Stock products (weeks)",
+          "val": 2.9416316594066694,
+          "unit": "weeks"
+        }
+      ],
+      "pnl": {
+        "Contracted sales – Super": 845605,
+        "Contracted sales – Convi": 1043225,
+        "Contracted sales – SAVE": 2404375,
+        "Penalty service level – Super": 6668,
+        "Penalty service level – Convi": 15076,
+        "Penalty service level – SAVE": 36214,
+        "Tight (Pack)": 137345,
+        "Transparant (PET) — thay L'astique": 358099,
+        "Squeeze (Orange) — thay Laranja Grande": 634647,
+        "Bio Mango (Mango)": 128914,
+        "C Plus Plus (Vitamin C) — thay Dose": 59025,
+        "Bottling line fixed costs": 50000,
+        "Permanent employees (bottling)": 400000,
+        "Flexible manpower (bottling)": 7789,
+        "Outsourcing (bottling)": 3099,
+        "Mixer fixed costs": 31250,
+        "Mixer variable costs": 200851,
+        "Energy": 218537,
+        "Water": 18147,
+        "Other": 176343,
+        "Interest on components": 15160,
+        "Interest on products": 17374,
+        "Pallet locations raw materials warehouse": 51000,
+        "Overflow raw materials warehouse": 3901,
+        "Outsourcing tank yard": 30482,
+        "Pallet locations finished goods warehouse": 141000,
+        "Overflow finished goods warehouse": 2343,
+        "Costs of scrap": 36423,
+        "Inbound permanent employees": 40000,
+        "Inbound flexible manpower": 10375,
+        "Outbound permanent employees": 60000,
+        "Outbound flexible manpower": 22271,
+        "Inbound order lines": 683,
+        "Inbound orders": 3414,
+        "Contracted suppliers": 100000,
+        "Outbound order lines": 1068,
+        "Outbound orders": 8719,
+        "Distribution costs": 235805,
+        "SMED action (dòng mới)": 10000,
+        "Increase speed (dòng mới)": 15000,
+        "Solve breakdowns training (dòng mới)": 8000,
+        "Interest": -7449,
+        "Fixed": 2500000,
+        "Stock": 433788,
+        "Machines": 812500,
+        "Payment terms": -99321,
+        "Realized revenue": 4351162,
+        "Purchase value": 1318030,
+        "Production costs": 692989,
+        "Cost of goods sold (COGS)": 2011019,
+        "Gross margin": 2340143,
+        "Indirect cost": 1218597,
+        "Operating profit": 1121546,
+        "Investment": 3646967
+      },
+      "fullInputs": {
+        "ops": {
+          "rmInspection": {
+            "Pack": false,
+            "PET": false,
+            "Orange": false,
+            "Mango": true,
+            "Vitamin C": true
+          },
+          "rmPalletLocations": 510,
+          "rmFte": 2,
+          "intakeDays": 3,
+          "mixer": "Fruitmix MQ",
+          "preventiveMaintenance": "Minimal",
+          "breakdownTraining": true,
+          "bottlingLine": "Swiss Fill 2",
+          "shifts": 4,
+          "smed": true,
+          "increaseSpeed": true,
+          "fgPalletLocations": 1410,
+          "fgFte": 3,
+          "extraLines": [],
+          "extraMixers": [],
+          "skuLine": {},
+          "skuMixer": {}
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.6,
+              "lotSizeWeeks": 1.2
+            },
+            "PET": {
+              "safetyStockWeeks": 1.4,
+              "lotSizeWeeks": 0.4
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 0.5
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.6
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.4,
+              "lotSizeWeeks": 2.1
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "productionIntervalDays": 3,
+              "safetyStockWeeks": 2.9
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 5,
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 13,
+              "safetyStockWeeks": 2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7,
+              "safetyStockWeeks": 1.9
+            },
+            "C-power PET": {
+              "productionIntervalDays": 15,
+              "safetyStockWeeks": 2.1
+            },
+            "Mango PET": {
+              "productionIntervalDays": 10,
+              "safetyStockWeeks": 2
+            }
+          },
+          "frozenPeriodWeeks": 3
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "Tight",
+            "PET": "Transparant",
+            "Orange": "Squeeze",
+            "Mango": "Bio Mango",
+            "Vitamin C": "C Plus Plus"
+          },
+          "terms": {
+            "Pack": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.87,
+              "ciGame": 0.9692,
+              "reliabilityActual": 0.806,
+              "rejectionActual": 0.035
+            },
+            "PET": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "1 day",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.93,
+              "ciGame": 0.9998,
+              "reliabilityActual": 0.893,
+              "rejectionActual": 0.028
+            },
+            "Orange": {
+              "transport": "Boat",
+              "tradeUnit": "Tank",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.88,
+              "ciGame": 0.9521,
+              "reliabilityActual": 0.78,
+              "rejectionActual": 0.009
+            },
+            "Mango": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "High",
+              "deliveryWindow": "1 week",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.98,
+              "ciGame": 0.9891,
+              "reliabilityActual": 0.967,
+              "rejectionActual": 0.018
+            },
+            "Vitamin C": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "Middle",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.9,
+              "ciGame": 0.741,
+              "reliabilityActual": 0.872,
+              "rejectionActual": 0.074
+            }
+          },
+          "secondary": {}
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Heavy",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "17.00",
+              "ciGame": null
+            },
+            "Convi": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.97,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Heavy",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "12.00",
+              "ciGame": null
+            },
+            "SAVE": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Heavy",
+              "promotionHorizon": "Long",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "20.00",
+              "ciGame": null
+            }
+          },
+          "shortageRule": "Proportional",
+          "customerPriority": [
+            "Super",
+            "Convi",
+            "SAVE"
+          ],
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          },
+          "catMgmtOff": []
+        }
+      }
+    },
+    "TẤN CÔNG — TopSpeed 1 4ca, Promo None/Heavy/Heavy + forecast +5%, đổi deadline SAVE 12.00": {
+      "metrics": {
+        "main": 31.94,
+        "cons": 29.57,
+        "slip1": 30.98,
+        "slip2": 29.97,
+        "slip3": 26.88,
+        "slip4": 23.47,
+        "robust": 30.17,
+        "saveSlip17": 30.77,
+        "saveSlip25": 29.33,
+        "waterAdjRoi": 31.92,
+        "waterExtraEur": 983,
+        "cleanHours": 7.98,
+        "op": 1187813,
+        "investment": 3718602,
+        "revenue": 4290607,
+        "grossMargin": 2395870,
+        "indirect": 1208057
+      },
+      "roleScores": [
+        {
+          "dept": "Purchasing",
+          "val": 0.9302400000000001,
+          "unit": "index"
+        },
+        {
+          "dept": "Operations",
+          "val": 0.22607180676646957,
+          "unit": "pct"
+        },
+        {
+          "dept": "Sales",
+          "val": 4290606.715411485,
+          "unit": "eur"
+        },
+        {
+          "dept": "Supply Chain",
+          "val": 427219.510639064,
+          "unit": "eur"
+        }
+      ],
+      "customers": [
+        {
+          "customer": "Super",
+          "ci": 1.0131,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 97.91,
+          "margin": 1.91,
+          "revenue": 807880,
+          "bonus": 6040
+        },
+        {
+          "customer": "Convi",
+          "ci": 1.0232,
+          "ciBasis": "table",
+          "promised": 96,
+          "slModel": 98.19,
+          "margin": 2.19,
+          "revenue": 1039100,
+          "bonus": 15876
+        },
+        {
+          "customer": "SAVE",
+          "ci": 0.9888,
+          "ciBasis": "table",
+          "promised": 97,
+          "slModel": 98.71,
+          "margin": 1.71,
+          "revenue": 2443626,
+          "bonus": 50144
+        }
+      ],
+      "purchasing": [
+        {
+          "key": "Pack",
+          "supplier": "Tight",
+          "ci": 0.9692,
+          "ciBasis": "game",
+          "rel": 80.6,
+          "pv": 134142
+        },
+        {
+          "key": "PET",
+          "supplier": "Transparant",
+          "ci": 0.9998,
+          "ciBasis": "game",
+          "rel": 89.3,
+          "pv": 349693
+        },
+        {
+          "key": "Orange",
+          "supplier": "Squeeze",
+          "ci": 0.9521,
+          "ciBasis": "game",
+          "rel": 78,
+          "pv": 619738
+        },
+        {
+          "key": "Mango",
+          "supplier": "Bio Mango",
+          "ci": 0.9891,
+          "ciBasis": "game",
+          "rel": 96.7,
+          "pv": 126046
+        },
+        {
+          "key": "Vitamin C",
+          "supplier": "C Plus Plus",
+          "ci": 0.741,
+          "ciBasis": "game",
+          "rel": 87.2,
+          "pv": 57898
+        }
+      ],
+      "ops": {
+        "line": "TopSpeed 1",
+        "shifts": 4,
+        "runH": 82.65,
+        "coH": 13.59,
+        "bdH": 6.5,
+        "pmH": 1,
+        "needH": 103.74,
+        "otH": 0.59,
+        "outH": 0.0806,
+        "adh": 90.31,
+        "mixerUtil": 38.24,
+        "mixerExcess": 0,
+        "rmCube": null,
+        "fgCube": null,
+        "rmOv": 4715,
+        "fgOv": 6718,
+        "rmFlex": 10798,
+        "fgFlex": 23517
+      },
+      "scProducts": [
+        {
+          "sku": "Orange 1L",
+          "P": 4,
+          "ss": 2.8,
+          "maxAge": 3.6,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 3.81,
+          "slPct": 97.69,
+          "batchL": 107683
+        },
+        {
+          "sku": "C-power 1L",
+          "P": 6,
+          "ss": 2.4,
+          "maxAge": 3.6,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 3.73,
+          "slPct": 97.06,
+          "batchL": 54325
+        },
+        {
+          "sku": "Mango 1L",
+          "P": 14,
+          "ss": 2.2,
+          "maxAge": 4.98,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 7.12,
+          "slPct": 95.5,
+          "batchL": 35106
+        },
+        {
+          "sku": "Orange PET",
+          "P": 7,
+          "ss": 2,
+          "maxAge": 3.41,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 1.93,
+          "slPct": 96.89,
+          "batchL": 75253
+        },
+        {
+          "sku": "C-power PET",
+          "P": 15,
+          "ss": 2.5,
+          "maxAge": 5.51,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 5.74,
+          "slPct": 96.45,
+          "batchL": 18598
+        },
+        {
+          "sku": "Mango PET",
+          "P": 10,
+          "ss": 2.1,
+          "maxAge": 4.08,
+          "allowedAge": 6.399999999999999,
+          "obsPct": 4.11,
+          "slPct": 97.34,
+          "batchL": 34090
+        }
+      ],
+      "warnings": {
+        "critical": [],
+        "warn": [
+          {
+            "id": "sc-line",
+            "title": "Production interval đổi → changeover 9,9 → 13,6 giờ/tuần"
+          },
+          {
+            "id": "sc-fg",
+            "title": "Tồn TP đổi → đỉnh pallet kho TP 1.597 → 1.655"
+          },
+          {
+            "id": "sales-promo-Super",
+            "title": "Promotional pressure Super: Light → None"
+          },
+          {
+            "id": "sales-dl-Convi",
+            "title": "Order deadline Convi: 12.00 → 14.00"
+          },
+          {
+            "id": "sales-promo-Convi",
+            "title": "Promotional pressure Convi: Light → Heavy"
+          },
+          {
+            "id": "sales-promo-SAVE",
+            "title": "Promotional pressure SAVE: Light → Heavy"
+          },
+          {
+            "id": "r2-line",
+            "title": "Dây chuyền chính Swiss Fill 1 → TopSpeed 1 (cả 6 SKU)"
+          }
+        ]
+      },
+      "ablation": [
+        {
+          "group": "sl",
+          "label": "Nâng SL hứa (Sales)",
+          "withoutMain": 27.75,
+          "withoutRobust": 26.12,
+          "dMain": 4.19,
+          "dRobust": 4.06,
+          "redsWithout": []
+        },
+        {
+          "group": "promo_fc",
+          "label": "Promotional pressure + Forecast +5% (Sales)",
+          "withoutMain": 29.27,
+          "withoutRobust": 27.66,
+          "dMain": 2.67,
+          "dRobust": 2.51,
+          "redsWithout": []
+        },
+        {
+          "group": "line",
+          "label": "Đổi dây chuyền chính (Ops: SF1 → SF2 / TS1)",
+          "withoutMain": 29.98,
+          "withoutRobust": 28.28,
+          "dMain": 1.96,
+          "dRobust": 1.89,
+          "redsWithout": []
+        },
+        {
+          "group": "deadline",
+          "label": "Đổi Order deadline (Sales: SAVE 12.00 / Convi 14.00)",
+          "withoutMain": 31.54,
+          "withoutRobust": 28.73,
+          "dMain": 0.4,
+          "dRobust": 1.44,
+          "redsWithout": []
+        },
+        {
+          "group": "tradeUnit",
+          "label": "Đổi Trade unit → Pallet (Sales → kho TP)",
+          "withoutMain": 31.66,
+          "withoutRobust": 29.89,
+          "dMain": 0.28,
+          "dRobust": 0.28,
+          "redsWithout": []
+        },
+        {
+          "group": "sc_comp",
+          "label": "Chỉnh SS & Lot size 5 NL (Supply Chain)",
+          "withoutMain": 31.95,
+          "withoutRobust": 30,
+          "dMain": 0,
+          "dRobust": 0.17,
+          "redsWithout": [
+            "sc-sl"
+          ]
+        },
+        {
+          "group": "sc_prod",
+          "label": "Chỉnh Interval & SS TP 6 SKU (Supply Chain)",
+          "withoutMain": 31.69,
+          "withoutRobust": 30.02,
+          "dMain": 0.26,
+          "dRobust": 0.15,
+          "redsWithout": []
+        },
+        {
+          "group": "warehouse",
+          "label": "Tối ưu sức chứa kho NL / TP (Ops)",
+          "withoutMain": 31.82,
+          "withoutRobust": 30.05,
+          "dMain": 0.12,
+          "dRobust": 0.12,
+          "redsWithout": []
+        }
+      ],
+      "variants": {
+        "noTopSpeed": {
+          "label": "Đổi TopSpeed 1 → Swiss Fill 2 (bỏ rủi ro Narrow)",
+          "main": 30.82,
+          "robust": 29.16,
+          "cons": 28.68,
+          "saveSlip17": 29.65,
+          "reds": []
+        },
+        "noHeavyPromo": {
+          "label": "Hạ Heavy → Middle + forecast 0% (bỏ rủi ro khuyến mãi Heavy)",
+          "main": 29.93,
+          "robust": 28.07,
+          "cons": 27.25,
+          "saveSlip17": 28.81,
+          "reds": []
+        },
+        "noDeadline": {
+          "label": "Giữ orderDeadline gốc (SAVE 20.00, hạ SL hứa SAVE 97→96%)",
+          "main": 31.02,
+          "robust": 29.44,
+          "cons": 28.91,
+          "saveSlip17": 30.15,
+          "reds": []
+        },
+        "noTradeUnit": {
+          "label": "Giữ tradeUnit gốc (Super Box, Convi Layer)",
+          "main": 31.66,
+          "robust": 29.89,
+          "cons": 29.29,
+          "saveSlip17": 30.49,
+          "reds": []
+        }
+      },
+      "stress": {
+        "promoLow": {
+          "main": 31.24,
+          "robust": 29.63
+        },
+        "promoHigh": {
+          "main": 32.38,
+          "robust": 30.37
+        },
+        "promoCvSpike": {
+          "main": 27.82,
+          "robust": 27.01,
+          "saveSl": 96.5
+        },
+        "topSpeedNarrow2": {
+          "main": 31.29,
+          "robust": 28.54,
+          "adh": 88.52
+        },
+        "topSpeedNarrow3": {
+          "main": 30.32,
+          "robust": 25.51,
+          "adh": 86.03
+        },
+        "deadlineEffectZero": {
+          "main": 32,
+          "robust": 29.82,
+          "saveSl": 98.59
+        },
+        "saveNoDlGain": 30.95,
+        "saveDoubleWhammy": 27.99,
+        "obsExp0": {
+          "main": 29.65,
+          "robust": 27.38,
+          "obs": 6.23
+        },
+        "obsExp075": {
+          "main": 33.26,
+          "robust": 31.51,
+          "obs": 2.94
+        },
+        "rob20": {
+          "worst": 16.39,
+          "worstId": "slope01",
+          "mean": 30.16,
+          "combo": 11,
+          "all20": {
+            "bonusFlat": 30.77,
+            "bonusThird": 31.3,
+            "penaltyOld": 30.77,
+            "noAnchor": 31.94,
+            "slope01": 16.39,
+            "otOff": 23.68,
+            "fgNoShrink": 31.13,
+            "otHalf": 30.74,
+            "changeover120": 31.64,
+            "smed077": 31.76,
+            "relCut3": 31.94,
+            "pmHalf": 31.26,
+            "obs2": 33.88,
+            "obs8": 28.79,
+            "custExp1": 29.3,
+            "mat033": 31.82,
+            "window0": 31.97,
+            "window2": 31.82,
+            "ptFloor0": 30.95,
+            "newSupp10": 31.94
+          }
+        }
+      },
+      "productionTool": [
+        {
+          "name": "TopSpeed 1",
+          "skus": [
+            "Orange 1L",
+            "C-power 1L",
+            "Mango 1L",
+            "Orange PET",
+            "C-power PET",
+            "Mango PET"
+          ],
+          "shifts": 4,
+          "runH": 79.36090909090908,
+          "formulaChangeoverH": 9.203296703296704,
+          "sizeChangeoverH": 4.395604395604396,
+          "totalH": 92.95981018981017,
+          "utilization": 0.6455542374292373
+        }
+      ],
+      "forecastTable": [
+        {
+          "sku": "Orange 1L",
+          "baseW": 125891,
+          "demandW": 132133,
+          "fcPct": 5,
+          "fcW": 132195,
+          "sugPct": 5,
+          "biasPct": 0.04
+        },
+        {
+          "sku": "C-power 1L",
+          "baseW": 41877,
+          "demandW": 43949,
+          "fcPct": 5,
+          "fcW": 43995,
+          "sugPct": 5,
+          "biasPct": 0.05
+        },
+        {
+          "sku": "Mango 1L",
+          "baseW": 11009,
+          "demandW": 11586,
+          "fcPct": 5,
+          "fcW": 11550,
+          "sugPct": 5,
+          "biasPct": -0.23
+        },
+        {
+          "sku": "Orange PET",
+          "baseW": 166053,
+          "demandW": 174107,
+          "fcPct": 5,
+          "fcW": 174405,
+          "sugPct": 5,
+          "biasPct": 0.14
+        },
+        {
+          "sku": "C-power PET",
+          "baseW": 18042,
+          "demandW": 18914,
+          "fcPct": 5,
+          "fcW": 18900,
+          "sugPct": 5,
+          "biasPct": 0.16
+        },
+        {
+          "sku": "Mango PET",
+          "baseW": 51313,
+          "demandW": 54061,
+          "fcPct": 5,
+          "fcW": 53865,
+          "sugPct": 5,
+          "biasPct": -0.34
+        }
+      ],
+      "kpis12": [
+        {
+          "label": "ROI (%)",
+          "val": 0.3194247060868431,
+          "unit": "pct"
+        },
+        {
+          "label": "Rejection components (%)",
+          "val": 0.020626995852442036,
+          "unit": "pct"
+        },
+        {
+          "label": "Raw material costs (%)",
+          "val": 0.3000910271883931,
+          "unit": "pct"
+        },
+        {
+          "label": "Delivery reliability suppliers (%)",
+          "val": 0.8359676261310336,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization raw materials warehouse",
+          "val": 0.9076915049854578,
+          "unit": "pct"
+        },
+        {
+          "label": "Cube utilization finished goods warehouse",
+          "val": 0.9064793963053908,
+          "unit": "pct"
+        },
+        {
+          "label": "Production plan adherence",
+          "val": 0.903114367119856,
+          "unit": "pct"
+        },
+        {
+          "label": "Gross margin (customer)",
+          "val": 2395870.2810881035,
+          "unit": "eur"
+        },
+        {
+          "label": "Obsolete products (%)",
+          "val": 0.03582853009985228,
+          "unit": "pct"
+        },
+        {
+          "label": "Service level outbound order lines",
+          "val": 0.9828999447288677,
+          "unit": "pct"
+        },
+        {
+          "label": "Availability components (%)",
+          "val": 1,
+          "unit": "pct"
+        },
+        {
+          "label": "Stock components (weeks)",
+          "val": 4.185127545600623,
+          "unit": "weeks"
+        },
+        {
+          "label": "Stock products (weeks)",
+          "val": 3.064645847527643,
+          "unit": "weeks"
+        }
+      ],
+      "pnl": {
+        "Contracted sales – Super": 801839,
+        "Contracted sales – Convi": 1023224,
+        "Contracted sales – SAVE": 2393482,
+        "Penalty service level – Super": 6040,
+        "Penalty service level – Convi": 15876,
+        "Penalty service level – SAVE": 50144,
+        "Tight (Pack)": 134142,
+        "Transparant (PET) — thay L'astique": 349693,
+        "Squeeze (Orange) — thay Laranja Grande": 619738,
+        "Bio Mango (Mango)": 126046,
+        "C Plus Plus (Vitamin C) — thay Dose": 57898,
+        "Bottling line fixed costs": 57500,
+        "Permanent employees (bottling)": 320000,
+        "Flexible manpower (bottling)": 3326,
+        "Outsourcing (bottling)": 919,
+        "Mixer fixed costs": 31250,
+        "Mixer variable costs": 194224,
+        "Energy": 218537,
+        "Water": 18147,
+        "Other": 176343,
+        "Interest on components": 15023,
+        "Interest on products": 17019,
+        "Pallet locations raw materials warehouse": 48000,
+        "Overflow raw materials warehouse": 4715,
+        "Outsourcing tank yard": 30019,
+        "Pallet locations finished goods warehouse": 139000,
+        "Overflow finished goods warehouse": 6718,
+        "Costs of scrap": 28256,
+        "Inbound permanent employees": 40000,
+        "Inbound flexible manpower": 10798,
+        "Outbound permanent employees": 60000,
+        "Outbound flexible manpower": 23517,
+        "Inbound order lines": 669,
+        "Inbound orders": 3342,
+        "Contracted suppliers": 100000,
+        "Outbound order lines": 1068,
+        "Outbound orders": 8719,
+        "Distribution costs": 233977,
+        "SMED action (dòng mới)": 10000,
+        "Increase speed (dòng mới)": 15000,
+        "Solve breakdowns training (dòng mới)": 6400,
+        "Interest": -7209,
+        "Fixed": 2500000,
+        "Stock": 427220,
+        "Machines": 887500,
+        "Payment terms": -96118,
+        "Realized revenue": 4290607,
+        "Purchase value": 1287518,
+        "Production costs": 607219,
+        "Cost of goods sold (COGS)": 1894736,
+        "Gross margin": 2395870,
+        "Indirect cost": 1208057,
+        "Operating profit": 1187813,
+        "Investment": 3718602
+      },
+      "fullInputs": {
+        "ops": {
+          "rmInspection": {
+            "Pack": false,
+            "PET": false,
+            "Orange": false,
+            "Mango": true,
+            "Vitamin C": true
+          },
+          "rmPalletLocations": 480,
+          "rmFte": 2,
+          "intakeDays": 3,
+          "mixer": "Fruitmix MQ",
+          "preventiveMaintenance": "Minimal",
+          "breakdownTraining": true,
+          "bottlingLine": "TopSpeed 1",
+          "shifts": 4,
+          "smed": true,
+          "increaseSpeed": true,
+          "fgPalletLocations": 1390,
+          "fgFte": 3,
+          "extraLines": [],
+          "extraMixers": [],
+          "skuLine": {},
+          "skuMixer": {}
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.6,
+              "lotSizeWeeks": 1.2
+            },
+            "PET": {
+              "safetyStockWeeks": 1.4,
+              "lotSizeWeeks": 0.3
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 0.5
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.6
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.8,
+              "lotSizeWeeks": 2.1
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "productionIntervalDays": 4,
+              "safetyStockWeeks": 2.8
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 6,
+              "safetyStockWeeks": 2.4
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14,
+              "safetyStockWeeks": 2.2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7,
+              "safetyStockWeeks": 2
+            },
+            "C-power PET": {
+              "productionIntervalDays": 15,
+              "safetyStockWeeks": 2.5
+            },
+            "Mango PET": {
+              "productionIntervalDays": 10,
+              "safetyStockWeeks": 2.1
+            }
+          },
+          "frozenPeriodWeeks": 3
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "Tight",
+            "PET": "Transparant",
+            "Orange": "Squeeze",
+            "Mango": "Bio Mango",
+            "Vitamin C": "C Plus Plus"
+          },
+          "terms": {
+            "Pack": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.87,
+              "ciGame": 0.9692,
+              "reliabilityActual": 0.806,
+              "rejectionActual": 0.035
+            },
+            "PET": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "1 day",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.93,
+              "ciGame": 0.9998,
+              "reliabilityActual": 0.893,
+              "rejectionActual": 0.028
+            },
+            "Orange": {
+              "transport": "Boat",
+              "tradeUnit": "Tank",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.88,
+              "ciGame": 0.9521,
+              "reliabilityActual": 0.78,
+              "rejectionActual": 0.009
+            },
+            "Mango": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "High",
+              "deliveryWindow": "1 week",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.98,
+              "ciGame": 0.9891,
+              "reliabilityActual": 0.967,
+              "rejectionActual": 0.018
+            },
+            "Vitamin C": {
+              "transport": "Boat",
+              "tradeUnit": "IBC",
+              "quality": "Middle",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.9,
+              "ciGame": 0.741,
+              "reliabilityActual": 0.872,
+              "rejectionActual": 0.074
+            }
+          },
+          "secondary": {}
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.68,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "None",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "17.00",
+              "ciGame": null
+            },
+            "Convi": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.96,
+              "shelfLife": 0.68,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Heavy",
+              "promotionHorizon": "Middle",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "14.00",
+              "ciGame": null
+            },
+            "SAVE": {
+              "serviceLevelType": "Order lines",
+              "serviceLevel": 0.97,
+              "shelfLife": 0.68,
+              "paymentTermWeeks": 1,
+              "promotionalPressure": "Heavy",
+              "promotionHorizon": "Long",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "12.00",
+              "ciGame": null
+            }
+          },
+          "shortageRule": "Proportional",
+          "customerPriority": [
+            "Super",
+            "Convi",
+            "SAVE"
+          ],
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          },
+          "catMgmtOff": []
+        }
+      }
+    }
+  },
+  "variantsDesc": [
+    {
+      "id": "bonusFlat",
+      "label": "Thưởng phẳng 0,675% (không phải ½ độ tăng CI)"
+    },
+    {
+      "id": "bonusThird",
+      "label": "Thưởng ⅓ độ tăng CI (như mentor)"
+    },
+    {
+      "id": "penaltyOld",
+      "label": "Phạt cách cũ (mũ 1,25, thưởng phẳng)"
+    },
+    {
+      "id": "noAnchor",
+      "label": "Phạt theo luật ×2 không neo R0 (Super / Convi nặng hơn ~1,03×; SAVE neo 1,00 nhờ trần 0,30)"
+    },
+    {
+      "id": "slope01",
+      "label": "Độ dốc SL theo năng lực 0,1 (B = 0,5; thận trọng 0,25)"
+    },
+    {
+      "id": "otOff",
+      "label": "Overtime KHÔNG tính vào gián đoạn adherence"
+    },
+    {
+      "id": "fgNoShrink",
+      "label": "Dao động giờ kho TP giữ như R0 (không co theo mẻ nhỏ — Antigravity B2)"
+    },
+    {
+      "id": "otHalf",
+      "label": "Overtime tính ½ vào gián đoạn adherence"
+    },
+    {
+      "id": "changeover120",
+      "label": "Changeover mỗi lần +20% (game cao hơn model ~20%)"
+    },
+    {
+      "id": "smed077",
+      "label": "SMED ÷1,3 (−23%) thay vì −30%"
+    },
+    {
+      "id": "relCut3",
+      "label": "Hạ agreed reliability → thực tế giảm ×3 (không phải ×2)"
+    },
+    {
+      "id": "pmHalf",
+      "label": "PM / training giảm hỏng chỉ ½ mức luật"
+    },
+    {
+      "id": "obs2",
+      "label": "Hệ số phân tán tuổi tồn 2 (đang 4) — obsolete phương án ít hơn"
+    },
+    {
+      "id": "obs8",
+      "label": "Hệ số phân tán tuổi tồn 8 (đang 4) — obsolete phương án nhiều hơn"
+    },
+    {
+      "id": "custExp1",
+      "label": "SL khách theo SL SKU mũ 1,0 (không khuếch đại 1,4)"
+    },
+    {
+      "id": "mat033",
+      "label": "Độ dốc SL theo availability NL × 0,33 (không phải 0,65)"
+    },
+    {
+      "id": "window0",
+      "label": "Delivery window không ảnh hưởng availability"
+    },
+    {
+      "id": "window2",
+      "label": "Delivery window ảnh hưởng ×2"
+    },
+    {
+      "id": "ptFloor0",
+      "label": "Khoản \"Payment terms\" (Investment) và Interest không được âm (game chưa từng thấy tổng âm)"
+    },
+    {
+      "id": "newSupp10",
+      "label": "NCC mới: reliability thực tế thấp hơn model đoán 10 điểm (như Tampa trial R2)"
+    }
+  ]
+}

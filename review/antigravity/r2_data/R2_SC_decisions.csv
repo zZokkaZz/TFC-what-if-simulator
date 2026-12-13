@@ -1,0 +1,60 @@
+"Round 2 — Supply Chain > component, production, product (GỐC, chép trước khi thử)",,,,,,,
+Màn hình,Đối tượng,Ô,Giá trị Round 2,Giá trị Round 1,Khoảng cho phép,KHÓA hay MỞ,Khác Round 1?
+component,Pack 1L,Safety stock (weeks),2.1,2.1,Từ 0 đến 8,MỞ,Không
+component,Pack 1L,Lot size (weeks),1.2,1.2,Từ 0 đến 26,MỞ,Không
+component,PET,Safety stock (weeks),1.4,1.4,Từ 0 đến 8,MỞ,Không
+component,PET,Lot size (weeks),0.3,0.3,Từ 0 đến 26,MỞ,Không
+component,Orange,Safety stock (weeks),4,4,Từ 0 đến 8,MỞ,Không
+component,Orange,Lot size (weeks),0.5,0.5,Từ 0 đến 26,MỞ,Không
+component,Mango,Safety stock (weeks),4.6,4.6,Từ 0 đến 8,MỞ,Không
+component,Mango,Lot size (weeks),2.6,2.6,Từ 0 đến 26,MỞ,Không
+component,Vitamin C,Safety stock (weeks),4.4,4.4,Từ 0 đến 8,MỞ,Không
+component,Vitamin C,Lot size (weeks),2.1,2.1,Từ 0 đến 26,MỞ,Không
+production,,Frozen period of production (weeks),3,3,Từ 1 đến 6,MỞ,Không
+product,Fressie Orange 1 liter,Production interval (days),4,4,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange 1 liter,"Safety stock (weeks), DC Netherlands",2.8,2.8,Từ 0 đến 8,MỞ,Không
+product,Fressie Orange/Mango 1 liter,Production interval (days),15,15,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange/Mango 1 liter,"Safety stock (weeks), DC Netherlands",2.2,2.2,Từ 0 đến 8,MỞ,Không
+product,Fressie Orange/Mango+C 1L,Production interval (days),6,6,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange/Mango+C 1L,"Safety stock (weeks), DC Netherlands",2.5,2.5,Từ 0 đến 8,MỞ,Không
+product,Fressie Orange PET,Production interval (days),8,8,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange PET,"Safety stock (weeks), DC Netherlands",2,2,Từ 0 đến 8,MỞ,Không
+product,Fressie Orange/C-power PET,Production interval (days),15,15,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange/C-power PET,"Safety stock (weeks), DC Netherlands",2.7,2.7,Từ 0 đến 8,MỞ,Không
+product,Fressie Orange/Mango PET,Production interval (days),10,10,Từ 1 đến 25,MỞ,Không
+product,Fressie Orange/Mango PET,"Safety stock (weeks), DC Netherlands",2.4,2.4,Từ 0 đến 8,MỞ,Không
+,,Strategy,không thấy ô này,không thấy,,,Không
+,,VMI,không thấy ô này,không thấy,,,Không
+,,Ô MỚI trong 3 màn hình,không thấy,,,,
+ĐÃ KIỂM TRA: không đổi,"component, production, product",Đọc lại sau khi thử xong,Mọi ô bằng cột Giá trị Round 2 ở trên,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,

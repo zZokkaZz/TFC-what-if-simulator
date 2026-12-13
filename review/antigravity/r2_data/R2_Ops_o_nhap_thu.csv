@@ -1,0 +1,39 @@
+"Round 2 — Operations > inbound, mixing, bottling, outbound: bấm thử từng ô, xem game nhận hay chặn, màn hình khác có đổi không",,,,,
+Màn hình,Ô / nút,Đã thử,Game nhận?,Kết quả,Giá trị đã trả về
+inbound,Raw materials inspection,Tick cả 5 supplier,Nhận,Không màn hình nào khác đổi; tác dụng chỉ thấy sau khi chạy round,"Bio Mango ✓, Tight ✗, C Plus Plus ✓, Squeeze ✗, Transparant ✗"
+inbound,Number of pallet locations,0,Nhận,Không màn hình khác đổi,500
+inbound,Number of pallet locations,10000,Nhận,Không màn hình khác đổi,500
+inbound,Number of pallet locations,10001,Chặn,Tối đa 10000,500
+inbound,Number of permanent employees (FTE),0,Nhận,Không màn hình khác đổi,2
+inbound,Number of permanent employees (FTE),50,Nhận,Không màn hình khác đổi,2
+inbound,Number of permanent employees (FTE),51,Chặn,Tối đa 50,2
+inbound,Number of permanent employees (FTE),2.5,Chặn,Chỉ nhận số nguyên,2
+inbound,Intake time (days),0,Chặn,Tối thiểu 1,3
+inbound,Intake time (days),1,Nhận,,3
+inbound,Intake time (days),15,Nhận,,3
+inbound,Intake time (days),16,Nhận,(i) ghi tối đa 15 nhưng ô vẫn lưu,3
+inbound,Intake time (days),20,Nhận,Như trên,3
+inbound,Intake time (days),31,Chặn,"Mức chặn nằm giữa 21 và 31, chưa dò chính xác",3
+mixing,Select new mixer: MegaChurn 20,"Thêm máy, gán cả 6 SKU",Nhận,Production interval tool và các màn hình khác không đổi,"Đã Discard, 6 SKU về Fruitmix MQ"
+mixing,Select new mixer: FMM 4000,"Thêm máy, gán cả 6 SKU",Nhận,Như trên,"Đã Discard, 6 SKU về Fruitmix MQ"
+mixing,Allocate products to mixers,"O/Mango 1L + C-power PET sang FMM 4000, 4 SKU ở Fruitmix MQ",Nhận,Như trên,6 SKU về Fruitmix MQ
+mixing,Số mixer tối đa,Thêm cả 2 loại,Nhận,"Mỗi loại chỉ thêm được 1 lần, tối đa 3 mixer",1 mixer
+mixing,Discard mixer còn SKU,Bấm Discard khi còn SKU gán,Chặn,Game báo phải gán SKU sang mixer khác trước,
+mixing,Discard mixer trống,Bấm Discard,Nhận,Có hộp hỏi xác nhận,
+bottling,Preventive maintenance,"None, A lot",Nhận,Production interval tool không đổi,A little
+bottling,Solve breakdowns training,No,Nhận,Production interval tool không đổi,Yes
+bottling,Number of shifts,"1, 2, 3, 5",Nhận,Chỉ utilization đổi: xem R2_Ops_day_chuyen_thu,4
+bottling,SMED action,Tắt,Nhận,Xem R2_Ops_day_chuyen_thu,✓
+bottling,Increase speed,Tắt,Nhận,Xem R2_Ops_day_chuyen_thu,✓
+bottling,Select new bottling line,"TopSpeed 1, MultiFlex 1, Swiss Fill 2",Nhận,"Máy mới mặc định 2 ca, SMED ✗, Increase speed ✗, chưa có SKU. Không hiện phí đổi","Đã Discard hết, còn Swiss Fill 1"
+bottling,Số dây chuyền tối đa,Thêm tới 3,Nhận,Đủ 3 dây chuyền thì nút Select new bottling line biến mất,1 dây chuyền
+bottling,Mua 2 máy cùng loại,Thêm TopSpeed 1 rồi mở lại danh sách,,"Danh sách hiện TopSpeed 2, tức mua được máy thứ hai cùng loại. Chưa thêm TopSpeed 2",
+bottling,Discard dây chuyền còn SKU,Bấm Discard khi còn SKU gán,Chặn,Game báo phải gán SKU sang dây chuyền khác trước,
+bottling,Discard dây chuyền trống,Bấm Discard,Nhận,Có hộp hỏi xác nhận,
+outbound,Number of pallet locations,0,Nhận,Không màn hình khác đổi,1465
+outbound,Number of pallet locations,10000,Nhận,Không màn hình khác đổi,1465
+outbound,Number of pallet locations,10001,Chặn,Tối đa 10000,1465
+outbound,Number of permanent employees (FTE),0,Nhận,Không màn hình khác đổi,3
+outbound,Number of permanent employees (FTE),50,Nhận,Không màn hình khác đổi,3
+outbound,Number of permanent employees (FTE),51,Chặn,Tối đa 50,3
+outbound,Number of permanent employees (FTE),2.5,Chặn,Chỉ nhận số nguyên,3

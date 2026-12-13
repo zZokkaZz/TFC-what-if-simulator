@@ -1,0 +1,57 @@
+"Round 2 — Operations > bottling: đổi cài đặt, thêm dây chuyền, chia SKU rồi đọc Production interval tool. Chi phí theo năm, giờ theo tuần. Thứ tự interval: Orange 1L | O/Mango 1L | O/Mango+C 1L | Orange PET | C-power PET | O/Mango PET",,,,,,,,,,,,,,,
+Kịch bản,Dây chuyền,Số ca,SMED,Increase speed,Production interval (ngày),Stock costs,Start-up productivity loss,Changeover costs,Total costs,Run time (giờ),Formula changeover (giờ),Size changeover (giờ),Total (giờ),Utilization,Ghi chú
+Gốc: 6 SKU trên Swiss Fill 1,Swiss Fill 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,69%,"Cài đặt hiện tại. Preventive A little, training Yes"
+Đổi số ca,Swiss Fill 1,1,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,249%,Chỉ utilization đổi
+Đổi số ca,Swiss Fill 1,2,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,124%,
+Đổi số ca,Swiss Fill 1,3,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,83%,Chưa tính breakdown
+Đổi số ca,Swiss Fill 1,5,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,59%,
+Tắt SMED,Swiss Fill 1,4,Không,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,57500,133409,90.7,7.7,3.8,102.2,71%,Changeover costs tăng 13268
+Tắt Increase speed,Swiss Fill 1,4,Có,Không,4 | 15 | 6 | 8 | 15 | 10,57706,16549,44232,118486,99.8,6.0,2.9,108.6,75%,Thêm 9.1 giờ / tuần
+Tắt cả hai,Swiss Fill 1,4,Không,Không,4 | 15 | 6 | 8 | 15 | 10,57706,16549,57500,131754,99.8,7.7,3.8,111.3,77%,
+Preventive maintenance None,Swiss Fill 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,69%,Tool không đổi
+Preventive maintenance A lot,Swiss Fill 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,69%,Tool không đổi
+Solve breakdowns training No,Swiss Fill 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,18204,44232,120141,90.7,6.0,2.9,99.5,69%,Tool không đổi
+6 SKU trên 1 dây chuyền,TopSpeed 1,2,Không,Không,4 | 15 | 6 | 8 | 15 | 10,57706,29788,66500,153993,83.1,11.6,5.0,99.8,125%,Mặc định khi thêm máy
+6 SKU trên 1 dây chuyền,TopSpeed 1,2,Không,Không,15 | 15 | 15 | 15 | 15 | 15,125775,17096,34667,177537,83.1,6.0,2.7,91.8,115%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,2,Không,Không,10 | 10 | 10 | 10 | 10 | 10,83850,25644,52000,161494,83.1,9.0,4.0,96.1,120%,"Start-up, changeover, total: tính lại theo tỉ lệ từ dòng 15 ngày, không phải số chép; lệch tối đa vài đơn vị"
+6 SKU trên 1 dây chuyền,TopSpeed 1,2,Không,Không,5 | 5 | 5 | 5 | 5 | 5,41925,51287,104000,197212,83.1,18.0,8.0,109.1,136%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,2,Không,Không,3 | 3 | 3 | 3 | 3 | 3,25155,85479,173333,283967,83.1,30.0,13.3,126.5,158%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,32766,51154,141626,75.6,8.9,3.8,88.4,61%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,4,Có,Có,15 | 15 | 15 | 15 | 15 | 15,125775,18805,26667,171247,75.6,4.6,2.1,82.2,57%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,4,Có,Có,10 | 10 | 10 | 10 | 10 | 10,83850,28208,40000,152058,75.6,6.9,3.1,85.6,59%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,4,Có,Có,5 | 5 | 5 | 5 | 5 | 5,41925,56416,80000,178341,75.6,13.8,6.2,95.6,66%,
+6 SKU trên 1 dây chuyền,TopSpeed 1,4,Có,Có,3 | 3 | 3 | 3 | 3 | 3,25155,94027,133333,252515,75.6,23.1,10.3,108.9,76%,
+6 SKU trên 1 dây chuyền,MultiFlex 1,2,Không,Không,4 | 15 | 6 | 8 | 15 | 10,57706,3177,25500,86383,207.9,3.9,2.5,214.2,268%,"Vượt 168 giờ, không gánh nổi 6 SKU"
+6 SKU trên 1 dây chuyền,MultiFlex 1,2,Không,Không,15 | 15 | 15 | 15 | 15 | 15,125775,1824,13333,140932,207.9,2.0,1.3,211.2,264%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,2,Không,Không,10 | 10 | 10 | 10 | 10 | 10,83850,2735,20000,106585,207.9,3.0,2.0,212.9,266%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,2,Không,Không,5 | 5 | 5 | 5 | 5 | 5,41925,5471,40000,87396,207.9,6.0,4.0,217.9,272%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,2,Không,Không,3 | 3 | 3 | 3 | 3 | 3,25155,9118,66667,100939,207.9,10.0,6.7,224.5,281%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,3495,19615,80816,189.0,3.0,1.9,193.9,135%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,4,Có,Có,15 | 15 | 15 | 15 | 15 | 15,125775,2006,10256,138037,189.0,1.5,1.0,191.5,133%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,4,Có,Có,10 | 10 | 10 | 10 | 10 | 10,83850,3009,15384,102243,189.0,2.3,1.5,192.8,134%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,4,Có,Có,5 | 5 | 5 | 5 | 5 | 5,41925,6018,30769,78711,189.0,4.6,3.1,196.6,137%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,MultiFlex 1,4,Có,Có,3 | 3 | 3 | 3 | 3 | 3,25155,10030,51281,86466,189.0,7.7,5.1,201.8,140%,Vượt 168 giờ
+6 SKU trên 1 dây chuyền,Swiss Fill 2,2,Không,Không,4 | 15 | 6 | 8 | 15 | 10,57706,18534,57500,133740,89.1,7.7,3.8,100.6,126%,Mặc định khi thêm máy
+6 SKU trên 1 dây chuyền,Swiss Fill 2,2,Không,Không,15 | 15 | 15 | 15 | 15 | 15,125775,10637,30000,166412,89.1,4.0,2.0,95.1,119%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,2,Không,Không,10 | 10 | 10 | 10 | 10 | 10,83850,15956,45000,144806,89.1,6.0,3.0,98.1,123%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,2,Không,Không,5 | 5 | 5 | 5 | 5 | 5,41925,31912,90000,163837,89.1,12.0,6.0,107.1,134%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,2,Không,Không,3 | 3 | 3 | 3 | 3 | 3,25155,53187,150000,228342,89.1,20.0,10.0,119.1,149%,"Start-up và changeover: tính lại theo tỉ lệ, cộng lại khớp total"
+6 SKU trên 1 dây chuyền,Swiss Fill 2,4,Có,Có,4 | 15 | 6 | 8 | 15 | 10,57706,20388,44232,122325,81.0,6.0,2.9,89.8,62%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,4,Có,Có,15 | 15 | 15 | 15 | 15 | 15,125775,11701,23077,160553,81.0,3.1,1.5,85.6,59%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,4,Có,Có,10 | 10 | 10 | 10 | 10 | 10,83850,17552,34616,136018,81.0,4.6,2.3,87.9,61%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,4,Có,Có,5 | 5 | 5 | 5 | 5 | 5,41925,35103,69232,146260,81.0,9.2,4.6,94.8,66%,
+6 SKU trên 1 dây chuyền,Swiss Fill 2,4,Có,Có,3 | 3 | 3 | 3 | 3 | 3,25155,58506,115387,199047,81.0,15.4,7.7,104.1,72%,
+"Chia 1: 1L Swiss Fill 1, PET TopSpeed 1",Swiss Fill 1,4,Có,Có,1L: 4 | 15 | 6,27356,9027,18590,54974,65.0,3.7,0.0,68.7,48%,Cộng 2 máy: 115303
+"Chia 1: 1L Swiss Fill 1, PET TopSpeed 1",TopSpeed 1,4,Có,Có,PET: 8 | 15 | 10,30349,16518,13462,60329,21.4,3.4,0.0,24.8,17%,
+"Chia 2: PET Swiss Fill 1, 1L TopSpeed 1",Swiss Fill 1,4,Có,Có,PET: 8 | 15 | 10,30349,9177,11218,50744,25.7,2.2,0.0,27.9,19%,Cộng 2 máy: 116657
+"Chia 2: PET Swiss Fill 1, 1L TopSpeed 1",TopSpeed 1,4,Có,Có,1L: 4 | 15 | 6,27356,16248,22308,65913,54.2,5.6,0.0,59.8,41%,
+"Chia 3: O/Mango 1L + C-power PET MultiFlex 1, 4 SKU kia Swiss Fill 1",Swiss Fill 1,4,Có,Có,4 SKU: 4 | 6 | 8 | 10,47053,14211,39103,100367,84.7,4.9,2.9,92.6,64%,Cộng 2 máy: 117940
+"Chia 3: O/Mango 1L + C-power PET MultiFlex 1, 4 SKU kia Swiss Fill 1",MultiFlex 1,4,Có,Có,2 SKU: 15 | 15,10653,767,6154,17573,12.4,0.5,1.0,14.0,10%,
+"Chia 4: O/Mango 1L + C-power PET + O/Mango PET MultiFlex 1, 3 SKU kia Swiss Fill 1",Swiss Fill 1,4,Có,Có,3 SKU: 4 | 6 | 8,39118,11005,35257,85380,79.1,4.2,2.9,86.2,60%,Cộng 2 máy: 113042
+"Chia 4: O/Mango 1L + C-power PET + O/Mango PET MultiFlex 1, 3 SKU kia Swiss Fill 1",MultiFlex 1,4,Có,Có,3 SKU: 15 | 15 | 10,18587,1382,7692,27662,24.1,0.9,1.0,26.0,18%,
+"Chia 5: 1L Swiss Fill 1, PET MultiFlex 1",Swiss Fill 1,4,Có,Có,1L: 4 | 15 | 6,27356,9027,18590,54974,65.0,3.7,0.0,68.7,48%,"Cộng 2 máy: 91572, thấp nhất trong các cách chia"
+"Chia 5: 1L Swiss Fill 1, PET MultiFlex 1",MultiFlex 1,4,Có,Có,PET: 8 | 15 | 10,30349,1762,4487,36598,53.5,1.1,0.0,54.6,38%,
+"Chia 6: 1L TopSpeed 1, PET MultiFlex 1",TopSpeed 1,4,Có,Có,1L: 4 | 15 | 6,27356,16248,22308,65913,54.2,5.6,0.0,59.8,41%,Cộng 2 máy: 102511
+"Chia 6: 1L TopSpeed 1, PET MultiFlex 1",MultiFlex 1,4,Có,Có,PET: 8 | 15 | 10,30349,1762,4487,36598,53.5,1.1,0.0,54.6,38%,
+"Chia 7: 1L Swiss Fill 1, PET Swiss Fill 2",Swiss Fill 1,4,Có,Có,1L: 4 | 15 | 6,27356,9027,18590,54974,65.0,3.7,0.0,68.7,48%,Cộng 2 máy: 106819
+"Chia 7: 1L Swiss Fill 1, PET Swiss Fill 2",Swiss Fill 2,4,Có,Có,PET: 8 | 15 | 10,30349,10278,11218,51845,22.9,2.2,0.0,25.2,17%,

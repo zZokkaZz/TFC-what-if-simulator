@@ -1,0 +1,24 @@
+"Round 2 — Operations: kết luận từ các lần bấm thử. Cột Loại: Game = số game hiện, Tính = tự tính từ số game, chưa kiểm chứng bằng round",,,
+Chủ đề,Kết luận,Loại,Căn cứ
+Số ca Swiss Fill 1,"Giảm 4 xuống 3 ca: bớt 5 operator, tiết kiệm 100000 / round (200000 / năm).",Tính,5 operator × 40000. Finance Round 1 ghi Permanent employees 400000 / round cho 4 ca
+Số ca Swiss Fill 1,"Ở 3 ca, tool báo utilization 83% nhưng chưa tính breakdown.",Game,R2_Ops_day_chuyen_thu
+Số ca Swiss Fill 1,"Giờ thật Round 1 là 108.8 / tuần (93.0 chạy + 9.5 changeover + 6.3 breakdown), bằng 91% của 120 giờ. Còn dư 11.2 giờ / tuần nên tuần cao điểm dễ overtime và giảm plan adherence.",Tính,R1_Ops_mixing_bottling
+Số ca Swiss Fill 1,Overtime ăn hết 100000 khi trung bình khoảng 18 giờ / tuần.,Tính,42 × 5 operator × 26 tuần. Giả định 42 / giờ là cho mỗi operator và 1 round = 26 tuần; chưa tính thiệt hại service level
+Số ca Swiss Fill 1,"Round 0 trả permanent employees 300000 (ứng với 3 ca) nhưng tốn thêm flexible 137000 + outsourcing 66950. Round 0 không trả phí SMED, Increase speed, training.",Tính,R1_Finance cột Round 0. Số 3 ca là suy ra từ tiền lương
+SMED,"Tiết kiệm 13268 / năm trong tool, phí 20000 / năm: riêng phần tiền thì lỗ 6732 / năm. Đổi lại bớt 2.7 giờ / tuần.",Tính,133409 − 120141
+Increase speed,"Bớt 9.1 giờ / tuần, phí 30000 / năm, start-up loss tăng 1655 / năm. Chỉ đáng khi nhờ đó giảm được ca.",Tính,Dòng Tắt Increase speed
+SMED + Increase speed ở 3 ca,"Tắt cả hai thì cần 111.3 giờ trước breakdown, bằng 93% của 120 giờ: gần như chắc overtime. Muốn 3 ca thì nên giữ cả hai.",Tính,Dòng Tắt cả hai
+"Preventive maintenance, training",Tool không phản ánh. Muốn biết tác dụng phải xem breakdown sau round.,Game,"3 lần thử, số không đổi"
+Một dây chuyền cho 6 SKU,"Interval gốc, 4 ca, SMED + speed: Swiss Fill 1 120141, Swiss Fill 2 122325, TopSpeed 1 141626. MultiFlex 1 80816 nhưng cần 193.9 giờ, quá 168.",Game,R2_Ops_day_chuyen_thu
+Swiss Fill 2 thay Swiss Fill 1,"Cần 89.8 thay vì 99.5 giờ / tuần, cùng phí năm 100000, cùng 5 operator, cùng investment 500000, tool đắt hơn 2184 / năm. Ở 3 ca là 75% thay vì 83%.",Tính,89.8 / 120. Chưa rõ độ hay hỏng của Swiss Fill 2 so với Swiss Fill 1
+TopSpeed 1,"Nhanh nhất và chỉ 4 operator nhưng start-up loss, changeover cao và tolerances Narrow; đắt hơn Swiss Fill 1 21485 / năm trong tool, phí năm thêm 15000, investment thêm 75000. Mỗi ca bớt 1 operator = 40000 / năm.",Tính,R2_Ops_machines
+Chia 1L và PET ra 2 dây chuyền,Size changeover về 0.,Game,"Chia 1, 2, 5, 6, 7"
+Cách chia rẻ nhất,"1L ở Swiss Fill 1 + PET ở MultiFlex 1: tool 91572 so với 120141, bớt 28569 / năm.",Game,Chia 5
+Cách chia rẻ nhất,"Mỗi máy 2 ca: 68.7 / 80 = 86% và 54.6 / 80 = 68%, chưa tính breakdown. Operator 10 + 8 = 18 so với 20 hiện nay, bớt 80000 / năm. Bù lại phí MultiFlex 50000 / năm, investment thêm 100000; bật SMED + speed cho MultiFlex thêm 50000 / năm.",Tính,Phí SMED và Increase speed giả định tính theo từng dây chuyền
+Cách chia rẻ nhất,Cộng lại chỉ lợi khoảng 8569 / năm nếu bật SMED + speed cho cả hai máy. Giảm ca trên 1 máy có lợi hơn nhiều.,Tính,28569 + 80000 − 50000 − 50000
+Mixer,Thêm hay gán mixer không đổi số nào trước khi chạy round. Phải so bằng thông số trong R2_Ops_machines.,Game,R2_Ops_o_nhap_thu
+Đổi Operations ảnh hưởng phòng khác,"Không thấy màn hình Purchasing, Sales, Supply Chain nào đổi sau các lần Save.",Game,So ảnh chụp 12 màn hình trước và sau
+Giới hạn của tool,"Tool không tính breakdown, obsoletes, lương operator, phí năm của máy, phí SMED / Increase speed, investment.",Game,Thư và (i) của tool; số tool không đổi khi đổi ca
+CHƯA THỬ,Discard Swiss Fill 1 và Fruitmix MQ (máy đang dùng): sợ chọn lại bị tính là máy mới hoặc mất cài đặt.,,
+CHƯA THỬ,"TopSpeed 2, nút Edit ở kpis, mức chặn chính xác của intake time.",,
+KHÔNG BẤM,Calculate / nộp round.,,

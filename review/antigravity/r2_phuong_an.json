@@ -1,0 +1,216 @@
+[
+  {
+    "name": "AN TOÀN — SF2 4ca, không Heavy, không TopSpeed, không đổi deadline",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 470,
+        "bottlingLine": "Swiss Fill 2",
+        "fgPalletLocations": 1430
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "PET": {
+            "safetyStockWeeks": 1.2
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 3.6
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "safetyStockWeeks": 2.7
+          },
+          "C-power 1L": {
+            "safetyStockWeeks": 2.4
+          },
+          "Mango 1L": {
+            "safetyStockWeeks": 2
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 1.9
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.97,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Middle",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Middle"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "CÂN BẰNG (Khuyên dùng) — SF2 4ca, Promo Heavy/Heavy/Heavy + forecast +5%, không TopSpeed, không đổi deadline",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 510,
+        "bottlingLine": "Swiss Fill 2",
+        "fgPalletLocations": 1410
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "PET": {
+            "lotSizeWeeks": 0.4
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          }
+        },
+        "products": {
+          "Orange 1L": {
+            "productionIntervalDays": 3,
+            "safetyStockWeeks": 2.9
+          },
+          "C-power 1L": {
+            "productionIntervalDays": 5,
+            "safetyStockWeeks": 2.3
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 13,
+            "safetyStockWeeks": 2
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7,
+            "safetyStockWeeks": 1.9
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.1
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.97,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet"
+          },
+          "SAVE": {
+            "serviceLevel": 0.96,
+            "shelfLife": 0.72,
+            "promotionalPressure": "Heavy"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  },
+  {
+    "name": "TẤN CÔNG — TopSpeed 1 4ca, Promo None/Heavy/Heavy + forecast +5%, đổi deadline SAVE 12.00",
+    "patch": {
+      "ops": {
+        "rmPalletLocations": 480,
+        "bottlingLine": "TopSpeed 1",
+        "fgPalletLocations": 1390
+      },
+      "sc": {
+        "components": {
+          "Pack": {
+            "safetyStockWeeks": 2.6
+          },
+          "Orange": {
+            "safetyStockWeeks": 4.2
+          },
+          "Mango": {
+            "safetyStockWeeks": 4.2
+          },
+          "Vitamin C": {
+            "safetyStockWeeks": 4.8
+          }
+        },
+        "products": {
+          "C-power 1L": {
+            "safetyStockWeeks": 2.4
+          },
+          "Mango 1L": {
+            "productionIntervalDays": 14
+          },
+          "Orange PET": {
+            "productionIntervalDays": 7
+          },
+          "C-power PET": {
+            "safetyStockWeeks": 2.5
+          },
+          "Mango PET": {
+            "safetyStockWeeks": 2.1
+          }
+        }
+      },
+      "sales": {
+        "customers": {
+          "Super": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "None",
+            "tradeUnit": "Pallet"
+          },
+          "Convi": {
+            "serviceLevel": 0.96,
+            "promotionalPressure": "Heavy",
+            "tradeUnit": "Pallet",
+            "orderDeadline": "14.00"
+          },
+          "SAVE": {
+            "serviceLevel": 0.97,
+            "promotionalPressure": "Heavy",
+            "orderDeadline": "12.00"
+          }
+        },
+        "forecastPct": {
+          "Orange 1L": 0.05,
+          "C-power 1L": 0.05,
+          "Mango 1L": 0.05,
+          "Orange PET": 0.05,
+          "C-power PET": 0.05,
+          "Mango PET": 0.05
+        }
+      }
+    }
+  }
+]

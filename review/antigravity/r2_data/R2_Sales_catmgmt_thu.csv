@@ -1,0 +1,60 @@
+"Round 2 — Sales > cat.mgmt: bỏ tick, Save, đọc lại 12 màn hình của 4 phòng và Production interval tool. Đã tick lại như cũ. Cột ""tự tính"" lấy từ Customer Product report Round 1",,,,,,,,,,,,
+Nhóm thử,Bỏ gì,Forecast tự đổi?,% forecast phải tự giảm (tự tính),Total costs / year (tool),Run time (hours),Total time (hours),Utilization rate (%),Chênh Total costs so với gốc,Chênh Total time so với gốc,Gross margin R1 mỗi tuần của phần bị bỏ (tự tính),Gross margin đó × 52 tuần (tự tính),Màn hình khác đổi theo
+GỐC,,,,"120,141",90.7,99.5,69%,0,0.0,,,
+Bỏ 1 ô,Fressie Orange 1 liter × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"6,525","339,300",Không
+Bỏ 1 ô,Fressie Orange 1 liter × SAVE,Không,-80%,"120,141",90.7,99.5,69%,0,0.0,"25,714","1,337,128",Không
+Bỏ 1 ô,Fressie Orange/Mango 1 liter × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,471,"24,492",Không
+Bỏ 1 ô,Fressie Orange/Mango 1 liter × SAVE,Không,-80%,"120,141",90.7,99.5,69%,0,0.0,"1,789","93,028",Không
+Bỏ 1 ô,Fressie Orange/Mango+C 1L × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"2,354","122,408",Không
+Bỏ 1 ô,Fressie Orange/Mango+C 1L × SAVE,Không,-80%,"120,141",90.7,99.5,69%,0,0.0,"9,154","476,008",Không
+Bỏ 1 ô,Fressie Orange PET × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"3,962","206,024",Không
+Bỏ 1 ô,Fressie Orange PET × Convi,Không,-60%,"120,141",90.7,99.5,69%,0,0.0,"12,864","668,928",Không
+Bỏ 1 ô,Fressie Orange PET × SAVE,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"3,919","203,788",Không
+Bỏ 1 ô,Fressie Orange/C-power PET × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,646,"33,592",Không
+Bỏ 1 ô,Fressie Orange/C-power PET × Convi,Không,-60%,"120,141",90.7,99.5,69%,0,0.0,"2,068","107,536",Không
+Bỏ 1 ô,Fressie Orange/C-power PET × SAVE,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,626,"32,552",Không
+Bỏ 1 ô,Fressie Orange/Mango PET × Super,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"1,422","73,944",Không
+Bỏ 1 ô,Fressie Orange/Mango PET × Convi,Không,-60%,"120,141",90.7,99.5,69%,0,0.0,"4,584","238,368",Không
+Bỏ 1 ô,Fressie Orange/Mango PET × SAVE,Không,-20%,"120,141",90.7,99.5,69%,0,0.0,"1,374","71,448",Không
+Bỏ hẳn 1 SKU,Fressie Orange 1 liter,Dòng SKU biến mất,Không cần,"93,488",44.9,51.8,36%,"-26,653",-47.7,"32,239","1,676,428","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ hẳn 1 SKU,Fressie Orange/Mango 1 liter,Dòng SKU biến mất,Không cần,"110,573",86.7,95.0,66%,"-9,568",-4.5,"2,260","117,520","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ hẳn 1 SKU,Fressie Orange/Mango+C 1L,Dòng SKU biến mất,Không cần,"101,388",75.5,83.0,58%,"-18,753",-16.5,"11,508","598,416","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ hẳn 1 SKU,Fressie Orange PET,Dòng SKU biến mất,Không cần,"91,705",72.6,79.9,55%,"-28,436",-19.6,"20,745","1,078,740","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ hẳn 1 SKU,Fressie Orange/C-power PET,Dòng SKU biến mất,Không cần,"109,935",88.7,97.1,67%,"-10,206",-2.4,"3,340","173,680","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ hẳn 1 SKU,Fressie Orange/Mango PET,Dòng SKU biến mất,Không cần,"105,154",85.1,93.2,65%,"-14,987",-6.3,"7,380","383,760","SC product, Ops mixing, Ops bottling: mất dòng SKU"
+Bỏ 2 SKU bán chậm,Fressie Orange/Mango 1 liter + Fressie Orange/C-power PET,Dòng SKU biến mất,Không cần,"100,367",84.7,92.6,64%,"-19,774",-6.9,"5,600","291,200",Như trên. Cả 5 nguyên liệu vẫn cần
+Bỏ mọi SKU có Vitamin C,Fressie Orange/Mango+C 1L + Fressie Orange/C-power PET,Dòng SKU biến mất,Không cần,"91,182",73.5,80.5,56%,"-28,959",-19.0,"14,848","772,096","Như trên, và SC component mất dòng Vitamin C. Hợp đồng C Plus Plus vẫn còn"
+Bỏ mọi SKU có Mango,Fressie Orange/Mango 1 liter + Fressie Orange/Mango+C 1L + Fressie Orange/Mango PET,Dòng SKU biến mất,Không cần,"76,834",65.9,72.1,50%,"-43,307",-27.4,"21,148","1,099,696","Như trên, và SC component mất dòng Mango. Hợp đồng Bio Mango vẫn còn"
+Bỏ mọi SKU 1 liter,3 SKU 1 liter,Dòng SKU biến mất,Không cần,"50,744",25.7,27.9,19%,"-69,397",-71.6,"46,007","2,392,364","Như trên, và SC component mất dòng Pack 1L. Hợp đồng Tight vẫn còn. Changeover size về 0 giờ"
+Bỏ hẳn 1 khách,Super (6 SKU),Không,-20% cả 6 SKU,"120,141",90.7,99.5,69%,0,0.0,"15,380","799,760",Không. Hợp đồng khách vẫn hiện ở agreements
+Bỏ hẳn 1 khách,Convi (3 SKU PET),Không,-60% cả 3 SKU PET,"120,141",90.7,99.5,69%,0,0.0,"19,516","1,014,832",Không. Hợp đồng khách vẫn hiện ở agreements
+Bỏ hẳn 1 khách,SAVE (6 SKU),Không,"-80% ba SKU 1 liter, -20% ba SKU PET","120,141",90.7,99.5,69%,0,0.0,"42,576","2,213,952",Không. Hợp đồng khách vẫn hiện ở agreements
+TRẢ VỀ NHƯ CŨ,Tick lại tất cả,,,"120,141",90.7,99.5,69%,0,0.0,,,12 màn hình khớp bản gốc
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+,,,,,,,,,,,,

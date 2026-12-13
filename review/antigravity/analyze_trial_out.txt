@@ -1,0 +1,1667 @@
+﻿=== ANALYSIS EXTRAS (Component, Warehouse, Mixers) ===
+Component: [
+  [
+    'Component',
+    'Round',
+    'Delivery reliability (%)',
+    'Rejection (%)',
+    'Order lines previous round',
+    'Purchase value previous round',
+    'Transport costs previous round',
+    'Demand per week (piece or liter)',
+    'Purchase price',
+    'Order size',
+    'Stock (pieces or liters)',
+    'Stock (weeks)',
+    'Stock value',
+    'Economic inventory (weeks)',
+    'Obsoletes (%)',
+    'Component availability (%)',
+    'Bias',
+    'Amount purchased previous round (piece or liters)'
+  ],
+  [
+    'Pack 1 liter', -2,
+    0.9264,         0.0356,
+    5.5702,         112250.87,
+    4616.1756,      134134.8572,
+    0.0311,         648000,
+    587734,         4.3684,
+    18277.886,      8.8099,
+    0,              0.9953,
+    0.0272,         3609480
+  ],
+  [
+    'Pack 1 liter', -1,
+    0.923,          0.0363,
+    5.7443,         110691.8301,
+    4552.0621,      132257.2227,
+    0.0311,         619636.3636,
+    564440,         4.2535,
+    17553.4588,     8.7013,
+    0,              0.9953,
+    0.0007,         3559348
+  ],
+  [
+    'Pack 1 liter', 0,
+    0.923,          0.0363,
+    5.7443,         110691.8301,
+    4552.0621,      132257.2227,
+    0.0311,         619636.3636,
+    564440,         4.2535,
+    17553.4588,     8.7013,
+    0,              0.9953,
+    0.0007,         3559348
+  ],
+  [
+    'Pack 1 liter', 1,
+    0.9244,         0.0361,
+    5.6862,         110598.2877,
+    4548.2152,      132139.2591,
+    0.0311,         625430.2041,
+    693591,         5.2324,
+    21569.9213,     9.6772,
+    0,              0.9979,
+    0.0007,         3556340
+  ],
+  [
+    'Pack 1 liter', 2,
+    0.7913,         0.038,
+    6.1214,         106350.59,
+    4362.9271,      127702.6144,
+    0.0307,         565080.5687,
+    566792,         4.4272,
+    17426.1722,     8.4282,
+    0,              0.9905,
+    0.0007,         3459085
+  ],
+  [
+    'PET',       -2,
+    0.8382,      0.0579,
+    5.8603,      309591.2845,
+    146193.3196, 204840.7152,
+    0.0547,      966118.8119,
+    869171,      4.2283,
+    47527.3591,  7.7371,
+    0,           0.9972,
+    0.0071,      5661745
+  ],
+  [
+    'PET',       -1,
+    0.8411,      0.0589,
+    5.9183,      307931.2057,
+    145393.1825, 204296.6023,
+    0.0547,      951612.3529,
+    851667,      4.1547,
+    46565.5796,  7.663,
+    0,           0.9949,
+    -0.0003,     5631948
+  ],
+  [
+    'PET',       0,
+    0.8411,      0.0589,
+    5.9183,      307931.2057,
+    145393.1825, 204296.6023,
+    0.0547,      951612.3529,
+    851667,      4.1547,
+    46565.5796,  7.663,
+    0,           0.9949,
+    -0.0003,     5631948
+  ],
+  [
+    'PET',      1,
+    0.9636,     0.0379,
+    10.3281,    260841.9409,
+    94073.812,  201628.6911,
+    0.0479,     527683.1461,
+    687456,     3.3988,
+    32902.6175, 5.6361,
+    0,          1,
+    -0.0003,    5449939
+  ],
+  [
+    'PET',      2,
+    0.8662,     0.0399,
+    30.8681,    257270.2955,
+    94724.5645, 197897.553,
+    0.048,      173480.0752,
+    355772,     1.7934,
+    17092.3356, 3.3315,
+    0,          1,
+    -0.0003,    5355002
+  ],
+  [
+    'Orange',   -2,
+    0.9833,     0.0111,
+    5.135,      412440.4401,
+    35298.5164, 35725.2375,
+    0.4392,     182881.3559,
+    169153,     4.7188,
+    74290.1224, 10.9818,
+    0,          0.9934,
+    0.0204,     939098
+  ],
+  [
+    'Orange',   -1,
+    0.9776,     0.0103,
+    5.3961,     409042.2309,
+    35046.0693, 35360.3394,
+    0.4392,     172580.6452,
+    160757,     4.53,
+    70609.639,  10.8007,
+    0,          0.9929,
+    0.0003,     931265
+  ],
+  [
+    'Orange',   0,
+    0.9776,     0.0103,
+    5.3961,     409042.2309,
+    35046.0693, 35360.3394,
+    0.4392,     172580.6452,
+    160757,     4.53,
+    70609.639,  10.8007,
+    0,          0.9929,
+    0.0003,     931265
+  ],
+  [
+    'Orange',   1,
+    0.9783,     0.0094,
+    9.4287,     405783.3583,
+    35282.488,  35229.3749,
+    0.4398,     97846.1538,
+    121793,     3.4456,
+    53570.1115, 9.7279,
+    0,          0.9964,
+    0.0003,     922562
+  ],
+  [
+    'Orange',   2,
+    0.8748,     0.0258,
+    22.5128,    399728.3386,
+    28258.0472, 34167.7585,
+    0.4391,     40438.1443,
+    80236,      2.3422,
+    35229.9487, 5.8595,
+    0,          0.9993,
+    0.0003,     910377
+  ],
+  [
+    'Mango',    -2,        0.9376,
+    0.0049,     5.2801,    83026.4396,
+    3356.9855,  3206.5164, 0.9923,
+    15846.1538, 14774,     4.6035,
+    14660.6618, 7.8476,    0,
+    0.9993,     0.025,     83669
+  ],
+  [
+    'Mango',    -1,        0.9369,
+    0.0049,     5.3091,    81657.5009,
+    3314.0294,  3164.9045, 0.9925,
+    15497.2678, 14089,     4.447,
+    13982.7317, 7.6794,    0,
+    1,          0.0004,    82276
+  ],
+  [
+    'Mango',    0,         0.9369,
+    0.0049,     5.3091,    81657.5009,
+    3314.0294,  3164.9045, 0.9925,
+    15497.2678, 14089,     4.447,
+    13982.7317, 7.6794,    0,
+    1,          0.0004,    82276
+  ],
+  [
+    'Mango',    1,         0.9354,
+    0.0057,     5.3671,    80263.1816,
+    3273.3173,  3108.2999, 0.9927,
+    15064.8649, 14065,     4.5196,
+    13962.1238, 7.7644,    0,
+    0.9999,     0.0004,    80855
+  ],
+  [
+    'Mango',    2,         0.7618,
+    0.0214,     6.8177,    75081.1121,
+    4542.2847,  3060.1655, 0.9216,
+    11948.9362, 10659,     3.4786,
+    9824.2691,  10.1112,   0,
+    0.9415,     0.0005,    81464
+  ],
+  [
+    'Vitamin C', -2,
+    0.8207,      0.012,
+    4.6998,      2310.4717,
+    1601.2359,   185.6605,
+    0.4719,      1041.6667,
+    825,         4.4362,
+    389.2707,    18.7286,
+    0,           0.8508,
+    0.025,       4896
+  ],
+  [
+    'Vitamin C', -1,
+    0.8146,      0.012,
+    4.6998,      2294.5504,
+    1591.6189,   183.9967,
+    0.4729,      1032.4074,
+    769,         4.1756,
+    363.819,     18.4352,
+    0,           0.8426,
+    0.0016,      4852
+  ],
+  [
+    'Vitamin C', 0,
+    0.8146,      0.012,
+    4.6998,      2294.5504,
+    1591.6189,   183.9967,
+    0.4729,      1032.4074,
+    769,         4.1756,
+    363.819,     18.4352,
+    0,           0.8426,
+    0.0016,      4852
+  ],
+  [
+    'Vitamin C', 1,
+    0.9822,      0,
+    4.3227,      1359.5321,
+    585.9978,    187.8985,
+    0.2773,      1134.2282,
+    1397,        7.4251,
+    387.3081,    9.4304,
+    0,           1,
+    0.0016,      4903
+  ],
+  [
+    'Vitamin C', 2,
+    0.881,       0.0062,
+    4.3227,      1346.2719,
+    585.3567,    186.4521,
+    0.2762,      1127.5168,
+    791,         4.2433,
+    218.3649,    5.5059,
+    0,           1,
+    0.0016,      4874
+  ]
+]
+Warehouse: [
+  [
+    'Warehouse',
+    ' Salesarea',
+    'Round',
+    'Capacity',
+    'Usage',
+    'Cube utilization (%)',
+    'Overflow (%)',
+    'Orderlines per week',
+    'Pallets/Tanks per week',
+    'Hours per week',
+    'Flexible manpower (FTE)'
+  ],
+  [
+    'Raw materials warehouse',
+    null,
+    -2,
+    900,
+    858.87,
+    0.9543,
+    0.1181,
+    1.0187,
+    212.7661,
+    74.4546,
+    0.1643
+  ],
+  [
+    'Raw materials warehouse',
+    null,
+    -1,
+    900,
+    840.48,
+    0.9339,
+    0.1081,
+    1.0411,
+    212.4414,
+    73.7963,
+    0.1546
+  ],
+  [
+    'Raw materials warehouse',
+    null,
+    0,
+    900,
+    840.48,
+    0.9339,
+    0.1081,
+    1.0411,
+    212.4414,
+    73.7963,
+    0.1546
+  ],
+  [
+    'Raw materials warehouse',
+    null,
+    1,
+    800,
+    694.14,
+    0.8677,
+    0.058,
+    1.3501,
+    204.7456,
+    73.8478,
+    0.4077
+  ],
+  [
+    'Raw materials warehouse',
+    null,
+    2,
+    500,
+    375.69,
+    0.7514,
+    0.031,
+    2.6211,
+    201.821,
+    63.9749,
+    0.5682
+  ],
+  [
+    'Tank yard', null,
+    -2,          20,
+    6.1388,      0,
+    0,           0.1975,
+    1.204,       null,
+    null
+  ],
+  [
+    'Tank yard', null,
+    -1,          20,
+    5.8538,      0,
+    0,           0.2075,
+    1.195,       null,
+    null
+  ],
+  [
+    'Tank yard', null,
+    0,           20,
+    5.8538,      0,
+    0,           0.2075,
+    1.195,       null,
+    null
+  ],
+  [
+    'Tank yard', null,
+    1,           20,
+    4.5619,      0,
+    0,           0.3626,
+    1.1839,      null,
+    null
+  ],
+  [
+    'Tank yard', null,
+    2,           20,
+    3.1714,      0,
+    0,           0.8436,
+    1.1683,      null,
+    null
+  ],
+  [
+    'Finished goods warehouse',
+    'DC Netherlands',
+    -2,
+    1500,
+    1093.01,
+    0.7287,
+    0.0023,
+    17.8175,
+    334.5302,
+    101.0258,
+    0.0984
+  ],
+  [
+    'Finished goods warehouse',
+    'DC Netherlands',
+    -1,
+    1500,
+    1061.1232,
+    0.7074,
+    0.0015,
+    17.8175,
+    334.5302,
+    99.8428,
+    0.0853
+  ],
+  [
+    'Finished goods warehouse',
+    'DC Netherlands',
+    0,
+    1500,
+    1061.1232,
+    0.7074,
+    0.0015,
+    17.8175,
+    334.5302,
+    99.8428,
+    0.0853
+  ],
+  [
+    'Finished goods warehouse',
+    'DC Netherlands',
+    1,
+    1350,
+    1085.2401,
+    0.8039,
+    0.007,
+    17.8175,
+    334.5302,
+    101.7166,
+    0.3396
+  ],
+  [
+    'Finished goods warehouse',
+    'DC Netherlands',
+    2,
+    1100,
+    956.4872,
+    0.8695,
+    0.0223,
+    17.7304,
+    332.466,
+    102.7221,
+    0.329
+  ]
+]
+
+=== SALES DECISIONS R0, R1, R2 ===
+R0 Sal R4-R6: [
+  [
+    'Food & Groceries', 500,
+    0.1,                'Có',
+    1.0085,             'Order lines',
+    0.95,               0.75,
+    '20:00',            'Pallet layer',
+    4,                  'Middle',
+    'Short',            'Cả 6 SKU',
+    null,               null
+  ],
+  [
+    'LAND Market', 300,
+    0.08,          'Có',
+    0.9615,        'Order lines',
+    0.95,          0.75,
+    '17:00',       'Pallet layer',
+    4,             'Middle',
+    'Short',       'Cả 6 SKU',
+    null,          null
+  ],
+  [
+    "Dominick's", 50,
+    0.02,         'Không',
+    1.0166,       'Order lines',
+    0.95,         0.75,
+    '12:00',      'Pallet',
+    4,            'Middle',
+    'Short',      'Chỉ 3 SKU PET',
+    null,         null
+  ]
+]
+R1 SalD: [
+  [
+    'Round 1 — Sales decisions đã áp dụng (agreements, ord.mgmt, cat.mgmt) — đọc từ decision log Round 1',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer',
+    'Contract index',
+    'Service level type',
+    'Service level (%)',
+    'Shelf life (%)',
+    'Order deadline',
+    'Trade unit',
+    'Payment term (weeks)',
+    'Promotional pressure',
+    'Promotion horizon'
+  ],
+  [
+    'Food & Groceries',
+    1.0085,
+    'Order lines',
+    95,
+    75,
+    '20.00 pm',
+    'Pallet layer',
+    4,
+    'Middle',
+    'Short'
+  ],
+  [
+    'LAND Market',  0.9615,
+    'Order lines',  95,
+    75,             '17.00 pm',
+    'Pallet layer', 4,
+    'Middle',       'Short'
+  ],
+  [
+    "Dominick's",  1.0166,
+    'Order lines', 95,
+    75,            '12.00 pm',
+    'Pallet',      4,
+    'Middle',      'Short'
+  ],
+  [
+    'Order management (ord.mgmt)',
+    'Shortage rule',
+    'Customer priority',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority',
+    1,
+    'Food & Groceries',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority',
+    2,
+    'LAND Market',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority',
+    3,
+    "Dominick's",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority',
+    4,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority',
+    5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Category management (cat.mgmt): sản phẩm bán cho từng khách',
+    'Food & Groceries',
+    'LAND Market',
+    "Dominick's",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange 1 liter',
+    true,
+    true,
+    false,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/C-power 1 liter',
+    true,
+    true,
+    false,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/Mango 1 liter',
+    true,
+    true,
+    false,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange PET',
+    true,
+    true,
+    true,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/C-power PET',
+    true,
+    true,
+    true,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/Mango PET',
+    true,
+    true,
+    true,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Shortage rule',
+    'Determines how, in case of a shortage of products, the customer orders are handled',
+    'algemeeninput_schaarsteregelklanten',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Customer priority',
+    'The priority with which orders are delivered to customers in case of shortages',
+    'klantinput_prioriteit',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Contract index',
+    'The contract index determines how much premium or discount is given relative to the basic sales price. An index smaller than 1 is a discount; an index greater than 1 is a premium.',
+    'klantinput_contractindexnietvers',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Service level type',
+    'The unit on which the service level agreement is based: orders, order lines or items.',
+    'klantinput_servicegraadtypenietvers',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Service level (%)',
+    'Agreed percentage of satisfying demanded items, order lines or orders through inventory or by the current production schedule in time to satisfy the customers’ requested delivery dates and quantities. The minimum service level is 75%, the maximum is 100%.',
+    'klantinput_servicegraadvaluenietvers',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Shelf life (%)',
+    'Percentage of the total shelf life of the finished product that the customer requests. The minimum requested shelf life is 40%, the maximum is 85%.',
+    'klantinput_houdbaarheidnietvers',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Order deadline',
+    'The latest hour a customer is allowed to place an order',
+    'klantinput_orderwindow',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Trade unit',
+    'Unit in which the customer places orders',
+    'klantinput_moqtype',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Payment term (weeks)',
+    'Term within which a payment should be received from a customer (weeks). The minimum payment term is one week, the maximum is 8 weeks.',
+    'klantinput_betalingstermijn',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Promotional pressure',
+    "Indication of the number and the weight of a customer's promotional campaign",
+    'klantinput_promotiedruk',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Popup (i) Promotion horizon',
+    'Indication of the number of weeks prior a customer informs you of an upcoming promotional campaign. A short horizon corresponds to 1 week, a medium horizon to 4 weeks and a long horizon to 7 weeks, respectively.',
+    'klantinput_promotiehorizon',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Bóng đèn',
+    'Trang có 3 bóng đèn khách ở mục Category management + 3 bóng đèn khách ở đầu mỗi khối agreement + 6 bóng đèn sản phẩm: nội dung y hệt tab R1_Sales_customer và R1_Sales_product.',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Ghi chú',
+    'Giá trị đọc từ trang History decision log Round 1 (chỉ đọc, không mở nút Calculate/Save). Priority 4 và 5 để trống đúng như game. Page có 41 icon: 2 ở ord.mgmt, 3+6 ở cat.mgmt, 3 × (1 bóng đèn + 9 (i)) ở agreements.',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+]
+R2 SalD: [
+  [
+    "Round 2 — Sales > decision log (quyết định áp dụng Round 2; chế độ lịch sử không có màn hình 'decisions' riêng. ✓/✕ cat.mgmt đọc từ True/False của trang và ảnh chụp)",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer',
+    'Contract index',
+    'Service level type',
+    'Service level (%)',
+    'Shelf life (%)',
+    'Order deadline',
+    'Trade unit',
+    'Payment term (weeks)',
+    'Promotional pressure',
+    'Promotion horizon'
+  ],
+  [
+    'Food & Groceries',
+    1.0199,
+    'Order lines',
+    96,
+    75,
+    '20.00 pm',
+    'Pallet',
+    2,
+    'Middle',
+    'Short'
+  ],
+  [
+    'LAND Market', 0.9668,
+    'Order lines', 96,
+    75,            '20.00 pm',
+    'Pallet',      2,
+    'Middle',      'Short'
+  ],
+  [
+    "Dominick's",   1.0445,
+    'Order lines',  97,
+    75,             '20.00 pm',
+    'Pallet layer', 2,
+    'Middle',       'Short'
+  ],
+  [
+    'Order management',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Shortage rule',
+    'Customer priority',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority 1',
+    'Food & Groceries',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority 2',
+    'LAND Market',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority 3',
+    "Dominick's",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority 4',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Customer priority 5',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Category management',
+    'Food & Groceries',
+    'LAND Market',
+    "Dominick's",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange 1 liter',
+    '✓',
+    '✓',
+    '✕',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/C-power 1 liter',
+    '✓',
+    '✓',
+    '✕',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/Mango 1 liter',
+    '✓',
+    '✓',
+    '✕',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange PET',
+    '✓',
+    '✓',
+    '✓',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/C-power PET',
+    '✓',
+    '✓',
+    '✓',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Fressie Orange/Mango PET',
+    '✓',
+    '✓',
+    '✓',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Ghi chú: Service level (%) và Shelf life (%) game hiển thị dạng số 96.0 / 75.0 (không có ký hiệu %), chép nguyên số. Kiểm tra: 3 khách × 9 ô + 6 ô ord.mgmt + 18 ô cat.mgmt khớp màn hình.',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+]
+R1 PurD: [
+  [
+    'Round 1 — Purchasing > decision log (điều khoản hợp đồng đang áp dụng, dạng bảng)',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Component',
+    'Supplier',
+    'Contract index',
+    'Quality',
+    'Lead time (days)',
+    'Certification',
+    'Country',
+    'Transport mode',
+    'Free capacity',
+    'Payment term (weeks)',
+    'Trade unit',
+    'Agreed delivery reliability (%)',
+    'Delivery window'
+  ],
+  [
+    'Pack',
+    'Mono Packaging Materials',
+    0.994,
+    'High',
+    15,
+    'False (X)',
+    'France',
+    'Truck',
+    0.18,
+    4,
+    'Pallet',
+    0.95,
+    '4 hours'
+  ],
+  [
+    'PET',
+    'Philyp Jones Plastics',
+    1.02,
+    'Middle',
+    5,
+    'True (✓)',
+    'The Netherlands',
+    'Truck',
+    0.05,
+    4,
+    'FTL',
+    0.98,
+    '1 day'
+  ],
+  [
+    'Orange',        'Miami Oranges',
+    1.004,           'High',
+    30,              'True (✓)',
+    'United States', 'Boat',
+    0.38,            4,
+    'Tank',          0.98,
+    '1 day'
+  ],
+  [
+    'Mango', 'NO8DO Mango',
+    1.058,   'High',
+    10,      'True (✓)',
+    'Spain', 'Truck',
+    0.04,    4,
+    'IBC',   0.96,
+    '1 day'
+  ],
+  [
+    'Vitamin C',       'SYI',
+    1.0518,            'High',
+    4,                 'False (X)',
+    'The Netherlands', 'Truck',
+    0.29,              6,
+    'IBC',             0.98,
+    '4 hours'
+  ],
+  [
+    'Popup (i) của từng ô (nguyên văn)',
+    'Nội dung',
+    "Link 'more'",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Contract index',
+    'The contract index determines the extent of the premium or discount agreed to relative to the basic purchase price. An index less than 1 is a discount while an index greater than 1 is a premium.',
+    '/v9/InfoCenter/leverancierinput_contractindex',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Quality',
+    'The quality of the supplied materials',
+    '/v9/InfoCenter/purchasing_specificaties',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Lead time (days)',
+    'The number of days between ordering and delivery',
+    '/v9/InfoCenter/leverancier_levertijd',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Certification',
+    'A certified supplier has greater control over his production process, which means he is more reliable with regard to fulfilling an agreement.',
+    '/v9/InfoCenter/leverancier_certificering',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Country',
+    'The country where the supplier is located',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Transport mode',
+    'The means by which the component is transported to The Fresh Connection',
+    '/v9/InfoCenter/leverancierinput_transportmodus',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Free capacity',
+    "The supplier's available capacity, including a possible contract with The Fresh Connection. A low free capacity will negatively influence the reliability of the supplier.",
+    '/v9/InfoCenter/leverancier_vrijecapaciteitnetto',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Payment term (weeks)',
+    'The term within which a payment should be made (weeks). The minimum payment term is 1 week, the maximum is 8 weeks.',
+    '/v9/InfoCenter/leverancierinput_betalingstermijn',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Trade unit',
+    'The unit to which individual orders are rounded to',
+    '/v9/InfoCenter/leverancierinput_moq',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Agreed delivery reliability (%)',
+    'The agreed percentage of the number of units that will be delivered on, or before, the promised time. Whether the supplier will fulfill this agreed percentage depends on his free capacity and certification.',
+    '/v9/InfoCenter/leverancier_leverbetrouwbaarheid',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Delivery window',
+    'The margin for the promised delivery time',
+    '/v9/InfoCenter/leverancierinput_leverwindow',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Bóng đèn (Specifications) của từng nhà cung cấp và nguyên liệu',
+    "Xem nội dung nguyên văn ở tab R1_Pur_supplier (phần 'Bóng đèn').",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Ghi chú: Certification lấy từ icon (class True/False): Mono False, Philyp True, Miami True, NO8DO True, SYI False. Những giá trị Quality, Transport mode, Trade unit, Delivery window là nhãn hiển thị trên game. Free capacity là giá trị hiển thị trên màn decision log, không phải số trong bóng đèn.',
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+]
+R2 PurD: [
+  [
+    "Round 2 — Purchasing > decision log (điều khoản áp dụng Round 2; ở chế độ lịch sử game không có màn hình 'decisions' riêng, tab 'decision log' hiện đúng các điều khoản này. Certification là biểu tượng ✓/✕, đọc từ thuộc tính True/False của trang)",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    'Component',
+    'Supplier',
+    'Contract index',
+    'Quality',
+    'Lead time (days)',
+    'Certification',
+    'Country',
+    'Transport mode',
+    'Free capacity',
+    'Payment term (weeks)',
+    'Trade unit',
+    'Agreed delivery reliability (%)',
+    'Delivery window'
+  ],
+  [
+    'Pack',
+    'Mono Packaging Materials',
+    0.9828,
+    'High',
+    15,
+    'No (✕)',
+    'France',
+    'Truck',
+    0.18,
+    8,
+    'FTL',
+    0.9,
+    '4 hours'
+  ],
+  [
+    'PET',
+    'Philyp Jones Plastics',
+    1.0118,
+    'Middle',
+    5,
+    'Yes (✓)',
+    'The Netherlands',
+    'Truck',
+    0.05,
+    8,
+    'FTL',
+    0.93,
+    '1 day'
+  ],
+  [
+    'Orange',  'Medina Portogal',
+    1.0201,    'Middle',
+    15,        'Yes (✓)',
+    'Spain',   'Truck',
+    0.2,       8,
+    'Tank',    0.91,
+    '4 hours'
+  ],
+  [
+    'Mango',         'Tampa Fruits',
+    0.9621,          'Middle',
+    25,              'No (✕)',
+    'United States', 'Boat',
+    0.02,            8,
+    'IBC',           0.91,
+    '1 week'
+  ],
+  [
+    'Vitamin C',       'SYI',
+    1.0408,            'High',
+    4,                 'No (✕)',
+    'The Netherlands', 'Truck',
+    0.29,              8,
+    'IBC',             0.93,
+    '4 hours'
+  ],
+  [
+    "Kiểm tra: 5 nhóm × 11 ô = 55 ô khớp màn hình. Không bấm Negotiate. Không có ô 'start payment term' trong decision log (xem bóng đèn ở R2_Pur_supplier: Mono = At delivery, 4 NCC còn lại = When ordering).",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+]
+
+=== 3A. INDEPENDENT ESTIMATE: ADHERENCE -> SL ===
+Bottling Adherence by round (Analysis): { '0': 0.7872, '1': 0.8959, '2': 0.9109, '-2': 0.7828, '-1': 0.7872 }
+Round -2: Adh=78.28%, F&G OL=91.81%, LAND OL=92.44%, Dom OL=93.65%, WtdAvg_OL=92.450%, WtdAvg_P=95.369%
+Round 0: Adh=78.72%, F&G OL=91.17%, LAND OL=92.05%, Dom OL=93.19%, WtdAvg_OL=91.918%, WtdAvg_P=95.222%
+Round 1: Adh=89.59%, F&G OL=95.88%, LAND OL=96.70%, Dom OL=97.35%, WtdAvg_OL=96.468%, WtdAvg_P=97.249%
+Round 2: Adh=91.09%, F&G OL=95.42%, LAND OL=95.56%, Dom OL=94.65%, WtdAvg_OL=95.249%, WtdAvg_P=96.239%
+
+Transition R-2 -> R0: ΔAdh = 0.44 pts
+  Food & Groceries: ΔSL_OL=-0.64 pt (ratio=-1.455), ΔSL_P=-0.09 pt (ratio=-0.205)
+  LAND Market: ΔSL_OL=-0.39 pt (ratio=-0.886), ΔSL_P=-0.24 pt (ratio=-0.545)
+  Dominick's: ΔSL_OL=-0.46 pt (ratio=-1.045), ΔSL_P=-0.17 pt (ratio=-0.386)
+  Weighted Mean (R0 rev): ΔSL_OL=-0.532 pt (ratio=-1.209), ΔSL_P=-0.147 pt (ratio=-0.335)
+
+Transition R0 -> R1: ΔAdh = 10.87 pts
+  Food & Groceries: ΔSL_OL=4.71 pt (ratio=0.433), ΔSL_P=1.79 pt (ratio=0.165)
+  LAND Market: ΔSL_OL=4.65 pt (ratio=0.428), ΔSL_P=2.60 pt (ratio=0.239)
+  Dominick's: ΔSL_OL=4.16 pt (ratio=0.383), ΔSL_P=1.95 pt (ratio=0.179)
+  Weighted Mean (R0 rev): ΔSL_OL=4.549 pt (ratio=0.419), ΔSL_P=2.027 pt (ratio=0.187)
+
+Transition R1 -> R2: ΔAdh = 1.50 pts
+  Food & Groceries: ΔSL_OL=-0.46 pt (ratio=-0.307), ΔSL_P=-0.45 pt (ratio=-0.300)
+  LAND Market: ΔSL_OL=-1.14 pt (ratio=-0.760), ΔSL_P=-0.67 pt (ratio=-0.447)
+  Dominick's: ΔSL_OL=-2.70 pt (ratio=-1.800), ΔSL_P=-2.36 pt (ratio=-1.573)
+  Weighted Mean (R0 rev): ΔSL_OL=-1.219 pt (ratio=-0.812), ΔSL_P=-1.010 pt (ratio=-0.673)
+
+Per-SKU Adherence -> SL (from Analysis :: Product):
+  Fressie Orange 1 liter:
+    R0->R1: adh 82.94->89.49 (+6.55), SL_OL 92.13->95.69 (+3.56, ratio=0.544), SL_P 93.38->96.08 (+2.70, ratio=0.412), stkW 3.17->3.38
+    R1->R2: adh 89.49->93.17 (+3.68), SL_OL 95.69->97.00 (+1.31, ratio=0.356), SL_P 96.08->97.32 (+1.24, ratio=0.337), stkW 3.38->3.07
+  Fressie Orange/C-power 1 liter:
+    R0->R1: adh 69.80->89.49 (+19.69), SL_OL 80.27->95.71 (+15.44, ratio=0.784), SL_P 83.84->96.67 (+12.83, ratio=0.652), stkW 2.54->3.22
+    R1->R2: adh 89.49->93.17 (+3.68), SL_OL 95.71->93.27 (-2.44, ratio=-0.663), SL_P 96.67->94.15 (-2.52, ratio=-0.685), stkW 3.22->2.75
+  Fressie Orange/Mango 1 liter:
+    R0->R1: adh 82.88->89.49 (+6.61), SL_OL 97.00->97.13 (+0.13, ratio=0.020), SL_P 97.40->97.60 (+0.20, ratio=0.030), stkW 3.34->3.21
+    R1->R2: adh 89.49->85.61 (-3.88), SL_OL 97.13->95.21 (-1.92, ratio=0.495), SL_P 97.60->95.75 (-1.85, ratio=0.477), stkW 3.21->2.74
+  Fressie Orange PET:
+    R0->R1: adh 83.33->89.69 (+6.36), SL_OL 97.55->98.14 (+0.59, ratio=0.093), SL_P 98.05->98.32 (+0.27, ratio=0.042), stkW 3.38->3.29
+    R1->R2: adh 89.69->93.84 (+4.15), SL_OL 98.14->96.63 (-1.51, ratio=-0.364), SL_P 98.32->96.94 (-1.38, ratio=-0.333), stkW 3.29->2.68
+  Fressie Orange/C-power PET:
+    R0->R1: adh 70.12->89.69 (+19.57), SL_OL 80.60->94.41 (+13.81, ratio=0.706), SL_P 83.57->95.62 (+12.05, ratio=0.616), stkW 2.32->3.07
+    R1->R2: adh 89.69->93.84 (+4.15), SL_OL 94.41->93.79 (-0.62, ratio=-0.149), SL_P 95.62->93.70 (-1.92, ratio=-0.463), stkW 3.07->3.16
+  Fressie Orange/Mango PET:
+    R0->R1: adh 83.27->89.69 (+6.42), SL_OL 96.11->97.14 (+1.03, ratio=0.160), SL_P 97.11->97.86 (+0.75, ratio=0.117), stkW 3.22->3.08
+    R1->R2: adh 89.69->86.22 (-3.47), SL_OL 97.14->94.39 (-2.75, ratio=0.793), SL_P 97.86->95.01 (-2.85, ratio=0.821), stkW 3.08->2.98
+
+=== 3B. PENALTY & BONUS CHECK (EXACT EXCEL NUMBERS) ===
+Parsed R2 contracted CI check: [
+  [
+    'Food & Groceries',
+    1.0199,
+    'Order lines',
+    96,
+    75,
+    '20.00 pm',
+    'Pallet',
+    2,
+    'Middle',
+    'Short'
+  ],
+  [
+    'LAND Market', 0.9668,
+    'Order lines', 96,
+    75,            '20.00 pm',
+    'Pallet',      2,
+    'Middle',      'Short'
+  ],
+  [
+    "Dominick's",   1.0445,
+    'Order lines',  97,
+    75,             '20.00 pm',
+    'Pallet layer', 2,
+    'Middle',       'Short'
+  ]
+]
+{"round":"R-2","cust":"Food & Groceries","prom":95,"slOL":91.81,"gapPt":-3.19,"contrCI":1.0085,"attCI_An":0.8529,"attCI_imp":0.8529,"dCiGapOl":-0.08932,"impliedDeltaCi":-0.15564,"mult_vs_1xTable":1.742,"actualBP":-200299,"pred1x":-114952,"pred2x":-229903}
+{"round":"R-2","cust":"LAND Market","prom":95,"slOL":92.44,"gapPt":-2.56,"contrCI":0.9615,"attCI_An":0.9023,"attCI_imp":0.9023,"dCiGapOl":-0.03584,"impliedDeltaCi":-0.05921,"mult_vs_1xTable":1.652,"actualBP":-38971,"pred1x":-23588,"pred2x":-47177}
+{"round":"R-2","cust":"Dominick's","prom":95,"slOL":93.65,"gapPt":-1.35,"contrCI":1.0166,"attCI_An":0.9921,"attCI_imp":0.9921,"dCiGapOl":-0.01652,"impliedDeltaCi":-0.02454,"mult_vs_1xTable":1.485,"actualBP":-16854,"pred1x":-11349,"pred2x":-22699}
+{"round":"R0","cust":"Food & Groceries","prom":95,"slOL":91.17,"gapPt":-3.83,"contrCI":1.0085,"attCI_An":0.8121,"attCI_imp":0.8121,"dCiGapOl":-0.10724,"impliedDeltaCi":-0.19641,"mult_vs_1xTable":1.831,"actualBP":-252766,"pred1x":-138014,"pred2x":-276028}
+{"round":"R0","cust":"LAND Market","prom":95,"slOL":92.05,"gapPt":-2.95,"contrCI":0.9615,"attCI_An":0.8911,"attCI_imp":0.8911,"dCiGapOl":-0.0413,"impliedDeltaCi":-0.07044,"mult_vs_1xTable":1.706,"actualBP":-46360,"pred1x":-27182,"pred2x":-54364}
+{"round":"R0","cust":"Dominick's","prom":95,"slOL":93.19,"gapPt":-1.81,"contrCI":1.0166,"attCI_An":0.9823,"attCI_imp":0.9823,"dCiGapOl":-0.02215,"impliedDeltaCi":-0.03433,"mult_vs_1xTable":1.55,"actualBP":-23582,"pred1x":-15216,"pred2x":-30433}
+{"round":"R1","cust":"Food & Groceries","prom":95,"slOL":95.88,"gapPt":0.88,"contrCI":1.0085,"attCI_An":1.0156,"attCI_imp":1.0156,"dCiGapOl":0.01408,"impliedDeltaCi":0.00715,"mult_vs_1xTable":0.508,"actualBP":9200,"pred1x":18120,"pred2x":36241,"pred05x":9060,"pred0333x":6040,"ratePerPctPt":0.008055}
+{"round":"R1","cust":"LAND Market","prom":95,"slOL":96.7,"gapPt":1.7,"contrCI":0.9615,"attCI_An":0.9677,"attCI_imp":0.9677,"dCiGapOl":0.0122,"impliedDeltaCi":0.00619,"mult_vs_1xTable":0.508,"actualBP":4075,"pred1x":8030,"pred2x":16059,"pred05x":4015,"pred0333x":2677,"ratePerPctPt":0.003788}
+{"round":"R1","cust":"Dominick's","prom":95,"slOL":97.35,"gapPt":2.35,"contrCI":1.0166,"attCI_An":1.0234,"attCI_imp":1.0234,"dCiGapOl":0.01353,"impliedDeltaCi":0.00685,"mult_vs_1xTable":0.506,"actualBP":4702,"pred1x":9289,"pred2x":18579,"pred05x":4645,"pred0333x":3096,"ratePerPctPt":0.002866}
+{"round":"R2","cust":"Food & Groceries","prom":96,"slOL":95.42,"gapPt":-0.58,"contrCI":1.0199,"attCI_An":1.0023,"attCI_imp":1.0023,"dCiGapOl":-0.00928,"impliedDeltaCi":-0.01761,"mult_vs_1xTable":1.898,"actualBP":-22669,"pred1x":-11943,"pred2x":-23886}
+{"round":"R2","cust":"LAND Market","prom":96,"slOL":95.56,"gapPt":-0.44,"contrCI":0.9668,"attCI_An":0.9602,"attCI_imp":0.9602,"dCiGapOl":-0.00352,"impliedDeltaCi":-0.00656,"mult_vs_1xTable":1.863,"actualBP":-4317,"pred1x":-2317,"pred2x":-4633}
+{"round":"R2","cust":"Dominick's","prom":97,"slOL":94.65,"gapPt":-2.35,"contrCI":1.0445,"attCI_An":1.0143,"attCI_imp":1.0143,"dCiGapOl":-0.01658,"impliedDeltaCi":-0.03019,"mult_vs_1xTable":1.821,"actualBP":-20737,"pred1x":-11391,"pred2x":-22781}
+
+Penalty residuals check (2x CI-drop vs actual):
+  R-2 Food & Groceries: actual=-200299, pred1x=-114952, pred2x=-229903, err2x=-29604 (-14.8%)
+  R-2 LAND Market: actual=-38971, pred1x=-23588, pred2x=-47177, err2x=-8206 (-21.1%)
+  R-2 Dominick's: actual=-16854, pred1x=-11349, pred2x=-22699, err2x=-5845 (-34.7%)
+  R0 Food & Groceries: actual=-252766, pred1x=-138014, pred2x=-276028, err2x=-23262 (-9.2%)
+  R0 LAND Market: actual=-46360, pred1x=-27182, pred2x=-54364, err2x=-8004 (-17.3%)
+  R0 Dominick's: actual=-23582, pred1x=-15216, pred2x=-30433, err2x=-6851 (-29.1%)
+  R2 Food & Groceries: actual=-22669, pred1x=-11943, pred2x=-23886, err2x=-1217 (-5.4%)
+  R2 LAND Market: actual=-4317, pred1x=-2317, pred2x=-4633, err2x=-316 (-7.3%)
+  R2 Dominick's: actual=-20737, pred1x=-11391, pred2x=-22781, err2x=-2044 (-9.9%)
+
+=== 3C. SUPPLIER RELIABILITY & REJECTION ===
+R0 Pack | Mono Packaging Materials (High, Pallet, 4 hours, agreed=95.0%): rel=92.30% (diff=-2.70 pt), rej=3.63%
+R0 PET | Trio PET PLC (Poor, Pallet, 1 day, agreed=94.0%): rel=84.11% (diff=-9.89 pt), rej=5.89%
+R0 Orange | Miami Oranges (High, Tank, 1 day, agreed=98.0%): rel=97.76% (diff=-0.24 pt), rej=1.03%
+R0 Mango | NO8DO Mango (High, IBC, 1 day, agreed=96.0%): rel=93.69% (diff=-2.31 pt), rej=0.49%
+R0 Vitamin C | Seitan Vitamins (High, Drum, 1 day, agreed=90.0%): rel=81.46% (diff=-8.54 pt), rej=1.20%
+R1 Pack | Mono Packaging Materials (High, Pallet, 4 hours, agreed=95.0%): rel=92.44% (diff=-2.56 pt), rej=3.61%
+R1 PET | Philyp Jones Plastics (Middle, FTL, 1 day, agreed=98.0%): rel=96.36% (diff=-1.64 pt), rej=3.79%
+R1 Orange | Miami Oranges (High, Tank, 1 day, agreed=98.0%): rel=97.83% (diff=-0.17 pt), rej=0.94%
+R1 Mango | NO8DO Mango (High, IBC, 1 day, agreed=96.0%): rel=93.54% (diff=-2.46 pt), rej=0.57%
+R1 Vitamin C | SYI (High, IBC, 4 hours, agreed=98.0%): rel=98.22% (diff=0.22 pt), rej=0.00%
+R2 Pack | Mono Packaging Materials (High, FTL, 4 hours, agreed=90.0%): rel=79.13% (diff=-10.87 pt), rej=3.80%
+R2 PET | Philyp Jones Plastics (Middle, FTL, 1 day, agreed=93.0%): rel=86.62% (diff=-6.38 pt), rej=3.99%
+R2 Orange | Medina Portogal (Middle, Tank, 4 hours, agreed=91.0%): rel=87.48% (diff=-3.52 pt), rej=2.58%
+R2 Mango | Tampa Fruits (Middle, IBC, 1 week, agreed=91.0%): rel=76.18% (diff=-14.82 pt), rej=2.14%
+R2 Vitamin C | SYI (High, IBC, 4 hours, agreed=93.0%): rel=88.10% (diff=-4.90 pt), rej=0.62%
+R1 -> R2 Reliability cuts on kept suppliers (Analysis exact):
+  Mono Packaging Materials: R1 92.44% -> R2 79.13% (Δrel=-13.31 pt for Δagreed=-5.0 pt => factor=2.662x)
+  Philyp Jones Plastics: R1 96.36% -> R2 86.62% (Δrel=-9.74 pt for Δagreed=-5.0 pt => factor=1.948x)
+  SYI: R1 98.22% -> R2 88.10% (Δrel=-10.12 pt for Δagreed=-5.0 pt => factor=2.024x)
+
+=== 3D. OBSOLETE & SCRAP ANALYSIS ===
+
+Round 0 Obsolete breakdown (allowedAge = 5.0w at shelfLife=75%):
+  Fressie Orange 1 liter: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.17w, adh=82.9%, obs=8.44%, obsValWk=1319€
+  Fressie Orange/C-power 1 liter: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=2.54w, adh=69.8%, obs=7.14%, obsValWk=210€
+  Fressie Orange/Mango 1 liter: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.34w, adh=82.9%, obs=8.83%, obsValWk=993€
+  Fressie Orange PET: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.38w, adh=83.3%, obs=8.19%, obsValWk=1201€
+  Fressie Orange/C-power PET: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=2.32w, adh=70.1%, obs=5.50%, obsValWk=137€
+  Fressie Orange/Mango PET: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.22w, adh=83.3%, obs=8.00%, obsValWk=561€
+  Sum obsValWk * 26 = 114942 € vs Finance Scrap = 40203 € (ratio=0.3498)
+
+Round 1 Obsolete breakdown (allowedAge = 5.0w at shelfLife=75%):
+  Fressie Orange 1 liter: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.38w, adh=89.5%, obs=9.08%, obsValWk=1383€
+  Fressie Orange/C-power 1 liter: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.22w, adh=89.5%, obs=9.05%, obsValWk=257€
+  Fressie Orange/Mango 1 liter: SS=2.5w, int=10d (2w), maxTheo=4.5w (excess=-0.5w), actualStkW=3.21w, adh=89.5%, obs=6.95%, obsValWk=747€
+  Fressie Orange PET: SS=2.5w, int=10d (2w), maxTheo=4.5w (excess=-0.5w), actualStkW=3.29w, adh=89.7%, obs=6.18%, obsValWk=809€
+  Fressie Orange/C-power PET: SS=3w, int=10d (2w), maxTheo=5.0w (excess=0.0w), actualStkW=3.07w, adh=89.7%, obs=8.08%, obsValWk=184€
+  Fressie Orange/Mango PET: SS=2.5w, int=10d (2w), maxTheo=4.5w (excess=-0.5w), actualStkW=3.08w, adh=89.7%, obs=5.86%, obsValWk=368€
+  Sum obsValWk * 26 = 97423 € vs Finance Scrap = 37242 € (ratio=0.3823)
+
+Round 2 Obsolete breakdown (allowedAge = 5.0w at shelfLife=75%):
+  Fressie Orange 1 liter: SS=2.5w, int=7d (1.4w), maxTheo=3.9w (excess=-1.1w), actualStkW=3.07w, adh=93.2%, obs=4.51%, obsValWk=661€
+  Fressie Orange/C-power 1 liter: SS=2w, int=13d (2.6w), maxTheo=4.6w (excess=-0.4w), actualStkW=2.75w, adh=93.2%, obs=6.19%, obsValWk=166€
+  Fressie Orange/Mango 1 liter: SS=2w, int=10d (2w), maxTheo=4.0w (excess=-1.0w), actualStkW=2.74w, adh=85.6%, obs=3.49%, obsValWk=358€
+  Fressie Orange PET: SS=2w, int=7d (1.4w), maxTheo=3.4w (excess=-1.6w), actualStkW=2.68w, adh=93.8%, obs=1.27%, obsValWk=161€
+  Fressie Orange/C-power PET: SS=2.5w, int=15d (3w), maxTheo=5.5w (excess=0.5w), actualStkW=3.16w, adh=93.8%, obs=12.43%, obsValWk=281€
+  Fressie Orange/Mango PET: SS=2.5w, int=10d (2w), maxTheo=4.5w (excess=-0.5w), actualStkW=2.98w, adh=86.2%, obs=5.74%, obsValWk=360€
+  Sum obsValWk * 26 = 51652 € vs Finance Scrap = 24220 € (ratio=0.4689)
+
+=== 3E. MODEL SIMULATIONS (TRIAL) & FORECAST ERRORS ===
+
+[SIM] R0_model:
+  ROI: -7.6828% | Cons ROI: -7.6828% | OP: -306505 | Inv: 3989513
+  Rev: 2306255 | ContractedRev: NaN | Bonus/Pen: NaN
+  PV: NaN | Prod: NaN | Indirect: NaN | GM: 903148
+  Inv: { fixed: NaN, machines: NaN, stock: NaN, pt: NaN }
+  Indirect: {
+  rmOvf: 35423,
+  tank: NaN,
+  fgOvf: 607,
+  scrap: NaN,
+  inFlex: 6753,
+  outFlex: 3725,
+  dist: NaN,
+  interest: NaN
+}

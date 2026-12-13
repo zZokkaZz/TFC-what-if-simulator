@@ -1,0 +1,866 @@
+﻿
+=== R0_Sales (data/TFC_Round0.xlsx :: 6_Sales R1..R25) ===
+  R1: ["TFC | SALES: KHÁCH HÀNG, HỢP ĐỒNG & KẾT QUẢ GIAO HÀNG",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["HỢP ĐỒNG HIỆN TẠI (Round 1 mặc định = Round 0)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R3: ["Khách hàng","Số cửa hàng (NL)","Thị phần (NL)","Value for money","Contract index","Service level type","Service level hứa","Shelf life yêu cầu","Order deadline","Trade unit","Payment term (tuần)","Promotional pressure","Promotion horizon","SKU mua",null,null]
+  R4: ["Food & Groceries",500,0.1,"Có",1.0085,"Order lines",0.95,0.75,"20:00","Pallet layer",4,"Middle","Short","Cả 6 SKU",null,null]
+  R5: ["LAND Market",300,0.08,"Có",0.9615,"Order lines",0.95,0.75,"17:00","Pallet layer",4,"Middle","Short","Cả 6 SKU",null,null]
+  R6: ["Dominick's",50,0.02,"Không",1.0166,"Order lines",0.95,0.75,"12:00","Pallet",4,"Middle","Short","Chỉ 3 SKU PET",null,null]
+  R8: ["KẾT QUẢ THEO KHÁCH HÀNG ROUND 0",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["Khách hàng","Attained contract index","SL pieces","SL order lines","SL orders","On-shelf availability","Revenue (€, 26 tuần)","Gross margin/tuần (€)","Shipments/tuần","Order lines/tuần","Pallet/tuần","Days in warehouse","Attained shelf life","Distribution cost (€)","Carbon footprint","Revenue/tuần (€)"]
+  R10: ["Food & Groceries",0.812,0.948,0.912,0.855,0.912,1045136,13963,8,7,168.7,14.7,0.859,94367.5251,1.1569,40197.5519]
+  R11: ["LAND Market",0.891,0.944,0.921,0.869,0.906,586461,9188,5,6.9,88.6,15.1,0.853,52623.3095,1.1126,22556.1919]
+  R12: ["Dominick's",0.982,0.967,0.932,0.912,0.97,674658,11585,4,3.9,77.2,14.3,0.866,45123.5773,1.5592,25948.3677]
+  R13: ["TỔNG",null,null,null,null,null,2306255,34736,17,17.8,334.5,null,null,192114.4119,null,88702.1115]
+  R15: ["KẾT QUẢ THEO SẢN PHẨM ROUND 0",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R16: ["SKU","Nhu cầu/tuần (đv)","Giá trị nhu cầu/tuần (€)","Giá bán TB (€)","Gross margin/đv (€)","SL pieces","SL order lines","On-shelf availability","Order lines/tuần","Assignable Contribution Rate","Forecast bias","Obsolete","Obsolete/tuần (€)","Forecast error (MAPE)","Carbon footprint",null]
+  R17: ["Orange 1L",67394,25508,0.379,0.147,0.934,0.921,0.872,3,569,0,0.084,1319,0.4899,1.0406,null]
+  R18: ["C-power 1L",11361,5256,0.463,0.204,0.838,0.803,0.82,2,779,0.003,0.071,210,0.6063,1.1954,null]
+  R19: ["Mango 1L",42162,17018,0.404,0.137,0.974,0.97,0.912,3,532,0.001,0.088,993,0.5094,1.068,null]
+  R20: ["Orange PET",118084,23935,0.203,0.079,0.98,0.975,0.976,4,399,0,0.082,1201,0.4712,1.501,null]
+  R21: ["C-power PET",17741,5229,0.295,0.155,0.836,0.806,0.83,3,1259,-0.002,0.055,137,0.5838,1.8304,null]
+  R22: ["Mango PET",51040,11756,0.23,0.093,0.971,0.961,0.985,3,557,-0.001,0.08,561,0.5171,1.5862,null]
+  R23: ["TỔNG",307782,88702,null,null,null,null,null,18,null,null,null,4421,null,null,null]
+  R25: ["KHÁCH HÀNG × SẢN PHẨM ROUND 0",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+
+=== R0_SC (data/TFC_Round0.xlsx :: 7_Supply Chain R1..R45) ===
+  R1: ["TFC | SUPPLY CHAIN: TỒN KHO & KẾ HOẠCH SẢN XUẤT",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["QUYẾT ĐỊNH NGUYÊN LIỆU HIỆN TẠI",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R3: ["Component","Safety stock (tuần)","Lot size (tuần)",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R4: ["Pack 1 liter",2,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R5: ["PET",2,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R6: ["Orange",2,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R7: ["Mango",2,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R8: ["Vitamin C",2,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["QUYẾT ĐỊNH THÀNH PHẨM HIỆN TẠI (DC Netherlands)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R11: ["SKU","Production interval (ngày làm việc)","Safety stock (tuần)",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R12: ["Orange 1L",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R13: ["C-power 1L",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R14: ["Mango 1L",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R15: ["Orange PET",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R16: ["C-power PET",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R17: ["Mango PET",10,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R19: ["LẬP KẾ HOẠCH SẢN XUẤT",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R20: ["Thông số","Giá trị","Ý nghĩa",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R21: ["Frozen period of production (tuần)",3,"Lịch sản xuất 3 tuần tới bị khóa, không sửa được",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R23: ["TỒN KHO NGUYÊN LIỆU ROUND 0 (dashboard: availability TB 99,4%; tồn NL 4,4 tuần)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R24: ["Component","Delivery reliability (%)","Stock (pieces or liters)","Stock (weeks)","Stock value (€)","Economic inventory of components (weeks)","Demand per week (pieces or liters)","Obsoletes (%)","Component availability (%)","Bias","Amount purchased (pieces or liters)","Order size",null,null,null,null,null]
+  R25: ["Pack 1 liter",0.923,564440,4.3,17553,8.7,132257,0,0.995,0.001,3559348,619636,null,null,null,null,null]
+  R26: ["PET",0.841,851667,4.2,46566,7.7,204297,0,0.995,0,5631948,951612,null,null,null,null,null]
+  R27: ["Orange",0.978,160757,4.5,70610,10.8,35360,0,0.993,0,931265,172581,null,null,null,null,null]
+  R28: ["Mango",0.937,14089,4.4,13983,7.7,3165,0,1,0,82276,15497,null,null,null,null,null]
+  R29: ["Vitamin C",0.815,769,4.2,364,18.4,184,0,0.843,0.002,4852,1032,null,null,null,null,null]
+  R30: ["TỔNG",null,null,null,149076,null,null,null,null,null,null,null,null,null,null,null,null]
+  R32: ["TỒN KHO THÀNH PHẨM ROUND 0 (dashboard: tồn TP 3,2 tuần; floating stock 0)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R33: ["Warehouse","Product","Demand per week (pieces)","Service level (pieces)","Service level (order lines)","Stock (weeks)","Stock value (€)","Economic inventory of products (weeks)","Floating Stock value (€)","Obsoletes (%)","Obsoletes value per week (€)","Forecast error (MAPE)","Bias","Production batches","Start up productivity loss per batch (€)","Rejects (value, €)","Production plan adherence (%)"]
+  R34: ["DC Netherlands","Orange 1L",67394,0.934,0.921,3.2,49522,7.5,0,0.084,1319,0.49,0,13,934,646,0.829]
+  R35: ["DC Netherlands","C-power 1L",11361,0.838,0.803,2.5,7466,7.5,0,0.071,210,0.606,0.003,13,1043,1021,0.698]
+  R36: ["DC Netherlands","Mango 1L",42162,0.974,0.97,3.3,37556,7.5,0,0.088,993,0.509,0.001,13,1075,1424,0.829]
+  R37: ["DC Netherlands","Orange PET",118084,0.98,0.975,3.4,49505,7.6,0,0.082,1201,0.471,0,13,1663,1056,0.833]
+  R38: ["DC Netherlands","C-power PET",17741,0.836,0.806,2.3,5761,7.4,0,0.055,137,0.584,-0.002,13,1876,1829,0.701]
+  R39: ["DC Netherlands","Mango PET",51040,0.971,0.961,3.2,22539,7.5,0,0.08,561,0.517,-0.001,13,1843,2336,0.833]
+  R40: ["TỔNG",null,307782,null,null,null,172349,null,0,null,4421,null,null,78,null,8312,null]
+  R42: ["KIỂM TRA",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R43: ["Mục","Giá trị (€)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R44: ["Tổng giá trị tồn NL và TP",321425,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R45: ["Investment: Stock (2_Finance)",321424,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+
+=== R0_SKU (data/TFC_Round0.xlsx :: 3_Sản phẩm R1..R15) ===
+  R1: ["TFC | SẢN PHẨM, CÔNG THỨC PHA (BOM) & NHU CẦU ROUND 0",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["SẢN PHẨM (hạn dùng 20 tuần tất cả)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R3: ["SKU","Bao bì","Lít/đơn vị","Đv/thùng","Đv/layer","Đv/pallet","Giá cơ bản (€)","BOM: Pack hoặc PET (cái)","BOM: Orange (L)","BOM: Vitamin C (L)","BOM: Mango (L)","Nhu cầu/tuần R0 (đv)","Lít/tuần","Pallet TP/tuần","Pack hoặc PET dùng/tuần","Orange dùng/tuần (L)","Vitamin C dùng/tuần (L)","Mango dùng/tuần (L)"]
+  R4: ["Fressie Orange 1 liter","Pack 1L",1,10,120,600,0.45,1,0.2,0,0,67394,67394,112.3233333,67394,13478.8,0,0]
+  R5: ["Fressie Orange/C-power 1 liter","Pack 1L",1,10,120,600,0.55,1,0.19,0.01,0,11361,11361,18.935,11361,2158.59,113.61,0]
+  R6: ["Fressie Orange/Mango 1 liter","Pack 1L",1,10,120,600,0.48,1,0.15,0,0.05,42162,42162,70.27,42162,6324.3,0,2108.1]
+  R7: ["Fressie Orange PET","PET",0.3,24,288,1440,0.22,1,0.06,0,0,118084,35425.2,82.00277778,118084,7085.04,0,0]
+  R8: ["Fressie Orange/C-power PET","PET",0.3,24,288,1440,0.32,1,0.057,0.003,0,17741,5322.3,12.32013889,17741,1011.237,53.223,0]
+  R9: ["Fressie Orange/Mango PET","PET",0.3,24,288,1440,0.25,1,0.045,0,0.015,51040,15312,35.44444444,51040,2296.8,0,765.6]
+  R10: ["TỔNG","6 SKU",null,null,null,null,null,null,null,null,null,307782,176976.5,331.2956944,307782,32354.767,166.833,2873.7]
+  R12: ["NGUYÊN LIỆU (COMPONENT)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R13: ["Component","Đơn vị","Giá cơ bản (€)","Quy cách","Hạn dùng (tuần)",null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R14: ["Pack 1 liter","cái",0.03,"17.280 cái/pallet",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R15: ["PET","cái",0.03,"216 cái/layer, 1.080 cái/pallet",null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+
+=== R1_Sales_customer (data/TFC_Round1.xlsx :: R1_Sales_customer R1..R10) ===
+  R1: ["Round 1 — Sales > History > customer (Customer report)",null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Customer","Attained contract index","Service level (pieces) (%)","Service level (order lines) (%)","Service level (orders) (%)","OSA (%)","Revenue","Gross margin per week","Shipments per week","Order lines per week","Pallets per week","Days in warehouse","Attained shelf life (%)","Distribution costs"]
+  R3: ["Food & Groceries",1.016,0.966,0.959,0.931,0.936,1307102,25437,8,7,168.7,14.9,0.854,94368]
+  R4: ["LAND Market",0.968,0.97,0.967,0.944,0.929,636896,11749,5,6.9,88.6,15.2,0.85,52623]
+  R5: ["Dominick's",1.023,0.987,0.974,0.965,0.984,702942,14161,4,3.9,77.2,14.1,0.864,45124]
+  R6: ["Popup (i) Attained contract index","Index based on the logistical performance with regard to the customer (so including a possible bonus or discount).","/v9/InfoCenter/klantoutput_gerealiseerdecontractindexnietvers",null,null,null,null,null,null,null,null,null,null,null]
+  R7: ["Popup (i) Service level (pieces)","The percentage of demanded units, that was satisfied through inventory or by the current production schedule in time to satisfy the customers’ requested delivery dates and quantities","/v9/InfoCenter/klantoutput_uitgaandeservicegraadstuks",null,null,null,null,null,null,null,null,null,null,null]
+  R8: ["Popup (i) Service level (order lines)","The percentage of demanded order lines, that was satisfied through inventory or by the current production schedule in time to satisfy the customers’ requested delivery dates and quantities","/v9/InfoCenter/klantoutput_uitgaandeservicegraadregels",null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["Popup (i) Service level (orders)","The percentage of demanded orders, that was satisfied through inventory or by the current production schedule in time to satisfy the customers’ requested delivery dates and quantities","/v9/InfoCenter/klantoutput_uitgaandeservicegraadorders",null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Popup (i) OSA","The On Shelf Availability (OSA) is a measure for the level availability of finished product on the retailer shelf.","/v9/InfoCenter/klantoutput_osa",null,null,null,null,null,null,null,null,null,null,null]
+
+=== R1_Pur_supplier (data/TFC_Round1.xlsx :: R1_Pur_supplier R1..R12) ===
+  R1: ["Round 1 — Purchasing > supplier",null,null,null,null,null,null,null,null,null,null]
+  R2: ["Supplier/Component","Delivery reliability (%)","Rejection (%)","Deliveries","Order lines","Purchase value","Transport costs","Demand per week (piece or liter)","Amount purchased (pieces or liters)","Purchase price (per piece or liter)","Order size (pieces or liters)"]
+  R3: ["Mono Packaging Materials",0.924,0.036,5.7,5.7,110598,4548,null,null,null,null]
+  R4: ["Pack 1 liter",null,0.036,null,5.7,110598,4548,132139,3556340,0.0311,625430]
+  R5: ["Philyp Jones Plastics",0.964,0.038,10.3,10.3,260842,94074,null,null,null,null]
+  R6: ["PET",null,0.038,null,10.3,260842,94074,201629,5449939,0.0479,527683]
+  R7: ["Miami Oranges",0.978,0.009,9.4,9.4,405783,35282,null,null,null,null]
+  R8: ["Orange",null,0.009,null,9.4,405783,35282,35229,922562,0.4398,97846]
+  R9: ["NO8DO Mango",0.935,0.006,5.4,5.4,80263,3273,null,null,null,null]
+  R10: ["Mango",null,0.006,null,5.4,80263,3273,3108,80855,0.9927,15065]
+  R11: ["SYI",0.982,0,4.3,4.3,1360,586,null,null,null,null]
+  R12: ["Vitamin C",null,0,null,4.3,1360,586,188,4903,0.2773,1134]
+
+=== R1_Ops_decisions (data/TFC_Round1.xlsx :: R1_Ops_decisions R1..R25) ===
+  R1: ["Round 1 — Operations > decision log",null,null,null]
+  R2: ["Nhóm","Ô quyết định","Giá trị","Popup (i) / đèn — nguyên văn"]
+  R3: ["Per supplier","Raw materials inspection (tiêu đề cột)",null,"Check immediately upon arrival, whether the supplied materials meet quality specifications"]
+  R4: ["Per supplier","NO8DO Mango","False (X)","Specifications. Name: NO8DO Mango. Product range: Mango. Country: Spain. Market share world market: 8.0%. Start payment term: When ordering. Mode of transport: Truck / Boat. Lead time (days): 10 / 25. Costs per shipment: €100.00 / €100.00. Transport costs per Pallet/Drum/IBC: €30.00 / €20.00. Transport costs per FTL/Tank truck: €750.00 / €500.00. Free capacity (excluding TFC): 9.0%. Free capacity (including TFC): 4.0%. Basic contract index: 1.0500. Certification: Yes. Description: The mangoes from NO8DO Mango are not cheap, but they do promise maximum reliability of delivery. That makes for an attractive combination with a relatively short lead time."]
+  R5: ["Per supplier","Mono Packaging Materials","False (X)","Specifications. Name: Mono Packaging Materials. Product range: Pack. Country: France. Market share world market: 1.0%. Start payment term: At delivery. Lead time (days): 15. Costs per shipment: €100.00. Transport costs per Pallet/Drum/IBC: €20.00. Transport costs per FTL/Tank truck: €500.00. Free capacity (excluding TFC): 26.0%. Free capacity (including TFC): 18.0%. Basic contract index: 0.9800. Certification: No. Description: As a supplier of carton packs, Mono Packaging Materials has focused on low prices. And successfully so. Their machinery is almost continuously in operation, although there is still space for a customer such as The Fresh Connection if another shift is introduced. But there are a few drawbacks too, such as the fairly lengthy lead time because the company is not located just around the corner. Mono Packaging Materials does, however, only use recycled paper."]
+  R6: ["Per supplier","Miami Oranges","False (X)","Specifications. Name: Miami Oranges. Product range: Orange. Country: United States. Market share world market: 8.0%. Start payment term: When ordering. Lead time (days): 30. Costs per shipment: €125.00. Transport costs per Pallet/Drum/IBC: €40.00. Transport costs per FTL/Tank truck: €1,000.00. Free capacity (excluding TFC): 40.0%. Free capacity (including TFC): 38.0%. Basic contract index: 1.0000. Certification: Yes. Description: The vast trading company, Miami Oranges, is good at what it does. Tons of oranges are shipped out of their massive warehouses every day. Customers such as The Fresh Connection make little impact upon this company. A good product, an average price and satisfactory reliability of delivery – what more could a foodstuffs company ask for?"]
+  R7: ["Per supplier","Philyp Jones Plastics","False (X)","Specifications. Name: Philyp Jones Plastics. Product range: PET. Country: The Netherlands. Market share world market: 1.0%. Start payment term: When ordering. Lead time (days): 5. Costs per shipment: €100.00. Transport costs per Pallet/Drum/IBC: €20.00. Transport costs per FTL/Tank truck: €500.00. Free capacity (excluding TFC): 8.0%. Free capacity (including TFC): 5.0%. Basic contract index: 1.0100. Certification: Yes. Description: Philyp Jones Plastics manufactures the well-known PET bottles. Reliability is excellent and in recent years Philyp Jones Plastics has obtained its much-desired certification. Many major food manufacturers used to choose Philyp Jones Plastics first, but the question remains whether the manufacturer can hold onto its market position."]
+  R8: ["Per supplier","SYI","False (X)","Specifications. Name: SYI. Product range: Vitamin C. Country: The Netherlands. Market share world market: 5.0%. Start payment term: When ordering. Lead time (days): 4. Costs per shipment: €100.00. Transport costs per Pallet/Drum/IBC: €20.00. Transport costs per FTL/Tank truck: €500.00. Free capacity (excluding TFC): 30.0%. Free capacity (including TFC): 29.0%. Basic contract index: 1.0200. Certification: No. Description: SYI has possibly the most attractive vitamin factory in Europe. Very few people are involved and the production process is exceptionally reliable, with the same going for logistics. The price tag for this is not a low one either, and SYI is amongst the upper echelons of the market."]
+  R9: ["Raw materials warehouse","Number of pallet locations",800,"The total number of pallet locations in the raw materials warehouse. The minimum number of pallet locations is 0, the maximum number is 10000."]
+  R10: ["Raw materials warehouse","Number of permanent employees (FTE)",3,"Number of workers (FTE) permanently employed in the raw material warehouse. The minimum number of employees is 0, the maximum number is 50."]
+  R11: ["Raw materials warehouse","Intake time (days)",5,"The number of days within which a pallet delivery is booked. The minimum intake time is 1 day, the maximum is 15 days."]
+  R12: ["Mixers available","Fruitmix MQ","(không có giá trị, chỉ có đèn)","Specifications. Mixer type: Fruitmix MQ. Technical batch minimum (in liters): 8,000. Maximum lot size (in liters): 12,000. Yearly costs: €62,500.00. Mixer costs per hour: €135.00. Investment: €312,500.00. Run time per batch (in hours): 2.0. Cleaning time (in hours): 2.0. Description: The German manufacturer, FruityMachinery, has been selling the Fruitmix MQ for years. The tried and tested concept of the so-called self-reinforcing blades (which, according to the importer, save on energy) is unique. The mixer is extremely versatile, although it has mostly been used in the food and feed industries. The capacity of the Fruitmix MQ ranges from 8,000 to 12,000 liters. Under its lowest limit, the blades are too large, while if the maximum is exceeded the container would be too small."]
+  R13: ["General settings","Preventive maintenance","A little","Preventive maintenance reduces the number of breakdowns of the bottling line"]
+  R14: ["General settings","Solve breakdowns training","Yes","Train your operators to resolve breakdowns themselves"]
+  R15: ["Line settings","Bottling line","Swiss Fill 2","Specifications. Bottling line type: Swiss Fill 2. Capacity (liters per hour): 3,100. Number of operators: 5. Operator costs per annum: €40,000.00. Costs flexible labor per hours: €42.00. Costs per annum: €98,000.00. Investment: €490,000.00. Formula changeover time (in hours): 2.0. Size changeover time (in hours): 4.0. Tolerances: Middle. Start up productivity loss: 10.0%. Description: Its manufacturer describes the Swiss Fill 2 bottling line as the bee’s knees. And that’s no exaggeration – the technology is solid and reliable and the operators serving the machine are amazed at how simple their work is. Swiss Fill 2 is, however, considering releasing a new version to enable shorter changeover times."]
+  R16: ["Line settings","Number of shifts",2,"The number of shifts at the bottling line"]
+  R17: ["Line settings","SMED action","✓ (True)","Reduce changeover times by conducting a SMED action (single minute exchange of die)"]
+  R18: ["Line settings","Increase speed","False (X)","Increase the speed of the bottling line so that it can turn out more finished goods per hour"]
+  R19: ["Finished goods warehouse","DC Netherlands","(không có giá trị, chỉ có đèn)","Specifications. Warehouse DC Netherlands. Country: The Netherlands. Basic distribution cost per pallet from the DC to the customer in The Netherlands: 31.0"]
+  R20: ["Finished goods warehouse","Number of pallet locations",1350,"The total number of pallet locations in the finished goods warehouse."]
+  R21: ["Finished goods warehouse","Number of permanent employees (FTE)",3,"The number of workers (FTE) permanently employed in the finished goods warehouse. The minimum number of employees is 0, the maximum number is 50."]
+  R23: ["Ghi chú: màn này không có cột thời gian/người sửa.",null,null,null]
+
+=== R1_SC_component (data/TFC_Round1.xlsx :: R1_SC_component R1..R10) ===
+  R1: ["Round 1 — Supply Chain > component (history, round 1; chỉ đọc)",null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Component","Delivery reliability (%)","Stock (pieces or liters)","Stock (weeks)","Stock value","Economic inventory of components (weeks)","Demand per week (pieces or liters)","Obsoletes (%)","Component availability (%)","Bias","Amount purchased (pieces or liters)","Order size"]
+  R3: ["Pack 1 liter",0.924,693591,5.2,21570,9.7,132139,0,0.998,0.001,3556340,625430]
+  R4: ["PET",0.964,687456,3.4,32903,5.6,201629,0,1,0,5449939,527683]
+  R5: ["Orange",0.978,121793,3.4,53570,9.7,35229,0,0.996,0,922562,97846]
+  R6: ["Mango",0.935,14065,4.5,13962,7.8,3108,0,1,0,80855,15065]
+  R7: ["Vitamin C",0.982,1397,7.4,387,9.4,188,0,1,0.002,4903,1134]
+  R8: ["Ghi chú: Stock value là € (bỏ ký hiệu €). Bias PET hiển thị -0.0% nguyên văn.",null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["Popup (i) theo cột",null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Cột","Key","Nội dung popup",null,null,null,null,null,null,null,null,null]
+
+=== R1_SC_product (data/TFC_Round1.xlsx :: R1_SC_product R1..R10) ===
+  R1: ["Round 1 — Supply Chain > product (history, round 1; chỉ đọc)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Warehouse","Product","Demand per week (pieces)","Service level (pieces)","Service level (order lines)","Stock (weeks)","Stock value","Economic inventory of products (weeks)","Floating Stock value","Obsoletes (%)","Obsoletes value per week","Forecast error (MAPE)","Bias","Production batches","Start up productivity loss per batch (value)","Rejects (value)","Production plan adherence (%)"]
+  R3: ["DC Netherlands","Fressie Orange 1 liter",67394,0.961,0.957,3.4,51439,7.5,0,0.091,1383,0.49,0,13,911,734,0.895]
+  R4: ["DC Netherlands","Fressie Orange/C-power 1 liter",11361,0.967,0.957,3.2,9146,7.4,0,0.09,257,0.606,0.003,13,1006,1101,0.895]
+  R5: ["DC Netherlands","Fressie Orange/Mango 1 liter",42162,0.976,0.971,3.2,34463,7.1,0,0.07,747,0.509,0.001,13,1027,1360,0.895]
+  R6: ["DC Netherlands","Fressie Orange PET",118084,0.983,0.981,3.3,43001,7.2,0,0.062,809,0.471,0,13,1488,857,0.897]
+  R7: ["DC Netherlands","Fressie Orange/C-power PET",17741,0.956,0.944,3.1,7004,7.4,0,0.081,184,0.584,-0.002,13,1728,1876,0.897]
+  R8: ["DC Netherlands","Fressie Orange/Mango PET",51040,0.979,0.971,3.1,19349,7.1,0,0.059,368,0.517,-0.001,13,1653,2000,0.897]
+  R9: ["Ghi chú: cột Warehouse trong game là dòng nhóm 'DC Netherlands'; giá trị € bỏ ký hiệu. Không có dòng tổng.",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Popup (i) theo cột",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+
+=== R1_SC_decisions (data/TFC_Round1.xlsx :: R1_SC_decisions R1..R25) ===
+  R1: ["R1_SC_decisions — quyết định Supply Chain đã áp dụng cho Round 1 (lấy từ Decision log Round 1, chỉ đọc, không chạm trang quyết định hiện tại)",null,null]
+  R3: ["Stock management components",null,null]
+  R4: ["Component","Safety stock (weeks)","Lot size (weeks)"]
+  R5: ["Pack 1 liter",3,4]
+  R6: ["PET",2,2]
+  R7: ["Orange",2,2]
+  R8: ["Mango",2,4]
+  R9: ["Vitamin C",4,4]
+  R11: ["Production management",null,null]
+  R12: ["Frozen period of production (weeks)",3,null]
+  R14: ["Stock management finished goods — DC Netherlands",null,null]
+  R15: ["Product","Production interval (days)","Safety stock (weeks)"]
+  R16: ["Fressie Orange 1 liter",10,3]
+  R17: ["Fressie Orange/C-power 1 liter",10,3]
+  R18: ["Fressie Orange/Mango 1 liter",10,2.5]
+  R19: ["Fressie Orange PET",10,2.5]
+  R20: ["Fressie Orange/C-power PET",10,3]
+  R21: ["Fressie Orange/Mango PET",10,2.5]
+  R23: ["Giới hạn cho phép (từ icon (i), nguyên văn)",null,null]
+  R24: ["Key (data-key)","Gắn với ô","Nội dung"]
+  R25: ["componentinput_bestelparameterwaarde","Safety stock (weeks) — components","In general, a quantity of stock planned to be in inventory to protect against fluctuations in demand or supply. Safety stock is expressed in weeks of forecast. The minimum safety stock is 0 weeks, the maximum is 8 weeks."]
+
+=== R2_Sales_customer (data/TFC_Round2.xlsx :: R2_Sales_customer R1..R10) ===
+  R1: ["Round 2 — Sales > customer (bảng 'Customer report', đọc trực tiếp từ trang)",null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Customer","Attained contract index","Service level (pieces)","Service level (order lines)","Service level (orders)","OSA","Revenue","Gross margin per week","Shipments per week","Order lines per week","Pallets per week","Days in warehouse","Attained shelf life (%)","Distribution costs"]
+  R3: ["Food & Groceries",1.002,0.961,0.954,0.923,0.933,1289914,25677,8,7,167.1,13.6,0.866,93544]
+  R4: ["LAND Market",0.96,0.963,0.956,0.929,0.924,631976,12048,5,6.8,87,13.9,0.862,51715]
+  R5: ["Dominick's",1.014,0.963,0.947,0.931,0.97,696672,14182,4,3.9,78.4,12.8,0.87,45762]
+  R7: ["Bóng đèn (nguyên văn)",null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R8: ["Food & Groceries","Name Food & Groceries Number of stores The Netherlands 500 Value for money Yes Market share The Netherlands 10.0% | Food & Groceries has won numerous retail prizes for the best shop presentations, something which typifies this national chain store – quality always beats price. However, sales figures for the chain have been blemished in recent times, with consumers migrating en masse to the discount stores. The many branches of Food & Groceries are spread across the country with most being in the hands of franchisees. The greatest possible number of choices and reliability of supply are the holy grails of Food & Groceries. From the organization and forecast quality through to IT and supply chain management – this retailer is a mature company in all senses. What is striking is that, despite its success, Food & Groceries does not adopt an authoritarian attitude. Management is keen to contribute to the supply chain and endeavors to optimize operations at store-level.",null,null,null,null,null,null,null,null,null,null,null,null]
+  R9: ["LAND Market","Name LAND Market Number of stores The Netherlands 300 Value for money Yes Market share The Netherlands 8.0% | Whenever a LAND Market flyer is delivered to a post-box it always hits the mark. The customers of the discount store eagerly take the bait, thanks to the low prices and great specials. It’s not only the A brands that line the shelves of its stores, and LAND Market also has a wide range of private labels. LAND Market expects its manufacturers to invest heavily in promotional campaigns, and The Fresh Connection is no exception. But those campaigns have borne fruit and LAND Market’s star is on the rise. Because the range is not very deep, the retailer has a strong negotiating position, a position in which they opt for short-term benefits over long-term relations. An inherent part of this focus is that the organization is not very mature. It remains questionable whether LAND Market will ever become a strong chain partner.",null,null,null,null,null,null,null,null,null,null,null,null]
+  R10: ["Dominick's","Name Dominick's Number of stores The Netherlands 50 Value for money No Market share The Netherlands 2.0% | Only the visually challenged would not recognize the Dominick's trucks and delivery vans. They’re on the road 24 hours a day, delivering to gas station shops. Dominick's has a futuristic distribution center, clearly bought with future growth in mind. The company has an aggressive growth strategy. It goes without saying that Dominick's primarily buys the small packs from The Fresh Connection.",null,null,null,null,null,null,null,null,null,null,null,null]
+
+=== R2_Pur_supplier (data/TFC_Round2.xlsx :: R2_Pur_supplier R1..R12) ===
+  R1: ["Round 2 — Purchasing > supplier (bảng 'Supplier', đọc trực tiếp từ trang; nội dung bóng đèn từng NCC/NL ở cuối tab và ở GHI_CHU_i)",null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Supplier/Component","Delivery reliability (%)","Rejection (%)","Deliveries","Order lines","Purchase value","Transport costs","Demand per week (piece or liter)","Amount purchased (pieces or liters)","Purchase price (per piece or liter)","Order size (pieces or liters)","Cấp"]
+  R3: ["Mono Packaging Materials",0.791,0.038,6.1,6.1,106351,4363,null,null,null,null,1]
+  R4: ["Pack 1 liter",null,0.038,null,6.1,106351,4363,127703,3459085,0.0307,565081,2]
+  R5: ["Philyp Jones Plastics",0.866,0.04,30.9,30.9,257270,94725,null,null,null,null,1]
+  R6: ["PET",null,0.04,null,30.9,257270,94725,197898,5355002,0.048,173480,2]
+  R7: ["Medina Portogal",0.875,0.026,22.5,22.5,399728,28258,null,null,null,null,1]
+  R8: ["Orange",null,0.026,null,22.5,399728,28258,34168,910377,0.4391,40438,2]
+  R9: ["Tampa Fruits",0.762,0.021,6.8,6.8,75081,4542,null,null,null,null,1]
+  R10: ["Mango",null,0.021,null,6.8,75081,4542,3060,81464,0.9216,11949,2]
+  R11: ["SYI",0.881,0.006,4.3,4.3,1346,585,null,null,null,null,1]
+  R12: ["Vitamin C",null,0.006,null,4.3,1346,585,186,4874,0.2762,1128,2]
+
+=== R2_Ops_decisions (data/TFC_Round2.xlsx :: R2_Ops_decisions R1..R25) ===
+  R1: ["Round 2 — Operations > decision log (quyết định áp dụng Round 2; ở chế độ lịch sử không có màn hình 'decisions' riêng. ✕/✓ đọc từ thuộc tính False/True của trang và ảnh chụp màn hình)",null,null]
+  R2: ["Nhóm","Ô","Giá trị"]
+  R3: ["Per supplier","Raw materials inspection — Mono Packaging Materials","✕ (False)"]
+  R4: ["Per supplier","Raw materials inspection — Philyp Jones Plastics","✕ (False)"]
+  R5: ["Per supplier","Raw materials inspection — SYI","✕ (False)"]
+  R6: ["Per supplier","Raw materials inspection — Tampa Fruits","✕ (False)"]
+  R7: ["Per supplier","Raw materials inspection — Medina Portogal","✕ (False)"]
+  R8: ["Raw materials warehouse","Number of pallet locations",500]
+  R9: ["Raw materials warehouse","Number of permanent employees (FTE)",2]
+  R10: ["Raw materials warehouse","Intake time (days)",1]
+  R11: ["Mixers available","Mixer","Fruitmix MQ"]
+  R12: ["General settings","Preventive maintenance","A little"]
+  R13: ["General settings","Solve breakdowns training","Yes"]
+  R14: ["Line settings","Bottling line","Swiss Fill 2"]
+  R15: ["Line settings","Number of shifts",2]
+  R16: ["Line settings","SMED action","✓ (Yes)"]
+  R17: ["Line settings","Increase speed","✓ (Yes)"]
+  R18: ["Finished goods warehouse","Warehouse","DC Netherlands"]
+  R19: ["Finished goods warehouse","Number of pallet locations",1100]
+  R20: ["Finished goods warehouse","Number of permanent employees (FTE)",3]
+  R22: ["Kiểm tra: 18 ô khớp màn hình. Màn hình KHÔNG có ô FTE flexible riêng (chỉ permanent).",null,null]
+
+=== R2_SC_component (data/TFC_Round2.xlsx :: R2_SC_component R1..R10) ===
+  R1: ["Round 2 — Supply Chain > component (bảng 'Component', đọc trực tiếp từ trang; biểu đồ 'Inventory development' 5 NL ở R2_SC_daily)",null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Component","Delivery reliability (%)","Stock (pieces or liters)","Stock (weeks)","Stock value","Economic inventory of components (weeks)","Demand per week (pieces or liters)","Obsoletes (%)","Component availability (%)","Bias","Amount purchased (pieces or liters)","Order size"]
+  R3: ["Pack 1 liter",0.791,566792,4.4,17426,8.4,127703,0,0.991,0.001,3459085,565081]
+  R4: ["PET",0.866,355772,1.8,17092,3.3,197898,0,1,"-0.0%",5355002,173480]
+  R5: ["Orange",0.875,80236,2.3,35230,5.9,34168,0,0.999,0,910377,40438]
+  R6: ["Mango",0.762,10659,3.5,9824,10.1,3060,0,0.942,0.001,81464,11949]
+  R7: ["Vitamin C",0.881,791,4.2,218,5.5,186,0,1,0.002,4874,1128]
+  R9: ["Kiểm tra: 5 NL × 11 cột khớp màn hình. Cột Obsoletes (%) của cả 5 NL = 0.0% (đã chép đủ). Tổng Stock value 5 NL = 79790. PET Bias game hiển thị '-0.0%' (giữ nguyên dạng chữ). Economic inventory ở đây 1 số lẻ (8.4/3.3/5.9/10.1/5.5), analysis làm tròn (8/3/6/10/6). Màn hình không có cột 'số lần giao' (xem R2_Pur_supplier: Deliveries).",null,null,null,null,null,null,null,null,null,null,null]
+
+=== R2_SC_product (data/TFC_Round2.xlsx :: R2_SC_product R1..R10) ===
+  R1: ["Round 2 — Supply Chain > product (bảng 'Product', đọc trực tiếp từ trang; biểu đồ 'Inventory development' 6 SKU ở R2_SC_daily)",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  R2: ["Warehouse / Product","Demand per week (pieces)","Service level (pieces)","Service level (order lines)","Stock (weeks)","Stock value","Economic inventory of products (weeks)","Floating Stock value","Obsoletes (%)","Obsoletes value per week","Forecast error (MAPE)","Bias","Production batches","Start up productivity loss per batch (value)","Rejects (value)","Production plan adherence (%)","Cấp"]
+  R3: ["DC Netherlands",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1]
+  R4: ["Fressie Orange 1 liter",67395,0.973,0.97,3.1,44962,6.9,0,0.045,661,0.49,0,18.6,1377,1565,0.932,2]
+  R5: ["Fressie Orange/C-power 1 liter",11361,0.942,0.933,2.7,7363,6.8,0,0.062,166,0.608,0.004,10,805,1040,0.932,2]
+  R6: ["Fressie Orange/Mango 1 liter",42162,0.958,0.952,2.7,28132,6.6,0,0.035,358,0.509,0.001,13,1081,2599,0.856,2]
+  R7: ["Fressie Orange PET",118084,0.969,0.966,2.7,34006,6.4,0,0.013,161,0.471,0,18.6,2265,1993,0.938,2]
+  R8: ["Fressie Orange/C-power PET",17741,0.937,0.938,3.2,7130,7.4,0,0.124,281,0.584,-0.002,8.7,1256,1675,0.938,2]
+  R9: ["Fressie Orange/Mango PET",51040,0.95,0.944,3,18663,7.1,0,0.057,360,0.518,-0.001,13,1816,4278,0.862,2]
+
+=== R2_SC_decisions (data/TFC_Round2.xlsx :: R2_SC_decisions R1..R25) ===
+  R1: ["Round 2 — Supply Chain > decision log (quyết định áp dụng Round 2; chế độ lịch sử không có màn hình 'decisions' riêng)",null,null]
+  R2: ["Stock management components","Safety stock (weeks)","Lot size (weeks)"]
+  R3: ["Pack 1 liter",2.5,3]
+  R4: ["PET",1.5,0.3]
+  R5: ["Orange",2,0.5]
+  R6: ["Mango",2.5,3]
+  R7: ["Vitamin C",1,4]
+  R9: ["Production management","Frozen period of production (weeks)",null]
+  R10: [null,3,null]
+  R12: ["Stock management finished goods (DC Netherlands)","Production interval (days)","Safety stock (weeks)"]
+  R13: ["Fressie Orange 1 liter",7,2.5]
+  R14: ["Fressie Orange/C-power 1 liter",13,2]
+  R15: ["Fressie Orange/Mango 1 liter",10,2]
+  R16: ["Fressie Orange PET",7,2]
+  R17: ["Fressie Orange/C-power PET",15,2.5]
+  R18: ["Fressie Orange/Mango PET",10,2.5]
+  R20: ["Ghi chú: game hiển thị 1 số lẻ (2.5 / 3.0 / 0.3 / 2.0 …); Sheets lưu 3.0 = 3. Kiểm tra: 10 ô NL + 1 frozen + 12 ô SKU = 23 ô khớp màn hình.",null,null]
+
+=== OFFICIAL PURCHASING OPTIONS & R1 PATCH DETAILS ===
+officialD.purchasing keys: [
+  'contracts',
+  'results',
+  'market',
+  'specs',
+  'negotiation',
+  'contractTransportChoice'
+]
+officialD.purchasing.market: [
+  {
+    "component": "Pack",
+    "supplier": "Boxed In",
+    "inUse": false,
+    "contractIndex": 1.004,
+    "quality": "High",
+    "leadTimeDays": 5,
+    "certified": false,
+    "country": "The Netherlands",
+    "transport": "Truck",
+    "freeCapacity": 0.2,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.95,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "Pack",
+    "supplier": "Merk Pak",
+    "inUse": false,
+    "contractIndex": 1.01,
+    "quality": "Poor",
+    "leadTimeDays": 7,
+    "certified": true,
+    "country": "Germany",
+    "transport": "Truck",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "Pack",
+    "supplier": "Tight",
+    "inUse": true,
+    "contractIndex": 0.9804,
+    "quality": "High",
+    "leadTimeDays": 5,
+    "certified": false,
+    "country": "The Netherlands",
+    "transport": "Truck",
+    "freeCapacity": 0.11,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.92,
+    "deliveryWindow": "2 days"
+  },
+  {
+    "component": "Pack",
+    "supplier": "AA Packs",
+    "inUse": false,
+    "contractIndex": 0.978,
+    "quality": "High",
+    "leadTimeDays": 4,
+    "certified": false,
+    "country": "The Netherlands",
+    "transport": "Truck",
+    "freeCapacity": 0.1,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.9,
+    "deliveryWindow": "1 week"
+  },
+  {
+    "component": "Pack",
+    "supplier": "Rapid Pack",
+    "inUse": false,
+    "contractIndex": 1.02,
+    "quality": "Poor",
+    "leadTimeDays": 10,
+    "certified": true,
+    "country": "Germany",
+    "transport": "Truck",
+    "freeCapacity": 0.19,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "PET",
+    "supplier": "Pété",
+    "inUse": false,
+    "contractIndex": 0.974,
+    "quality": "Middle",
+    "leadTimeDays": 10,
+    "certified": true,
+    "country": "Italy",
+    "transport": "Truck",
+    "freeCapacity": 0.08,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.96,
+    "deliveryWindow": "1 week"
+  },
+  {
+    "component": "PET",
+    "supplier": "Transparant",
+    "inUse": false,
+    "contractIndex": 1.01,
+    "quality": "Middle",
+    "leadTimeDays": 5,
+    "certified": true,
+    "country": "Luxembourg",
+    "transport": "Truck",
+    "freeCapacity": 0.1,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "PET",
+    "supplier": "L'astique",
+    "inUse": true,
+    "contractIndex": 0.952,
+    "quality": "High",
+    "leadTimeDays": 10,
+    "certified": false,
+    "country": "France",
+    "transport": "Truck",
+    "freeCapacity": 0.02,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Pallet",
+    "agreedReliability": 0.94,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Orange",
+    "supplier": "Laranja Grande",
+    "inUse": true,
+    "contractIndex": 1.026,
+    "quality": "High",
+    "leadTimeDays": 40,
+    "certified": true,
+    "country": "Brazil",
+    "transport": "Boat",
+    "freeCapacity": 0.2,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Orange",
+    "supplier": "Squeeze",
+    "inUse": false,
+    "contractIndex": 0.966,
+    "quality": "High",
+    "leadTimeDays": 25,
+    "certified": true,
+    "country": "United States",
+    "transport": "Boat",
+    "freeCapacity": 0.05,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Tank",
+    "agreedReliability": 0.93,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Bio Mango",
+    "inUse": true,
+    "contractIndex": 0.941,
+    "quality": "Poor",
+    "leadTimeDays": 30,
+    "certified": false,
+    "country": "Burkina Faso",
+    "transport": "Boat",
+    "freeCapacity": 0.03,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.96,
+    "deliveryWindow": "1 week"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Sabrosa Fresca",
+    "inUse": false,
+    "contractIndex": 1.27,
+    "quality": "High",
+    "leadTimeDays": 10,
+    "certified": true,
+    "country": "Spain",
+    "transport": "Truck",
+    "freeCapacity": 0.04,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.97,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Mr. Mango",
+    "inUse": false,
+    "contractIndex": 0.9587,
+    "quality": "Middle",
+    "leadTimeDays": 35,
+    "certified": false,
+    "country": "Congo",
+    "transport": "Boat",
+    "freeCapacity": 0.02,
+    "paymentTermWeeks": 2,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.93,
+    "deliveryWindow": "1 week"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Home Grown",
+    "inUse": false,
+    "contractIndex": 0.9505,
+    "quality": "Middle",
+    "leadTimeDays": 30,
+    "certified": false,
+    "country": "Nigeria",
+    "transport": "Boat",
+    "freeCapacity": 0.04,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.95,
+    "deliveryWindow": "2 days"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Fruta del Sol",
+    "inUse": false,
+    "contractIndex": 1.2705,
+    "quality": "High",
+    "leadTimeDays": 10,
+    "certified": true,
+    "country": "Spain",
+    "transport": "Truck",
+    "freeCapacity": 0.04,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "2 days"
+  },
+  {
+    "component": "Mango",
+    "supplier": "Domanga",
+    "inUse": false,
+    "contractIndex": 0.978,
+    "quality": "Poor",
+    "leadTimeDays": 40,
+    "certified": true,
+    "country": "Brazil",
+    "transport": "Boat",
+    "freeCapacity": 0.04,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "Tank",
+    "agreedReliability": 0.9,
+    "deliveryWindow": "2 days"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "L'asco",
+    "inUse": false,
+    "contractIndex": 1.203,
+    "quality": "Middle",
+    "leadTimeDays": 5,
+    "certified": true,
+    "country": "France",
+    "transport": "Truck",
+    "freeCapacity": 0.45,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Drum",
+    "agreedReliability": 0.96,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "C Plus Plus",
+    "inUse": false,
+    "contractIndex": 0.732,
+    "quality": "Poor",
+    "leadTimeDays": 30,
+    "certified": true,
+    "country": "India",
+    "transport": "Boat",
+    "freeCapacity": 0.25,
+    "paymentTermWeeks": 4,
+    "tradeUnit": "Drum",
+    "agreedReliability": 0.95,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "Pop C",
+    "inUse": false,
+    "contractIndex": 0.7578,
+    "quality": "Middle",
+    "leadTimeDays": 45,
+    "certified": false,
+    "country": "China",
+    "transport": "Boat",
+    "freeCapacity": 0.5,
+    "paymentTermWeeks": 8,
+    "tradeUnit": "Drum",
+    "agreedReliability": 0.9,
+    "deliveryWindow": "1 day"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "Novarcis",
+    "inUse": false,
+    "contractIndex": 0.7738,
+    "quality": "High",
+    "leadTimeDays": 35,
+    "certified": false,
+    "country": "Bangladesh",
+    "transport": "Boat",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "Dose",
+    "inUse": true,
+    "contractIndex": 1.2192,
+    "quality": "Middle",
+    "leadTimeDays": 10,
+    "certified": false,
+    "country": "United Kingdom",
+    "transport": "Truck",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "Drum",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours"
+  },
+  {
+    "component": "Vitamin C",
+    "supplier": "Caro",
+    "inUse": false,
+    "contractIndex": 1.2238,
+    "quality": "High",
+    "leadTimeDays": 5,
+    "certified": true,
+    "country": "Germany",
+    "transport": "Truck",
+    "freeCapacity": 0.29,
+    "paymentTermWeeks": 6,
+    "tradeUnit": "IBC",
+    "agreedReliability": 0.98,
+    "deliveryWindow": "4 hours"
+  }
+]
+
+Official R0 vs R1 Suppliers:
+{
+  comp: 'Pack',
+  r0Sup: 'Tight',
+  r0Agreed: 0.92,
+  r0Rel: 0.918,
+  r0Rej: 0.035,
+  r1Sup: 'Tight',
+  r1Agreed: 0.87,
+  r1RelEst: 0.818,
+  r1RejEst: 0.035,
+  relBasis: 'estimate',
+  freeCap: 0.11,
+  certified: false,
+  r1Lot: 1.5,
+  r1SS: 2.5,
+  r1Avail: 99.97
+}
+{
+  comp: 'PET',
+  r0Sup: "L'astique",
+  r0Agreed: 0.94,
+  r0Rel: 0.903,
+  r0Rej: 0.039,
+  r1Sup: 'Transparant',
+  r1Agreed: 0.93,
+  r1RelEst: 0.878,
+  r1RejEst: 0.039,
+  relBasis: 'estimate',
+  freeCap: 0.1,
+  certified: true,
+  r1Lot: 0.3,
+  r1SS: 1.4,
+  r1Avail: 99.94
+}
+{
+  comp: 'Orange',
+  r0Sup: 'Laranja Grande',
+  r0Agreed: 0.98,
+  r0Rel: 0.986,
+  r0Rej: 0.012,
+  r1Sup: 'Squeeze',
+  r1Agreed: 0.88,
+  r1RelEst: 0.828,
+  r1RejEst: 0.012,
+  relBasis: 'estimate',
+  freeCap: 0.05,
+  certified: true,
+  r1Lot: 0.3,
+  r1SS: 3.9,
+  r1Avail: 99.94
+}
+{
+  comp: 'Mango',
+  r0Sup: 'Bio Mango',
+  r0Agreed: 0.96,
+  r0Rel: 0.935,
+  r0Rej: 0.089,
+  r1Sup: 'Bio Mango',
+  r1Agreed: 0.98,
+  r1RelEst: 0.935,
+  r1RejEst: 0.089,
+  relBasis: 'estimate',
+  freeCap: 0.03,
+  certified: false,
+  r1Lot: 3,
+  r1SS: 4.5,
+  r1Avail: 99.95
+}
+{
+  comp: 'Vitamin C',
+  r0Sup: 'Dose',
+  r0Agreed: 0.98,
+  r0Rel: 0.98,
+  r0Rej: 0.064,
+  r1Sup: 'C Plus Plus',
+  r1Agreed: 0.9,
+  r1RelEst: 0.848,
+  r1RejEst: 0.064,
+  relBasis: 'estimate',
+  freeCap: 0.25,
+  certified: true,
+  r1Lot: 2,
+  r1SS: 4.2,
+  r1Avail: 99.64
+}
+
+Official R1 Products:
+{
+  sku: 'Orange 1L',
+  r0Int: 15,
+  r1Int: 4,
+  r0SS: 2,
+  r1SS: 2.8,
+  r0Adh: 0.755,
+  r1Adh: 0.8938,
+  r0SlP: 0.904,
+  r1SlP: 0.9615,
+  r1SlPCons: 0.9486,
+  r0Obs: 0.125,
+  r1Obs: 0.084,
+  maxAge: 3.6,
+  allowedAge: 6.399999999999999
+}
+{
+  sku: 'C-power 1L',
+  r0Int: 15,
+  r1Int: 5,
+  r0SS: 2,
+  r1SS: 2.5,
+  r0Adh: 0.724,
+  r1Adh: 0.8984,
+  r0SlP: 0.878,
+  r1SlP: 0.9543,
+  r1SlPCons: 0.9392,
+  r0Obs: 0.114,
+  r1Obs: 0.0681,
+  maxAge: 3.5,
+  allowedAge: 6.399999999999999
+}
+{
+  sku: 'Mango 1L',
+  r0Int: 15,
+  r1Int: 15,
+  r0SS: 2,
+  r1SS: 2,
+  r0Adh: 0.727,
+  r1Adh: 0.9027,
+  r0SlP: 0.832,
+  r1SlP: 0.9218,
+  r1SlPCons: 0.8957,
+  r0Obs: 0.101,
+  r1Obs: 0.0709,
+  maxAge: 5,
+  allowedAge: 6.399999999999999
+}
+{
+  sku: 'Orange PET',
+  r0Int: 15,
+  r1Int: 8,
+  r0SS: 2,
+  r1SS: 2,
+  r0Adh: 0.755,
+  r1Adh: 0.8935,
+  r0SlP: 0.904,
+  r1SlP: 0.9488,
+  r1SlPCons: 0.9317,
+  r0Obs: 0.097,
+  r1Obs: 0.0411,
+  maxAge: 3.6,
+  allowedAge: 6.399999999999999
+}
+{
+  sku: 'C-power PET',
+  r0Int: 15,
+  r1Int: 10,
+  r0SS: 2,
+  r1SS: 2.5,
+  r0Adh: 0.752,
+  r1Adh: 0.8893,
+  r0SlP: 0.883,
+  r1SlP: 0.9418,
+  r1SlPCons: 0.9225,
+  r0Obs: 0.078,
+  r1Obs: 0.0386,
+  maxAge: 4.5,
+  allowedAge: 6.399999999999999
+}
+{
+  sku: 'Mango PET',
+  r0Int: 15,
+  r1Int: 10,
+  r0SS: 2,
+  r1SS: 2.1,
+  r0Adh: 0.727,
+  r1Adh: 0.9023,
+  r0SlP: 0.892,
+  r1SlP: 0.9568,
+  r1SlPCons: 0.9424,
+  r0Obs: 0.099,
+  r1Obs: 0.0541,
+  maxAge: 4.1,
+  allowedAge: 6.399999999999999
+}
+
+Official R0 Customers (vs model R0): [
+  {
+    c: 'Super',
+    contrCI: 0.9442,
+    attCI_R0: 0.745,
+    slOL_R0: 0.874,
+    prom: 0.9,
+    bp: -158819
+  },
+  {
+    c: 'Convi',
+    contrCI: 0.901,
+    attCI_R0: 0.779,
+    slOL_R0: 0.886,
+    prom: 0.9,
+    bp: -114943
+  },
+  {
+    c: 'SAVE',
+    contrCI: 0.8878,
+    attCI_R0: 0.588,
+    slOL_R0: 0.859,
+    prom: 0.9,
+    bp: -681982
+  }
+]
+Official R1 Finance summary: {
+  r0OP: -1034494,
+  r1OP: 673634,
+  r0Inv: 4284753,
+  r1Inv: 3637769,
+  r1BonusTotal: 127995,
+  r1ConsOP: 616633,
+  r1ConsROI: '16.95%'
+}
+
+=== INDEPENDENT CHECK: customerShortageExp & materialSlScale ===
+Trial R0 customer demand shares from round0.json: [
+  { c: 'Food & Groceries', demand: undefined, rev: undefined },
+  { c: 'LAND Market', demand: undefined, rev: undefined },
+  { c: "Dominick's", demand: undefined, rev: undefined }
+]
+Demand-weighted SKU shortfall (pieces): { R0: 4.577, R1: 2.562, R2: 3.75 }
+Demand-weighted SKU shortfall (OL): { R0: 5.566, R1: 3.005, R2: 4.143 }
+PET-only SKU shortfall (pieces, for Dominick's): { R0: 3.581, R1: 2.062, R2: 3.895 }
+PET-only SKU shortfall (OL, for Dominick's): { R0: 4.453, R1: 2.487, R2: 4.251 }
+Customer Food & Groceries (OL): cs0=8.83%, cs1=4.12% (exp=1.237), cs2=4.58% (exp=2.223) | skuSf: 5.57% -> 3.01% -> 4.14%
+Customer LAND Market (OL): cs0=7.95%, cs1=3.30% (exp=1.427), cs2=4.44% (exp=1.973) | skuSf: 5.57% -> 3.01% -> 4.14%
+Customer Dominick's (OL): cs0=6.81%, cs1=2.65% (exp=1.621), cs2=5.35% (exp=5.221) | skuSf: 4.45% -> 2.49% -> 4.25%

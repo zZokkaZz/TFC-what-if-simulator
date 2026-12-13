@@ -1,0 +1,14 @@
+"Round 2 — Operations > ô, màn hình, công cụ MỚI so với Round 1",,,,,
+Hạng mục,Thấy ở Round 2?,Ô / lựa chọn,Chi phí,Tác dụng,Infocenter + thư liên quan (tóm tắt)
+Chọn / bỏ mixer,"CÓ, mới","Select new mixer (MegaChurn 20, FMM 4000); Discard Fruitmix MQ",Không có phí đổi; phí năm + phí giờ + investment theo máy,"Đổi cỡ mẻ min / max, thời gian cleaning","Thư Mixers and bottling lines: từ round này thêm / bỏ được mixer. Infocenter: có thể dùng nhiều mixer, mỗi SKU phải gán một mixer"
+Chọn / bỏ dây chuyền,"CÓ, mới","Select new bottling line (TopSpeed 1, MultiFlex 1, Swiss Fill 2); Discard Swiss Fill 1",Không có phí đổi; phí năm + operator + investment theo máy,"Đổi tốc độ, changeover, start-up loss, độ nhạy bao bì",Cùng thư trên: kiểm tra dây chuyền chạy được nhóm sản phẩm đang bán
+Allocate products to mixers,"CÓ, mới",Mỗi SKU chọn 1 mixer (hiện chỉ có Fruitmix MQ),,SKU không gán thì không được sản xuất,SKU bán ít mà gán mixer lớn có thể sản xuất thừa và vướng shelf life
+Allocate products to bottling lines,"CÓ, mới",Mỗi SKU chọn 1 dây chuyền (hiện chỉ có Swiss Fill 1),,SKU không gán thì không được sản xuất,Bỏ dây chuyền thì phải gán lại mọi SKU của nó
+Production interval tool,"CÓ, mới (menu trái)","Chọn dây chuyền, nhập production interval từng SKU, nút Calculate",Không ghi phí,Ước tính chi phí / năm và giờ / tuần,"Xem R2_Ops_production_interval_tool. Thư: không tính breakdown và obsoletes, kết quả không khớp 100% thực tế"
+Outsourcing sản xuất,Không có ô,,Infocenter: đắt gấp 2 lần tự làm,Tự xảy ra khi cần hơn 168 giờ / tuần,Infocenter > Number of shifts
+Tank yard capacity,Không thấy,,,,"Tank yard là thuê ngoài, không có ô chỉnh công suất. Chi phí xem R2_Ops_costs"
+CO2,Không thấy,,,,"Chỉ có trong danh sách KPI: Carbon footprint, Total CO2 emission, CO2 emission/turnover ratio"
+Order report trả phí,Không thấy,,,,Infocenter nói báo cáo bên thứ ba mua rồi thì không hoàn lại; không thấy nút nào như vậy ở Operations
+,,,,,
+"Căn cứ để ghi ""mới""",,,,,
+Decision log Round 1 không có phần Allocate và không có lựa chọn máy; thư ngày 12/9/2026 nói các quyết định này mở từ round này. Không mở lại được màn hình nhập của Round 1 để so trực tiếp.,,,,,

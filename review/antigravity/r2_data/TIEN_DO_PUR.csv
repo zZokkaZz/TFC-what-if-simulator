@@ -1,0 +1,21 @@
+Round 2 — Purchasing > tiến độ,,,
+Bước,Trạng thái,Số dòng,Ghi chú
+R2_Pur_decisions (gốc),Xong,5,Chép đầu tiên
+R2_Pur_market,Xong,22,Đủ bóng đèn
+R2_Pur_options,Xong,42,
+R2_Pur_moi,Xong,9,
+R2_Pur_kpi,Xong,69 KPI,
+R2_Pur_inbox,Xong,15,
+Negotiate Mức 1: Tight,Xong,32,Gồm 2 tổ hợp cộng dồn
+Negotiate Mức 1: Transparant,Xong,27,
+Negotiate Mức 1: Squeeze,Xong,31,Gồm 2 tổ hợp cộng dồn
+Negotiate Mức 1: Bio Mango,Xong,22,
+Negotiate Mức 1: C Plus Plus,Xong,28,
+"Negotiate Mức 2: Vitamin C (Pop C, Novarcis, L'asco, Dose, Caro)",Xong,46,
+"Negotiate Mức 2: Pack (AA Packs, Merk Pak, Boxed In, Rapid Pack)",Xong,36,
+"Negotiate Mức 2: PET (Pété, L'astique)",Xong,18,
+Negotiate Mức 2: Orange (Laranja Grande),Xong,9,
+"Negotiate Mức 2: Mango (Home Grown, Domanga, Mr. Mango, Sabrosa Fresca, Fruta del Sol)",Xong,47,
+GHI_CHU_i_PUR,Xong,95,
+README_PUR,Xong,,
+Kiểm tra lại agreements,Xong: không đổi,5,

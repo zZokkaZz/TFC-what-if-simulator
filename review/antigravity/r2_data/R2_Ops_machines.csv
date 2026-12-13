@@ -1,0 +1,19 @@
+Round 2 — Operations > bottling > Select new bottling line; mixing > Select new mixer. Thông số từ bóng đèn từng máy,,,,,,,,,,,,,,
+Bottling line type,Trạng thái,Nút ở Round 2,Capacity (liters per hour),Number of operators,Operator costs per annum,Costs flexible labor per hours,Costs per annum,Investment,Formula changeover time (in hours),Size changeover time (in hours),Tolerances,Start up productivity loss,Phí đổi máy,Mô tả (tóm tắt)
+Swiss Fill 1,Đang dùng,Discard: BẬT,2500,5,40000,42,100000,500000,2,3,Middle,10.00%,Không,"Công nghệ chắc chắn, đáng tin, dễ vận hành; hãng có thể ra bản mới changeover ngắn hơn"
+TopSpeed 1,Chưa chọn,Select: BẬT,3000,4,40000,42,115000,575000,3,4,Narrow,15.00%,Không,"Rất nhanh, ít hỏng, nhưng bao bì phải đúng chuẩn, nếu không sẽ hỏng nặng"
+MultiFlex 1,Chưa chọn,Select: BẬT,1200,4,40000,42,50000,100000,1,2,Wide,4.00%,Không,"Rất linh hoạt, đổi cỡ nhanh, dung sai cao, hiếm khi dừng ngoài bảo trì"
+Swiss Fill 2,Chưa chọn,Select: BẬT,2800,5,40000,42,100000,500000,2,3,Middle,10.00%,Không,Mô tả giống Swiss Fill 1
+,,,,,,,,,,,,,,
+Mixer type,Trạng thái,Nút ở Round 2,Technical batch minimum (in liters),Maximum lot size (in liters),Yearly costs,Mixer costs per hour,Investment,Run time per batch (in hours),Cleaning time (in hours),Phí đổi máy,Mô tả (tóm tắt),,,
+Fruitmix MQ,Đang dùng,Discard: BẬT,8000,12000,62500,135,312500,2,2,Không,"Đa dụng, đã được kiểm chứng; chỉ chạy được mẻ 8,000 đến 12,000 lít",,,
+MegaChurn 20,Chưa chọn,Select: BẬT,15000,20000,75000,160,375000,2,3,Không,"Hiện đại, điều khiển từ xa, mẻ tới 20,000 lít, hợp với mọi sản phẩm của TFC; đầu tư lớn",,,
+FMM 4000,Chưa chọn,Select: BẬT,1500,4200,30000,100,100000,2,1,Không,"Công suất tối đa 4,200 lít; PLC kiểu cũ nên khó lấy dữ liệu sản xuất, nhưng đáng tin cậy",,,
+,,,,,,,,,,,,,,
+Chữ về chi phí / thời gian đổi máy,,,,,,,,,,,,,,
+Trên màn hình chọn máy,Không có dòng nào về phí hay thời gian đổi máy.,,,,,,,,,,,,,
+Thư Mixers and bottling lines (12/9/2026),Không có phí mua hay bán khi đổi. Bỏ máy: investment trừ ngay khỏi tổng đầu tư. Thêm máy: investment cộng ngay. (tóm tắt),,,,,,,,,,,,,
+Infocenter > Bottling line selection,"""There are no additional costs for switching bottling lines""",,,,,,,,,,,,,
+Infocenter > Mixer selection,"Mixer đổi, thêm hoặc bỏ được mỗi round khi quyết định chọn mixer được bật. Không nói về phí. (tóm tắt)",,,,,,,,,,,,,
+Thời gian đổi máy,"Không thấy ghi ở màn hình, thư hay Infocenter.",,,,,,,,,,,,,
+Độ nhạy bao bì,Cột Tolerances. Bao bì không đúng chuẩn làm tăng breakdown (Infocenter).,,,,,,,,,,,,,

@@ -1,0 +1,39 @@
+Round 2 — Production interval tool. Dòng 2 đến 17: số game hiện sẵn khi mở. Dòng 19 trở đi: rút ra từ 103 lần tính thử ở R2_Ops_interval_thu. Select bottling line: chỉ có Swiss Fill 1,,,,,,,
+Product,Demand,Production interval,,,,,
+Fressie Orange 1 liter,125900,4,,,,,
+Fressie Orange/Mango 1 liter,11000,15,,,,,
+Fressie Orange/Mango+C 1L,41900,6,,,,,
+Fressie Orange PET,166100,8,,,,,
+Fressie Orange/C-power PET,18000,15,,,,,
+Fressie Orange/Mango PET,51300,10,,,,,
+,,,,,,,
+Costs / year,,Capacity / week,,,,,
+Stock costs,57706,Run time (hours),90.7,,,,
+Start up productivity loss,18204,Changeover time formula (hours),6,,,,
+Changeover costs,44232,Changeover time size (hours),2.9,,,,
+Total costs,120141,Total time (hours),99.5,,,,
+,,Utilization rate (%),69%,,,,
+,,,,,,,
+Ghi chú,"Ô Demand bị khóa (xám). 3 dòng chi phí cộng lại là 120,142, lệch 1 so với Total costs do game làm tròn. Changeover + run time cộng lại 99.6, lệch 0.1 cũng do làm tròn.",,,,,,
+,,,,,,,
+"TÍNH NHANH: đổi interval ở cột B (ô vàng). Hệ số suy từ các lần tính thử, lệch tool khoảng €1",,,,,,,
+Product,Production interval,Stock costs cho mỗi ngày interval,Start up loss khi interval = 1,Changeover formula khi interval = 1,Stock costs,Start up productivity loss,Changeover costs (formula)
+Fressie Orange 1 liter,4,3254.5,16073,38462.5,13018,4018,9616
+Fressie Orange/Mango 1 liter,13,373.2,21093,38462.5,4852,1623,2959
+Fressie Orange/Mango+C 1L,6,1456.5,21615,38462.5,8739,3603,6410
+Fressie Orange PET,9,2170,27075,38462.5,19530,3008,4274
+Fressie Orange/C-power PET,15,337,38800,38462.5,5055,2587,2564
+Fressie Orange/Mango PET,9,793.5,32056,38462.5,7142,3562,4274
+Changeover size khi interval = 1,115385,,,,Changeover costs (size),,12821
+Cộng,,,,,58335,18400,42917
+Total costs / year,119652,,,,,,
+,,,,,,,
+CÁCH TOOL TÍNH (rút ra từ số thử),,,,,,,
+Stock costs,"Tăng đều theo interval. Orange 1 liter đắt nhất: thêm 1 ngày interval tốn khoảng €3,255 / năm.",,,,,,
+"Start up loss, changeover formula",Giảm theo 1 / interval: interval gấp đôi thì chi phí còn một nửa.,,,,,,
+Changeover size,"Tính theo nhóm bao bì chạy ít hơn: lấy interval nhỏ nhất của nhóm 1L và của nhóm PET, rồi dùng số lớn hơn trong hai số đó.",,,,,,
+Run time,"Luôn 90.7 giờ / tuần, không đổi theo interval.",,,,,,
+,,,,,,,
+KẾT QUẢ,,,,,,,
+Rẻ nhất tìm được,"4 / 13 / 6 / 9 / 15 / 9 (thứ tự SKU như bảng trên): total costs €119,652, thấp hơn hiện tại (€120,141) €489 / năm. Đã dò theo công thức với mọi interval nguyên từ 1 đến 30 và kiểm lại trên tool.",,,,,,
+Giới hạn,Tool không tính breakdown và obsoletes (theo thư Production interval tool). Chỉ chọn được Swiss Fill 1 nên chưa thử được dây chuyền khác.,,,,,,

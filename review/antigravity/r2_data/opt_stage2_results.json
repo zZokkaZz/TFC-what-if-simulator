@@ -1,0 +1,2408 @@
+{
+  "stats": {
+    "evaluated": 29783,
+    "valid": 16022,
+    "rejected": {
+      "ciEstimate": 0,
+      "redMixerOver": 0,
+      "redAge": 51,
+      "redSl": 854,
+      "redAvail": 48,
+      "mixerMin": 1399,
+      "lineOverload": 10835,
+      "slOverPromised": 0,
+      "saveMargin": 1,
+      "qualityDrop": 0,
+      "whFloor": 500,
+      "waterClean": 73,
+      "relCut": 0,
+      "interval1": 0,
+      "other": 0
+    }
+  },
+  "vpSummary": [
+    {
+      "label": "BASE (R2 đang nhập)",
+      "main": 22.39,
+      "robust": 21.05,
+      "purScore": 0.9302,
+      "opsScore": 26.79,
+      "salesRev": 3937263,
+      "scStock": 424128,
+      "slCust": "Super:98.1%/Convi:98.8%/SAVE:97.7%",
+      "reds": []
+    },
+    {
+      "label": "VP Sales (SL 96/97/96, shelf 74%, Heavy+fc+5%)",
+      "main": 27.76,
+      "robust": 25.21,
+      "purScore": 0.9302,
+      "opsScore": 25.61,
+      "salesRev": 4361674,
+      "scStock": 457212,
+      "slCust": "Super:97.4%/Convi:98.0%/SAVE:97.0%",
+      "reds": [
+        "sc-sl",
+        "sc-age"
+      ]
+    },
+    {
+      "label": "VP Ops (SF2 3ca, kho 400/1200)",
+      "main": 24.94,
+      "robust": 23.71,
+      "purScore": 0.9302,
+      "opsScore": 24.27,
+      "salesRev": 3915997,
+      "scStock": 405840,
+      "slCust": "Super:97.6%/Convi:98.2%/SAVE:97.2%",
+      "reds": [
+        "sc-sl"
+      ]
+    },
+    {
+      "label": "VP Purchasing (top CI-table <=5pt listing)",
+      "main": 22.42,
+      "robust": 21.08,
+      "purScore": 0.9283,
+      "opsScore": 26.8,
+      "salesRev": 3935887,
+      "scStock": 423698,
+      "slCust": "Super:98.1%/Convi:98.7%/SAVE:97.7%",
+      "reds": []
+    },
+    {
+      "label": "VP SC (hạ SS TP/NL + rút interval)",
+      "main": 22.47,
+      "robust": 17.37,
+      "purScore": 0.9302,
+      "opsScore": 27.18,
+      "salesRev": 3859818,
+      "scStock": 312376,
+      "slCust": "Super:95.7%/Convi:97.0%/SAVE:94.6%",
+      "reds": [
+        "sc-sl"
+      ]
+    },
+    {
+      "label": "GHÉP 4 VP (chưa hòa giải)",
+      "main": 16.37,
+      "robust": 1.9,
+      "purScore": 0.9283,
+      "opsScore": 26.23,
+      "salesRev": 3712635,
+      "scStock": 313244,
+      "slCust": "Super:92.5%/Convi:94.3%/SAVE:90.8%",
+      "reds": [
+        "sc-sl"
+      ]
+    }
+  ],
+  "bestPurListing5": {
+    "Pack": [
+      {
+        "comp": "Pack",
+        "supplier": "AA Packs",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.85
+        },
+        "ci": 0.9692000000000001,
+        "dRobust": 0.03211649755726631,
+        "rel": 0.7979999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Pack",
+        "supplier": "AA Packs",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.85
+        },
+        "ci": 0.9708,
+        "dRobust": 0.029731748757211296,
+        "rel": 0.7979999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Pack",
+        "supplier": "AA Packs",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.86
+        },
+        "ci": 0.9732000000000001,
+        "dRobust": 0.02338817927359238,
+        "rel": 0.818,
+        "withinListing5": true
+      },
+      {
+        "comp": "Pack",
+        "supplier": "AA Packs",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.86
+        },
+        "ci": 0.9748,
+        "dRobust": 0.020426717248153703,
+        "rel": 0.818,
+        "withinListing5": true
+      },
+      {
+        "comp": "Pack",
+        "supplier": "AA Packs",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.87
+        },
+        "ci": 0.9772000000000001,
+        "dRobust": 0.013358180434253075,
+        "rel": 0.838,
+        "withinListing5": true
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.87
+        },
+        "ci": 0.9692,
+        "dRobust": 0,
+        "rel": 0.806,
+        "withinListing5": true
+      }
+    ],
+    "PET": [
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9974,
+        "dRobust": 0.0037051885246885963,
+        "rel": 0.893,
+        "withinListing5": true
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9998,
+        "dRobust": 0,
+        "rel": 0.893,
+        "withinListing5": true
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.94
+        },
+        "ci": 1.0024,
+        "dRobust": -0.01931691138259417,
+        "rel": 0.9029999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.94
+        },
+        "ci": 1.0048,
+        "dRobust": -0.024249561330969005,
+        "rel": 0.9029999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.95
+        },
+        "ci": 1.0064,
+        "dRobust": -0.03775350113613962,
+        "rel": 0.9129999999999999,
+        "withinListing5": true
+      }
+    ],
+    "Orange": [
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9521,
+        "dRobust": 0,
+        "rel": 0.78,
+        "withinListing5": true
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9460999999999999,
+        "dRobust": -0.03327431964958438,
+        "rel": 0.78,
+        "withinListing5": true
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9561,
+        "dRobust": -0.042444923619966435,
+        "rel": 0.78,
+        "withinListing5": true
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.89
+        },
+        "ci": 0.9566,
+        "dRobust": -0.04889854874731425,
+        "rel": 0.79,
+        "withinListing5": true
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.89
+        },
+        "ci": 0.9606,
+        "dRobust": -0.09471603813345775,
+        "rel": 0.79,
+        "withinListing5": true
+      }
+    ],
+    "Mango": [
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.94
+        },
+        "ci": 0.9831000000000001,
+        "dRobust": 0.05733474066975386,
+        "rel": 0.8869999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9801000000000002,
+        "dRobust": 0.02613083582148623,
+        "rel": 0.8670000000000001,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9921000000000002,
+        "dRobust": 0.023914361137661322,
+        "rel": 0.8670000000000001,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.96
+        },
+        "ci": 0.9861000000000001,
+        "dRobust": 0.005912737134650126,
+        "rel": 0.9269999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.97
+        },
+        "ci": 0.9876,
+        "dRobust": 0.0038305151249862224,
+        "rel": 0.947,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.98
+        },
+        "ci": 0.9891,
+        "dRobust": 0,
+        "rel": 0.967,
+        "withinListing5": true
+      }
+    ],
+    "Vitamin C": [
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.9
+        },
+        "ci": 0.7398,
+        "dRobust": 0.0014710869382400515,
+        "rel": 0.872,
+        "withinListing5": true
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.9
+        },
+        "ci": 0.741,
+        "dRobust": 0,
+        "rel": 0.872,
+        "withinListing5": true
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.9
+        },
+        "ci": 0.7418,
+        "dRobust": -0.0014856745598812449,
+        "rel": 0.872,
+        "withinListing5": true
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.91
+        },
+        "ci": 0.7443000000000001,
+        "dRobust": -0.007001075168780457,
+        "rel": 0.882,
+        "withinListing5": true
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.91
+        },
+        "ci": 0.7455,
+        "dRobust": -0.008651576634602365,
+        "rel": 0.882,
+        "withinListing5": true
+      }
+    ]
+  },
+  "bestPurBase5": {
+    "Pack": [
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.82
+        },
+        "ci": 0.9357999999999999,
+        "dRobust": 0.11627913743396945,
+        "rel": 0.706,
+        "withinListing5": false
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.82
+        },
+        "ci": 0.9341999999999999,
+        "dRobust": 0.11479520119225262,
+        "rel": 0.706,
+        "withinListing5": false
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9427999999999999,
+        "dRobust": 0.11220508776514371,
+        "rel": 0.726,
+        "withinListing5": false
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9411999999999999,
+        "dRobust": 0.11145550198708998,
+        "rel": 0.726,
+        "withinListing5": false
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9387999999999999,
+        "dRobust": 0.0696450050190256,
+        "rel": 0.726,
+        "withinListing5": false
+      },
+      {
+        "comp": "Pack",
+        "supplier": "Tight",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.87
+        },
+        "ci": 0.9692,
+        "dRobust": 0,
+        "rel": 0.806,
+        "withinListing5": true
+      }
+    ],
+    "PET": [
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9647999999999999,
+        "dRobust": 0.10609435787597432,
+        "rel": 0.7929999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.89
+        },
+        "ci": 0.9717999999999999,
+        "dRobust": 0.09602694495322028,
+        "rel": 0.813,
+        "withinListing5": false
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9623999999999999,
+        "dRobust": 0.09385418884104435,
+        "rel": 0.7929999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.89
+        },
+        "ci": 0.9693999999999999,
+        "dRobust": 0.08817073439199574,
+        "rel": 0.813,
+        "withinListing5": false
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.9
+        },
+        "ci": 0.9787999999999999,
+        "dRobust": 0.07966476312782911,
+        "rel": 0.833,
+        "withinListing5": false
+      },
+      {
+        "comp": "PET",
+        "supplier": "Transparant",
+        "terms": {
+          "transport": "Truck",
+          "tradeUnit": "FTL",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9998,
+        "dRobust": 0,
+        "rel": 0.893,
+        "withinListing5": true
+      }
+    ],
+    "Orange": [
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9111,
+        "dRobust": 0.4988340320292495,
+        "rel": 0.6799999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9171,
+        "dRobust": 0.426277483884252,
+        "rel": 0.6799999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.84
+        },
+        "ci": 0.9181,
+        "dRobust": 0.3981597757056532,
+        "rel": 0.7,
+        "withinListing5": false
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.83
+        },
+        "ci": 0.9211,
+        "dRobust": 0.3640779167519037,
+        "rel": 0.6799999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.84
+        },
+        "ci": 0.9241,
+        "dRobust": 0.3173271658837018,
+        "rel": 0.7,
+        "withinListing5": false
+      },
+      {
+        "comp": "Orange",
+        "supplier": "Squeeze",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "Tank",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.88
+        },
+        "ci": 0.9521,
+        "dRobust": 0,
+        "rel": 0.78,
+        "withinListing5": true
+      }
+    ],
+    "Mango": [
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.94
+        },
+        "ci": 0.9831000000000001,
+        "dRobust": 0.05733474066975386,
+        "rel": 0.8869999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9801000000000002,
+        "dRobust": 0.02613083582148623,
+        "rel": 0.8670000000000001,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.93
+        },
+        "ci": 0.9921000000000002,
+        "dRobust": 0.023914361137661322,
+        "rel": 0.8670000000000001,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.96
+        },
+        "ci": 0.9861000000000001,
+        "dRobust": 0.005912737134650126,
+        "rel": 0.9269999999999999,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.97
+        },
+        "ci": 0.9876,
+        "dRobust": 0.0038305151249862224,
+        "rel": 0.947,
+        "withinListing5": true
+      },
+      {
+        "comp": "Mango",
+        "supplier": "Bio Mango",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "High",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.98
+        },
+        "ci": 0.9891,
+        "dRobust": 0,
+        "rel": 0.967,
+        "withinListing5": true
+      }
+    ],
+    "Vitamin C": [
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.85
+        },
+        "ci": 0.7060000000000001,
+        "dRobust": 0.0562128864079553,
+        "rel": 0.7719999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 day",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.85
+        },
+        "ci": 0.7068000000000001,
+        "dRobust": 0.05517450747443697,
+        "rel": 0.7719999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.85
+        },
+        "ci": 0.7048000000000001,
+        "dRobust": 0.0544833415014323,
+        "rel": 0.7719999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.86
+        },
+        "ci": 0.7130000000000001,
+        "dRobust": 0.04725093770950872,
+        "rel": 0.7919999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "1 week",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.86
+        },
+        "ci": 0.7118000000000001,
+        "dRobust": 0.04640843914668069,
+        "rel": 0.7919999999999999,
+        "withinListing5": false
+      },
+      {
+        "comp": "Vitamin C",
+        "supplier": "C Plus Plus",
+        "terms": {
+          "transport": "Boat",
+          "tradeUnit": "IBC",
+          "quality": "Middle",
+          "deliveryWindow": "2 days",
+          "paymentTermWeeks": 8,
+          "agreedReliability": 0.9
+        },
+        "ci": 0.741,
+        "dRobust": 0,
+        "rel": 0.872,
+        "withinListing5": true
+      }
+    ]
+  },
+  "savedPlans": {
+    "AN_TOAN_STRICT": {
+      "name": "AN_TOAN_STRICT",
+      "metrics": {
+        "main": 28.08,
+        "cons": 25.75,
+        "slip1": 27.3,
+        "slip2": 26.57,
+        "robust": 26.54,
+        "saveSlip": 27.24,
+        "cleanH": 7.75
+      },
+      "patch": {
+        "ops": {
+          "rmInspection": {
+            "Mango": false,
+            "Vitamin C": false
+          },
+          "rmPalletLocations": 450,
+          "bottlingLine": "Swiss Fill 2",
+          "fgPalletLocations": 1290
+        },
+        "sc": {
+          "components": {
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2
+            },
+            "Mango": {
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 3.6
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.4
+            },
+            "C-power 1L": {
+              "safetyStockWeeks": 1.9
+            },
+            "Mango 1L": {
+              "safetyStockWeeks": 1.5
+            },
+            "Orange PET": {
+              "safetyStockWeeks": 1.8
+            },
+            "C-power PET": {
+              "safetyStockWeeks": 1.9
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 1.9
+            }
+          }
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "AA Packs"
+          },
+          "terms": {
+            "Pack": {
+              "deliveryWindow": "1 day",
+              "agreedReliability": 0.85
+            },
+            "Mango": {
+              "agreedReliability": 0.96
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.7,
+              "promotionalPressure": "None"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "shelfLife": 0.7,
+              "promotionalPressure": "Middle"
+            },
+            "SAVE": {
+              "serviceLevel": 0.95,
+              "shelfLife": 0.7
+            }
+          }
+        }
+      },
+      "byArch": [
+        {
+          "arch": "SF2-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 28.31,
+          "robust": 26.77,
+          "cons": 26,
+          "s1": 27.52,
+          "s2": 26.79,
+          "saveSlip": 27.47,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 26.66,
+          "robust": 25.2,
+          "cons": 24.49,
+          "s1": 25.91,
+          "s2": 25.2,
+          "saveSlip": 25.85,
+          "cleanH": 8.9,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-FMQ+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 26.65,
+          "robust": 25.15,
+          "cons": 24.4,
+          "s1": 25.88,
+          "s2": 25.17,
+          "saveSlip": 25.83,
+          "cleanH": 6.6,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 26.59,
+          "robust": 24.99,
+          "cons": 24.07,
+          "s1": 25.83,
+          "s2": 25.08,
+          "saveSlip": 25.77,
+          "cleanH": 10.4,
+          "reds": []
+        },
+        {
+          "arch": "SF2-5ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 24.83,
+          "robust": 23.22,
+          "cons": 22.29,
+          "s1": 24.07,
+          "s2": 23.29,
+          "saveSlip": 24,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF2-2ca+MF1-2ca",
+          "refined": false,
+          "ok": true,
+          "main": 23.87,
+          "robust": 22.6,
+          "cons": 22.35,
+          "s1": 23.12,
+          "s2": 22.33,
+          "saveSlip": 23.07,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF1-4ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        }
+      ]
+    },
+    "CAN_BANG_NO_RED": {
+      "name": "CAN_BANG_NO_RED",
+      "metrics": {
+        "main": 28.28,
+        "cons": 25.64,
+        "slip1": 27.5,
+        "slip2": 26.74,
+        "robust": 26.63,
+        "saveSlip": 27.46,
+        "cleanH": 8.08
+      },
+      "patch": {
+        "ops": {
+          "rmInspection": {
+            "Mango": false,
+            "Vitamin C": false
+          },
+          "rmPalletLocations": 430,
+          "bottlingLine": "Swiss Fill 2",
+          "fgPalletLocations": 1270
+        },
+        "sc": {
+          "components": {
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2
+            },
+            "Mango": {
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 3.6
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.5
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 5,
+              "safetyStockWeeks": 2
+            },
+            "Mango 1L": {
+              "safetyStockWeeks": 1.5
+            },
+            "Orange PET": {
+              "safetyStockWeeks": 1.9
+            },
+            "C-power PET": {
+              "safetyStockWeeks": 1.9
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 1.8
+            }
+          }
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "AA Packs"
+          },
+          "terms": {
+            "Pack": {
+              "deliveryWindow": "1 day",
+              "agreedReliability": 0.85
+            },
+            "Mango": {
+              "agreedReliability": 0.96
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.7,
+              "promotionalPressure": "None"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "shelfLife": 0.7,
+              "promotionalPressure": "Middle"
+            },
+            "SAVE": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.7,
+              "promotionalPressure": "None"
+            }
+          }
+        }
+      },
+      "byArch": [
+        {
+          "arch": "SF2-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 28.52,
+          "robust": 26.86,
+          "cons": 25.86,
+          "s1": 27.73,
+          "s2": 26.98,
+          "saveSlip": 27.69,
+          "cleanH": 8.1,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 28.26,
+          "robust": 26.42,
+          "cons": 25.22,
+          "s1": 27.46,
+          "s2": 26.59,
+          "saveSlip": 27.4,
+          "cleanH": 9.9,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-FMQ+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 26.87,
+          "robust": 25.29,
+          "cons": 24.37,
+          "s1": 26.11,
+          "s2": 25.38,
+          "saveSlip": 26.07,
+          "cleanH": 7,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 26.84,
+          "robust": 25.24,
+          "cons": 24.26,
+          "s1": 26.08,
+          "s2": 25.37,
+          "saveSlip": 26.04,
+          "cleanH": 8.9,
+          "reds": []
+        },
+        {
+          "arch": "SF2-5ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 24.83,
+          "robust": 23.22,
+          "cons": 22.29,
+          "s1": 24.07,
+          "s2": 23.29,
+          "saveSlip": 24,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF1-4ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-2ca+MF1-2ca",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        }
+      ]
+    },
+    "CAN_BANG_3CA": {
+      "name": "CAN_BANG_3CA",
+      "metrics": {
+        "main": 29.38,
+        "cons": 27.27,
+        "slip1": 28.63,
+        "slip2": 27.87,
+        "robust": 27.92,
+        "saveSlip": 28.64,
+        "cleanH": 7.37
+      },
+      "patch": {
+        "ops": {
+          "rmInspection": {
+            "Mango": false,
+            "Vitamin C": false
+          },
+          "rmPalletLocations": 460,
+          "bottlingLine": "Swiss Fill 2",
+          "shifts": 3,
+          "fgPalletLocations": 1320
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.4
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.8,
+              "lotSizeWeeks": 1.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 3.6
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.7
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 7,
+              "safetyStockWeeks": 1.9
+            },
+            "Mango 1L": {
+              "safetyStockWeeks": 1.5
+            },
+            "Orange PET": {
+              "productionIntervalDays": 9,
+              "safetyStockWeeks": 1.8
+            },
+            "C-power PET": {
+              "safetyStockWeeks": 1.9
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 1.9
+            }
+          }
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "AA Packs"
+          },
+          "terms": {
+            "Pack": {
+              "agreedReliability": 0.85
+            },
+            "Mango": {
+              "agreedReliability": 0.96
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "None"
+            },
+            "Convi": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "Heavy"
+            },
+            "SAVE": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "None"
+            }
+          },
+          "forecastPct": {
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      },
+      "byArch": [
+        {
+          "arch": "SF2-3ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 28.99,
+          "robust": 27.6,
+          "cons": 26.95,
+          "s1": 28.25,
+          "s2": 27.61,
+          "saveSlip": 28.26,
+          "cleanH": 8.1,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 28.57,
+          "robust": 26.9,
+          "cons": 25.93,
+          "s1": 27.77,
+          "s2": 27.01,
+          "saveSlip": 27.72,
+          "cleanH": 7.2,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-2ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 28.28,
+          "robust": 26.86,
+          "cons": 26.44,
+          "s1": 27.51,
+          "s2": 26.63,
+          "saveSlip": 27.53,
+          "cleanH": 11.1,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-3ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 28.38,
+          "robust": 26.73,
+          "cons": 25.79,
+          "s1": 27.58,
+          "s2": 26.83,
+          "saveSlip": 27.52,
+          "cleanH": 10.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-FMQ+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 26.95,
+          "robust": 25.32,
+          "cons": 24.35,
+          "s1": 26.17,
+          "s2": 25.43,
+          "saveSlip": 26.12,
+          "cleanH": 6.3,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-MC20+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 25.68,
+          "robust": 24,
+          "cons": 22.83,
+          "s1": 24.92,
+          "s2": 24.24,
+          "saveSlip": 24.88,
+          "cleanH": 9.3,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-5ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 24.83,
+          "robust": 23.22,
+          "cons": 22.29,
+          "s1": 24.07,
+          "s2": 23.29,
+          "saveSlip": 24,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF1-4ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        }
+      ]
+    },
+    "TAN_CONG_ZERO_RED": {
+      "name": "TAN_CONG_ZERO_RED",
+      "metrics": {
+        "main": 30.74,
+        "cons": 28.31,
+        "slip1": 29.8,
+        "slip2": 28.86,
+        "robust": 28.99,
+        "saveSlip": 29.63,
+        "cleanH": 7.06
+      },
+      "patch": {
+        "ops": {
+          "rmInspection": {
+            "Mango": false,
+            "Vitamin C": false
+          },
+          "rmPalletLocations": 440,
+          "bottlingLine": "TopSpeed 1",
+          "fgPalletLocations": 1370
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.4
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.8
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "productionIntervalDays": 5,
+              "safetyStockWeeks": 2.9
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 8,
+              "safetyStockWeeks": 2.2
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14,
+              "safetyStockWeeks": 2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7
+            },
+            "C-power PET": {
+              "safetyStockWeeks": 2.1
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2
+            }
+          }
+        },
+        "purchasing": {
+          "terms": {
+            "Vitamin C": {
+              "agreedReliability": 0.85
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "20.00"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.97,
+              "promotionalPressure": "Middle",
+              "orderDeadline": "12.00"
+            }
+          },
+          "forecastPct": {
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      },
+      "byArch": [
+        {
+          "arch": "TS1-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 30.78,
+          "robust": 28.99,
+          "cons": 28.25,
+          "s1": 29.84,
+          "s2": 28.87,
+          "saveSlip": 29.67,
+          "cleanH": 7.1,
+          "reds": []
+        },
+        {
+          "arch": "TS1-4ca-MC20",
+          "refined": true,
+          "ok": true,
+          "main": 30.84,
+          "robust": 28.96,
+          "cons": 28.08,
+          "s1": 29.9,
+          "s2": 28.91,
+          "saveSlip": 29.74,
+          "cleanH": 11,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20",
+          "refined": true,
+          "ok": true,
+          "main": 29.63,
+          "robust": 27.7,
+          "cons": 26.58,
+          "s1": 28.73,
+          "s2": 27.8,
+          "saveSlip": 28.53,
+          "cleanH": 10.1,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 29.34,
+          "robust": 27.52,
+          "cons": 26.64,
+          "s1": 28.43,
+          "s2": 27.5,
+          "saveSlip": 28.24,
+          "cleanH": 8.1,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 29.44,
+          "robust": 27.46,
+          "cons": 26.4,
+          "s1": 28.52,
+          "s2": 27.47,
+          "saveSlip": 28.3,
+          "cleanH": 10.8,
+          "reds": []
+        },
+        {
+          "arch": "TS1-4ca-FMQ+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 29.12,
+          "robust": 27.31,
+          "cons": 26.47,
+          "s1": 28.19,
+          "s2": 27.26,
+          "saveSlip": 28.03,
+          "cleanH": 5.9,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-FMQ+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 25.98,
+          "robust": 24.41,
+          "cons": 23.95,
+          "s1": 25.09,
+          "s2": 24.17,
+          "saveSlip": 24.92,
+          "cleanH": 6.6,
+          "reds": []
+        },
+        {
+          "arch": "SF2-4ca-MC20+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 25.8,
+          "robust": 24.24,
+          "cons": 23.8,
+          "s1": 24.92,
+          "s2": 24.01,
+          "saveSlip": 24.75,
+          "cleanH": 9.3,
+          "reds": []
+        },
+        {
+          "arch": "SF2-5ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 25.99,
+          "robust": 24.02,
+          "cons": 23.12,
+          "s1": 25.1,
+          "s2": 23.84,
+          "saveSlip": 24.92,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF1-4ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-3ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "SF2-2ca+MF1-2ca",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "TS1-3ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "TS1-3ca-MC20",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "TS1-3ca-FMQ+FMM",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        },
+        {
+          "arch": "TS1-2ca+MF1-2ca",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        }
+      ]
+    },
+    "TAN_CONG_3CA_MAX": {
+      "name": "TAN_CONG_3CA_MAX",
+      "metrics": {
+        "main": 31.1,
+        "cons": 29.39,
+        "slip1": 30.27,
+        "slip2": 29.54,
+        "robust": 29.74,
+        "saveSlip": 30.22,
+        "cleanH": 7.56
+      },
+      "patch": {
+        "ops": {
+          "rmInspection": {
+            "Mango": false,
+            "Vitamin C": false
+          },
+          "rmPalletLocations": 430,
+          "bottlingLine": "TopSpeed 1",
+          "shifts": 3,
+          "fgPalletLocations": 1200
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 3
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.2
+            },
+            "Mango": {
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.8
+            }
+          },
+          "products": {
+            "C-power 1L": {
+              "productionIntervalDays": 8,
+              "safetyStockWeeks": 2
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14,
+              "safetyStockWeeks": 1.9
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7,
+              "safetyStockWeeks": 1.9
+            },
+            "C-power PET": {
+              "safetyStockWeeks": 2.1
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2
+            }
+          }
+        },
+        "purchasing": {
+          "terms": {
+            "Pack": {
+              "agreedReliability": 0.82
+            },
+            "Mango": {
+              "agreedReliability": 0.96
+            },
+            "Vitamin C": {
+              "agreedReliability": 0.85
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.95,
+              "shelfLife": 0.7,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "14.00"
+            },
+            "Convi": {
+              "serviceLevel": 0.95,
+              "shelfLife": 0.7,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.95,
+              "shelfLife": 0.7,
+              "promotionalPressure": "Middle",
+              "orderDeadline": "14.00"
+            }
+          },
+          "forecastPct": {
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      },
+      "byArch": [
+        {
+          "arch": "TS1-3ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 31.08,
+          "robust": 29.72,
+          "cons": 29.37,
+          "s1": 30.26,
+          "s2": 29.52,
+          "saveSlip": 30.2,
+          "cleanH": 7.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-3ca-MC20",
+          "refined": true,
+          "ok": true,
+          "main": 30.42,
+          "robust": 29.07,
+          "cons": 28.67,
+          "s1": 29.62,
+          "s2": 28.91,
+          "saveSlip": 29.56,
+          "cleanH": 11.8,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-4ca-MC20",
+          "refined": true,
+          "ok": true,
+          "main": 30.79,
+          "robust": 29.01,
+          "cons": 28.27,
+          "s1": 29.85,
+          "s2": 28.9,
+          "saveSlip": 29.69,
+          "cleanH": 11,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-4ca-FMQ",
+          "refined": true,
+          "ok": true,
+          "main": 30.69,
+          "robust": 28.98,
+          "cons": 28.32,
+          "s1": 29.76,
+          "s2": 28.85,
+          "saveSlip": 29.58,
+          "cleanH": 7.8,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-2ca+MF1-2ca",
+          "refined": true,
+          "ok": true,
+          "main": 29.57,
+          "robust": 28.07,
+          "cons": 27.68,
+          "s1": 28.71,
+          "s2": 27.82,
+          "saveSlip": 28.67,
+          "cleanH": 11.1,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-3ca-FMQ+FMM",
+          "refined": true,
+          "ok": true,
+          "main": 29.32,
+          "robust": 27.82,
+          "cons": 27.46,
+          "s1": 28.45,
+          "s2": 27.55,
+          "saveSlip": 28.33,
+          "cleanH": 6.3,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-3ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 28.52,
+          "robust": 26.94,
+          "cons": 26.57,
+          "s1": 27.56,
+          "s2": 26.7,
+          "saveSlip": 27.4,
+          "cleanH": 7.8,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-3ca-MC20",
+          "refined": false,
+          "ok": true,
+          "main": 28.26,
+          "robust": 26.71,
+          "cons": 26.34,
+          "s1": 27.32,
+          "s2": 26.47,
+          "saveSlip": 27.16,
+          "cleanH": 11.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 28.15,
+          "robust": 26.07,
+          "cons": 24.86,
+          "s1": 27.14,
+          "s2": 26.22,
+          "saveSlip": 26.98,
+          "cleanH": 7.8,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-MC20",
+          "refined": false,
+          "ok": true,
+          "main": 27.96,
+          "robust": 25.92,
+          "cons": 24.72,
+          "s1": 26.97,
+          "s2": 26.06,
+          "saveSlip": 26.82,
+          "cleanH": 11.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-3ca+MF1-2ca",
+          "refined": false,
+          "ok": true,
+          "main": 27.74,
+          "robust": 25.77,
+          "cons": 24.67,
+          "s1": 26.79,
+          "s2": 25.84,
+          "saveSlip": 26.6,
+          "cleanH": 7.8,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-2ca+MF1-2ca",
+          "refined": false,
+          "ok": true,
+          "main": 27.26,
+          "robust": 25.67,
+          "cons": 25.31,
+          "s1": 26.29,
+          "s2": 25.42,
+          "saveSlip": 26.17,
+          "cleanH": 7.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "TS1-4ca-FMQ+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 27.75,
+          "robust": 25.63,
+          "cons": 24.61,
+          "s1": 26.81,
+          "s2": 25.47,
+          "saveSlip": 26.65,
+          "cleanH": 6.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-FMQ+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 26.53,
+          "robust": 24.52,
+          "cons": 23.34,
+          "s1": 25.56,
+          "s2": 24.66,
+          "saveSlip": 25.4,
+          "cleanH": 6.6,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-4ca-MC20+FMM",
+          "refined": false,
+          "ok": true,
+          "main": 26.33,
+          "robust": 24.35,
+          "cons": 23.19,
+          "s1": 25.37,
+          "s2": 24.49,
+          "saveSlip": 25.22,
+          "cleanH": 9.3,
+          "reds": [
+            "sc-sl"
+          ]
+        },
+        {
+          "arch": "SF2-5ca-FMQ",
+          "refined": false,
+          "ok": true,
+          "main": 25.99,
+          "robust": 24.02,
+          "cons": 23.12,
+          "s1": 25.1,
+          "s2": 23.84,
+          "saveSlip": 24.92,
+          "cleanH": 7.8,
+          "reds": []
+        },
+        {
+          "arch": "SF1-4ca-FMQ",
+          "refined": false,
+          "ok": false,
+          "main": -900,
+          "robust": -900,
+          "cons": -900,
+          "s1": -900,
+          "s2": -900,
+          "saveSlip": -900,
+          "cleanH": 0,
+          "reds": []
+        }
+      ]
+    }
+  }
+}

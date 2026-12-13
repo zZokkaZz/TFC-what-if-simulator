@@ -1,0 +1,88 @@
+{
+  "label": "N/H/H sh=68 sDL=17.00 cDL=14.00 vDL=12.00 SL=96/96/97",
+  "main": 31.9,
+  "rob": 30.12,
+  "sv17": 30.73,
+  "wAdj": 31.87,
+  "cl": 8,
+  "patch": {
+    "ops": {
+      "rmPalletLocations": 490,
+      "bottlingLine": "TopSpeed 1",
+      "fgPalletLocations": 1420
+    },
+    "sc": {
+      "components": {
+        "Pack": {
+          "safetyStockWeeks": 2.6
+        },
+        "Orange": {
+          "safetyStockWeeks": 4.2
+        },
+        "Mango": {
+          "safetyStockWeeks": 4.2,
+          "lotSizeWeeks": 2
+        },
+        "Vitamin C": {
+          "safetyStockWeeks": 4.8
+        }
+      },
+      "products": {
+        "C-power 1L": {
+          "safetyStockWeeks": 2.4
+        },
+        "Mango 1L": {
+          "productionIntervalDays": 14
+        },
+        "Orange PET": {
+          "productionIntervalDays": 7
+        },
+        "C-power PET": {
+          "safetyStockWeeks": 2.5
+        },
+        "Mango PET": {
+          "safetyStockWeeks": 2.1
+        }
+      }
+    },
+    "purchasing": {
+      "terms": {
+        "Mango": {
+          "agreedReliability": 0.97
+        }
+      }
+    },
+    "sales": {
+      "customers": {
+        "Super": {
+          "serviceLevel": 0.96,
+          "promotionalPressure": "None",
+          "tradeUnit": "Pallet",
+          "orderDeadline": "17.00",
+          "shelfLife": 0.68
+        },
+        "Convi": {
+          "serviceLevel": 0.96,
+          "promotionalPressure": "Heavy",
+          "tradeUnit": "Pallet",
+          "orderDeadline": "14.00",
+          "shelfLife": 0.68
+        },
+        "SAVE": {
+          "serviceLevel": 0.97,
+          "promotionalPressure": "Heavy",
+          "orderDeadline": "12.00",
+          "shelfLife": 0.68
+        }
+      },
+      "forecastPct": {
+        "Orange 1L": 0.05,
+        "C-power 1L": 0.05,
+        "Mango 1L": 0.05,
+        "Orange PET": 0.05,
+        "C-power PET": 0.05,
+        "Mango PET": 0.05
+      }
+    }
+  }
+}

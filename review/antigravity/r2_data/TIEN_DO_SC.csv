@@ -1,0 +1,14 @@
+Round 2 — Supply Chain > tiến độ,,,
+Bước,Trạng thái,Số dòng,Ghi chú
+R2_SC_decisions (gốc),Xong,23,Chép trước khi thử
+R2_SC_moi,Xong,9,
+R2_SC_kpi,Xong,6,
+R2_SC_inbox,Xong,4,
+Tool: mục 1 đến 9,Xong,9,Lần 1 đến 9
+"Tool: mục 10, đổi từng SKU",Xong,18,Lần 10 đến 27
+"Tool: mục 11, dây chuyền khác",Không chạy được,0,Dropdown chỉ có Swiss Fill 1
+Tool: chạy thêm,Xong,24,Lần 28 đến 51
+Nhập thử ô SC và giới hạn,"Xong, đã trả về",25,R2_SC_thu_o_nhap
+GHI_CHU_i_SC,Xong,96,
+README_SC,Xong,,
+Kiểm tra cuối,Xong: không đổi,,

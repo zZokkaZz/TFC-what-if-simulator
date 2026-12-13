@@ -1,0 +1,40 @@
+"Round 2 — Sales > kết luận sau khi bấm thử các phần mới. Mọi ô đã trả về như cũ, chưa nộp round",,,
+Phần,Đã thử,Kết quả,Chứng cứ
+forecasting,Bấm nút cộng và trừ,"Mỗi lần bấm đổi 5 điểm %. Lưu ngay, không có nút Save; tải lại trang vẫn giữ",Toast của game: The forecast is increased
+forecasting,Tìm giới hạn (Fressie Orange 1 liter),Thấp nhất là -100% (forecast 0). Phía tăng: bấm tới +305% vẫn chưa chạm trần,144 lượt ghi
+forecasting,Công thức,Forecast = Weekly demand × (1 + %). 0% nghĩa là dùng đúng cầu trung bình round trước,R2_Sales_forecast_thu
+forecasting,Ảnh hưởng ngoài Sales,Ô Demand của Production interval tool lấy đúng số forecast này. Đổi forecast chỉ đổi Stock costs và Run time; chi phí và giờ changeover không đổi,R2_Sales_forecast_thu
+forecasting,Mức tác động khi cả 6 SKU cùng đổi,"Tăng 10%: Total costs 125,911, 108.6 giờ, 75%. Tăng 20%: 131,682, 117.7 giờ, 82%. Giảm 10%: 114,370, 90.5 giờ, 63%","Gốc: 120,141, 99.5 giờ, 69%"
+cat.mgmt,Bỏ từng ô (15 ô),"Forecast KHÔNG tự giảm khi SKU vẫn còn bán cho khách khác. Sales phải tự giảm % ở forecasting, nếu không sẽ sản xuất thừa","R2_Sales_catmgmt_thu, cột % forecast phải tự giảm"
+cat.mgmt,Tỷ trọng cầu theo khách (Round 1),"SKU 1 liter: Super 20%, SAVE 80%. SKU PET: Super 20%, Convi 60%, SAVE 20%. Khớp bước 5% của forecasting",Tự tính từ R1_Sales_customer_product
+cat.mgmt,Bỏ hẳn 1 SKU (6 SKU),"Dòng SKU biến mất ở forecasting, SC product, Ops mixing, Ops bottling và Production interval tool",R2_Sales_catmgmt_thu
+cat.mgmt,Bỏ hết SKU dùng một nguyên liệu,"Dòng nguyên liệu biến mất ở SC component. Hợp đồng NCC KHÔNG tự hủy, Purchasing phải tự Terminate",Trang agreements của Purchasing không đổi
+cat.mgmt,Tick lại SKU đã bỏ,"Interval, safety stock và phân máy của SKU trở lại đúng số cũ",So 12 màn hình trước và sau: không lệch
+cat.mgmt,Có nên bỏ SKU không?,"Chỉ xét 2 con số này thì không: Fressie Orange/Mango 1 liter là SKU rẻ nhất để bỏ, tiết kiệm 9,568 / năm trong tool nhưng mất 117,520 / năm gross margin theo Round 1. Tool chưa tính tiền kho, obsoletes, lương",Tự tính: gross margin tuần × 52
+ord.mgmt,Customer priority,"Hiện 5 bậc ưu tiên, mỗi bậc chọn Super, Convi hoặc SAVE. Đã lưu thử SAVE > Convi > Super",Lưu được
+ord.mgmt,"Customer priority, để trống cả 5 bậc","Game vẫn cho lưu, không cảnh báo. Dễ quên xếp thứ tự",Lưu được
+ord.mgmt,"Customer priority, chọn trùng khách",Bị chặn: You should select different customers,Không lưu được
+ord.mgmt,"First come, first served","Lưu được, không có ô phụ",Lưu được
+ord.mgmt,Ảnh hưởng nhìn thấy ngay,"Không đổi CI, forecast hay tool. Tác động chỉ hiện sau khi round chạy và có thiếu hàng",Kiểm với Customer priority
+Promotional pressure,"Deal thật Heavy cho Super, rồi Deal lại Light",Forecast KHÔNG tự tăng. Muốn tính phần bán thêm thì phải tự tăng % ở forecasting. CI xuống 0.9214 rồi về đúng 0.9319,ΔCI mọi mức ở R2_Sales_negotiate
+Promotional pressure,Phần bán thêm so với bước 5%,"Theo thư game: Heavy 4.0% đến 5.5%, khách Value for Money (Convi, SAVE) gấp đôi 8% đến 11%. Forecast chỉ chỉnh được theo bội số 5%",R2_Sales_inbox
+Kiểm tra cuối,So 12 màn hình của 4 phòng với bản chụp trước khi thử,"Không lệch ô nào; tool về lại 120,141 / 99.5 giờ / 69%",ĐÃ KIỂM TRA: không đổi
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,
+,,,

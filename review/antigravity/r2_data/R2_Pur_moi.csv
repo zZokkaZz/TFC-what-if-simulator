@@ -1,0 +1,40 @@
+"Round 2 — Purchasing > màn hình, ô và tính năng mới so với Round 1",,,,,,
+Mục,Ở đâu,Lựa chọn,Chi phí,Tác động,Infocenter nói gì (tóm tắt),Inbox nói gì (tóm tắt)
+Dual sourcing (NCC thứ hai) — MỚI,"supplier market > Negotiate của NCC không phải NCC hiện tại, nút Deal dual source","Orange, Mango, Vitamin C: mỗi nguyên liệu tối đa 1 NCC phụ. Pack và PET: không có nút này","€40,000 / năm cho mỗi NCC phụ",NCC phụ chỉ nhận đơn khi nguyên liệu có nguy cơ hết hàng; mỗi đơn bằng 1 tuần nhu cầu kế hoạch. Không chia đều lượng mua,"Roles > Purchasing > Dual sourcing: chọn thêm 1 NCC phụ cho mỗi nguyên liệu, đặt hàng bổ sung khi sắp hết, cỡ đơn 1 tuần nhu cầu kế hoạch, phí €40,000 / năm mỗi NCC. Mục này ghi là cho mọi nguyên liệu","Thư Dual sourcing: chỉ pulp, không áp dụng bao bì; phải có NCC chính trước; dùng cho đơn gấp; lượng đặt luôn bằng 1 tuần nhu cầu forecast; phí €40,000 / năm"
+Nút Deal principal,"Negotiate của Orange, Mango, Vitamin C",Thay cho nút Deal cũ ở 3 nguyên liệu này,không thấy,Chốt làm NCC chính,không thấy mục riêng,Nhắc trong thư Dual sourcing
+Màn hình mới trong Purchasing,Menu Purchasing,"Vẫn 3 tab: agreements, supplier market, kpis",không thấy,không thấy màn mới,không thấy,không thấy
+Ô mới trong cửa sổ Negotiate,agreements và supplier market,không thấy,không thấy,không thấy,không thấy,không thấy
+NCC mới hoặc bị bỏ,supplier market,không thấy: vẫn 22 NCC như Round 1,không thấy,"Điều khoản niêm yết đổi ở Laranja Grande và Dose, xem R2_Pur_market",không thấy,không thấy
+Contract duration,Đã tìm ở Negotiate,không thấy,không thấy,không thấy,Chỉ nhắc tên trong mục Negotiations,Thư cũ về chọn NCC: khi chưa thương lượng thời hạn thì chấm dứt hợp đồng không mất phí
+VMI,Đã tìm ở Negotiate và Infocenter,không thấy,không thấy,không thấy,Không có kết quả,không thấy
+Supplier development,Đã tìm ở Negotiate và Infocenter,không thấy,không thấy,không thấy,Không có kết quả,không thấy
+Start payment term,Bóng đèn NCC,"Không chọn được, cố định theo NCC",không thấy,Tính hạn trả từ lúc đặt hoặc lúc giao,Là đặc điểm cố định của từng NCC,không thấy
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,

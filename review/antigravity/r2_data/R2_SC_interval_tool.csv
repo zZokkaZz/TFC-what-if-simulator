@@ -1,0 +1,75 @@
+"Round 2 — Supply Chain > Production interval tool (Costs / year, Capacity / week; đã bỏ €). Công cụ miễn phí, không đổi quyết định SC. Chữ trong cửa sổ và Demand: xem dưới bảng",,,,,,,,,,,,,,,,,
+Lần,Bottling line,Interval Fressie Orange 1 liter,Interval Fressie Orange/Mango 1 liter,Interval Fressie Orange/Mango+C 1L,Interval Fressie Orange PET,Interval Fressie Orange/C-power PET,Interval Fressie Orange/Mango PET,Stock costs / year,Start up productivity loss,Changeover costs,Total costs,Run time (hours),Changeover time formula (hours),Changeover time size (hours),Total time (hours),Utilization rate (%),Ghi chú
+1,Swiss Fill 1,4,15,6,8,15,10,"57,706","18,204","44,232","120,141",90.7,6.0,2.9,99.5,69%,"Mục 1: interval đang hiện khi mở công cụ, không sửa"
+2,Swiss Fill 1,4,15,6,8,15,10,"57,706","18,204","44,232","120,141",90.7,6.0,2.9,99.5,69%,Mục 2: Round 1 đã nộp (bằng mục 1)
+3,Swiss Fill 1,15,15,15,15,15,15,"125,775","10,447","23,077","159,300",90.7,3.1,1.5,95.3,66%,Mục 3: Round 0
+4,Swiss Fill 1,10,10,10,10,10,10,"83,850","15,671","34,616","134,137",90.7,4.6,2.3,97.6,68%,Mục 4
+5,Swiss Fill 1,5,5,5,5,5,5,"41,925","31,342","69,232","142,499",90.7,9.2,4.6,104.5,73%,Mục 5
+6,Swiss Fill 1,3,3,3,3,3,3,"25,155","52,237","115,387","192,779",90.7,15.4,7.7,113.8,79%,Mục 6
+7,Swiss Fill 1,1,1,1,1,1,1,"8,385","156,711","346,160","511,256",90.7,46.2,23.1,159.9,111%,Mục 7
+8,Swiss Fill 1,4,15,6,8,10,10,"56,021","19,497","45,514","121,031",90.7,6.2,2.9,99.8,69%,Mục 8
+9,Swiss Fill 1,4,10,5,5,10,8,"44,601","23,752","60,578","128,932",90.7,7.5,4.6,102.8,71%,Mục 9
+10,Swiss Fill 1,2,15,6,8,15,10,"51,196","22,222","53,847","127,265",90.7,7.9,2.9,101.5,70%,Mục 10: Fressie Orange 1 liter = 2
+11,Swiss Fill 1,5,15,6,8,15,10,"60,960","17,400","42,308","120,669",90.7,5.6,2.9,99.2,69%,Mục 10: Fressie Orange 1 liter = 5
+12,Swiss Fill 1,10,15,6,8,15,10,"77,234","15,793","38,462","131,489",90.7,4.8,2.9,98.4,68%,Mục 10: Fressie Orange 1 liter = 10
+13,Swiss Fill 1,4,2,6,8,15,10,"52,854","27,344","60,899","141,097",90.7,9.3,2.9,102.9,71%,Mục 10: Fressie Orange/Mango 1 liter = 2
+14,Swiss Fill 1,4,5,6,8,15,10,"53,974","21,016","49,360","124,350",90.7,7.0,2.9,100.6,70%,Mục 10: Fressie Orange/Mango 1 liter = 5
+15,Swiss Fill 1,4,10,6,8,15,10,"55,840","18,907","45,514","120,260",90.7,6.2,2.9,99.8,69%,Mục 10: Fressie Orange/Mango 1 liter = 10
+16,Swiss Fill 1,4,15,2,8,15,10,"51,879","25,408","57,052","134,340",90.7,8.5,2.9,102.1,71%,Mục 10: Fressie Orange/Mango+C 1L = 2
+17,Swiss Fill 1,4,15,5,8,15,10,"56,249","18,924","45,514","120,687",90.7,6.2,2.9,99.8,69%,Mục 10: Fressie Orange/Mango+C 1L = 5
+18,Swiss Fill 1,4,15,10,8,15,10,"63,532","16,763","41,667","121,962",90.7,5.4,2.9,99.0,69%,Mục 10: Fressie Orange/Mango+C 1L = 10
+19,Swiss Fill 1,4,15,6,2,15,10,"44,686","28,357","73,078","146,121",90.7,8.8,5.8,105.3,73%,Mục 10: Fressie Orange PET = 2
+20,Swiss Fill 1,4,15,6,5,15,10,"51,196","20,234","55,770","127,200",90.7,6.5,4.6,101.9,71%,Mục 10: Fressie Orange PET = 5
+21,Swiss Fill 1,4,15,6,10,15,10,"62,046","17,527","40,385","119,958",90.7,5.8,2.3,98.8,69%,Mục 10: Fressie Orange PET = 10
+22,Swiss Fill 1,4,15,6,8,2,10,"53,325","35,017","75,322","163,664",90.7,9.3,5.8,105.8,73%,Mục 10: Fressie Orange/C-power PET = 2
+23,Swiss Fill 1,4,15,6,8,5,10,"54,336","23,377","58,014","135,726",90.7,7.0,4.6,102.3,71%,Mục 10: Fressie Orange/C-power PET = 5
+24,Swiss Fill 1,4,15,6,8,10,10,"56,021","19,497","45,514","121,031",90.7,6.2,2.9,99.8,69%,Mục 10: Fressie Orange/C-power PET = 10
+25,Swiss Fill 1,4,15,6,8,15,2,"51,358","31,026","74,040","156,423",90.7,9.0,5.8,105.5,73%,Mục 10: Fressie Orange/Mango PET = 2
+26,Swiss Fill 1,4,15,6,8,15,5,"53,738","21,409","56,732","131,879",90.7,6.7,4.6,102.0,71%,Mục 10: Fressie Orange/Mango PET = 5
+27,Swiss Fill 1,4,15,6,8,15,10,"57,706","18,204","44,232","120,141",90.7,6.0,2.9,99.5,69%,Mục 10: Fressie Orange/Mango PET = 10 (trùng gốc)
+28,Swiss Fill 1,2,2,2,2,2,2,"16,770","78,356","173,080","268,206",90.7,23.1,11.5,125.3,87%,Thêm: tất cả = 2
+29,Swiss Fill 1,4,4,4,4,4,4,"33,540","39,178","86,540","159,258",90.7,11.5,5.8,108.0,75%,Thêm: tất cả = 4
+30,Swiss Fill 1,6,6,6,6,6,6,"50,310","26,119","57,693","134,122",90.7,7.7,3.8,102.2,71%,Thêm: tất cả = 6
+31,Swiss Fill 1,7,7,7,7,7,7,"58,695","22,387","49,451","130,534",90.7,6.6,3.3,100.6,70%,Thêm: tất cả = 7
+32,Swiss Fill 1,8,8,8,8,8,8,"67,080","19,589","43,270","129,939",90.7,5.8,2.9,99.4,69%,Thêm: tất cả = 8
+33,Swiss Fill 1,9,9,9,9,9,9,"75,465","17,412","38,462","131,339",90.7,5.1,2.6,98.4,68%,Thêm: tất cả = 9
+34,Swiss Fill 1,12,12,12,12,12,12,"100,620","13,059","28,847","142,526",90.7,3.8,1.9,96.5,67%,Thêm: tất cả = 12
+35,Swiss Fill 1,20,20,20,20,20,20,"167,700","7,836","17,308","192,843",90.7,2.3,1.2,94.2,65%,Thêm: tất cả = 20
+36,Swiss Fill 1,25,25,25,25,25,25,"209,625","6,268","13,846","229,739",90.7,1.8,0.9,93.5,65%,Thêm: tất cả = 25
+37,Swiss Fill 1,4,13,6,9,15,9,"58,336","18,400","42,917","119,652",90.7,6.0,2.6,99.3,69%,Thêm: phương án rẻ nhất tìm được ở R2_Ops_interval_thu
+38,Swiss Fill 1,4,12,6,9,15,9,"57,963","18,535","43,163","119,661",90.7,6.1,2.6,99.3,69%,Thêm: lân cận phương án rẻ nhất
+39,Swiss Fill 1,4,12,6,8,16,10,"56,923","18,393","44,712","120,029",90.7,6.1,2.9,99.6,69%,Thêm: lân cận phương án rẻ nhất
+40,Swiss Fill 1,5,15,5,10,15,10,"63,844","17,443","39,744","121,031",90.7,5.6,2.3,98.6,69%,Thêm: bội số của 5 (tuần 5 ngày)
+41,Swiss Fill 1,5,10,5,10,15,10,"61,978","18,147","41,026","121,151",90.7,5.9,2.3,98.9,69%,Thêm: bội số của 5 (tuần 5 ngày)
+42,Swiss Fill 1,5,10,5,5,10,10,"49,443","22,147","57,693","129,284",90.7,6.9,4.6,102.2,71%,Thêm: bội số của 5 (tuần 5 ngày)
+43,Swiss Fill 1,3,10,5,6,12,8,"44,191","23,543","58,014","125,747",90.7,7.8,3.8,102.3,71%,Thêm: interval ngắn hơn hiện tại
+44,Swiss Fill 1,3,12,5,7,12,8,"47,107","22,547","53,710","123,363",90.7,7.4,3.3,101.4,70%,Thêm: interval ngắn hơn hiện tại
+45,Swiss Fill 1,6,20,8,10,20,15,"78,987","13,220","33,013","125,220",90.7,4.3,2.3,97.3,68%,Thêm: interval dài hơn hiện tại
+46,Swiss Fill 1,4,15,6,8,15,10,"57,706","18,204","44,232","120,141",90.7,6.0,2.9,99.5,69%,Thêm: đo lại gốc ở cuối
+47,Swiss Fill 1,25,15,6,8,15,10,"126,056","14,828","36,154","177,038",90.7,4.3,2.9,97.9,68%,"Thêm: thử giới hạn, Fressie Orange 1 liter = 25"
+48,Swiss Fill 1,26,15,6,8,15,10,"129,311","14,803","36,095","180,209",90.7,4.3,2.9,97.9,68%,"Thêm: thử giới hạn, Fressie Orange 1 liter = 26 (SC > product chỉ cho tối đa 25)"
+49,Swiss Fill 1,30,15,6,8,15,10,"142,330","14,721","35,898","192,949",90.7,4.3,2.9,97.9,68%,"Thêm: thử giới hạn, Fressie Orange 1 liter = 30 (SC > product chỉ cho tối đa 25)"
+50,Swiss Fill 1,100,15,6,8,15,10,"370,163","14,346","35,001","419,510",90.7,4.1,2.9,97.7,68%,"Thêm: thử giới hạn, Fressie Orange 1 liter = 100 (SC > product chỉ cho tối đa 25)"
+51,Swiss Fill 1,0,15,6,8,15,10,"44,687","14,185","34,616","93,488",90.7,4.0,2.9,97.6,68%,"Thêm: thử giới hạn, Fressie Orange 1 liter = 0 (tool coi như SKU này không phải đổi máy; không dùng số này)"
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+CHỮ TRONG CỬA SỔ CÔNG CỤ,,,,,,,,,,,,,,,,,
+Ô / nhãn,Giá trị khi mở,Loại ô,Ghi chú,,,,,,,,,,,,,,
+Select bottling line,Swiss Fill 1,"Dropdown, chỉ có 1 lựa chọn",Dây chuyền khác không hiện vì Operations đang chỉ dùng Swiss Fill 1. Mục 11 của đề không chạy được,,,,,,,,,,,,,,
+Demand: Fressie Orange 1 liter,125900,khóa,Cửa sổ không ghi đơn vị. Số này là Forecast ở Sales > forecasting,,,,,,,,,,,,,,
+Demand: Fressie Orange/Mango 1 liter,11000,khóa,,,,,,,,,,,,,,,
+Demand: Fressie Orange/Mango+C 1L,41900,khóa,,,,,,,,,,,,,,,
+Demand: Fressie Orange PET,166100,khóa,,,,,,,,,,,,,,,
+Demand: Fressie Orange/C-power PET,18000,khóa,,,,,,,,,,,,,,,
+Demand: Fressie Orange/Mango PET,51300,khóa,,,,,,,,,,,,,,,
+Production interval (6 ô),4 / 15 / 6 / 8 / 15 / 10,Nhập số nguyên,Lấy từ SC > product,,,,,,,,,,,,,,
+Nút,Calculate,,Chỉ tính trong cửa sổ,,,,,,,,,,,,,,
+Costs / year,Stock costs; Start up productivity loss; Changeover costs; Total costs,,,,,,,,,,,,,,,,
+Capacity / week,Run time (hours); Changeover time formula (hours); Changeover time size (hours); Total time (hours); Utilization rate (%),,,,,,,,,,,,,,,,
+(i) trong cửa sổ,không có,,"Giải thích lấy từ Infocenter, xem GHI_CHU_i_SC",,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+ĐỌC NHANH,,,,,,,,,,,,,,,,,
+Rẻ nhất trong các lần chạy,"4 / 13 / 6 / 9 / 15 / 9: Total costs 119,652, rẻ hơn hiện tại 489 / năm",,Khoảng cách rất nhỏ: interval hiện tại đã gần tối ưu theo tool,,,,,,,,,,,,,,
+Run time,"Luôn 90.7 giờ / tuần, không phụ thuộc interval",,,,,,,,,,,,,,,,
+Ngắn đều xuống 3 ngày,"Total costs 192,779 (tăng 72,638), 113.8 giờ, 79%",,Vẫn dưới 100% công suất,,,,,,,,,,,,,,
+Ngắn đều xuống 1 ngày,"Total costs 511,256, 159.9 giờ, 111%",,Vượt công suất,,,,,,,,,,,,,,

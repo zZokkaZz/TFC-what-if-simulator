@@ -1,0 +1,500 @@
+"Round 2 — Purchasing > Negotiate (thử bằng nút Calculate trong cửa sổ Negotiate, không Deal; mỗi dòng chỉ đổi đúng ô ghi ở cột Tổ hợp, các ô khác giữ như dòng gốc)",,,,,,,
+Nguyên liệu,NCC,Tổ hợp (ô đã đổi so với gốc),CI sau Calculate,ΔCI so với gốc,Lead time hiển thị,Ghi chú,"Mức (1 = NCC hiện tại, 2 = NCC khác, cộng dồn)"
+Pack,Tight,gốc,0.9692,0.0000,5,,1
+Pack,Tight,Quality: Middle,0.9672,-0.0020,5,,1
+Pack,Tight,Quality: Poor,0.9652,-0.0040,5,,1
+Pack,Tight,Trade unit: Pallet,0.9722,0.0030,5,,1
+Pack,Tight,Delivery window: 4 hours,0.9728,0.0036,5,,1
+Pack,Tight,Delivery window: 1 day,0.9708,0.0016,5,,1
+Pack,Tight,Delivery window: 1 week,0.9668,-0.0024,5,,1
+Pack,Tight,Payment term: 1,0.9600,-0.0092,5,,1
+Pack,Tight,Payment term: 2,0.9606,-0.0086,5,,1
+Pack,Tight,Payment term: 3,0.9614,-0.0078,5,,1
+Pack,Tight,Payment term: 4,0.9624,-0.0068,5,,1
+Pack,Tight,Payment term: 5,0.9636,-0.0056,5,,1
+Pack,Tight,Payment term: 6,0.9652,-0.0040,5,,1
+Pack,Tight,Payment term: 7,0.9672,-0.0020,5,,1
+Pack,Tight,Agreed delivery reliability: 82% (gốc -5),0.9342,-0.0350,5,,1
+Pack,Tight,Agreed delivery reliability: 84% (gốc -3),0.9482,-0.0210,5,,1
+Pack,Tight,Agreed delivery reliability: 85% (gốc -2),0.9562,-0.0130,5,,1
+Pack,Tight,Agreed delivery reliability: 89% (gốc +2),0.9782,0.0090,5,,1
+Pack,Tight,Agreed delivery reliability: 91% (gốc +4),0.9832,0.0140,5,,1
+Pack,Tight,Agreed delivery reliability: 93% (gốc +6),0.9852,0.0160,5,,1
+Pack,Tight,Agreed delivery reliability: 100% (tối đa),3.0202,2.0510,5,bất thường: CI nhảy lên gần 3 khi đặt reliability 100%,1
+Pack,Tight,(thêm) Agreed delivery reliability: 94% (gốc +7),0.9872,0.0180,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 95% (gốc +8),0.9902,0.0210,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 96% (gốc +9),0.9942,0.0250,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 97% (gốc +10),0.9992,0.0300,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 98% (gốc +11),1.0052,0.0360,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 99% (gốc +12),1.0122,0.0430,5,,1
+Pack,Tight,(thêm) Agreed delivery reliability: 92% (gốc +5),0.9842,0.0150,5,,1
+Pack,Tight,TỔ HỢP: Quality Middle + Delivery window 1 week,0.9648,-0.0044,5,tổng từng mục = -0.0044 (lệch 0.0000),cộng dồn
+Pack,Tight,TỔ HỢP: Payment term 4 + Trade unit Pallet + Agreed delivery reliability 92%,0.9804,0.0112,5,tổng từng mục = 0.0112 (lệch 0.0000),cộng dồn
+Pack,Tight,Transport mode: cố định Truck,khóa,khóa,5,game không cho đổi transport mode,1
+Pack,Tight,gốc (đo lại cuối),0.9692,0.0000,5,khớp gốc,1
+PET,Transparant,gốc,0.9998,0.0000,5,,1
+PET,Transparant,Quality: Middle,0.9978,-0.0020,5,,1
+PET,Transparant,Quality: Poor,0.9958,-0.0040,5,,1
+PET,Transparant,Trade unit: Pallet layer,1.0078,0.0080,5,,1
+PET,Transparant,Trade unit: Pallet,1.0038,0.0040,5,,1
+PET,Transparant,Delivery window: 4 hours,1.0028,0.0030,5,,1
+PET,Transparant,Delivery window: 2 days,0.9974,-0.0024,5,,1
+PET,Transparant,Delivery window: 1 week,0.9938,-0.0060,5,,1
+PET,Transparant,Payment term: 1,0.9906,-0.0092,5,,1
+PET,Transparant,Payment term: 2,0.9912,-0.0086,5,,1
+PET,Transparant,Payment term: 3,0.9920,-0.0078,5,,1
+PET,Transparant,Payment term: 4,0.9930,-0.0068,5,,1
+PET,Transparant,Payment term: 5,0.9942,-0.0056,5,,1
+PET,Transparant,Payment term: 6,0.9958,-0.0040,5,,1
+PET,Transparant,Payment term: 7,0.9978,-0.0020,5,,1
+PET,Transparant,Agreed delivery reliability: 88% (gốc -5),0.9648,-0.0350,5,,1
+PET,Transparant,Agreed delivery reliability: 90% (gốc -3),0.9788,-0.0210,5,,1
+PET,Transparant,Agreed delivery reliability: 91% (gốc -2),0.9868,-0.0130,5,,1
+PET,Transparant,Agreed delivery reliability: 95% (gốc +2),1.0088,0.0090,5,,1
+PET,Transparant,Agreed delivery reliability: 97% (gốc +4),1.0138,0.0140,5,,1
+PET,Transparant,Agreed delivery reliability: 99% (gốc +6),1.0158,0.0160,5,,1
+PET,Transparant,Agreed delivery reliability: 100% (tối đa),3.0178,2.0180,5,bất thường: CI nhảy lên gần 3 khi đặt reliability 100%,1
+PET,Transparant,(thêm) Agreed delivery reliability: 94% (gốc +1),1.0048,0.0050,5,,1
+PET,Transparant,(thêm) Agreed delivery reliability: 96% (gốc +3),1.0118,0.0120,5,,1
+PET,Transparant,(thêm) Agreed delivery reliability: 98% (gốc +5),1.0148,0.0150,5,,1
+PET,Transparant,Transport mode: cố định Truck,khóa,khóa,5,game không cho đổi transport mode,1
+PET,Transparant,gốc (đo lại cuối),0.9998,0.0000,5,khớp gốc,1
+Orange,Squeeze,gốc,0.9521,0.0000,25,,1
+Orange,Squeeze,Quality: Middle,0.9321,-0.0200,25,,1
+Orange,Squeeze,Quality: Poor,0.9121,-0.0400,25,,1
+Orange,Squeeze,Trade unit: Drum,0.9581,0.0060,25,,1
+Orange,Squeeze,Trade unit: IBC,0.9561,0.0040,25,,1
+Orange,Squeeze,Delivery window: 4 hours,0.9611,0.0090,25,,1
+Orange,Squeeze,Delivery window: 1 day,0.9561,0.0040,25,,1
+Orange,Squeeze,Delivery window: 1 week,0.9461,-0.0060,25,,1
+Orange,Squeeze,Payment term: 1,0.9452,-0.0069,25,,1
+Orange,Squeeze,Payment term: 2,0.9457,-0.0064,25,,1
+Orange,Squeeze,Payment term: 3,0.9463,-0.0058,25,,1
+Orange,Squeeze,Payment term: 4,0.9470,-0.0051,25,,1
+Orange,Squeeze,Payment term: 5,0.9479,-0.0042,25,,1
+Orange,Squeeze,Payment term: 6,0.9491,-0.0030,25,,1
+Orange,Squeeze,Payment term: 7,0.9506,-0.0015,25,,1
+Orange,Squeeze,Agreed delivery reliability: 83% (gốc -5),0.9171,-0.0350,25,,1
+Orange,Squeeze,Agreed delivery reliability: 85% (gốc -3),0.9311,-0.0210,25,,1
+Orange,Squeeze,Agreed delivery reliability: 86% (gốc -2),0.9391,-0.0130,25,,1
+Orange,Squeeze,Agreed delivery reliability: 90% (gốc +2),0.9611,0.0090,25,,1
+Orange,Squeeze,Agreed delivery reliability: 92% (gốc +4),0.9661,0.0140,25,,1
+Orange,Squeeze,Agreed delivery reliability: 94% (gốc +6),0.9681,0.0160,25,,1
+Orange,Squeeze,Agreed delivery reliability: 100% (tối đa),2.9951,2.0430,25,bất thường: CI nhảy lên gần 3 khi đặt reliability 100%,1
+Orange,Squeeze,(thêm) Agreed delivery reliability: 95% (gốc +7),0.9701,0.0180,25,,1
+Orange,Squeeze,(thêm) Agreed delivery reliability: 96% (gốc +8),0.9731,0.0210,25,,1
+Orange,Squeeze,(thêm) Agreed delivery reliability: 97% (gốc +9),0.9771,0.0250,25,,1
+Orange,Squeeze,(thêm) Agreed delivery reliability: 98% (gốc +10),0.9821,0.0300,25,,1
+Orange,Squeeze,(thêm) Agreed delivery reliability: 99% (gốc +11),0.9881,0.0360,25,,1
+Orange,Squeeze,TỔ HỢP: Quality Middle + Payment term 4,0.9270,-0.0251,25,tổng từng mục = -0.0251 (lệch 0.0000),cộng dồn
+Orange,Squeeze,TỔ HỢP: Trade unit IBC + Delivery window 1 day + Agreed delivery reliability 92%,0.9741,0.0220,25,tổng từng mục = 0.0220 (lệch 0.0000),cộng dồn
+Orange,Squeeze,Transport mode: cố định Boat,khóa,khóa,25,game không cho đổi transport mode,1
+Orange,Squeeze,gốc (đo lại cuối),0.9521,0.0000,25,khớp gốc,1
+Mango,Bio Mango,gốc,0.9891,0.0000,30,,1
+Mango,Bio Mango,Quality: Middle,0.9691,-0.0200,30,,1
+Mango,Bio Mango,Quality: Poor,0.9491,-0.0400,30,,1
+Mango,Bio Mango,Trade unit: Drum,0.9916,0.0025,30,,1
+Mango,Bio Mango,Trade unit: Tank,0.9841,-0.0050,30,,1
+Mango,Bio Mango,Delivery window: 4 hours,1.0191,0.0300,30,,1
+Mango,Bio Mango,Delivery window: 1 day,1.0091,0.0200,30,,1
+Mango,Bio Mango,Delivery window: 2 days,1.0011,0.0120,30,,1
+Mango,Bio Mango,Payment term: 1,0.9822,-0.0069,30,,1
+Mango,Bio Mango,Payment term: 2,0.9827,-0.0064,30,,1
+Mango,Bio Mango,Payment term: 3,0.9833,-0.0058,30,,1
+Mango,Bio Mango,Payment term: 4,0.9840,-0.0051,30,,1
+Mango,Bio Mango,Payment term: 5,0.9849,-0.0042,30,,1
+Mango,Bio Mango,Payment term: 6,0.9861,-0.0030,30,,1
+Mango,Bio Mango,Payment term: 7,0.9876,-0.0015,30,,1
+Mango,Bio Mango,Agreed delivery reliability: 93% (gốc -5),0.9801,-0.0090,30,,1
+Mango,Bio Mango,Agreed delivery reliability: 95% (gốc -3),0.9851,-0.0040,30,,1
+Mango,Bio Mango,Agreed delivery reliability: 96% (gốc -2),0.9861,-0.0030,30,,1
+Mango,Bio Mango,Agreed delivery reliability: 100% (tối đa),2.9961,2.0070,30,bất thường: CI nhảy lên gần 3 khi đặt reliability 100%,1
+Mango,Bio Mango,(thêm) Agreed delivery reliability: 99% (gốc +1),0.9921,0.0030,30,,1
+Mango,Bio Mango,Transport mode: cố định Boat,khóa,khóa,30,game không cho đổi transport mode,1
+Mango,Bio Mango,gốc (đo lại cuối),0.9891,0.0000,30,khớp gốc,1
+Vitamin C,C Plus Plus,gốc,0.7410,0.0000,30,,1
+Vitamin C,C Plus Plus,Quality: High,0.7610,0.0200,30,,1
+Vitamin C,C Plus Plus,Quality: Poor,0.7210,-0.0200,30,,1
+Vitamin C,C Plus Plus,Trade unit: Drum,0.7420,0.0010,30,,1
+Vitamin C,C Plus Plus,Trade unit: Tank,0.7390,-0.0020,30,,1
+Vitamin C,C Plus Plus,Delivery window: 4 hours,0.7428,0.0018,30,,1
+Vitamin C,C Plus Plus,Delivery window: 1 day,0.7418,0.0008,30,,1
+Vitamin C,C Plus Plus,Delivery window: 1 week,0.7398,-0.0012,30,,1
+Vitamin C,C Plus Plus,Payment term: 1,0.7318,-0.0092,30,,1
+Vitamin C,C Plus Plus,Payment term: 2,0.7324,-0.0086,30,,1
+Vitamin C,C Plus Plus,Payment term: 3,0.7332,-0.0078,30,,1
+Vitamin C,C Plus Plus,Payment term: 4,0.7342,-0.0068,30,,1
+Vitamin C,C Plus Plus,Payment term: 5,0.7354,-0.0056,30,,1
+Vitamin C,C Plus Plus,Payment term: 6,0.7370,-0.0040,30,,1
+Vitamin C,C Plus Plus,Payment term: 7,0.7390,-0.0020,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 85% (gốc -5),0.7060,-0.0350,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 87% (gốc -3),0.7200,-0.0210,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 88% (gốc -2),0.7280,-0.0130,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 92% (gốc +2),0.7500,0.0090,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 94% (gốc +4),0.7550,0.0140,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 96% (gốc +6),0.7570,0.0160,30,,1
+Vitamin C,C Plus Plus,Agreed delivery reliability: 100% (tối đa),2.7710,2.0300,30,bất thường: CI nhảy lên gần 3 khi đặt reliability 100%,1
+Vitamin C,C Plus Plus,(thêm) Agreed delivery reliability: 95% (gốc +5),0.7560,0.0150,30,,1
+Vitamin C,C Plus Plus,(thêm) Agreed delivery reliability: 97% (gốc +7),0.7590,0.0180,30,,1
+Vitamin C,C Plus Plus,(thêm) Agreed delivery reliability: 98% (gốc +8),0.7620,0.0210,30,,1
+Vitamin C,C Plus Plus,(thêm) Agreed delivery reliability: 99% (gốc +9),0.7660,0.0250,30,,1
+Vitamin C,C Plus Plus,Transport mode: cố định Boat,khóa,khóa,30,game không cho đổi transport mode,1
+Vitamin C,C Plus Plus,gốc (đo lại cuối),0.7410,0.0000,30,khớp gốc,1
+Vitamin C,Pop C,gốc (niêm yết),0.7578,0.0000,45,,2
+Vitamin C,Pop C,Payment term: 8 (trùng gốc),0.7578,0.0000,45,,2
+Vitamin C,Pop C,Agreed delivery reliability: 85% (gốc -5),0.7428,-0.0150,45,,2
+Vitamin C,Pop C,Trade unit như hợp đồng hiện tại: IBC,0.7568,-0.0010,45,,2
+Vitamin C,Pop C,Delivery window như hợp đồng hiện tại: 2 days,0.7570,-0.0008,45,,2
+Vitamin C,Pop C,(thêm) Quality: High,0.7778,0.0200,45,,2
+Vitamin C,Pop C,(thêm) Quality: Poor,0.7378,-0.0200,45,,2
+Vitamin C,Pop C,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",0.7560,-0.0018,45,so sánh cùng điều khoản với NCC hiện tại,2
+Vitamin C,Pop C,gốc (đo lại cuối),0.7578,0.0000,45,khớp gốc,2
+Vitamin C,Novarcis,gốc (niêm yết),0.7738,0.0000,35,,2
+Vitamin C,Novarcis,Payment term: 8,0.7778,0.0040,35,,2
+Vitamin C,Novarcis,Agreed delivery reliability: 93% (gốc -5),0.7588,-0.0150,35,,2
+Vitamin C,Novarcis,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),0.7738,0.0000,35,,2
+Vitamin C,Novarcis,Delivery window như hợp đồng hiện tại: 2 days,0.7720,-0.0018,35,,2
+Vitamin C,Novarcis,(thêm) Quality: Middle,0.7538,-0.0200,35,,2
+Vitamin C,Novarcis,(thêm) Quality: Poor,0.7338,-0.0400,35,,2
+Vitamin C,Novarcis,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",0.7200,-0.0538,35,so sánh cùng điều khoản với NCC hiện tại,2
+Vitamin C,Novarcis,gốc (đo lại cuối),0.7738,0.0000,35,khớp gốc,2
+Vitamin C,L'asco,gốc (niêm yết),1.2030,0.0000,5,,2
+Vitamin C,L'asco,Payment term: 8,1.2098,0.0068,5,,2
+Vitamin C,L'asco,Agreed delivery reliability: 91% (gốc -5),1.1880,-0.0150,5,,2
+Vitamin C,L'asco,Trade unit như hợp đồng hiện tại: IBC,1.2000,-0.0030,5,,2
+Vitamin C,L'asco,Delivery window như hợp đồng hiện tại: 2 days,1.2022,-0.0008,5,,2
+Vitamin C,L'asco,(thêm) Quality: High,1.2230,0.0200,5,,2
+Vitamin C,L'asco,(thêm) Quality: Poor,1.1830,-0.0200,5,,2
+Vitamin C,L'asco,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",1.1850,-0.0180,5,so sánh cùng điều khoản với NCC hiện tại,2
+Vitamin C,L'asco,gốc (đo lại cuối),1.2030,0.0000,5,khớp gốc,2
+Vitamin C,Dose,gốc (niêm yết),1.1902,0.0000,10,,2
+Vitamin C,Dose,Payment term: 8,1.1942,0.0040,10,,2
+Vitamin C,Dose,Agreed delivery reliability: 93% (gốc -5),1.1752,-0.0150,10,,2
+Vitamin C,Dose,Trade unit như hợp đồng hiện tại: IBC,1.1962,0.0060,10,,2
+Vitamin C,Dose,Delivery window như hợp đồng hiện tại: 2 days,1.1884,-0.0018,10,,2
+Vitamin C,Dose,(thêm) Quality: High,1.2302,0.0400,10,,2
+Vitamin C,Dose,(thêm) Quality: Middle,1.2102,0.0200,10,,2
+Vitamin C,Dose,(thêm) Transport mode: Boat,1.1902,0.0000,15,,2
+Vitamin C,Dose,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",1.1824,-0.0078,10,so sánh cùng điều khoản với NCC hiện tại,2
+Vitamin C,Dose,gốc (đo lại cuối),1.1902,0.0000,10,khớp gốc,2
+Vitamin C,Caro,gốc (niêm yết),1.2238,0.0000,5,,2
+Vitamin C,Caro,Payment term: 8,1.2278,0.0040,5,,2
+Vitamin C,Caro,Agreed delivery reliability: 93% (gốc -5),1.2088,-0.0150,5,,2
+Vitamin C,Caro,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),1.2238,0.0000,5,,2
+Vitamin C,Caro,Delivery window như hợp đồng hiện tại: 2 days,1.2220,-0.0018,5,,2
+Vitamin C,Caro,(thêm) Quality: Middle,1.2038,-0.0200,5,,2
+Vitamin C,Caro,(thêm) Quality: Poor,1.1838,-0.0400,5,,2
+Vitamin C,Caro,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (Middle, payment 8, IBC, 90%, 2 days)",1.1700,-0.0538,5,so sánh cùng điều khoản với NCC hiện tại,2
+Vitamin C,Caro,gốc (đo lại cuối),1.2238,0.0000,5,khớp gốc,2
+Pack,AA Packs,gốc (niêm yết),0.9780,0.0000,4,,2
+Pack,AA Packs,Payment term: 8,0.9848,0.0068,4,,2
+Pack,AA Packs,Agreed delivery reliability: 85% (gốc -5),0.9630,-0.0150,4,,2
+Pack,AA Packs,Trade unit như hợp đồng hiện tại: FTL,0.9750,-0.0030,4,,2
+Pack,AA Packs,Delivery window như hợp đồng hiện tại: 2 days,0.9804,0.0024,4,,2
+Pack,AA Packs,(thêm) Quality: Middle,0.9760,-0.0020,4,,2
+Pack,AA Packs,(thêm) Quality: Poor,0.9740,-0.0040,4,,2
+Pack,AA Packs,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",0.9782,0.0002,4,so sánh cùng điều khoản với NCC hiện tại,2
+Pack,AA Packs,gốc (đo lại cuối),0.9780,0.0000,4,khớp gốc,2
+Pack,Merk Pak,gốc (niêm yết),1.0100,0.0000,7,,2
+Pack,Merk Pak,Payment term: 8,1.0168,0.0068,7,,2
+Pack,Merk Pak,Agreed delivery reliability: 93% (gốc -5),0.9950,-0.0150,7,,2
+Pack,Merk Pak,Trade unit như hợp đồng hiện tại: FTL,1.0070,-0.0030,7,,2
+Pack,Merk Pak,Delivery window như hợp đồng hiện tại: 2 days,1.0064,-0.0036,7,,2
+Pack,Merk Pak,(thêm) Quality: High,1.0140,0.0040,7,,2
+Pack,Merk Pak,(thêm) Quality: Middle,1.0120,0.0020,7,,2
+Pack,Merk Pak,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",0.9642,-0.0458,7,so sánh cùng điều khoản với NCC hiện tại,2
+Pack,Merk Pak,gốc (đo lại cuối),1.0100,0.0000,7,khớp gốc,2
+Pack,Boxed In,gốc (niêm yết),1.0040,0.0000,5,,2
+Pack,Boxed In,Payment term: 8,1.0108,0.0068,5,,2
+Pack,Boxed In,Agreed delivery reliability: 90% (gốc -5),0.9890,-0.0150,5,,2
+Pack,Boxed In,Trade unit như hợp đồng hiện tại: FTL,1.0010,-0.0030,5,,2
+Pack,Boxed In,Delivery window như hợp đồng hiện tại: 2 days,1.0004,-0.0036,5,,2
+Pack,Boxed In,(thêm) Quality: Middle,1.0020,-0.0020,5,,2
+Pack,Boxed In,(thêm) Quality: Poor,1.0000,-0.0040,5,,2
+Pack,Boxed In,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",0.9682,-0.0358,5,so sánh cùng điều khoản với NCC hiện tại,2
+Pack,Boxed In,gốc (đo lại cuối),1.0040,0.0000,5,khớp gốc,2
+Pack,Rapid Pack,gốc (niêm yết),1.0200,0.0000,10,,2
+Pack,Rapid Pack,Payment term: 8,1.0268,0.0068,10,,2
+Pack,Rapid Pack,Agreed delivery reliability: 93% (gốc -5),1.0050,-0.0150,10,,2
+Pack,Rapid Pack,Trade unit như hợp đồng hiện tại: FTL,1.0170,-0.0030,10,,2
+Pack,Rapid Pack,Delivery window như hợp đồng hiện tại: 2 days,1.0164,-0.0036,10,,2
+Pack,Rapid Pack,(thêm) Quality: High,1.0240,0.0040,10,,2
+Pack,Rapid Pack,(thêm) Quality: Middle,1.0220,0.0020,10,,2
+Pack,Rapid Pack,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 87%, 2 days)",0.9742,-0.0458,10,so sánh cùng điều khoản với NCC hiện tại,2
+Pack,Rapid Pack,gốc (đo lại cuối),1.0200,0.0000,10,khớp gốc,2
+PET,Pété,gốc (niêm yết),0.9740,0.0000,10,,2
+PET,Pété,Payment term: 8,0.9808,0.0068,10,,2
+PET,Pété,Agreed delivery reliability: 91% (gốc -5),0.9590,-0.0150,10,,2
+PET,Pété,Trade unit như hợp đồng hiện tại: FTL,0.9700,-0.0040,10,,2
+PET,Pété,Delivery window như hợp đồng hiện tại: 1 day,0.9800,0.0060,10,,2
+PET,Pété,(thêm) Quality: High,0.9760,0.0020,10,,2
+PET,Pété,(thêm) Quality: Poor,0.9720,-0.0020,10,,2
+PET,Pété,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 93%, 1 day)",0.9788,0.0048,10,so sánh cùng điều khoản với NCC hiện tại,2
+PET,Pété,gốc (đo lại cuối),0.9740,0.0000,10,khớp gốc,2
+PET,L'astique,gốc (niêm yết),0.9520,0.0000,10,,2
+PET,L'astique,Payment term: 8,0.9588,0.0068,10,,2
+PET,L'astique,Agreed delivery reliability: 89% (gốc -5),0.9370,-0.0150,10,,2
+PET,L'astique,Trade unit như hợp đồng hiện tại: FTL,0.9480,-0.0040,10,,2
+PET,L'astique,Delivery window như hợp đồng hiện tại: 1 day (trùng gốc),0.9520,0.0000,10,,2
+PET,L'astique,(thêm) Quality: Middle,0.9500,-0.0020,10,,2
+PET,L'astique,(thêm) Quality: Poor,0.9480,-0.0040,10,,2
+PET,L'astique,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, FTL, 93%, 1 day)",0.9538,0.0018,10,so sánh cùng điều khoản với NCC hiện tại,2
+PET,L'astique,gốc (đo lại cuối),0.9520,0.0000,10,khớp gốc,2
+Orange,Laranja Grande,gốc (niêm yết),0.9820,0.0000,40,,2
+Orange,Laranja Grande,Payment term: 8,0.9871,0.0051,40,,2
+Orange,Laranja Grande,Agreed delivery reliability: 93% (gốc -5),0.9670,-0.0150,40,,2
+Orange,Laranja Grande,Trade unit như hợp đồng hiện tại: Tank (trùng gốc),0.9820,0.0000,40,,2
+Orange,Laranja Grande,Delivery window như hợp đồng hiện tại: 2 days,0.9780,-0.0040,40,,2
+Orange,Laranja Grande,(thêm) Quality: High,1.0220,0.0400,40,,2
+Orange,Laranja Grande,(thêm) Quality: Middle,1.0020,0.0200,40,,2
+Orange,Laranja Grande,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, Tank, 88%, 2 days)",0.9731,-0.0089,40,so sánh cùng điều khoản với NCC hiện tại,2
+Orange,Laranja Grande,gốc (đo lại cuối),0.9820,0.0000,40,khớp gốc,2
+Mango,Home Grown,gốc (niêm yết),0.9505,0.0000,30,,2
+Mango,Home Grown,Payment term: 8,0.9535,0.0030,30,,2
+Mango,Home Grown,Agreed delivery reliability: 90% (gốc -5),0.9355,-0.0150,30,,2
+Mango,Home Grown,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),0.9505,0.0000,30,,2
+Mango,Home Grown,Delivery window như hợp đồng hiện tại: 1 week,0.9481,-0.0024,30,,2
+Mango,Home Grown,(thêm) Quality: High,0.9705,0.0200,30,,2
+Mango,Home Grown,(thêm) Quality: Poor,0.9305,-0.0200,30,,2
+Mango,Home Grown,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",0.9771,0.0266,30,so sánh cùng điều khoản với NCC hiện tại,2
+Mango,Home Grown,gốc (đo lại cuối),0.9505,0.0000,30,khớp gốc,2
+Mango,Domanga,gốc (niêm yết),0.9780,0.0000,40,,2
+Mango,Domanga,Payment term: 8,0.9810,0.0030,40,,2
+Mango,Domanga,Agreed delivery reliability: 85% (gốc -5),0.9630,-0.0150,40,,2
+Mango,Domanga,Trade unit như hợp đồng hiện tại: IBC,0.9805,0.0025,40,,2
+Mango,Domanga,Delivery window như hợp đồng hiện tại: 1 week,0.9756,-0.0024,40,,2
+Mango,Domanga,(thêm) Quality: High,1.0180,0.0400,40,,2
+Mango,Domanga,(thêm) Quality: Middle,0.9980,0.0200,40,,2
+Mango,Domanga,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",1.0571,0.0791,40,so sánh cùng điều khoản với NCC hiện tại,2
+Mango,Domanga,gốc (đo lại cuối),0.9780,0.0000,40,khớp gốc,2
+Mango,Mr. Mango,gốc (niêm yết),0.9587,0.0000,35,,2
+Mango,Mr. Mango,Payment term: 8,0.9651,0.0064,35,,2
+Mango,Mr. Mango,Agreed delivery reliability: 88% (gốc -5),0.9437,-0.0150,35,,2
+Mango,Mr. Mango,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),0.9587,0.0000,35,,2
+Mango,Mr. Mango,Delivery window như hợp đồng hiện tại: 1 week (trùng gốc),0.9587,0.0000,35,,2
+Mango,Mr. Mango,(thêm) Quality: High,0.9787,0.0200,35,,2
+Mango,Mr. Mango,(thêm) Quality: Poor,0.9387,-0.0200,35,,2
+Mango,Mr. Mango,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",1.0001,0.0414,35,so sánh cùng điều khoản với NCC hiện tại,2
+Mango,Mr. Mango,gốc (đo lại cuối),0.9587,0.0000,35,khớp gốc,2
+Mango,Sabrosa Fresca,gốc (niêm yết),1.2700,0.0000,10,,2
+Mango,Sabrosa Fresca,Payment term: 8,1.2751,0.0051,10,,2
+Mango,Sabrosa Fresca,Agreed delivery reliability: 92% (gốc -5),1.2550,-0.0150,10,,2
+Mango,Sabrosa Fresca,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),1.2700,0.0000,10,,2
+Mango,Sabrosa Fresca,Delivery window như hợp đồng hiện tại: 1 week,1.2660,-0.0040,10,,2
+Mango,Sabrosa Fresca,(thêm) Quality: Middle,1.2500,-0.0200,10,,2
+Mango,Sabrosa Fresca,(thêm) Quality: Poor,1.2300,-0.0400,10,,2
+Mango,Sabrosa Fresca,(thêm) Transport mode: Boat,1.2700,0.0000,20,,2
+Mango,Sabrosa Fresca,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",1.2721,0.0021,10,so sánh cùng điều khoản với NCC hiện tại,2
+Mango,Sabrosa Fresca,gốc (đo lại cuối),1.2700,0.0000,10,khớp gốc,2
+Mango,Fruta del Sol,gốc (niêm yết),1.2705,0.0000,10,,2
+Mango,Fruta del Sol,Payment term: 8,1.2735,0.0030,10,,2
+Mango,Fruta del Sol,Agreed delivery reliability: 93% (gốc -5),1.2555,-0.0150,10,,2
+Mango,Fruta del Sol,Trade unit như hợp đồng hiện tại: IBC (trùng gốc),1.2705,0.0000,10,,2
+Mango,Fruta del Sol,Delivery window như hợp đồng hiện tại: 1 week,1.2681,-0.0024,10,,2
+Mango,Fruta del Sol,(thêm) Quality: Middle,1.2505,-0.0200,10,,2
+Mango,Fruta del Sol,(thêm) Quality: Poor,1.2305,-0.0400,10,,2
+Mango,Fruta del Sol,(thêm) Transport mode: Boat,1.2705,0.0000,20,,2
+Mango,Fruta del Sol,"(thêm) TỔ HỢP: mọi điều khoản như hợp đồng hiện tại (High, payment 8, IBC, 98%, 1 week)",1.2711,0.0006,10,so sánh cùng điều khoản với NCC hiện tại,2
+Mango,Fruta del Sol,gốc (đo lại cuối),1.2705,0.0000,10,khớp gốc,2
+ĐÃ KIỂM TRA: không đổi,Cả 5 NCC,Đọc lại trang agreements sau khi đo xong,,,,"CI, quality, lead time, free capacity, payment, trade unit, reliability, window của 5 hợp đồng đều khớp tab R2_Pur_decisions",
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,

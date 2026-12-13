@@ -1,0 +1,33 @@
+"Round 2 — Operations > inbound, mixing, bottling, outbound. True = dấu ✓, False = dấu ✗. Round 1 lấy từ decision log Round 1",,,,,,,,
+Màn hình,Đối tượng,Tên ô,Giá trị đang nhập Round 2,Giá trị Round 1,Lựa chọn / khoảng cho phép,KHÓA hay MỞ (so với Round 1),Chi phí / tác dụng,(i) / bóng đèn
+inbound,Bio Mango,Raw materials inspection,True,True,True / False,MỞ (Round 1 đã mở),Thêm 2 giờ công / order line. Giảm breakdown và rejects TP,(i) + bóng đèn
+inbound,Tight,Raw materials inspection,False,False,True / False,MỞ (Round 1 đã mở),Như trên,(i) + bóng đèn
+inbound,C Plus Plus,Raw materials inspection,True,True,True / False,MỞ (Round 1 đã mở),Như trên,(i) + bóng đèn
+inbound,Squeeze,Raw materials inspection,False,False,True / False,MỞ (Round 1 đã mở),Như trên,(i) + bóng đèn
+inbound,Transparant,Raw materials inspection,False,False,True / False,MỞ (Round 1 đã mở),Như trên,(i) + bóng đèn
+inbound,Raw materials warehouse,Number of pallet locations,500,500,0 đến 10000,MỞ (Round 1 đã mở),€200 / pallet location / năm; đổi số lượng không mất phí. Overflow €3 / pallet / ngày,(i)
+inbound,Raw materials warehouse,Number of permanent employees (FTE),2,2,0 đến 50,MỞ (Round 1 đã mở),"€40,000 / FTE / năm, 40 giờ / tuần. Flexible €42 / giờ",(i)
+inbound,Raw materials warehouse,Intake time (days),3,3,"(i) ghi 1 đến 15 ngày; thử thực tế ô vẫn lưu 16 và 20, chặn 0 và 31",MỞ (Round 1 đã mở),"Dài hơn: giảm đỉnh công, nguyên liệu sẵn sàng muộn hơn. Không áp dụng cho tank",(i)
+inbound,Tank yard,,,,,Không có ô quyết định ở Round 1 và Round 2,Tank yard thuê ngoài: xem R2_Ops_costs,
+mixing,Mixers available,Mixer đang dùng,Fruitmix MQ,Fruitmix MQ,"Thêm: MegaChurn 20, FMM 4000 (nút Select), tối đa 3 mixer. Bỏ: nút Discard, phải gán hết SKU sang máy khác trước",MỚI MỞ ở Round 2,"Không có phí đổi. Phí năm, phí giờ, investment theo máy: xem R2_Ops_machines",bóng đèn
+mixing,Fressie Orange 1 liter,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ (chỉ 1 mixer đang có),MỚI ở Round 2 (không có trong decision log Round 1),SKU không gán mixer thì không được sản xuất,bóng đèn
+mixing,Fressie Orange/Mango 1 liter,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ,MỚI ở Round 2,Như trên,bóng đèn
+mixing,Fressie Orange/Mango+C 1L,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ,MỚI ở Round 2,Như trên,bóng đèn
+mixing,Fressie Orange PET,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ,MỚI ở Round 2,Như trên,bóng đèn
+mixing,Fressie Orange/C-power PET,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ,MỚI ở Round 2,Như trên,bóng đèn
+mixing,Fressie Orange/Mango PET,Allocate products to mixers,Fruitmix MQ,,Fruitmix MQ,MỚI ở Round 2,Như trên,bóng đèn
+bottling,General settings,Preventive maintenance,A little,A little,None / A little / A lot,MỞ (Round 1 đã mở),"A little: 1 giờ / tuần / dây chuyền, giảm 30% số breakdown. A lot: 3 giờ / tuần, giảm 50%",(i)
+bottling,General settings,Solve breakdowns training,Yes,Yes,No / Yes,MỞ (Round 1 đã mở),€400 / nhân viên cố định; giảm 40% thời gian breakdown,(i)
+bottling,Line settings,Bottling line,Swiss Fill 1,Swiss Fill 1,"Thêm: TopSpeed 1, MultiFlex 1, Swiss Fill 2 (nút Select), tối đa 3 dây chuyền. Bỏ: nút Discard, phải gán hết SKU sang máy khác trước",MỚI MỞ ở Round 2,Không có phí đổi. Xem R2_Ops_machines,bóng đèn
+bottling,Swiss Fill 1,Number of shifts,4,4,1 / 2 / 3 / 4 / 5,MỞ (Round 1 đã mở),"1 ca = 40 giờ / tuần, 2 = 80, 3 = 120, 4 = 144, 5 = 168. €40,000 / operator / năm. Overtime €42 / giờ",(i)
+bottling,Swiss Fill 1,SMED action,True,True,True / False,MỞ (Round 1 đã mở),"€20,000 / năm; giảm 30% changeover",(i)
+bottling,Swiss Fill 1,Increase speed,True,True,True / False,MỞ (Round 1 đã mở),"€30,000 / năm; tăng 10% tốc độ",(i)
+bottling,Fressie Orange 1 liter,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1 (chỉ 1 dây chuyền đang có),MỚI ở Round 2 (không có trong decision log Round 1),SKU không gán dây chuyền thì không được sản xuất,bóng đèn
+bottling,Fressie Orange/Mango 1 liter,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1,MỚI ở Round 2,Như trên,bóng đèn
+bottling,Fressie Orange/Mango+C 1L,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1,MỚI ở Round 2,Như trên,bóng đèn
+bottling,Fressie Orange PET,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1,MỚI ở Round 2,Như trên,bóng đèn
+bottling,Fressie Orange/C-power PET,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1,MỚI ở Round 2,Như trên,bóng đèn
+bottling,Fressie Orange/Mango PET,Allocate products to bottling lines,Swiss Fill 1,,Swiss Fill 1,MỚI ở Round 2,Như trên,bóng đèn
+outbound,DC Netherlands,Number of pallet locations,1465,1465,0 đến 10000,MỞ (Round 1 đã mở),€200 / pallet location / năm; đổi số lượng không mất phí. Overflow €3 / pallet location / ngày,(i) + bóng đèn DC
+outbound,DC Netherlands,Number of permanent employees (FTE),3,3,0 đến 50,MỞ (Round 1 đã mở),"€40,000 / FTE / năm, 40 giờ / tuần. Flexible €42 / giờ",(i) + bóng đèn DC
+kpis,Operations,KPIs,Xem R2_Ops_kpi,,"ROI bắt buộc, chọn thêm tối đa 3 trong 69 KPI",MỞ (nút Edit bật). Không rõ Round 1 đã mở chưa,Đổi KPI thì round sau mới thấy số,(i)

@@ -1,0 +1,557 @@
+{
+  "evalCount": 10248,
+  "validCount": 8769,
+  "rejCount": {
+    "ciEstimate": 0,
+    "redMixerOver": 0,
+    "redAge": 187,
+    "redSl": 405,
+    "redAvail": 26,
+    "mixerMin": 11,
+    "lineOverload": 2,
+    "slMargin": 0,
+    "whFloor": 813,
+    "waterClean": 35,
+    "other": 0
+  },
+  "results": {
+    "1_AN_TOAN_PURE": {
+      "metrics": {
+        "main": 28.29,
+        "cons": 25.93,
+        "slip1": 27.48,
+        "slip2": 26.73,
+        "robust": 26.72,
+        "saveSlip": 27.44,
+        "waterAdj": 28.3,
+        "cleanH": 7.67
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 470,
+          "bottlingLine": "Swiss Fill 2",
+          "fgPalletLocations": 1410
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.5
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.2
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.7
+            },
+            "C-power 1L": {
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 1.7
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 1.7
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2.2
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "None"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Middle"
+            },
+            "SAVE": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Middle"
+            }
+          }
+        }
+      }
+    },
+    "2_AN_TOAN_TU": {
+      "metrics": {
+        "main": 28.55,
+        "cons": 26.2,
+        "slip1": 27.75,
+        "slip2": 27,
+        "robust": 26.98,
+        "saveSlip": 27.7,
+        "waterAdj": 28.56,
+        "cleanH": 7.67
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 470,
+          "bottlingLine": "Swiss Fill 2",
+          "fgPalletLocations": 1410
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.5
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.2
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.7
+            },
+            "C-power 1L": {
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 1.7
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 1.7
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2.2
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Middle",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Middle"
+            }
+          }
+        }
+      }
+    },
+    "3_CAN_BANG_4CA_ZERO_RED": {
+      "metrics": {
+        "main": 30.97,
+        "cons": 28.26,
+        "slip1": 30.14,
+        "slip2": 29.06,
+        "robust": 29.15,
+        "saveSlip": 30.07,
+        "waterAdj": 30.77,
+        "cleanH": 9.39
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 470,
+          "bottlingLine": "Swiss Fill 2",
+          "fgPalletLocations": 1410
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.5
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2,
+              "lotSizeWeeks": 0.4
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "productionIntervalDays": 3,
+              "safetyStockWeeks": 2.9
+            },
+            "C-power 1L": {
+              "productionIntervalDays": 5,
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 13,
+              "safetyStockWeeks": 2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 6
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 2.2
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2
+            }
+          }
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "AA Packs"
+          },
+          "terms": {
+            "Pack": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.85
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "Convi": {
+              "serviceLevel": 0.97,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.96,
+              "shelfLife": 0.72,
+              "promotionalPressure": "Heavy"
+            }
+          },
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      }
+    },
+    "4_CAN_BANG_3CA": {
+      "metrics": {
+        "main": 30.86,
+        "cons": 28.85,
+        "slip1": 30.09,
+        "slip2": 29.11,
+        "robust": 29.35,
+        "saveSlip": 30.09,
+        "waterAdj": 30.84,
+        "cleanH": 7.93
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 460,
+          "bottlingLine": "Swiss Fill 2",
+          "shifts": 3,
+          "fgPalletLocations": 1420
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.5
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2,
+              "lotSizeWeeks": 0.4
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2
+            }
+          },
+          "products": {
+            "C-power 1L": {
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14,
+              "safetyStockWeeks": 2
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7,
+              "safetyStockWeeks": 2.1
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 2.1
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2.1
+            }
+          }
+        },
+        "purchasing": {
+          "suppliers": {
+            "Pack": "AA Packs"
+          },
+          "terms": {
+            "Pack": {
+              "transport": "Truck",
+              "tradeUnit": "FTL",
+              "quality": "High",
+              "deliveryWindow": "2 days",
+              "paymentTermWeeks": 8,
+              "agreedReliability": 0.85
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet"
+            },
+            "Convi": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "Heavy"
+            }
+          },
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      }
+    },
+    "5_TAN_CONG_4CA_ZERO_RED": {
+      "metrics": {
+        "main": 32.39,
+        "cons": 29.77,
+        "slip1": 31.43,
+        "slip2": 30.31,
+        "robust": 30.5,
+        "saveSlip": 31.22,
+        "waterAdj": 32.37,
+        "cleanH": 7.93
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 480,
+          "bottlingLine": "TopSpeed 1",
+          "fgPalletLocations": 1380
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 2.5
+            },
+            "Orange": {
+              "safetyStockWeeks": 4.8
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.8,
+              "lotSizeWeeks": 2
+            }
+          },
+          "products": {
+            "C-power 1L": {
+              "safetyStockWeeks": 2.3
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14
+            },
+            "Orange PET": {
+              "productionIntervalDays": 7
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 2.5
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2
+            }
+          }
+        },
+        "purchasing": {
+          "terms": {
+            "Orange": {
+              "agreedReliability": 0.83
+            },
+            "Vitamin C": {
+              "deliveryWindow": "1 day",
+              "agreedReliability": 0.86
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet"
+            },
+            "Convi": {
+              "serviceLevel": 0.96,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "14.00"
+            },
+            "SAVE": {
+              "serviceLevel": 0.97,
+              "promotionalPressure": "Heavy",
+              "orderDeadline": "12.00"
+            }
+          },
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      }
+    },
+    "6_TAN_CONG_3CA_MAX": {
+      "metrics": {
+        "main": 31.8,
+        "cons": 29.86,
+        "slip1": 30.98,
+        "slip2": 30.01,
+        "robust": 30.28,
+        "saveSlip": 30.93,
+        "waterAdj": 31.8,
+        "cleanH": 7.76
+      },
+      "patch": {
+        "ops": {
+          "rmPalletLocations": 450,
+          "bottlingLine": "TopSpeed 1",
+          "shifts": 3,
+          "fgPalletLocations": 1300
+        },
+        "sc": {
+          "components": {
+            "Pack": {
+              "safetyStockWeeks": 3
+            },
+            "PET": {
+              "safetyStockWeeks": 1.2,
+              "lotSizeWeeks": 0.4
+            },
+            "Mango": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2.5
+            },
+            "Vitamin C": {
+              "safetyStockWeeks": 4.2,
+              "lotSizeWeeks": 2
+            }
+          },
+          "products": {
+            "Orange 1L": {
+              "safetyStockWeeks": 2.7
+            },
+            "C-power 1L": {
+              "safetyStockWeeks": 2.1
+            },
+            "Mango 1L": {
+              "productionIntervalDays": 14
+            },
+            "C-power PET": {
+              "productionIntervalDays": 16,
+              "safetyStockWeeks": 2.3
+            },
+            "Mango PET": {
+              "safetyStockWeeks": 2.3
+            }
+          }
+        },
+        "purchasing": {
+          "terms": {
+            "Pack": {
+              "agreedReliability": 0.82
+            }
+          }
+        },
+        "sales": {
+          "customers": {
+            "Super": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "None",
+              "tradeUnit": "Pallet",
+              "orderDeadline": "14.00"
+            },
+            "Convi": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "Heavy",
+              "tradeUnit": "Pallet"
+            },
+            "SAVE": {
+              "serviceLevel": 0.95,
+              "promotionalPressure": "Heavy",
+              "orderDeadline": "14.00"
+            }
+          },
+          "forecastPct": {
+            "Orange 1L": 0.05,
+            "C-power 1L": 0.05,
+            "Mango 1L": 0.05,
+            "Orange PET": 0.05,
+            "C-power PET": 0.05,
+            "Mango PET": 0.05
+          }
+        }
+      }
+    }
+  }
+}

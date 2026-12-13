@@ -1,0 +1,198 @@
+{
+  "Trang tính1": {
+    "rows": 0,
+    "cols": 0
+  },
+  "TIEN_DO_OPS": {
+    "rows": 14,
+    "cols": 4
+  },
+  "README_OPS": {
+    "rows": 30,
+    "cols": 2
+  },
+  "R2_Ops_decisions": {
+    "rows": 33,
+    "cols": 9
+  },
+  "R2_Ops_machines": {
+    "rows": 19,
+    "cols": 15
+  },
+  "R2_Ops_moi": {
+    "rows": 14,
+    "cols": 6
+  },
+  "R2_Ops_kpi": {
+    "rows": 8,
+    "cols": 8
+  },
+  "R2_Ops_inbox": {
+    "rows": 17,
+    "cols": 5
+  },
+  "R2_Ops_production_interval_tool": {
+    "rows": 39,
+    "cols": 8
+  },
+  "R2_Ops_costs": {
+    "rows": 40,
+    "cols": 5
+  },
+  "GHI_CHU_i_OPS": {
+    "rows": 31,
+    "cols": 13
+  },
+  "R2_Ops_interval_thu": {
+    "rows": 105,
+    "cols": 16
+  },
+  "R2_Ops_day_chuyen_thu": {
+    "rows": 57,
+    "cols": 16
+  },
+  "R2_Ops_o_nhap_thu": {
+    "rows": 39,
+    "cols": 6
+  },
+  "R2_Ops_ket_luan_thu": {
+    "rows": 24,
+    "cols": 4
+  },
+  "TIEN_DO_PUR": {
+    "rows": 21,
+    "cols": 4
+  },
+  "README_PUR": {
+    "rows": 60,
+    "cols": 4
+  },
+  "R2_Pur_decisions": {
+    "rows": 7,
+    "cols": 15
+  },
+  "R2_Pur_market": {
+    "rows": 24,
+    "cols": 26
+  },
+  "R2_Pur_options": {
+    "rows": 80,
+    "cols": 6
+  },
+  "R2_Pur_moi": {
+    "rows": 40,
+    "cols": 7
+  },
+  "R2_Pur_kpi": {
+    "rows": 90,
+    "cols": 9
+  },
+  "R2_Pur_inbox": {
+    "rows": 30,
+    "cols": 6
+  },
+  "R2_Pur_negotiate": {
+    "rows": 500,
+    "cols": 8
+  },
+  "GHI_CHU_i_PUR": {
+    "rows": 120,
+    "cols": 3
+  },
+  "TIEN_DO_SALES": {
+    "rows": 20,
+    "cols": 4
+  },
+  "README_SALES": {
+    "rows": 60,
+    "cols": 4
+  },
+  "R2_Sales_decisions": {
+    "rows": 40,
+    "cols": 15
+  },
+  "R2_Sales_options": {
+    "rows": 60,
+    "cols": 6
+  },
+  "R2_Sales_ordmgmt": {
+    "rows": 30,
+    "cols": 5
+  },
+  "R2_Sales_catmgmt": {
+    "rows": 40,
+    "cols": 6
+  },
+  "R2_Sales_forecasting": {
+    "rows": 30,
+    "cols": 6
+  },
+  "R2_Sales_moi": {
+    "rows": 60,
+    "cols": 6
+  },
+  "R2_Sales_kpi": {
+    "rows": 90,
+    "cols": 9
+  },
+  "R2_Sales_inbox": {
+    "rows": 30,
+    "cols": 5
+  },
+  "R2_Sales_negotiate": {
+    "rows": 300,
+    "cols": 7
+  },
+  "GHI_CHU_i_SALES": {
+    "rows": 150,
+    "cols": 3
+  },
+  "R2_Sales_forecast_thu": {
+    "rows": 60,
+    "cols": 14
+  },
+  "R2_Sales_catmgmt_thu": {
+    "rows": 60,
+    "cols": 13
+  },
+  "R2_Sales_ket_luan_thu": {
+    "rows": 40,
+    "cols": 4
+  },
+  "TIEN_DO_SC": {
+    "rows": 14,
+    "cols": 4
+  },
+  "README_SC": {
+    "rows": 50,
+    "cols": 4
+  },
+  "R2_SC_decisions": {
+    "rows": 60,
+    "cols": 8
+  },
+  "R2_SC_moi": {
+    "rows": 40,
+    "cols": 7
+  },
+  "R2_SC_kpi": {
+    "rows": 30,
+    "cols": 9
+  },
+  "R2_SC_inbox": {
+    "rows": 30,
+    "cols": 5
+  },
+  "R2_SC_interval_tool": {
+    "rows": 75,
+    "cols": 18
+  },
+  "R2_SC_thu_o_nhap": {
+    "rows": 60,
+    "cols": 7
+  },
+  "GHI_CHU_i_SC": {
+    "rows": 150,
+    "cols": 3
+  }
+}
