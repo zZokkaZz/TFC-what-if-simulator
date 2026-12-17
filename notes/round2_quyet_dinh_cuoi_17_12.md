@@ -16,7 +16,7 @@ Nguồn: bài trả lời Codex do CEO dán vào chat (Codex dùng model ở com
 | Định nghĩa "Breakdown capacity loss" = hỏng **+ bảo trì**; "Change over capacity loss" | `R1_Ops_kpi` (tooltip) | ✅ [game] |
 | SAVE R1: pieces 97,5 / order lines 96,4 / orders 94,1 | `R1_Sales_customer` | ✅ [game] |
 | Pack 1L rejection 3,5%, PET 2,8% | `R1_Pur_component` | ✅ [game] |
-| Nhu cầu biến động ×1,25 + hỏng ×3 → B+ 21,37% | Codex tự tính lại một phần (giữ chi phí và vốn cố định), **không phải trọng tài** | ⚠️ chưa kiểm được, không dùng làm căn cứ. Trường hợp xấu nhất trong model: ROBUST 25,11 ở ×3 |
+| Nhu cầu biến động ×1,25 + hỏng ×3 → B+ 21,37% | `sigmaScore(i, r, 1.25)` trong `scripts/optimize-r2.ts` (hàm của đội: σ nhu cầu × k, chỉ tính lại thiếu hàng và doanh thu, giữ chi phí và vốn) | ✅ đã chạy lại: tolerance Narrow 2,0 → 28,31; Narrow 2,5 → 25,55 [model]. Ban đầu Claude ghi nhầm là "Codex tự tính" — đã sửa |
 | "Khả năng dưới 30% khi SAVE hụt: A 100%" | là 1 kịch bản cố định, không phải xác suất | ⚠️ cách viết gây hiểu nhầm |
 
 ## 2. Điều Codex chưa nói: KPI KHÔNG tính điểm
@@ -56,3 +56,14 @@ Sau R2, đo:
 3. SL order lines từng khách (hứa 96/97/96).
 
 Sau đó hiệu chỉnh `EST.toleranceMult.Narrow` theo số thật, ghi `ASSUMPTIONS.md`.
+
+## 5. Bổ sung sau khi chạy lại sigmaScore (σ nhu cầu × 1,25)
+
+| Bộ [model] | ROI chính | ROBUST dưới σ × 1,25 |
+|---|---|---|
+| A | 30,04 | 25,87 |
+| B+ Narrow 1,25 (gốc) | 30,87 | 24,27 |
+| B+ Narrow 2,0 | 28,31 | 18,31 |
+| B+ Narrow 2,5 | 25,55 | 12,58 |
+
+Phép thử một phần (giữ chi phí). Nhưng nó cho thấy: khi nhu cầu biến động mạnh hơn dự báo, B+ giảm nhanh hơn A, vì biên SL của B+ mỏng hơn (SAVE 97,31 so với 97,75 của A). CEO đã chốt B+ (17/12) khi biết rủi ro này.
