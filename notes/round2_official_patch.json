@@ -272,5 +272,107 @@
     }
    }
   }
+ },
+ {
+  "name": "R2 PHƯƠNG ÁN B+ 17/12/2026 — như B (TopSpeed 1) nhưng BẬT kiểm đầu vào Tight (Pack) + Transparant (PET), theo mentor: TopSpeed cần bao bì High + inspection",
+  "patch": {
+   "ops": {
+    "rmPalletLocations": 400,
+    "bottlingLine": "TopSpeed 1",
+    "fgPalletLocations": 1425,
+    "rmInspection": {
+     "Pack": true,
+     "PET": true
+    }
+   },
+   "sc": {
+    "components": {
+     "Pack": {
+      "safetyStockWeeks": 3.1
+     },
+     "PET": {
+      "lotSizeWeeks": 0.1
+     },
+     "Orange": {
+      "safetyStockWeeks": 4.8
+     },
+     "Mango": {
+      "safetyStockWeeks": 4
+     },
+     "Vitamin C": {
+      "safetyStockWeeks": 5,
+      "lotSizeWeeks": 2
+     }
+    },
+    "products": {
+     "Orange 1L": {
+      "productionIntervalDays": 3,
+      "safetyStockWeeks": 3.1
+     },
+     "C-power 1L": {
+      "safetyStockWeeks": 2.1
+     },
+     "Mango 1L": {
+      "productionIntervalDays": 14,
+      "safetyStockWeeks": 1.8
+     },
+     "Orange PET": {
+      "productionIntervalDays": 6,
+      "safetyStockWeeks": 2.1
+     },
+     "C-power PET": {
+      "safetyStockWeeks": 2
+     },
+     "Mango PET": {
+      "safetyStockWeeks": 2
+     }
+    }
+   },
+   "purchasing": {
+    "terms": {
+     "Pack": {
+      "agreedReliability": 0.82
+     },
+     "PET": {
+      "agreedReliability": 0.88
+     },
+     "Orange": {
+      "agreedReliability": 0.85
+     },
+     "Vitamin C": {
+      "agreedReliability": 0.85
+     }
+    }
+   },
+   "sales": {
+    "customers": {
+     "Super": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "None",
+      "tradeUnit": "Pallet"
+     },
+     "Convi": {
+      "serviceLevel": 0.97,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy",
+      "tradeUnit": "Pallet"
+     },
+     "SAVE": {
+      "serviceLevel": 0.96,
+      "shelfLife": 0.72,
+      "promotionalPressure": "Heavy"
+     }
+    },
+    "forecastPct": {
+     "Orange 1L": 0.05,
+     "C-power 1L": 0.05,
+     "Mango 1L": 0.05,
+     "Orange PET": 0.05,
+     "C-power PET": 0.05,
+     "Mango PET": 0.05
+    }
+   }
+  }
  }
 ]

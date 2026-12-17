@@ -172,3 +172,18 @@ Chênh lệch tiền mỗi round (B trừ A) [model, cùng mọi ô khác]:
 - Mục tiêu "chắc, sát model": **A**.
 - Mục tiêu "đua top 1, chấp nhận rủi ro": **B**. Phần lời chính (lương operator) là chắc. Phần rủi ro là máy hỏng, trong đó mô tả game nghiêng về "ít hỏng" nếu bao bì đạt chuẩn. Phản biện vòng 2 (`review/claude/r2_phan_bien.md`) tính: cần tin trên 72–85% là TopSpeed hỏng không quá mức model đoán thì B mới đáng.
 - Quyết định là của CEO; model không đo được trước ẩn số này.
+
+## 8. Cập nhật 17/12: mentor + inbox → phương án B+ (TopSpeed 1 + kiểm bao bì)
+
+- Mentor (bảng 3 máy, `notes/mentor-sharing/TFC Public Sharing ….md` dòng ~2020): TopSpeed 1 "Technical support has no complaints about breakdowns, but … the packaging material must meet the specifications exactly, otherwise the TopSpeed 1 will break down irrevocably". Ghi chú mentor: "nên set quality high + inspection nếu ko sẽ breakdown toàn bộ".
+- Inbox R2 [game]: "Inspection giảm breakdown nhưng không giảm tỷ lệ rejection".
+- Mình: Tight, Transparant quality High, nhưng R1 rejection Pack 3,5%, PET 2,8% [game] và **không kiểm đầu vào** 2 NCC này. → Nếu chọn TopSpeed 1 thì dùng **B+**: bật Raw materials inspection cho Tight và Transparant (Operations > inbound > Per supplier).
+- B+ = patch #3. Web: **32,25%** (thận trọng 29,46%). Model chỉ thấy chi phí kiểm (kho NL thời vụ +€2.150 → −0,06 điểm), không thấy lợi giảm hỏng (model không nối inspection với hỏng Narrow).
+
+| B+ hỏng (× Middle) | ×1,0 | ×1,25 | ×1,5 | ×2 | ×3 |
+|---|---|---|---|---|---|
+| ROI web | 32,44 | 32,25 | 32,05 | 31,67 | 30,14 |
+| ROBUST | 30,69 | 30,26 | 29,79 | 28,64 | 25,11 |
+
+- Luật xếp hạng [game]: "either the highest ROI achieved in the individual rounds or the highest weighted average ROI across all rounds". R1: top 5 28,40 / 26,91 / 26,21 / 24,70 / 22,81; mình 22,53 (hạng 6).
+- Prompt hỏi ChatGPT và Claude: `notes/prompt_R2_rui_ro_chatgpt.md`, `notes/prompt_R2_rui_ro_claude.md`.
