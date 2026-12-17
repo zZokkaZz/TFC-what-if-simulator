@@ -67,3 +67,19 @@ Sau đó hiệu chỉnh `EST.toleranceMult.Narrow` theo số thật, ghi `ASSUMP
 | B+ Narrow 2,5 | 25,55 | 12,58 |
 
 Phép thử một phần (giữ chi phí). Nhưng nó cho thấy: khi nhu cầu biến động mạnh hơn dự báo, B+ giảm nhanh hơn A, vì biên SL của B+ mỏng hơn (SAVE 97,31 so với 97,75 của A). CEO đã chốt B+ (17/12) khi biết rủi ro này.
+
+## 6. KPI R2 CHỐT CUỐI (17/12, sau khi thảo luận Claude + ChatGPT) — thay mục 3
+
+Mỗi phòng tick ROI (bắt buộc) + 3 ô:
+
+| Phòng | KPI |
+|---|---|
+| Purchasing | Rejection components (%) · Availability components (%) · Raw material costs (%) |
+| Operations | Breakdown capacity loss · Production plan adherence · Production costs (%) |
+| Sales | Revenue (customer) · Shelf life customer (%) · Profit (%) |
+| Supply Chain | Stock components (value) · Stock products (value) · Stock costs (%) |
+
+- Lý do chung: KPI không tính điểm. Giá trị của KPI là dải các đội + best score.
+- Không trùng KPI giữa các phòng.
+- Sales bỏ SL order lines và Obsolete: theo ChatGPT, My Company R2 đã hiện 2 ô này kèm dải các đội. Claude chưa tự mở game để kiểm.
+- ChatGPT ghi nhận: `src/model/kpi.ts` dùng realized revenue cho điểm Sales, trong khi game dùng contracted revenue. Chưa sửa, xem lại ở R3.
