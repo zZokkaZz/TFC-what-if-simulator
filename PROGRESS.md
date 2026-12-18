@@ -52,6 +52,8 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**18/12 — Hiệu chỉnh theo kết quả R2 (prompt C Bước 3, đang làm).** Kế hoạch ở mục 10 `OFFICIAL_R2_ANALYSIS.md`: 3 luật mới (Other, Energy, inspection), bán thêm khi đổi mức promotion, CV khi promotion nặng (ước lượng), hệ số riêng official cho chỗ lệch cùng chiều 2 round. Sau đó Bước 5: báo CEO, CHƯA lập phương án R3.
+
 **13/12 (11) — 2 phương án dây chuyền.** Viết `notes/round2_hai_phuong_an_day_chuyen.md`: quyết định đầy đủ A (Swiss Fill 2) và B (TopSpeed 1, patch #2), vì sao B +1,33 (bớt 4 operator €80.000, chắc theo game), rủi ro B (Narrow hỏng ×2 → ROBUST −0,82, ×3 → −4,34; hòa vốn ~×1,6–1,7). Web: A 30,98%, B 32,31%. Model không đổi.
 
 **13/12 (10) — Kiểm phản biện ChatGPT.** Số ChatGPT trích từ file đều đúng. Chạy 30 bộ (T01–T12 + 17 ô lẻ) × 6 cú sốc ghép bằng `scripts/gpt-check-r2.ts`. Chỉ lấy Squeeze 83 → 85 (bảo hiểm khi lần hạ cam kết thứ 2 giao kém hơn lần 1; gần như không mất nếu giống lần 1). Không lấy: Vitamin C 88/90, nâng cả 4 NCC, Mango 1L / C-power PET interval khác, kho TP 1500/1550, 4 FTE TP, PM A lot, SAVE 95, forecast +10%. CHỐT ROI web 31,20 → **30,98%**. ASSUMPTIONS 55. Model và test không đổi.
@@ -122,6 +124,7 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 18/12/2026 (2) — **Kết quả official R2 (prompt C, Bước 0–2).** File kết quả → `data/official/TFC_Official_R2_KQ.xlsx`; `scripts/build-data-official-r2-kq.ts` → `src/data/official/round2_results.json`; `tests/official-r2kq-data.test.ts` (22 test: mọi dòng Finance, khách, SKU, NCC, dây chuyền, kho, KPI, xếp hạng, decision log = B+). Backtest `scripts/backtest-official-r2.ts`. Game 29,38% vs model 32,25% (NCC thật 31,80%). Phân tích + nguyên nhân từng dòng: `OFFICIAL_R2_ANALYSIS.md`. Tìm ra 3 luật game khớp nhiều round: Other = €67.750 + 3% contracted, Energy = €0,030/lít, Raw materials inspection = 2 giờ × €42 × order lines. Model chưa đổi. Test 721 → 743.
 - 13/12/2026 (9) — **Sửa model Water / Energy theo bằng chứng 5 round thật** (CEO cho sửa nếu thật sự hợp lý). Water ÷ số lô ≈ €343–349 ở trial R0–R2, official R0–R1 → Water theo số lô; Energy theo giờ run (COEFFS 0,0045). Tràn kho TP, scrap, obsolete, tồn NL giữ nguyên (lý do ASSUMPTIONS 54). Tối ưu lại 3 seed: CHỐT giữ nguyên. Test 708 → 721.
 - 13/12/2026 (8) — **Phản biện chéo R2 (Prompt C) + CHỐT (Prompt D).** Antigravity (`review/antigravity-r2` 7b02fe4) và Codex (`review/Codex-r2` 66f9396) chỉ có phương án vòng 1 → chấm lại cả 7 bộ bằng trọng tài chung: khớp số họ báo đến 0,01 điểm. Script mới (không đụng model / dữ liệu / test): `cross-r2.ts`, `swap-r2.ts`, `chot-r2.ts`; `optimize-r2.ts` thêm khóa kiểm NL, interval ≤ 15, thuê ngoài ≤ 0,34, ROI hiệu chỉnh R1.
   - Bộ GHÉP = CHỐT: mọi ô của bên kia làm CHỐT tốt hơn rõ đều là đòn bẩy bị loại (TopSpeed 1, đổi deadline, tắt kiểm NL, interval > 15). Sửa bộ của tôi: shelf life 72% + Orange PET 6 ngày (tốt hơn ở cả 2 giả định obsolete); SS làm tròn 1 chữ số thập phân.
