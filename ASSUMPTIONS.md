@@ -1119,3 +1119,141 @@ Người dùng: "thấy thật sự hợp lý thì mới sửa … model phải 
 - C-power PET 10–11 ngày cần 2 mẻ trộn ở mức tối thiểu 8.000 L của Fruitmix MQ trong model (sản lượng gồm promotion + sản xuất bù) → không tiết kiệm cleaning như ChatGPT tính tay; 9 ngày vừa 1 mẻ nhưng vẫn kém 0,11.
 - Swiss Fill 2 tốn điện / giờ cao hơn 12% (ChatGPT nêu, chưa có số game) chỉ làm mất ≈ 0,29 điểm ROI.
 - Chưa kiểm được: 2 khách cùng đỉnh promotion một tuần; luật chia hàng khi nhiều khách cùng thiếu.
+
+## 56. Hiệu chỉnh theo official R2 (18/12/2026): luật Other và dòng Raw materials inspection — đã viết, đang TẮT chờ CEO duyệt
+
+**Quy tắc phiên này** (người dùng, prompt C):
+- Mỗi hệ số chỉ đổi khi có bằng chứng số từ ≥ 2 round, hoặc từ số game công bố.
+- Sau mỗi thay đổi: backtest trial R0/R1/R2 + official R0/R1/R2 (`scripts/backtest-all.ts`).
+- Đổi nào làm round cũ lệch hơn → không giữ, báo CEO.
+- Không nới ngưỡng, không sửa test cho xanh.
+
+Vì vậy cả 5 sửa ở mục 56–59 nằm sau **công tắc** trong `COEFFS` (`CALIBRATION_SWITCHES_1812`), mặc định **0 = tắt**:
+- Model và mọi test cũ y như trước. Backtest 6 round khi tắt: khác bản gốc 0 dòng.
+- Bật thử, không sửa code: `BACKTEST_ON=all npx tsx scripts/backtest-all.ts`, hoặc liệt kê id cách nhau bằng dấu phẩy.
+
+| Công tắc | Bật làm đỏ test cũ nào (đã chạy toàn bộ vitest, bật từng cái) | ROI bộ R2 đang nhập khi bật (đang khóa 22,39%) |
+|---|---|---|
+| `otherContractedRule` | `finance-m4` (Other trong danh sách "giữ R0", người dùng chốt 25/11); `dual-sourcing`, `multi-machine`, `official-r2-data` (khóa ROI bộ R2 đang nhập) | 22,30% |
+| `rmInspectionCostLine` | `multi-machine` (khóa 0,2240 ±0,00005) | 22,36% |
+| `energyLitersRule` | `water-energy` (2 test khóa cách theo giờ run), `multi-machine` | 22,36% |
+| `deadlineOfficialRule` | `backtest-official-r1` (ROI ±0,5 → lệch 0,80; ±0,6 với NCC ước lượng → lệch 1,10); `dual-sourcing`, `multi-machine`, `official-r2-data` | 21,73% |
+| `promoMidpointRuleOfficial` | `forecast` (Heavy official: gợi ý forecast +5% cả 6 SKU → Mango 1L +10% vì slowmover) | 22,39% (bộ này chưa đổi mức promotion) |
+| cả 5 | tất cả các test trên (9 test ở 7 file) | 21,56% |
+
+Ngoài ra test chốt "mọi công tắc = 0" (`tests/rules-r2-official.test.ts`) cố ý đỏ khi bật. CEO duyệt bật thì sửa đúng test đó.
+
+| Luật | Bằng chứng [game] | Bật thì | Vì sao đang tắt |
+|---|---|---|---|
+| **Other = €67.750 + 3% × Contracted sales revenue** (`otherContractedRule`, hệ số `otherContractedShare`) | 6 round (trial R0–R2, official R0–R2): hằng số giống nhau ±€0,5 | Other lệch: official R2 €21.914 → €2.169 (phần còn lại do contracted model lệch), R1 €3.590 → €2, trial R2 €1.120 → €0 | Test khóa quyết định 25/11 "Other giữ R0" (lúc đó chưa biết công thức). ROI official R1 22,40 → 22,30% (game 22,53): R1 đang khớp nhờ lỗi bù (mục 60) |
+| **Raw materials inspection = 2 giờ × €42 × dòng nhận hàng** của NL bật kiểm (`rmInspectionCostLine`) | official R1 €1.362 (Mango 8,3 + Vitamin C 7,9 dòng), R2 €5.403 (Pack 9,2 + PET 39,1 + Mango 7,9 + Vitamin C 8,1): lệch €1,2 / €1,8 = làm tròn số dòng | Dòng lệch R1 €1.362 → €40, R2 €5.403 → €875 (model ít dòng nhận PET hơn game: 27,6 vs 39,1 dòng/round) | Test khóa ROI bộ R2 đang nhập tới 4 chữ số. ROI official R1 22,40 → 22,36% |
+
+Giờ kiểm vẫn nằm trong giờ công kho NL như trước (luật Info Center "+2 giờ/dòng đơn"):
+- Game R2: 69 giờ/tuần.
+- Model: 67,6 giờ/tuần, đã gồm 4,1 giờ kiểm. Phần kiểm theo số dòng game: 64,3 × 2 ÷ 26 = 4,9 giờ/tuần.
+- Chưa biết 69 giờ của game có gồm giờ kiểm không → chưa đổi.
+
+Test: `tests/rules-r2-official.test.ts` (luật đọc thẳng file, 6 round), `tests/calibration-switches-r1.test.ts`.
+
+## 57. Energy theo lít đóng chai (€0,030/L) — đã viết, đang TẮT chờ CEO duyệt
+
+- **Bằng chứng [game]:** Energy ÷ (giờ run/tuần × tốc độ L/giờ × (1 + 10% nếu increase speed) × 26) bằng:
+  - trial R0–R2 (Swiss Fill 2): €0,02991 / 0,02996 / 0,02995;
+  - official R0–R2: €0,02999 / 0,03006 / 0,03004.
+  - Tổng: 6 round, 3 dây chuyền, có và không increase speed.
+- **Cách cũ** (`energyPerRunHourShare`, 13/12) được fit đúng trên trial R2 + official R1, rồi **sai ngoài mẫu ở official R2**:
+  - Đổi sang TopSpeed 1 (nhanh hơn) → giờ run giảm nhưng số lít tăng → Energy game tăng, model lại báo giảm.
+  - Lệch **€26.583** (−0,72 điểm ROI).
+  - Cách cũ còn cho "increase speed" một khoản tiết kiệm điện không có thật.
+- **Bật luật lít** (`energyLitersRule`):
+  - Khá lên: official R2 €26.583 → €450; trial R1 €468 → €191.
+  - Tệ đi: official R1 €1.314 → €2.697; trial R2 €320 → €1.051.
+  - Lý do tệ đi: số lít model lệch game +1,6% (official R1, vì obsolete model cao → sản xuất bù) và −0,6% (trial R2). Luật đúng; chỗ sai là sản lượng.
+- **Bật làm đỏ:** `tests/water-energy.test.ts` (official R1 ±1% → 1,35%; "thêm ca: chỉ đổi theo giờ run"), `tests/multi-machine.test.ts`.
+- Theo luật người dùng ("round cũ lệch hơn → không giữ") → **tắt, báo CEO**.
+- Khuyến nghị: bật. Cách cũ đã bị R2 bác bỏ ngoài mẫu, và 2 round nó "tốt hơn" chính là 2 round nó được fit.
+
+## 58. SL khách theo order deadline — hệ số riêng vòng chính thức: đã viết, đang TẮT chờ CEO duyệt
+
+- **Bằng chứng [game]** (bảng khách × sản phẩm, so CÙNG SKU, SL order lines, official R0 / R1 / R2):
+  - SAVE (20.00) thấp hơn Convi (12.00) **2,07 / 2,13 / 2,67 điểm**.
+  - SAVE thấp hơn Super (17.00) **1,50 / 1,52 / 1,83 điểm**.
+  - Khoảng chênh **không co** khi mức thiếu của khách giảm từ 11–14% (R0) xuống 1–4% (R1).
+- **Model hiện tại** (0,0015/giờ → 20.00 = 1,2 điểm):
+  - Đoán SAVE cao **+1,29 (R1) / +2,31 (R2)**, Super cao +0,33 / +0,82.
+  - Đây là nguồn chính của khoản phạt SAVE: game R2 **−€53.581**, model đoán thưởng +€28.098.
+- **Fit trên official R1** (SAVE + Super; Convi 12.00 không đổi):
+  - Bình phương nhỏ nhất ≈ 0,003.
+  - Chọn `deadlineShortagePerHourOfficial` = **0,0028** = mức cao nhất mà không khách R1 nào lệch hơn trước.
+  - R1: SAVE +1,29 → +0,34, Super +0,33 → −0,26; thưởng / phạt SAVE R1 lệch €29,0k → €6,8k.
+- **Kiểm ngoài mẫu R2:**
+  - Chỉ bật công tắc này: SAVE +2,31 → +1,39, Super +0,82 → +0,26.
+  - Bật cả 5: SAVE +1,24, Super +0,13.
+- **Quét hệ số** (RMSE SL khách, điểm):
+
+  | Hệ số | 0,0015 | 0,002 | 0,0025 | 0,0028 | 0,003 | 0,0035 |
+  |---|---|---|---|---|---|---|
+  | official R1 | 0,79 | 0,57 | 0,38 | 0,31 | 0,30 | 0,39 |
+  | official R2 | 1,43 | 1,20 | 0,97 | 0,84 | 0,75 | 0,55 |
+
+- **Trial R2 cho cùng độ lớn:**
+  - Dom đổi 12.00 → 20.00: Dom − F&G từ +1,5 (R1) xuống −0,7 (R2) = −2,2 điểm.
+  - Model: 0,0028 × 8 giờ = 2,24 điểm.
+- **Thử một hệ số chung cho cả trial: KHÔNG dùng.**
+  - 0,002 làm RMSE SL khách của cả 4 round giảm.
+  - Nhưng trial R2 lệch thêm: F&G 0,43 → 0,63, LAND 0,43 → 0,70 điểm; penalty F&G €17,7k → €30,8k; ROI trial R2 lệch 0,10 → 0,44 điểm.
+- **Giá phải trả khi bật** (`deadlineOfficialRule`):
+  - ROI official R1 model 22,40 → 21,73% (game 22,53). Vượt ngưỡng ±0,5 của `tests/backtest-official-r1.test.ts` (và ±0,6 khi dùng NCC ước lượng: lệch 1,10).
+  - Lý do: R1 đang khớp nhờ 2 lỗi bù nhau. Thưởng SAVE model cao +€29k bù chi phí obsolete / scrap / thời vụ model cao ≈ +€38k (mục 60).
+  - Không nới ngưỡng → **tắt, chờ CEO duyệt**.
+- **Chưa tách được deadline khỏi cỡ dòng đơn** [game]: SAVE 39–43 pallet/dòng đơn, Super 11, Convi 7–8. Nếu R3 đổi deadline SAVE, model (khi bật) báo +0,28 điểm SL mỗi giờ sớm hơn — coi là ước lượng.
+
+## 59. Bán thêm khi đổi mức promotion (vòng chính thức) — đã viết, đang TẮT chờ CEO duyệt
+
+- **Luật sheet** (tab 6, số game công bố): None 0% · Light 0,5–1% · Middle 1,5–2% · Heavy 4–5,5%; khách VfM ×2; cặp slowmover ×2.
+- **Bằng chứng [game] official R2** (Light → Heavy, Convi + SAVE đều là khách VfM):
+  - Convi bán thêm 9,5 / 9,8 / 10,3%; SAVE 9,7 / 10,3 / 10,3 / 10,5 / 11,0 / 10,4%.
+  - Cả 9 cặp nằm trong 8–11% (= Heavy × 2), TB 10,2%.
+  - Cách neo cũ (% R0 × 4,75 ÷ 0,75) cho 7,0–8,9% → thấp hơn game ở cả 9 cặp.
+  - Giả thuyết "giữ vị trí trong khoảng" cho 8,3–9,2% → bác bỏ.
+- **Sửa** (`promoMidpointRuleOfficial`):
+  - Đổi mức → bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover).
+  - Slowmover = % R0 vượt trần mức R0 × VfM, ví dụ Super Mango 1L 1,1% > 1%.
+  - Chỉ áp cho vòng chính thức: trial luôn Middle, chưa đổi mức lần nào. Official R0 / R1 không đổi mức → backtest round cũ y nguyên.
+- **Bật thì khá lên** (official R2):
+  - Contracted Convi lệch €22,8k → €1,1k; SAVE €48,6k → €10,4k.
+  - Purchase value €15,3k → €1,8k.
+  - Other (khi bật cả luật 3%) €2,2k → €0,4k.
+- **Bật thì tệ đi:**
+  - ROI R2 model 31,80 → 32,88% (game 29,38). Model vốn lạc quan ở R2 (phạt SAVE, overflow TP, giờ kho TP); thêm đúng phần doanh thu nên lạc quan hơn.
+  - Tải tăng làm adherence, overflow TP, bottling flex lệch thêm chút.
+- `tests/forecast.test.ts` khóa cách neo → **tắt, chờ CEO duyệt**.
+- **CV nhu cầu tuần khi Heavy — chỉ dùng làm phép thử, KHÔNG đưa vào model:**
+  - R2 ÷ R1 = 1,04–1,54 theo SKU, TB 1,27.
+  - R1 ÷ R0 = 0,94–1,10, TB 1,01 (cùng mức Light; CV R0 lấy từ cột CV của sheet).
+  - Mới có 1 round Heavy nên chỉ dùng như phép thử: σ × 1,25 (đã có trong `scripts/optimize-r2.ts`, chế độ hedge) khi xét Heavy.
+
+## 60. Đã thử, KHÔNG giữ (18/12/2026) + chỗ model còn lệch có hệ thống
+
+| Thử | Bằng chứng | Kết quả backtest | Quyết định |
+|---|---|---|---|
+| Mũ obsolete theo interval riêng official 0,35 → **0,75** (đo khi đã bật Other, Energy lít, inspection) | Obsolete KPI official R1 4,00 vs 1,90%; R2 5,42 vs 3,73% (model cao cả 2 round); scrap model 2,3× / 1,5× game | Khá lên: obsolete R1 → 1,98% (khớp); scrap R1 lệch €16,5k → €3,2k. Tệ đi: obsolete R2 → 2,40% (quá thấp); Energy (∝ lít đóng chai) R1 +1,35% → −1,36%, R2 −0,2% → −4,1%; Purchase value R2 lệch €15k → €58k; ROI R1 lệch 0,30 → 1,24, R2 1,07 → 3,40 điểm | **Không giữ.** Obsolete game thấp mà sản lượng game vẫn cao → model thiếu một nguồn sản lượng khác. Nghi: tồn TP đầu round do game random, phải xây lại tới mức SS. Số tồn theo ngày chỉ có dạng "tuần nhu cầu" nên chưa chốt được |
+| Trọng số overtime trong plan adherence riêng official 1,25 → **2** (đo chồng lên thử obsolete) | Adherence model official R1 91,1 vs game 94,0%; R2 89,4 vs 94,3% | Adherence R1 91,2 → 92,6, R2 89,7 → 91,7 (sát hơn). Nhưng SL khách (vốn đã cao) tăng thêm; ROI lệch thêm R1 +0,33, R2 +0,52 điểm | **Không giữ** |
+| Deadline chung 0,0015 → 0,002 (cả trial) | mục 58 | trial R2 F&G, LAND lệch thêm | **Không giữ.** Dùng hệ số riêng official (mục 58) |
+
+**Lệch có hệ thống còn lại ở official** (cùng chiều R1 + R2, model bật cả 5 công tắc, số NCC thật, model − game, R1 / R2):
+
+| Dòng | official R1 | official R2 |
+|---|---|---|
+| Stock (Investment) | +€22,4k | +€14,2k |
+| Costs of scrap | +€16,5k | +€11,2k |
+| Overflow kho TP (model thấp khoảng ×5) | −€11,4k | −€15,9k |
+| Inbound flex | −€6,0k | −€6,0k |
+| Bottling flex + outsourcing | +€10,2k | +€4,6k |
+| Plan adherence | −2,9 điểm | −5,0 điểm |
+
+- Chưa sửa: cơ chế chưa rõ, và sửa riêng một dòng làm dòng khác lệch (như mũ obsolete ở trên).
+- Ưu tiên kiểm khi có R3:
+  1. Tồn TP đầu / cuối round → sản lượng.
+  2. Dao động tồn TP theo ngày → overflow.
+  3. Nguồn giờ kho NL.

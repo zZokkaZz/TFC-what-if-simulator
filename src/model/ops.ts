@@ -546,6 +546,11 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     { id: 'fgOverflow', label: 'Overflow finished goods warehouse', group: 'warehouse', value: fg.overflowCost, basis: 'calibrated' },
     { id: 'inPerm', label: 'Inbound permanent employees', group: 'warehouse', value: o.rmFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'inFlex', label: 'Inbound flexible manpower', group: 'warehouse', value: rm.flexCost, basis: 'calibrated' },
+    // 18/12: dòng P&L riêng "Raw materials inspection" (Inbound handling) = 2 giờ × €42 × dòng nhận hàng/round của NL bật inspection.
+    // Game official R1 1.362 và R2 5.403 khớp ±€2 khi nhân với số dòng đơn của game (ASSUMPTIONS 56). Giờ kiểm VẪN nằm trong giờ công
+    // kho NL (luật Info Center "+2 giờ/dòng đơn"): giờ kho NL game R2 69 ≈ model 63,5 + kiểm 4,9 — bỏ ra thì model thiếu giờ hơn.
+    // Công tắc COEFFS.rmInspectionCostLine (mặc định TẮT, chờ CEO duyệt): tắt → không có dòng (như trước 18/12).
+    ...(COEFFS.rmInspectionCostLine.value >= 0.5 ? [{ id: 'rmInspect', label: 'Raw materials inspection', group: 'warehouse' as const, value: rmH.inspection * ROUND.weeks * WAREHOUSE.flexPerHour, basis: 'rule' as const }] : []),
     { id: 'outPerm', label: 'Outbound permanent employees', group: 'warehouse', value: o.fgFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'outFlex', label: 'Outbound flexible manpower', group: 'warehouse', value: fg.flexCost, basis: 'calibrated' },
   ];

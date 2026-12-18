@@ -62,13 +62,26 @@ export function deadlineMinutes(v: string): number | null {
 }
 
 
-/** Order deadline muộn → thiếu SL thêm (cộng thẳng): COEFFS.deadlineShortagePerHour × số giờ sau 12.00 (ước lượng, ASSUMPTIONS mục 45). */
-export function deadlineShortage(v: string): number {
+/**
+ * Điểm SL (tuyệt đối) khách thiếu thêm mỗi giờ order deadline sau 12.00 — ước lượng. Mặc định: COEFFS.deadlineShortagePerHour (11/12, 3 round);
+ * vòng chính thức khi bật COEFFS.deadlineOfficialRule: COEFFS.deadlineShortagePerHourOfficial (18/12: fit official R1, kiểm R2 — cùng SKU, SAVE 20.00 thấp hơn Convi 12.00 ≈ 2,1–2,7 điểm
+ * ở R0 / R1 / R2 và không co khi hết thiếu hàng; ASSUMPTIONS 58).
+ */
+export function deadlinePerHour(data?: { meta?: { dataset?: string } }): number {
+  return deadlineOfficialOn(data) ? COEFFS.deadlineShortagePerHourOfficial.value : COEFFS.deadlineShortagePerHour.value;
+}
+/** Vòng chính thức + công tắc COEFFS.deadlineOfficialRule bật (mặc định TẮT, chờ CEO duyệt 18/12). */
+export function deadlineOfficialOn(data?: { meta?: { dataset?: string } }): boolean {
+  return data?.meta?.dataset === 'official' && COEFFS.deadlineOfficialRule.value >= 0.5;
+}
+
+/** Order deadline muộn → thiếu SL thêm (cộng thẳng): deadlinePerHour(data) × số giờ sau 12.00 (ước lượng, ASSUMPTIONS mục 45, 58). */
+export function deadlineShortage(v: string, data?: { meta?: { dataset?: string } }): number {
   const m = String(v).match(/(\d{1,2})[.:h](\d{2})/);
   if (!m) return 0;
   let h = Number(m[1]) + Number(m[2]) / 60;
   if (/pm/i.test(String(v)) && h < 12) h += 12;
-  return COEFFS.deadlineShortagePerHour.value * Math.max(0, h - 12);
+  return deadlinePerHour(data) * Math.max(0, h - 12);
 }
 
 /** Lựa chọn của sheet trùng với giá trị hợp đồng R0 (so theo nghĩa: giờ theo phút, chữ không phân biệt hoa thường). */
@@ -206,7 +219,19 @@ export function promoFactor(data: Round0Data, inputs: Inputs | undefined, custom
   const mNew = promoMid(data, t.promotionalPressure), m0 = promoMid(data, t0.promotionalPressure);
   if (!row || !k || mNew === null || m0 === null) return 1;
   const u0 = row.promoUplift;
-  const u = m0 > 0 ? u0 * (mNew / m0) : mNew * (k.valueForMoney ? 2 : 1);
+  const vfm = k.valueForMoney ? 2 : 1;
+  // 18/12 — vòng CHÍNH THỨC (COEFFS.promoMidpointRuleOfficial = 1): đổi mức → bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo
+  // luật sheet, KHÔNG neo % R0. Official R2 Light → Heavy: game 9,5 / 9,8 / 10,3% (Convi), 9,7–11,0% (SAVE) — điểm giữa × VfM = 9,5%;
+  // neo R0 (u0 × 4,75 ÷ 0,75) chỉ ra 7,0–8,9% (vị trí trong khoảng của mức Light R0 KHÔNG giữ sang Heavy). Slowmover nhận ra khi % R0
+  // vượt trần mức R0 × VfM (vd Super Mango 1L 1,1% > 1%). Trial chưa lần nào đổi mức → giữ cách neo (ASSUMPTIONS 59).
+  if (m0 > 0 && data.meta?.dataset === 'official' && COEFFS.promoMidpointRuleOfficial.value >= 0.5) {
+    const lv0 = salesOption(data, 'promotionalPressure')?.levels;
+    const key0 = Object.keys(lv0 ?? {}).find((x) => normTxt(x) === normTxt(t0.promotionalPressure));
+    const max0 = key0 && lv0 ? lv0[key0].max : 0;
+    const slow = max0 > 0 && u0 > max0 * vfm + 1e-9 ? 2 : 1;
+    return (1 + mNew * vfm * slow) / (1 + u0);
+  }
+  const u = m0 > 0 ? u0 * (mNew / m0) : mNew * vfm;
   return (1 + u) / (1 + u0);
 }
 
@@ -395,8 +420,8 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const shortL0 = 1 - wAvgSku((v) => v.ol0), shortL = 1 - wAvgSku((v) => v.ol);
     const clip = (x: number) => Math.min(1, Math.max(0, x));
     // Mức thiếu của khách = phần do order deadline (cộng thẳng, không co) + phần còn lại của R0 × (mức thiếu SKU gia quyền mới ÷ R0)^mũ
-    // (COEFFS.customerShortageExp, COEFFS.deadlineShortagePerHour). Phần deadline đo theo order lines; pieces / orders theo tỷ lệ thiếu R0 của khách.
-    const dl0 = deadlineShortage(t0.orderDeadline), dl1 = deadlineShortage(t.orderDeadline);
+    // (COEFFS.customerShortageExp, deadlinePerHour: trial / official). Phần deadline đo theo order lines; pieces / orders theo tỷ lệ thiếu R0 của khách.
+    const dl0 = deadlineShortage(t0.orderDeadline, data), dl1 = deadlineShortage(t.orderDeadline, data);
     const scaled = (r0v: number, s0: number, s1: number, ol0: number) => {
       const m = 1 - ol0 > 1e-9 ? (1 - r0v) / (1 - ol0) : 1; // phần deadline của thước đo này
       const d0 = Math.min(1 - r0v, dl0 * m), d1 = dl1 * m;

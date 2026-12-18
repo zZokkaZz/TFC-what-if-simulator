@@ -2,9 +2,11 @@
 // Inbound orders / Payment terms (M3 Purchasing), Contracted sales / Penalty / Payment terms AR (M3 Sales), Distribution costs (M4)
 // bằng số model; Interest = 7,5% × Payment terms (kiểm chứng R0/R1/R2, 01/12). GIỮ SỐ R0 (người dùng chốt, có lý do trong LINE_BASIS):
 // Other, Contracted suppliers, Outbound order lines/orders, Fixed. Water theo số lô sản xuất, Energy theo giờ run (13/12). ROI = Operating profit / Investment.
+// 18/12 (kết quả official R2): 3 luật suy từ số game đã viết nhưng TẮT chờ CEO duyệt — Energy theo lít đóng chai (COEFFS.energyLitersRule),
+// Other = R0 + 3% × Δ contracted (COEFFS.otherContractedRule), dòng Raw materials inspection (COEFFS.rmInspectionCostLine).
 import type { Round0Data } from '../data/types';
 import { COEFFS } from './assumptions';
-import { ROUND } from './rules';
+import { BOTTLING, ROUND } from './rules';
 import type { FinanceBasis, FinanceResults, FinanceRow, OpsResults, PurchasingResults, RoiNode, SalesResults, ScResults } from './types';
 
 /**
@@ -30,13 +32,29 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   { re: /^Inbound order(s| lines)$/i, basis: 'estimate', why: 'R0 × (số chuyến giao NL mới ÷ baseline)' },
   { re: /^Distribution costs$/i, basis: 'estimate', why: 'R0 (tab 2) × (Σ phí phân phối khách tab 6 × pallet giao mới ÷ baseline) — theo €/pallet thực tế R0 (≈ €22,09), KHÔNG theo luật €31' },
   { re: /^Water$/i, basis: 'model', why: 'R0 × (số lô sản xuất/round mới ÷ R0) — game ≈ €343–349 mỗi lô ở cả 5 round đã có (trial R0, R1, R2; official R0, R1), không hệ số hiệu chỉnh (13/12)' },
-  { re: /^Energy$/i, basis: 'estimate', why: 'R0 × (1 + COEFFS.energyPerRunHourShare × Δ giờ run dây chuyền/tuần) — khớp trial R2 và official R1 ±1,3k; số ca / sản lượng không làm đổi (13/12)' },
-  { re: /^Other$/i, basis: 'r0', why: 'Sheet và luật không cho cách tính → giữ số R0 (người dùng chốt 25/11). Game đổi ≤ €3,6k/round, chưa thấy theo quyết định nào' },
+  { re: /^Energy$/i, basis: 'estimate', why: 'R0 × (1 + COEFFS.energyPerRunHourShare × Δ giờ run dây chuyền/tuần) — khớp trial R2 và official R1 ±1,3k; số ca / sản lượng không làm đổi (13/12). Luật game "€0,030 × lít đóng chai" (18/12, khớp 6 round) đang TẮT chờ CEO duyệt: bật thì official R2 khớp hơn €26k nhưng official R1, trial R2 lệch thêm €1,4k / €0,7k (ASSUMPTIONS 57)' },
+  { re: /^Other$/i, basis: 'r0', why: 'Sheet và luật không cho cách tính → giữ số R0 (người dùng chốt 25/11). Game đổi ≤ €3,6k/round, chưa thấy theo quyết định nào. 18/12: số game 6 round cho Other = €67.750 + 3% × contracted (±€0,3) — công thức đã viết, TẮT chờ CEO duyệt (COEFFS.otherContractedRule)' },
   { re: /^Interest$/i, basis: 'model', why: 'R0 × (Payment terms mới ÷ R0) = 7,5% × Payment terms (15%/năm ÷ 2) — khớp R0, R1, R2 (sai < 0,03%)' },
   { re: /^Contracted suppliers$/i, basis: 'r0', why: 'Luôn 5 NCC (1 NCC/nguyên liệu) → không đổi theo quyết định' },
   { re: /^Outbound order(s| lines)$/i, basis: 'r0', why: 'Số dòng đơn / đơn hàng khách giữ R0 trong mô hình (không ô quyết định nào làm đổi)' },
   { re: /^Fixed$/i, basis: 'r0', why: 'Tài sản cố định (nhà xưởng…), không có ô quyết định' },
 ];
+
+/** 18/12: nguồn của dòng Raw materials inspection (dòng mới, chỉ có khi bật COEFFS.rmInspectionCostLine). */
+const INSPECT_BASIS: { basis: FinanceBasis; why: string } = {
+  basis: 'rule',
+  why: '2 giờ × €42 × dòng nhận hàng/round của NL bật RM inspection (số dòng = số chuyến giao mô hình). Game official R1 1.362, R2 5.403: khớp ±€2 với số dòng đơn game — 18/12',
+};
+/** 18/12: nguồn của dòng Other khi bật COEFFS.otherContractedRule. */
+const OTHER_RULE_BASIS: { basis: FinanceBasis; why: string } = {
+  basis: 'model',
+  why: 'R0 + COEFFS.otherContractedShare (3%) × Δ Contracted sales revenue. Game: Other = €67.750 + 3% × contracted, lệch ≤ €0,3 ở 6 round (trial R0–R2, official R0–R2) — 18/12',
+};
+/** 18/12: nguồn của dòng Energy khi bật luật lít (COEFFS.energyLitersRule = 1 — chờ CEO duyệt). */
+const ENERGY_LITERS_BASIS: { basis: FinanceBasis; why: string } = {
+  basis: 'rule',
+  why: 'R0 × (lít đóng chai mới ÷ R0); lít = Σ dây chuyền giờ run/tuần × tốc độ (L/giờ, gồm increase speed). Game: Energy ÷ lít = €0,030 ±0,3% ở 6 round (trial R0–R2, official R0–R2; Swiss Fill 1, Swiss Fill 2, TopSpeed 1) — 18/12',
+};
 const mua = { basis: 'model' as FinanceBasis, why: 'Giá cơ bản × CI × lượng mua (đã kiểm chứng R0, lệch ≤ €1) + phí vận chuyển (ước lượng)' };
 export function lineBasis(group: string, label: string): { basis: FinanceBasis; why: string } | null {
   if (/mua NL/i.test(group)) return mua;
@@ -60,6 +78,7 @@ const OPS_LINE_MAP: { re: RegExp; ids: string[] }[] = [
   { re: /^Overflow finished/i, ids: ['fgOverflow'] },
   { re: /^Inbound permanent/i, ids: ['inPerm'] },
   { re: /^Inbound flexible/i, ids: ['inFlex'] },
+  { re: /^Raw materials inspection/i, ids: ['rmInspect'] },
   { re: /^Outbound permanent/i, ids: ['outPerm'] },
   { re: /^Outbound flexible/i, ids: ['outFlex'] },
 ];
@@ -78,6 +97,7 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
   const ptNew = ptR0 + (pur?.paymentTermsDelta ?? 0) + (sales?.arDelta ?? 0);
 
   const hasOutsourceLine = data.finance.lines.some((l) => /^Outsourcing \(bottling\)/i.test(l.label));
+  const hasInspectLine = data.finance.lines.some((l) => /^Raw materials inspection/i.test(l.label));
   for (const l of data.finance.lines) {
     const map = OPS_LINE_MAP.find((m) => m.re.test(l.label));
     let value = l.value;
@@ -119,11 +139,22 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
       const n = sc.products.reduce((s, p) => s + p.batchesPerRound, 0);
       if (nR0 > 0) { value = Math.abs(n - nR0) < 1e-9 ? l.value : l.value * (n / nR0); modeled = true; }
     }
-    // 13/12: Energy = R0 × (1 + hệ số × Δ giờ run dây chuyền/tuần) — ước lượng (COEFFS.energyPerRunHourShare)
+    // Energy. Mặc định (13/12): R0 × (1 + hệ số × Δ giờ run dây chuyền/tuần) — ước lượng (COEFFS.energyPerRunHourShare).
+    // 18/12 — luật game, TẮT chờ CEO duyệt (COEFFS.energyLitersRule = 1 để bật): Energy = R0 × (lít đóng chai ÷ R0); lít/tuần = Σ dây chuyền
+    // giờ run × tốc độ (giờ run đã neo R0; tốc độ gồm increase speed). Game: Energy ÷ (giờ run × tốc độ × 26) = €0,030 ±0,3% ở 6 round,
+    // 3 loại dây chuyền (ASSUMPTIONS 57). Official R2 đổi sang TopSpeed 1 nhanh hơn → giờ run giảm nhưng lít tăng → game Energy TĂNG
+    // (cách theo giờ run báo giảm, lệch €26,6k). Chưa bật vì official R1 / trial R2 lệch thêm (giờ run model lệch +1,6% / −0,6%).
     if (/^Energy$/i.test(l.label)) {
-      const dRun = ops.line.run - data.ops.results.line.run;
-      value = Math.abs(dRun) < 1e-9 ? l.value : Math.max(0, l.value * (1 + COEFFS.energyPerRunHourShare.value * dRun));
-      modeled = true;
+      if (COEFFS.energyLitersRule.value >= 0.5) {
+        const lr0 = data.ops.lines.find((x) => x.name === data.ops.decisions.bottlingLine) ?? data.ops.lines[0];
+        const litersR0 = data.ops.results.line.run * lr0.speedLph * (data.ops.decisions.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1);
+        const liters = ops.lines.reduce((s, x) => s + x.run * x.speedLph, 0);
+        if (litersR0 > 0) { value = Math.abs(liters / litersR0 - 1) < 1e-9 ? l.value : l.value * (liters / litersR0); modeled = true; }
+      } else {
+        const dRun = ops.line.run - data.ops.results.line.run;
+        value = Math.abs(dRun) < 1e-9 ? l.value : Math.max(0, l.value * (1 + COEFFS.energyPerRunHourShare.value * dRun));
+        modeled = true;
+      }
     }
     // M3 Sales: penalty service level từng khách (ước lượng theo mức thiếu SL); contracted sales = R0 × CI ÷ CI R0
     if (sales && /^(Penalty service level|Contracted sales)/i.test(l.label)) {
@@ -136,8 +167,14 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
       value = Math.abs(k - 1) < 1e-12 ? l.value : l.value * k;
       modeled = true;
     }
-    const lb = lineBasis(l.group, l.label);
+    const lb = /^Energy$/i.test(l.label) && COEFFS.energyLitersRule.value >= 0.5 ? ENERGY_LITERS_BASIS : lineBasis(l.group, l.label);
     rows.push({ id: `r${i++}`, group: l.group, label, r0: l.value, value, modeled, basis: lb?.basis, why: lb?.why });
+    // 18/12: P&L R0 không có dòng "Raw materials inspection" (R0 không bật kiểm) → thêm dòng mới ngay sau Inbound flexible manpower,
+    // đúng chỗ game đặt (Handling costs → Inbound handling). Chỉ hiện khi có kiểm (baseline không đổi).
+    if (/^Inbound flexible/i.test(l.label) && !hasInspectLine && cost('rmInspect') > 0) {
+      rows.push({ id: 'rmInspect', group: l.group, label: 'Raw materials inspection (dòng mới)', r0: 0, value: cost('rmInspect'), modeled: true, isNew: true, basis: INSPECT_BASIS.basis, why: INSPECT_BASIS.why });
+      used.add('rmInspect');
+    }
     // Dòng mới (SMED, Increase speed, Solve breakdowns training — không có trong P&L R0): game R1 xếp vào INDIRECT
     // (nhóm riêng ngay sau Distribution costs: "Solve breakdowns training 4.000, SMED 10.000"), không vào Production costs.
     if (/^Distribution costs$/i.test(l.label)) {
@@ -152,6 +189,18 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
         rows.push({ id: 'dualSourcing', group: l.group, label: `Dual sourcing — phí NCC phụ${n.length ? `: ${n.join(', ')}` : ''} (dòng mới)`, r0: 0, value: pur.dualSourcingFee, modeled: true, isNew: true, basis: 'rule', why: 'Luật game R2 (R2_Pur_moi): phí / năm mỗi NCC phụ × ½ round. Nhóm P&L: ước lượng' });
       }
     }
+  }
+
+  // 18/12: Other = R0 + 3% × Δ Contracted sales revenue (game: €67.750 + 3% × contracted, ≤ €0,3 ở 6 round; ASSUMPTIONS 56).
+  // Tính sau vòng lặp vì dòng Contracted sales đã có số model. Không đổi contracted → đúng số R0.
+  // Công tắc COEFFS.otherContractedRule (mặc định TẮT: giữ R0 như người dùng chốt 25/11).
+  const other = rows.find((r) => /^Other$/i.test(r.label));
+  if (other && sales && COEFFS.otherContractedRule.value >= 0.5) {
+    const dC = rows.filter((r) => /^Contracted sales/i.test(r.label)).reduce((s, r) => s + r.value - (r.r0 ?? 0), 0);
+    if (Math.abs(dC) > 1e-6) other.value = (other.r0 ?? other.value) + COEFFS.otherContractedShare.value * dC;
+    other.modeled = true;
+    other.basis = OTHER_RULE_BASIS.basis;
+    other.why = OTHER_RULE_BASIS.why;
   }
 
   const sum = (pred: (r: FinanceRow) => boolean) => rows.filter(pred).reduce((s, r) => s + r.value, 0);

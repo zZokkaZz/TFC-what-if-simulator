@@ -1,5 +1,13 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
+> Cập nhật 18/12/2026 (tối): **Bước 3 hiệu chỉnh theo R2 xong: 5 sửa có bằng chứng, ĐANG TẮT chờ CEO duyệt.**
+> - Các sửa: luật Other = €67.750 + 3% contracted; Energy = €0,030 / lít đóng chai; dòng Raw materials inspection = 2 giờ × €42 × dòng nhận hàng; SL khách theo order deadline riêng official (0,0028 điểm / giờ); bán thêm khi đổi mức promotion theo luật sheet.
+> - Mỗi sửa là một công tắc `COEFFS` trong `CALIBRATION_SWITCHES_1812` (`src/model/assumptions.ts`), value 0 → model, web và mọi test cũ y như trước (backtest 6 round khác 0 dòng).
+> - Bật cả 5: ROI lệch official R1 −0,13 → −0,97, R2 +2,42 → +1,49 điểm (R1 trước khớp nhờ lỗi bù nhau); 34 dòng khá lên / 14 tệ đi.
+> - Bật thử, không sửa code: `BACKTEST_ON=all npx tsx scripts/backtest-all.ts`.
+> - Bật thật chỉ khi CEO duyệt: đặt value 1 và cập nhật đúng các test liệt kê trong ASSUMPTIONS 56 (bảng "bật làm đỏ test nào").
+> - Đọc thêm: kết quả, độ vênh, chỗ model còn lệch, tiềm năng R3 (chưa phải kế hoạch) ở `OFFICIAL_R2_ANALYSIS.md` mục 10–11; ASSUMPTIONS 56–60.
+> - Chưa có file R3 → chưa lập kế hoạch R3. Test mới: `tests/rules-r2-official.test.ts`, `tests/calibration-switches-r1.test.ts`.
 > Cập nhật 18/12/2026 (chiều): **Kết quả R2 đã đọc: ROI 29,38% [game] (hạng 7 round 2; weighted 27,10% hạng 6), model lúc nộp 32,25%.** File `data/official/TFC_Official_R2_KQ.xlsx` → `src/data/official/round2_results.json` (22 test đúng sheet). Phân tích từng dòng: **`OFFICIAL_R2_ANALYSIS.md`** (lệch 2,87 điểm = 0,45 đoán NCC + 2,20 SAVE bị phạt + 1,46 ba luật game model chưa có (Energy, Other, inspection) + 0,79 kho TP; Heavy promotion bù +1,95). Backtest: `npx tsx scripts/backtest-official-r2.ts`. Đang làm Bước 3 (hiệu chỉnh) theo prompt C.
 > Cập nhật 18/12/2026: **Round 2 đã nộp B+ và có kết quả.** Bộ prompt sau R2: `notes/prompts_trich_xuat_official_R2_KQ.md` (K0 kết quả R2, K1–K4 màn hình R3 + đo CI + bấm thử, C cho Claude Code, G cho ChatGPT, bảng kỳ vọng B+ [model]). Phiên mới: làm theo prompt C trong file đó.
 > Cập nhật 13/12/2026 (khuya, 2 phương án dây chuyền): CEO cân nhắc A (Swiss Fill 2, CHỐT, web 30,98%) và B (TopSpeed 1, web 32,31%; lời chính là bớt 4 operator = €80.000/round, rủi ro là hỏng máy Narrow chưa đo). Chi tiết `notes/round2_hai_phuong_an_day_chuyen.md`, patch #2. Chờ CEO chọn.
@@ -22,7 +30,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (708 test, 13/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (763 test, 18/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

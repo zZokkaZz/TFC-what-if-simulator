@@ -4,7 +4,7 @@ Nguồn số game: `data/official/TFC_Official_R2_KQ.xlsx` → `src/data/officia
 Backtest: `npx tsx scripts/backtest-official-r2.ts` in đủ các bảng dưới (model **chưa hiệu chỉnh R2**, tức bản lúc nộp).
 Ký hiệu: **[game]** = số chép từ file; **[model]** = số model tính. "NCC thật" = nhập CI / reliability / rejection thật của 5 NCC vào model, để đo lỗi cấu trúc. "NCC ước lượng" = đúng thứ đội thấy trên web lúc nộp.
 
-> Phần 1–9 viết TRƯỚC khi hiệu chỉnh (Bước 2). Kết quả hiệu chỉnh: mục 10 trở đi.
+> Phần 1–9 viết TRƯỚC khi hiệu chỉnh (Bước 2). Kết quả hiệu chỉnh (Bước 3): mục 10. Tiềm năng R3 (chưa phải kế hoạch): mục 11.
 
 ## 1. Tóm tắt
 
@@ -287,16 +287,113 @@ Game chỉ hiện dải "KPI" (low – high), không hiện best score / 80% / p
 
 **Không sửa model cho phần may rủi.** Phần CV promotion là cơ chế thật (6/6 SKU tăng), nhưng mới có 1 round Heavy → chỉ đưa vào dạng **ước lượng** (mục 10).
 
-## 10. Hiệu chỉnh model (Bước 3) — kế hoạch, kết quả ghi bên dưới khi xong
+## 10. Hiệu chỉnh model (Bước 3) — kết quả 18/12/2026
 
-Quy tắc: chỉ đổi khi có bằng chứng số từ ≥ 2 round hoặc từ luật game công bố. Một điểm dữ liệu → "ước lượng". Sau mỗi thay đổi chạy lại trial R0/R1/R2 + official R0/R1/R2. Đổi nào làm round cũ lệch hơn → không giữ. Không nới ngưỡng test cũ.
+**Quy tắc:**
+- Chỉ đổi khi có bằng chứng số từ ≥ 2 round, hoặc từ luật game công bố. Một điểm dữ liệu → "ước lượng".
+- Sau mỗi thay đổi chạy lại trial R0/R1/R2 + official R0/R1/R2 (`scripts/backtest-all.ts`, số NCC thật).
+- Đổi nào làm round cũ lệch hơn → không giữ, báo CEO.
+- Không nới ngưỡng test cũ.
 
-| # | Thay đổi dự kiến | Bằng chứng | Loại |
+Chi tiết từng sửa: `ASSUMPTIONS.md` mục 56–60.
+
+### 10.1 Làm gì, vì sao đang TẮT
+
+5 sửa có bằng chứng: 4 luật game khớp nhiều round, 1 hệ số fit trên R1 rồi kiểm ngoài mẫu trên R2.
+- Mỗi sửa là một **công tắc** trong `COEFFS` (`CALIBRATION_SWITCHES_1812`), mặc định **0 = tắt**. Model mặc định, web và mọi test cũ giữ y như trước.
+- **Vì sao tắt:** mỗi sửa làm đúng dòng của nó sát game hơn, nhưng official R1 hiện khớp ROI (lệch 0,13 điểm) là nhờ các lỗi bù nhau:
+  - thưởng SAVE model cao +€29k;
+  - chi phí obsolete / scrap / thời vụ model cao ≈ +€38k.
+- Sửa một phía thì ROI R1 lệch xa hơn và phá ngưỡng test cũ (±0,5 điểm) cùng các số ROI đang khóa. Theo luật của CEO (không nới test; round cũ lệch hơn thì không giữ) → **CEO quyết bật hay không**.
+- **Bật thử, không sửa code:** `BACKTEST_ON=all npx tsx scripts/backtest-all.ts` (hoặc liệt kê id). `--json` ghi file, `--diff a.json b.json` so 2 lần chạy.
+- Hai mục còn lại của kế hoạch:
+  - Mục 5 (CV tăng khi Heavy): chỉ dùng làm phép thử.
+  - Mục 6 (hệ số riêng official): đã thử obsolete và overtime, KHÔNG giữ; deadline giữ dưới dạng công tắc.
+
+### 10.2 Từng công tắc so với khi tắt (backtest 6 round)
+
+| Công tắc | Bằng chứng | Dòng khá lên / tệ đi | Lệch ROI (điểm), tắt → bật | Dòng chính, lệch tắt → bật |
+|---|---|---|---|---|
+| `energyLitersRule` | 6 round, 3 dây chuyền: €0,0299–0,0301 / lít | 4 / 8 | trial R1 0,37 → 0,38 · trial R2 0,11 → 0,14 · off R1 0,13 → 0,17 · off R2 2,42 → 1,72 | Energy: off R2 €26.583 → €450; off R1 €1.314 → €2.697 (lít model +1,6%) |
+| `otherContractedRule` | 6 round, hằng số ±€0,5 | 7 / 2 | trial R2 0,11 → 0,08 · off R1 0,13 → 0,23 · off R2 2,42 → 1,89 | Other: off R2 €21.914 → €2.169; off R1 €3.590 → €2 |
+| `rmInspectionCostLine` | official R1 + R2 ±€2 | 4 / 2 | off R1 0,13 → 0,17 · off R2 2,42 → 2,30 | dòng inspection: R1 €1.362 → €40; R2 €5.403 → €875 |
+| `deadlineOfficialRule` (0,0028 điểm SL / giờ) | cùng SKU 3 round; fit R1, kiểm ngoài mẫu R2 | 10 / 2 | off R1 0,13 → 0,80 · off R2 2,42 → 1,83 | SL SAVE: R1 +1,29 → +0,34, R2 +2,31 → +1,39 điểm; thưởng SAVE R1 €29,0k → €6,8k |
+| `promoMidpointRuleOfficial` | luật sheet + 9/9 cặp R2 | 20 / 10 | off R2 2,42 → 3,50 | contracted Convi €22,8k → €1,1k, SAVE €48,6k → €10,4k; Purchase value €15,3k → €1,8k |
+
+### 10.3 ROI 6 round: game / model tắt / model bật cả 5 = "độ vênh" của model
+
+| Round | Game | Model tắt (lệch) | Model bật cả 5 (lệch) |
 |---|---|---|---|
-| 1 | Other = €67.750 + 3% × Contracted sales revenue | 6 round khớp ≤ €0,3 | luật |
-| 2 | Energy theo lít đóng chai (€0,030/L) | 6 round, 3 dây chuyền, ±0,3% | luật |
-| 3 | Dòng Raw materials inspection = 2 giờ × €42 × order lines NCC bật inspection | official R1 + R2 khớp ±€2 | luật |
-| 4 | Bán thêm khi đổi mức promotion: theo khoảng luật công bố (Heavy 4–5,5% × 2 nếu VfM) | luật công bố + R2 | luật + 1 round |
-| 5 | CV nhu cầu tăng khi promotion nặng hơn | 1 round (R2) | ước lượng |
-| 6 | Hệ số riêng official cho chỗ lệch cùng chiều 2 round (overflow TP, obsolete / scrap, adherence / overtime, tồn NL, SL theo deadline) | official R1 + R2 | chỉ giữ nếu cả R1 và R2 khá hơn và trial không đổi |
+| trial R0 | −7,68% | đúng sheet | đúng sheet |
+| trial R1 | 5,04% | 5,41% (+0,37) | 5,42% (+0,38) |
+| trial R2 | 9,17% | 9,28% (+0,11) | 9,27% (+0,10) |
+| official R0 | −24,14% | đúng sheet | đúng sheet |
+| official R1 | 22,53% | 22,40% (−0,13) | 21,56% (−0,97) |
+| official R2 | 29,38% | 31,80% (+2,42) | 30,87% (+1,49) |
 
+- **Lệch Operating profit:** official R1 −€311 → −€30.946; R2 +€96.174 → +€59.574.
+- **RMSE SL khách (điểm):** official R1 0,79 → 0,31; R2 1,43 → 0,77; trial không đổi.
+- **Tổng cộng (bật cả 5 so với tắt):** 34 dòng khá lên, 14 dòng tệ đi.
+- **Đọc độ vênh thế nào:**
+  - Official R1 khớp 0,13 điểm khi tắt là nhờ lỗi bù; bật lên thì lộ lỗi thật (−0,97).
+  - Bật cả 5: 2 round official lệch −1,0 / +1,5 điểm, ngược chiều nhau → dùng model cho R3 thì coi **±1–1,5 điểm ROI** là độ vênh. Khi tắt, R2 vênh tới 2,4 điểm.
+  - So 2 phương án gần nhau thì phần lỗi chung triệt tiêu bớt. Nhưng nếu 2 phương án khác nhau đúng ở các chỗ còn lệch (SL SAVE, kho TP, obsolete), chênh dưới ~1,5 điểm coi như hòa.
+
+### 10.4 Lệch còn lại lớn nhất (bật cả 5, model − game)
+
+| official R1 | € | official R2 | € |
+|---|---|---|---|
+| Stock (Investment) | +22.390 | Thưởng / phạt SAVE | +58.513 |
+| Costs of scrap | +16.534 | Overflow kho TP | −15.913 |
+| Purchase value | +11.558 | Stock (Investment) | +14.201 |
+| Overflow kho TP | −11.415 | Outbound flex | −13.798 |
+| Bottling flex + outsourcing | +10.196 | Costs of scrap | +11.235 |
+| Thưởng / phạt SAVE | +6.783 | Contracted SAVE | −10.426 |
+| Inbound flex | −5.960 | Inbound flex | −6.001 |
+| Outbound flex | +4.029 | Mixer variable costs | −5.256 |
+| Thưởng / phạt Convi | −3.560 | Bottling flex + outsourcing | +4.620 |
+| Energy | +2.697 | Thưởng / phạt Convi | −4.309 |
+
+KPI (model − game, điểm):
+- Plan adherence: R1 −2,9, R2 −5,0.
+- Obsolete: R1 +2,1, R2 +1,4.
+- SL SAVE: R1 +0,34, R2 +1,24.
+
+### 10.5 Đã thử, KHÔNG giữ
+
+Chi tiết: `ASSUMPTIONS.md` mục 60.
+- Mũ obsolete riêng official 0,75: obsolete R1 khớp, nhưng lít đóng chai / Purchase value lệch xa; ROI R1 / R2 lệch 1,24 / 3,40 điểm.
+- Trọng số overtime 2: adherence sát hơn, nhưng SL và ROI lệch xa hơn.
+- Hệ số deadline chung 0,002: trial R2 lệch thêm.
+- CV ×1,27 khi Heavy: mới 1 round nên chỉ dùng làm phép thử.
+
+### 10.6 Chỗ model còn phải sửa (cần thêm dữ liệu R3, xếp theo tác động)
+
+1. **SL SAVE dưới biến động Heavy.** Kể cả khi bật deadline, R2 còn lệch +€58,5k thưởng / phạt (SL model 96,2% vs game 95,0%). CV Heavy ×1,27 chưa vào model.
+2. **Sản lượng và obsolete official.**
+   - Obsolete model cao cả 2 round, scrap cao 1,5–2,3×, nhưng số lít model không thấp hơn game → thiếu một cơ chế sản lượng.
+   - Nghi: tồn TP đầu round do game random.
+   - Cái này đang chặn cả luật Energy theo lít ở R1.
+3. **Overflow kho TP thấp khoảng ×5, cả 2 round.** Dao động tồn TP theo ngày trong model quá hẹp.
+4. **Outbound flex ngược chiều** (R1 +€4,0k, R2 −€13,8k): chưa rõ.
+5. **Inbound flex thấp €6k, cả 2 round.**
+6. **Stock cao +3–6%, cả 2 round** (+€22,4k / +€14,2k, chủ yếu tồn NL Orange — mục 6).
+7. **Adherence thấp 3–5 điểm; bottling flex / overtime cao.**
+8. **Start-up loss, số batch, water cao.** Ví dụ R2 Orange 1L, interval 3 ngày: model 43,3 batch vs game 37,3.
+9. **Rejection đo được tăng khi bật inspection** (Tight 3,5 → 6,0%, Transparant 2,8 → 5,4%). Model chưa có; mới 1 round → chỉ là ước lượng.
+
+## 11. Tiềm năng Round 3 (Bước 5c) — CHƯA phải kế hoạch
+
+Bước 4 (đọc màn hình R3 vào web) **bỏ qua**: chưa có file R3. Bảng dưới chỉ liệt kê cơ hội và độ chắc; kế hoạch R3 chỉ làm khi CEO đồng ý.
+
+| # | Cơ hội | Ước ROI | Chắc hay ước lượng | Ghi chú |
+|---|---|---|---|---|
+| 1 | Không bị phạt SL (R2: SAVE −€53.581) | đến **+1,45 điểm** (R2 không phạt ≈ 30,83%) | Luật phạt **chắc**: model tính €54k vs game €53,6k. SL thật thì có may rủi | Số R2 cho thấy 2 hướng: hứa thấp hơn (SAVE 95% ≈ +0,73 điểm, CI 0,9823 thay 0,9933) hoặc nâng SL thật |
+| 2 | Doanh thu thiếu €261k so với đỉnh dải KPI (đội đứng 83%) | ≈ +3 điểm nếu bằng đỉnh (biên gộp ~55%) — rất thô | ước lượng | Chắc từ R2: Heavy trên khách VfM bán thêm 9,5–11% [game]. Super đang None, không VfM: luật sheet Heavy 4–5,5% (Mango 1L slowmover ×2), chưa có số game cho Super |
+| 3 | Tồn kho: SC hạng 63; tồn TP ở 68% dải, NL 73%; về đỉnh dải là giảm 102k | ≈ +0,8 điểm | Hiệu ứng Investment chắc; giữ được SL khi giảm tồn thì chưa chắc | Ngược chiều với #1 |
+| 4 | 3 luật chi phí mới, **chắc chắn** | không phải cơ hội — là chi phí thật phải tính đúng | **chắc** (6 round / 2 round) | Doanh thu thêm mất 3% vào Other. Increase speed không tiết kiệm điện (€0,030/L). Inspection €84 / dòng nhận hàng (PET 39 dòng ≈ €3,3k / round) |
+| 5 | Shelf life giao khách đứng 19% dải | thiếu dữ liệu | chưa biết tác động lên tiền | |
+| 6 | Rejection NL đứng 8% dải (bật inspection làm rejection đo được tăng) | thiếu dữ liệu | | |
+| 7 | 7 lựa chọn **MỚI** trong Inbox R2 | thiếu dữ liệu | Chưa có luật / số; cần Info Center R3 và màn hình quyết định | Gồm: chai PET thổi tại chỗ (phôi giá 1/2, chiếm 1/10 chỗ), VMI khách, MCC, supplier development, VMI NCC, promotion horizon, thuê ngoài kho TP. PET tại chỗ đụng Purchase value PET (dòng mua lớn) và kho NL. Promotion horizon đụng đúng chỗ thua R2 (biến động Heavy). Supplier development đụng reliability / rejection |
+
+Đội đang đứng đầu dải về chi phí (adherence 100%, production costs 99%, RM costs > 100%, stock costs 97%) → dư địa còn lại nằm ở **SL, doanh thu, tồn kho** và các lựa chọn mới.
