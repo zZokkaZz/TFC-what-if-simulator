@@ -1,5 +1,23 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
+> Cập nhật 19/12/2026: **Kiểm báo cáo ChatGPT R2 xong; tìm ra lỗi gộp SL khách: model gộp SL SKU theo ĐƠN VỊ bán, game gộp theo DÒNG ĐƠN.**
+> - Đã viết cách gộp đúng sau công tắc `COEFFS.customerSlLineWeights` (`CALIBRATION_SWITCHES_1912`), đang TẮT → model, web, test cũ không đổi.
+> - Bằng chứng số game 6 round: dự báo SL khách từ SL SKU thật RMSE 1,22 → 0,27 điểm; SAVE R2 lệch +2,37 → +0,20.
+> - Mũ `customerShortageExp` 1,7 và deadline official 0,0028 là **phần bù** cho lỗi này (không dùng khi bật).
+> - Bật cả chuỗi: SAVE khớp (R2 97,31 → 94,81, game 95,00) nhưng lộ lỗi SL SKU PET official (model thấp 1–3 điểm) → Convi lệch; ROI official R1 lệch 0,13 → 1,58, R2 2,42 → 0,68 điểm; 10 test khóa số cũ đỏ.
+> - Đọc: ASSUMPTIONS 61, `OFFICIAL_R2_ANALYSIS.md` mục 12 (bảng 16 ý ChatGPT). Test mới `tests/customer-sl-lines.test.ts`. Chờ CEO: bật hay giữ tắt; bước sửa tiếp: SL SKU PET official.
+> Cập nhật 18/12/2026 (tối): **Bước 3 hiệu chỉnh theo R2 xong: 5 sửa có bằng chứng, ĐANG TẮT chờ CEO duyệt.**
+> - Các sửa: luật Other = €67.750 + 3% contracted; Energy = €0,030 / lít đóng chai; dòng Raw materials inspection = 2 giờ × €42 × dòng nhận hàng; SL khách theo order deadline riêng official (0,0028 điểm / giờ); bán thêm khi đổi mức promotion theo luật sheet.
+> - Mỗi sửa là một công tắc `COEFFS` trong `CALIBRATION_SWITCHES_1812` (`src/model/assumptions.ts`), value 0 → model, web và mọi test cũ y như trước (backtest 6 round khác 0 dòng).
+> - Bật cả 5: ROI lệch official R1 −0,13 → −0,97, R2 +2,42 → +1,49 điểm (R1 trước khớp nhờ lỗi bù nhau); 34 dòng khá lên / 14 tệ đi.
+> - Bật thử, không sửa code: `BACKTEST_ON=all npx tsx scripts/backtest-all.ts`.
+> - Bật thật chỉ khi CEO duyệt: đặt value 1 và cập nhật đúng các test liệt kê trong ASSUMPTIONS 56 (bảng "bật làm đỏ test nào").
+> - Đọc thêm: kết quả, độ vênh, chỗ model còn lệch, tiềm năng R3 (chưa phải kế hoạch) ở `OFFICIAL_R2_ANALYSIS.md` mục 10–11; ASSUMPTIONS 56–60.
+> - Chưa có file R3 → chưa lập kế hoạch R3. Test mới: `tests/rules-r2-official.test.ts`, `tests/calibration-switches-r1.test.ts`.
+> Cập nhật 18/12/2026 (chiều): **Kết quả R2 đã đọc: ROI 29,38% [game] (hạng 7 round 2; weighted 27,10% hạng 6), model lúc nộp 32,25%.** File `data/official/TFC_Official_R2_KQ.xlsx` → `src/data/official/round2_results.json` (22 test đúng sheet). Phân tích từng dòng: **`OFFICIAL_R2_ANALYSIS.md`** (lệch 2,87 điểm = 0,45 đoán NCC + 2,20 SAVE bị phạt + 1,46 ba luật game model chưa có (Energy, Other, inspection) + 0,79 kho TP; Heavy promotion bù +1,95). Backtest: `npx tsx scripts/backtest-official-r2.ts`. Đang làm Bước 3 (hiệu chỉnh) theo prompt C.
+> Cập nhật 18/12/2026: **Round 2 đã nộp B+ và có kết quả.** Bộ prompt sau R2: `notes/prompts_trich_xuat_official_R2_KQ.md` (K0 kết quả R2, K1–K4 màn hình R3 + đo CI + bấm thử, C cho Claude Code, G cho ChatGPT, bảng kỳ vọng B+ [model]). Phiên mới: làm theo prompt C trong file đó.
+> Cập nhật 13/12/2026 (khuya, 2 phương án dây chuyền): CEO cân nhắc A (Swiss Fill 2, CHỐT, web 30,98%) và B (TopSpeed 1, web 32,31%; lời chính là bớt 4 operator = €80.000/round, rủi ro là hỏng máy Narrow chưa đo). Chi tiết `notes/round2_hai_phuong_an_day_chuyen.md`, patch #2. Chờ CEO chọn.
+> Cập nhật 13/12/2026 (khuya, sau phản biện ChatGPT): **CHỐT đổi 1 ô: Squeeze cam kết 85 (không phải 83), CI 0.9311** — Squeeze ở R1 giao kém ×2,7 khi hạ cam kết (cao nhất 4 NCC), còn trống 5% công suất. ROI web **30,98%** / thận trọng 29,01% / ROBUST 29,51% / hiệu chỉnh R1 31,26% [model]. 30 đề xuất khác của ChatGPT đều kém hơn → không lấy (mục 10 `notes/round2_official_phuong_an.md`, ASSUMPTIONS 55, `scripts/gpt-check-r2.ts`). Model không đổi.
 > Cập nhật 13/12/2026 (khuya): **Model sửa 2 dòng có bằng chứng nhiều round** — Water theo số lô sản xuất (≈ €344/lô ở 5 round), Energy theo giờ run dây chuyền (`COEFFS.energyPerRunHourShare` 0,45%). Giữ nguyên tràn kho TP, scrap, obsolete, tồn NL (lệch ngược chiều / phá trial). ASSUMPTIONS 54, `tests/water-energy.test.ts`. CHỐT giữ nguyên ô, ROI web 31,20% / hiệu chỉnh R1 31,48%; bộ đang nhập 22,40% (hc 22,54% vs game 22,53%).
 > Cập nhật 13/12/2026 (tối): **CHỐT R2 xong** — `notes/round2_official_phuong_an.md` (bảng điền game, checklist, kỳ vọng, 12 KPI) + `notes/round2_official_patch.json` (#0 CHỐT, #1 DỰ PHÒNG). CHỐT ROI web 31,24% / ROBUST 29,74% / hiệu chỉnh R1 31,57% [model]; phản biện chéo `review/claude/r2_phan_bien.md`; ASSUMPTIONS 53. Model không đổi, 708 test. Chờ CEO: có sửa 6 chỗ model lệch game R1 không.
 > Cập nhật 13/12/2026: **Vòng 1a tối ưu R2 xong** — `review/claude/r2_phuong_an.md` (+ `.json` chạy bằng trọng tài `OFFICIAL_R2=1 npx tsx scripts/eval.ts`): TẤN CÔNG (khuyên dùng) ROBUST 30,96% / ROI 32,59% [model], CÂN BẰNG 30,29%, AN TOÀN 26,64%; gốc 21,05% / 22,39%. Script mới `scripts/*-r2.ts`, ASSUMPTIONS 52. Model không đổi, 708 test. Tiếp: Prompt B / C / D trong `notes/prompts_toi_uu_R2.md` (chờ lệnh).
@@ -18,7 +36,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (708 test, 13/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (774 test, 19/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

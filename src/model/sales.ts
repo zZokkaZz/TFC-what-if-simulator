@@ -62,13 +62,63 @@ export function deadlineMinutes(v: string): number | null {
 }
 
 
-/** Order deadline muộn → thiếu SL thêm (cộng thẳng): COEFFS.deadlineShortagePerHour × số giờ sau 12.00 (ước lượng, ASSUMPTIONS mục 45). */
-export function deadlineShortage(v: string): number {
+/**
+ * Điểm SL (tuyệt đối) khách thiếu thêm mỗi giờ order deadline sau 12.00 — ước lượng. Mặc định: COEFFS.deadlineShortagePerHour (11/12, 3 round);
+ * vòng chính thức khi bật COEFFS.deadlineOfficialRule: COEFFS.deadlineShortagePerHourOfficial (18/12: fit official R1, kiểm R2 — cùng SKU, SAVE 20.00 thấp hơn Convi 12.00 ≈ 2,1–2,7 điểm
+ * ở R0 / R1 / R2 và không co khi hết thiếu hàng; ASSUMPTIONS 58).
+ */
+export function deadlinePerHour(data?: { meta?: { dataset?: string } }): number {
+  return deadlineOfficialOn(data) ? COEFFS.deadlineShortagePerHourOfficial.value : COEFFS.deadlineShortagePerHour.value;
+}
+/** Vòng chính thức + công tắc COEFFS.deadlineOfficialRule bật (mặc định TẮT, chờ CEO duyệt 18/12).
+ *  Khi bật COEFFS.customerSlLineWeights (19/12) thì không dùng: 0,0028 là phần bù cho lỗi gộp SL theo đơn vị (ASSUMPTIONS 61). */
+export function deadlineOfficialOn(data?: { meta?: { dataset?: string } }): boolean {
+  return data?.meta?.dataset === 'official' && COEFFS.deadlineOfficialRule.value >= 0.5 && !customerSlLinesOn();
+}
+/** Công tắc 19/12: gộp SL SKU → SL khách theo dòng đơn, cộng thẳng (mặc định TẮT, chờ CEO duyệt). */
+export function customerSlLinesOn(): boolean {
+  return COEFFS.customerSlLineWeights.value >= 0.5;
+}
+
+/**
+ * Số dòng đơn/tuần của từng cặp khách × SKU ở R0 — số game chỉ có tổng theo khách (tab 6, kết quả theo khách) và theo SKU (theo sản phẩm),
+ * không có từng cặp → ước lượng bằng IPF (khớp lần lượt tổng theo khách và theo SKU, khởi đầu 1 cho mỗi cặp có bán, 200 vòng).
+ * Thiếu số dòng → trọng số đều (1). Dùng làm trọng số khi gộp SL order lines của SKU thành SL của khách (ASSUMPTIONS 61).
+ */
+const lineWeightCache = new WeakMap<object, Record<string, Record<string, number>>>();
+export function customerSkuLineWeights(data: Round0Data): Record<string, Record<string, number>> {
+  const hit = lineWeightCache.get(data);
+  if (hit) return hit;
+  const m: Record<string, Record<string, number>> = {};
+  for (const x of data.sales.customerProduct) (m[x.customer] ??= {})[x.sku] = 1;
+  const custLines = Object.fromEntries(data.sales.customerResults.map((c) => [c.customer, c.orderLinesPerWeek]));
+  const skuLines = Object.fromEntries(data.sales.productResults.map((p) => [p.sku, p.orderLinesPerWeek]));
+  const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const usable = Object.keys(m).every((c) => ok(custLines[c])) && Object.values(m).every((row) => Object.keys(row).every((s) => ok(skuLines[s])));
+  if (usable) {
+    for (let it = 0; it < 200; it++) {
+      for (const c of Object.keys(m)) {
+        const tot = Object.values(m[c]).reduce((a, b) => a + b, 0);
+        for (const s of Object.keys(m[c])) m[c][s] *= custLines[c] / tot;
+      }
+      for (const s of Object.keys(skuLines)) {
+        let tot = 0;
+        for (const c of Object.keys(m)) if (m[c][s] !== undefined) tot += m[c][s];
+        if (tot > 0) for (const c of Object.keys(m)) if (m[c][s] !== undefined) m[c][s] *= skuLines[s] / tot;
+      }
+    }
+  }
+  lineWeightCache.set(data, m);
+  return m;
+}
+
+/** Order deadline muộn → thiếu SL thêm (cộng thẳng): deadlinePerHour(data) × số giờ sau 12.00 (ước lượng, ASSUMPTIONS mục 45, 58). */
+export function deadlineShortage(v: string, data?: { meta?: { dataset?: string } }): number {
   const m = String(v).match(/(\d{1,2})[.:h](\d{2})/);
   if (!m) return 0;
   let h = Number(m[1]) + Number(m[2]) / 60;
   if (/pm/i.test(String(v)) && h < 12) h += 12;
-  return COEFFS.deadlineShortagePerHour.value * Math.max(0, h - 12);
+  return deadlinePerHour(data) * Math.max(0, h - 12);
 }
 
 /** Lựa chọn của sheet trùng với giá trị hợp đồng R0 (so theo nghĩa: giờ theo phút, chữ không phân biệt hoa thường). */
@@ -206,7 +256,19 @@ export function promoFactor(data: Round0Data, inputs: Inputs | undefined, custom
   const mNew = promoMid(data, t.promotionalPressure), m0 = promoMid(data, t0.promotionalPressure);
   if (!row || !k || mNew === null || m0 === null) return 1;
   const u0 = row.promoUplift;
-  const u = m0 > 0 ? u0 * (mNew / m0) : mNew * (k.valueForMoney ? 2 : 1);
+  const vfm = k.valueForMoney ? 2 : 1;
+  // 18/12 — vòng CHÍNH THỨC (COEFFS.promoMidpointRuleOfficial = 1): đổi mức → bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo
+  // luật sheet, KHÔNG neo % R0. Official R2 Light → Heavy: game 9,5 / 9,8 / 10,3% (Convi), 9,7–11,0% (SAVE) — điểm giữa × VfM = 9,5%;
+  // neo R0 (u0 × 4,75 ÷ 0,75) chỉ ra 7,0–8,9% (vị trí trong khoảng của mức Light R0 KHÔNG giữ sang Heavy). Slowmover nhận ra khi % R0
+  // vượt trần mức R0 × VfM (vd Super Mango 1L 1,1% > 1%). Trial chưa lần nào đổi mức → giữ cách neo (ASSUMPTIONS 59).
+  if (m0 > 0 && data.meta?.dataset === 'official' && COEFFS.promoMidpointRuleOfficial.value >= 0.5) {
+    const lv0 = salesOption(data, 'promotionalPressure')?.levels;
+    const key0 = Object.keys(lv0 ?? {}).find((x) => normTxt(x) === normTxt(t0.promotionalPressure));
+    const max0 = key0 && lv0 ? lv0[key0].max : 0;
+    const slow = max0 > 0 && u0 > max0 * vfm + 1e-9 ? 2 : 1;
+    return (1 + mNew * vfm * slow) / (1 + u0);
+  }
+  const u = m0 > 0 ? u0 * (mNew / m0) : mNew * vfm;
   return (1 + u) / (1 + u0);
 }
 
@@ -395,8 +457,8 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const shortL0 = 1 - wAvgSku((v) => v.ol0), shortL = 1 - wAvgSku((v) => v.ol);
     const clip = (x: number) => Math.min(1, Math.max(0, x));
     // Mức thiếu của khách = phần do order deadline (cộng thẳng, không co) + phần còn lại của R0 × (mức thiếu SKU gia quyền mới ÷ R0)^mũ
-    // (COEFFS.customerShortageExp, COEFFS.deadlineShortagePerHour). Phần deadline đo theo order lines; pieces / orders theo tỷ lệ thiếu R0 của khách.
-    const dl0 = deadlineShortage(t0.orderDeadline), dl1 = deadlineShortage(t.orderDeadline);
+    // (COEFFS.customerShortageExp, deadlinePerHour: trial / official). Phần deadline đo theo order lines; pieces / orders theo tỷ lệ thiếu R0 của khách.
+    const dl0 = deadlineShortage(t0.orderDeadline, data), dl1 = deadlineShortage(t.orderDeadline, data);
     const scaled = (r0v: number, s0: number, s1: number, ol0: number) => {
       const m = 1 - ol0 > 1e-9 ? (1 - r0v) / (1 - ol0) : 1; // phần deadline của thước đo này
       const d0 = Math.min(1 - r0v, dl0 * m), d1 = dl1 * m;
@@ -404,9 +466,25 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
       const rest = 1 - r0v - d0;
       return s0 > 1e-9 ? clip(1 - d1 - rest * Math.pow(s1 / s0, COEFFS.customerShortageExp.value)) : clip(r0v - (s1 - s0) - (d1 - d0));
     };
-    const slPieces = scaled(r.slPieces, shortP0, shortP, r.slOrderLines);
-    const slOrderLines = scaled(r.slOrderLines, shortL0, shortL, r.slOrderLines);
-    const slOrders = scaled(r.slOrders, shortL0, shortL, r.slOrderLines);
+    // Công tắc 19/12 (COEFFS.customerSlLineWeights, ASSUMPTIONS 61): order lines gộp theo DÒNG đơn từng cặp (IPF từ tổng dòng R0), cộng thẳng
+    // (mức thiếu khách đổi đúng bằng mức thiếu SKU gộp theo dòng + phần deadline); pieces gộp theo đơn vị (đúng định nghĩa), cộng thẳng;
+    // orders: mức thiếu orders tỷ lệ với mức thiếu order lines của chính khách (game: (1 − orders) ∝ (1 − order lines)).
+    const lineSl = (() => {
+      if (!customerSlLinesOn()) return null;
+      const lw = customerSkuLineWeights(data)[k.customer] ?? {};
+      const wl = rows.reduce((s, x) => s + (lw[x.sku] ?? 1), 0);
+      const lAvg = (f: (v: { p0: number; p: number; ol0: number; ol: number }) => number) => (wl > 0 ? rows.reduce((s, x) => s + (lw[x.sku] ?? 1) * (skuSl[x.sku] ? f(skuSlFor(k.customer, x.sku)) : 0), 0) / wl : 0);
+      const sL0 = 1 - lAvg((v) => v.ol0), sL = 1 - lAvg((v) => v.ol);
+      const m = 1 - r.slOrderLines > 1e-9 ? (1 - r.slPieces) / (1 - r.slOrderLines) : 1; // phần deadline của pieces (như cách cũ)
+      const ol = Math.abs(sL - sL0) < 1e-12 && Math.abs(dl1 - dl0) < 1e-12 ? r.slOrderLines : clip(r.slOrderLines - (sL - sL0) - (dl1 - dl0));
+      const pc = Math.abs(shortP - shortP0) < 1e-12 && Math.abs(dl1 - dl0) < 1e-12 ? r.slPieces : clip(r.slPieces - (shortP - shortP0) - (dl1 - dl0) * m);
+      const od = ol === r.slOrderLines ? r.slOrders
+        : 1 - r.slOrderLines > 1e-9 ? clip(1 - (1 - r.slOrders) * ((1 - ol) / (1 - r.slOrderLines))) : clip(r.slOrders - (r.slOrderLines - ol));
+      return { pc, ol, od };
+    })();
+    const slPieces = lineSl ? lineSl.pc : scaled(r.slPieces, shortP0, shortP, r.slOrderLines);
+    const slOrderLines = lineSl ? lineSl.ol : scaled(r.slOrderLines, shortL0, shortL, r.slOrderLines);
+    const slOrders = lineSl ? lineSl.od : scaled(r.slOrders, shortL0, shortL, r.slOrderLines);
     const typeChanged = slMeasureOf(t.serviceLevelType) !== slMeasureOf(k.serviceLevelType);
     const slMeasuredR0 = slOf(r, k.serviceLevelType);
     const slMeasured = slOf({ slPieces, slOrderLines, slOrders }, t.serviceLevelType);

@@ -7,7 +7,7 @@ import { skuLabel } from './dataset';
 import type { Round0Data } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
-import { CI_STEP_KEYS, catKey, catMgmtCells, SKUS, salesOption, salesOptionChecks } from '../model/sales';
+import { CI_STEP_KEYS, catKey, catMgmtCells, deadlineOfficialOn, deadlinePerHour, SKUS, salesOption, salesOptionChecks } from '../model/sales';
 import { SALES_FORECAST, SALES_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table } from './components';
 import { eur, num, pct } from './format';
@@ -142,7 +142,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
               <legend>{k.customer}</legend>
               <div class="pur-grid">
                 <SelectField label="Trade unit" value={t.tradeUnit} disabled={dis} changed={t.tradeUnit !== tb.tradeUnit} options={opts(optTU?.choices, t.tradeUnit, tb.tradeUnit)} onChange={(v) => setCust(k.customer, { tradeUnit: v })} hint="→ giờ soạn hàng kho TP (Ops)" />
-                <SelectField label="Order deadline" value={t.orderDeadline} disabled={dis} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={`→ SL khách: trừ ${num(COEFFS.deadlineShortagePerHour.value * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, hiệu chỉnh 3 round); giờ kho TP chưa mô hình`} />
+                <SelectField label="Order deadline" value={t.orderDeadline} disabled={dis} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={`→ SL khách: trừ ${num(deadlinePerHour(data) * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, ${deadlineOfficialOn(data) ? 'vòng chính thức: fit official R1, kiểm R2' : 'hiệu chỉnh 3 round'}); giờ kho TP chưa mô hình`} />
                 <SelectField label="Service level type" value={t.serviceLevelType} disabled={dis || lockedOpt(optSLT)} changed={t.serviceLevelType !== tb.serviceLevelType} options={opts(optSLT?.choices, t.serviceLevelType, tb.serviceLevelType)} onChange={(v) => setCust(k.customer, { serviceLevelType: v })} hint="→ loại đo của mốc penalty" />
                 <NumberField label="Service level" unit="%" value={Math.round(t.serviceLevel * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.serviceLevel)} step={1} disabled={dis} changed={Math.abs(t.serviceLevel - tb.serviceLevel) > 1e-9} onChange={(v) => setCust(k.customer, { serviceLevel: v / 100 })} hint="→ mốc penalty (ước lượng)" />
                 <NumberField label="Shelf life" unit="%" value={Math.round(t.shelfLife * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.shelfLife)} step={1} disabled={dis} changed={Math.abs(t.shelfLife - tb.shelfLife) > 1e-9} onChange={(v) => setCust(k.customer, { shelfLife: v / 100 })} hint={`→ tuổi tồn cho phép ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life) → obsolete`} />
