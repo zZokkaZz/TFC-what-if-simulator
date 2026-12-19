@@ -13,7 +13,7 @@ import type { Results } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
 import { salesSlCurve } from '../src/model/ciLookup';
-import { COEFFS } from '../src/model/assumptions';
+import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
 const { apply } = await import('../scripts/eval');
@@ -31,6 +31,15 @@ for (const c of Object.keys(actual.purchasing.terms)) {
 const b = simulate(baselineInputs(d), d);
 const r = simulate(apply(actual), d);
 const rEst = simulate(apply(patch), d);
+// Cách tính TRƯỚC 19/12 (mọi công tắc hiệu chỉnh = 0): giữ để chặn hồi quy phần code cũ. ROI cũ khớp game nhờ lỗi bù nhau (ASSUMPTIONS 60–61).
+const SW = [...CALIBRATION_SWITCHES_1812, ...CALIBRATION_SWITCHES_1912];
+const withOld = <T,>(f: () => T): T => {
+  const cf = COEFFS as unknown as Record<string, { value: number }>, keep = SW.map((id) => cf[id].value);
+  SW.forEach((id) => { cf[id].value = 0; });
+  try { return f(); } finally { SW.forEach((id, i) => { cf[id].value = keep[i]; }); }
+};
+const rOld = withOld(() => simulate(apply(actual), d));
+const rEstOld = withOld(() => simulate(apply(patch), d));
 const gf = (l: string) => g.finance.find((x) => x.label === l)!.r1;
 const fin = (res: Results, l: string) => res.finance.rows.find((x) => x.label === l)!.value;
 const kpi = (res: Results, l: string) => buildKpis(d, res, b).find((k) => k.label === l)!.scenario!;
@@ -38,9 +47,14 @@ const gk = (l: string) => (g.kpis.find((k) => k.kpi === l)!.rounds['1'] ?? NaN) 
 const rmse = (xs: number[]) => Math.sqrt(xs.reduce((s, x) => s + x * x, 0) / xs.length);
 
 describe('Backtest official R1 (số NCC thật)', () => {
-  it('ROI ±0,5 điểm (model 22,39% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44% với số NCC ước lượng); OP ±€20k; doanh thu ±1,5%', () => {
-    expect(Math.abs(r.finance.roi - g.ranking.roi)).toBeLessThan(0.005);
-    expect(Math.abs(r.finance.operatingProfit - gf('Operating profit'))).toBeLessThan(20000);
+  it('Cách tính trước 19/12 (công tắc = 0): ROI ±0,5 điểm (model 22,39% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44% với số NCC ước lượng); OP ±€20k; doanh thu ±1,5%', () => {
+    expect(Math.abs(rOld.finance.roi - g.ranking.roi)).toBeLessThan(0.005);
+    expect(Math.abs(rOld.finance.operatingProfit - gf('Operating profit'))).toBeLessThan(20000);
+    expect(Math.abs(rOld.finance.realizedRevenue / gf('Realized revenue') - 1)).toBeLessThan(0.015);
+  });
+  it('GIÁ PHẢI TRẢ khi bật hiệu chỉnh 19/12 (mặc định): ROI model THẤP hơn game 1,2–2,3 điểm (20,77% vs 22,53%) — lỗi bù nhau lộ ra: SL SKU PET official model thấp → phạt / thưởng Convi thấp; scrap, tồn model cao (ASSUMPTIONS 61–62); doanh thu ±1,5%', () => {
+    expect(g.ranking.roi - r.finance.roi).toBeGreaterThan(0.012);
+    expect(g.ranking.roi - r.finance.roi).toBeLessThan(0.023);
     expect(Math.abs(r.finance.realizedRevenue / gf('Realized revenue') - 1)).toBeLessThan(0.015);
   });
   it('Purchase value ±2% (obsolete thấp hơn → mua ít hơn; trước hiệu chỉnh +5%)', () => {
@@ -77,16 +91,25 @@ describe('Backtest official R1 (số NCC thật)', () => {
     }
     expect(Math.abs(tm / tg - 1)).toBeLessThan(0.05);
   });
-  it('Giới hạn đã biết: SAVE (giao theo pallet, 20.00) game SL order lines 96,4% < model 97,7% (trước 11/12: 98,1%); Convi game 99,1% > model', () => {
-    const sl = (cu: string) => r.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
+  it('Giới hạn đã biết, cách tính trước 19/12: SAVE (giao theo pallet, 20.00) game SL order lines 96,4% < model 97,7% (trước 11/12: 98,1%); Convi game 99,1% > model', () => {
+    const sl = (cu: string) => rOld.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
     expect(sl('SAVE')).toBeGreaterThan((g.customers as any).SAVE.slOrderLines);
     expect(sl('Convi')).toBeLessThan((g.customers as any).Convi.slOrderLines);
+  });
+  it('Mặc định (gộp SL theo dòng đơn, 19/12): SAVE lệch game < 1 điểm (95,8 vs 96,4); Convi thấp hơn game > 1 điểm (97,6 vs 99,1: SL SKU PET model thấp — lỗi tầng SKU, ASSUMPTIONS 61)', () => {
+    const sl = (cu: string) => r.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
+    expect(Math.abs(sl('SAVE') - (g.customers as any).SAVE.slOrderLines)).toBeLessThan(0.01);
+    expect((g.customers as any).Convi.slOrderLines - sl('Convi')).toBeGreaterThan(0.01);
   });
 });
 
 describe('Số NCC ước lượng (đúng thứ đội thấy trên web khi nộp)', () => {
-  it('ROI ±0,6 điểm (model 22,15% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44%)', () => {
-    expect(Math.abs(rEst.finance.roi - g.ranking.roi)).toBeLessThan(0.006);
+  it('Cách tính trước 19/12 (công tắc = 0): ROI ±0,6 điểm (model 22,15% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44%)', () => {
+    expect(Math.abs(rEstOld.finance.roi - g.ranking.roi)).toBeLessThan(0.006);
+  });
+  it('Mặc định (hiệu chỉnh 19/12): ROI thấp hơn game 1,2–2,5 điểm (cùng nguyên nhân với số NCC thật)', () => {
+    expect(g.ranking.roi - rEst.finance.roi).toBeGreaterThan(0.012);
+    expect(g.ranking.roi - rEst.finance.roi).toBeLessThan(0.025);
   });
 });
 

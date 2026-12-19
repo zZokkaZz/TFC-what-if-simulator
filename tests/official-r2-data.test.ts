@@ -131,8 +131,8 @@ describe('Bộ quyết định đang nhập ở R2 = bộ đã nộp Round 1 (no
       expect(t.reliabilityActual).toBe(r1.components[c as 'Pack'].reliability);
     }
   });
-  it('model chạy bộ R2 đang nhập: ROI 22,39% (model; game R1 22,53% — backtest official R1)', () => {
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2239, 3);
+  it('model chạy bộ R2 đang nhập: ROI 20,77% (model, hiệu chỉnh 19/12; cách cũ 22,39%; game R1 22,53% — backtest official R1)', () => {
+    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2077, 3); // 19/12: 22,39% → 20,77% khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
   });
 });
 

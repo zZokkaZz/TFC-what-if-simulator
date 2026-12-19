@@ -1333,7 +1333,7 @@ Ghi chú về các phép kiểm:
   - Game R0 → R1 PET lên 98–99%, nhanh hơn 1L.
   - Chưa sửa: cần dạng mới cho phần thiếu theo SKU, chưa có bằng chứng chọn dạng.
 
-**Quyết định: TẮT.**
+**Quyết định lúc đầu: TẮT** (19/12 sáng). **Sau đó CEO giao Claude chọn → BẬT (mục 62).**
 - Luật người dùng: "đổi nào làm round cũ lệch hơn → không giữ, báo mình". Bật thì ROI official R1 lệch 0,13 → 1,58 điểm và trial R2 0,11 → 0,41.
 - Bật cũng làm đỏ 10 test khóa số cũ (chạy thử trong bản sao repo):
   - ROI official R1 ±0,5 / ±0,6 (`backtest-official-r1`) và giới hạn đã biết SAVE / Convi trong file đó;
@@ -1353,3 +1353,50 @@ Model cũ báo SL SAVE cao hơn thật 1,3–2,4 điểm. Hứa SL SAVE theo mod
 - (a) Bật công tắc này và chấp nhận ROI official R1 lệch 1,6 điểm. Con số này là lỗi bù nhau lộ ra, không phải lỗi mới.
 - (b) Hoặc giữ tắt, nhưng khi quyết SL hứa cho khách mua đủ 6 SKU (SAVE, Super) thì xem số "bật".
 - Bước sửa tiếp theo: SL SKU PET ở vòng chính thức. Sửa xong thì Convi hết lệch và có thể bật mà không đổi test cũ nhiều.
+
+## 62. Chốt 19/12/2026: BẬT 5 sửa có bằng chứng (CEO giao Claude chọn)
+
+**Bối cảnh.** CEO: "tập trung từ R2 có những cái gì biết rồi để R3 tốt hơn, m thấy như nào hợp lí nhất thì làm". Claude quyết như sau.
+
+**Bật (value 1):**
+- `otherContractedRule`;
+- `energyLitersRule`;
+- `rmInspectionCostLine`;
+- `promoMidpointRuleOfficial`;
+- `customerSlLineWeights`.
+
+**Tắt:** `deadlineOfficialRule`. Hệ số 0,0028 là phần bù cho lỗi gộp SL (mục 61), và khi bật cách gộp mới thì hệ số này cũng không có tác dụng.
+
+**Lý do.**
+- Mỗi sửa là luật đọc thẳng từ số game nhiều round, hoặc luật sheet; không phải hệ số dò cho khớp.
+- Với R3, cơ chế đúng quan trọng hơn khớp ROI round cũ. ROI official R1 trước đây khớp là nhờ lỗi bù nhau.
+
+**Backtest** (ROI model / game, %, số NCC thật):
+
+| Cấu hình | official R1 (game 22,53) | official R2 (game 29,38) |
+|---|---|---|
+| Cũ | 22,40 | 31,80 |
+| Mới | 20,77 | 28,02 |
+
+- Trial R1 / R2: 5,40 / 9,57 (game 5,04 / 9,17; cũ 5,41 / 9,28).
+- Model mới **thấp hơn** game khoảng 1,4–1,8 điểm, cùng chiều ở cả 2 round chính thức.
+- Nguyên nhân chính:
+  - SL SKU PET model thấp → phạt / thưởng Convi lệch €15k / €27k;
+  - SAVE phạt nặng hơn game €22k ở R2;
+  - scrap và vốn tồn model cao.
+- Overflow kho TP model thấp kéo ngược chiều.
+- Bảng đọc số model R3: `notes/R3_bai_hoc_tu_R2.md` mục 0.
+
+**Test đổi theo (17).** Không xóa test nào, không nới ngưỡng nào của cách cũ:
+- **Ngưỡng ROI official R1 ±0,5 / ±0,6** (`backtest-official-r1`): giữ nguyên, áp cho cách cũ (mọi công tắc = 0). Thêm test ghi giá phải trả của mặc định mới: thấp hơn game 1,2–2,3 điểm.
+- **Giới hạn đã biết SAVE / Convi:** giữ cho cách cũ; thêm test cho cách mới (SAVE < 1 điểm; Convi thấp > 1 điểm).
+- **ROI bộ R2 đang nhập 22,39% → 20,77%:** `dual-sourcing`, `multi-machine`, `official-r2-data`.
+- **Test công thức cũ chạy với công tắc tương ứng = 0** (code vẫn giữ đường cũ):
+  - `water-energy`: Energy theo giờ run;
+  - `forecast`: gợi ý +5% cách cũ; thêm test gợi ý theo luật sheet.
+- `finance-m4`: Other không còn là dòng "giữ R0".
+- `sales-table-rule`: 4 ca, SAVE chỉ còn 90,09% vs hứa 90% → thưởng ½ bảng nhỏ hơn thưởng phẳng. Đúng luật; kiểm "lớn hơn thưởng phẳng" chỉ khi vượt hứa ≥ 1 điểm.
+- **Guard công tắc** (`rules-r2-official`, `customer-sl-lines`): đổi sang giá trị chốt.
+- **Phép đo "gói 5 công tắc 18/12"** (`rules-r2-official`, `calibration-switches-r1`): giữ công tắc 19/12 = 0 khi đo, đúng như lúc thiết kế.
+
+**Quay lại cách cũ:** đặt các công tắc về 0 trong `src/model/assumptions.ts`. Mọi test cách cũ vẫn có.

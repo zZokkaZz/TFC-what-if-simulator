@@ -70,12 +70,12 @@ export function deadlineMinutes(v: string): number | null {
 export function deadlinePerHour(data?: { meta?: { dataset?: string } }): number {
   return deadlineOfficialOn(data) ? COEFFS.deadlineShortagePerHourOfficial.value : COEFFS.deadlineShortagePerHour.value;
 }
-/** Vòng chính thức + công tắc COEFFS.deadlineOfficialRule bật (mặc định TẮT, chờ CEO duyệt 18/12).
+/** Vòng chính thức + công tắc COEFFS.deadlineOfficialRule bật (TẮT: 19/12 xác định 0,0028 là phần bù cho lỗi gộp SL — ASSUMPTIONS 61).
  *  Khi bật COEFFS.customerSlLineWeights (19/12) thì không dùng: 0,0028 là phần bù cho lỗi gộp SL theo đơn vị (ASSUMPTIONS 61). */
 export function deadlineOfficialOn(data?: { meta?: { dataset?: string } }): boolean {
   return data?.meta?.dataset === 'official' && COEFFS.deadlineOfficialRule.value >= 0.5 && !customerSlLinesOn();
 }
-/** Công tắc 19/12: gộp SL SKU → SL khách theo dòng đơn, cộng thẳng (mặc định TẮT, chờ CEO duyệt). */
+/** Công tắc 19/12: gộp SL SKU → SL khách theo dòng đơn, cộng thẳng (BẬT từ 19/12 — CEO giao Claude chọn; ASSUMPTIONS 61–62). */
 export function customerSlLinesOn(): boolean {
   return COEFFS.customerSlLineWeights.value >= 0.5;
 }

@@ -37,11 +37,18 @@ const actualR1 = (() => {
   }
   return apply(patch);
 })();
-const rounds: [string, Round0Data, Results, (l: string) => number][] = [
-  ['trial R1', d, simulate(round1Inputs(d, r1), d), (l) => r1.finance.rows.find((x) => x.label === l)!.r1],
-  ['trial R2', d, simulate(round2Inputs(d, r2), d), (l) => r2.finance.rows.find((x) => x.label === l)!.r2],
-  ['official R1', od, simulate(actualR1, od), (l) => g.finance.find((x) => x.label === l)!.r1],
-];
+// 19/12: mặc định Energy theo LÍT (COEFFS.energyLitersRule = 1, tests/rules-r2-official.test.ts). File này giữ kiểm cách theo GIỜ RUN
+// (vẫn là đường dự phòng trong code) → đo với energyLitersRule = 0. Water không phụ thuộc công tắc này.
+const withRunHourEnergy = <T,>(f: () => T): T => {
+  const keep = COEFFS.energyLitersRule.value;
+  COEFFS.energyLitersRule.value = 0;
+  try { return f(); } finally { COEFFS.energyLitersRule.value = keep; }
+};
+const rounds: [string, Round0Data, Results, (l: string) => number][] = withRunHourEnergy(() => [
+  ['trial R1', d, simulate(round1Inputs(d, r1), d), (l: string) => r1.finance.rows.find((x) => x.label === l)!.r1],
+  ['trial R2', d, simulate(round2Inputs(d, r2), d), (l: string) => r2.finance.rows.find((x) => x.label === l)!.r2],
+  ['official R1', od, simulate(actualR1, od), (l: string) => g.finance.find((x) => x.label === l)!.r1],
+]);
 
 describe('Water theo số lô sản xuất', () => {
   it('bằng chứng game: Water ÷ số lô (tab 2 ÷ tab 7) gần như hằng số — trial R0 vs official R0 lệch < 2%', () => {
@@ -65,7 +72,7 @@ describe('Water theo số lô sản xuất', () => {
   });
 });
 
-describe('Energy theo giờ run dây chuyền (COEFFS.energyPerRunHourShare)', () => {
+describe('Energy theo giờ run dây chuyền (COEFFS.energyPerRunHourShare; đường dự phòng khi energyLitersRule = 0)', () => {
   it('baseline = đúng tab 2 (trial và official)', () => {
     for (const dd of [d, od]) expect(fin(simulate(baselineInputs(dd), dd), 'Energy')).toBe(tab2(dd, 'Energy'));
   });
@@ -82,7 +89,7 @@ describe('Energy theo giờ run dây chuyền (COEFFS.energyPerRunHourShare)', (
   it('thêm ca: Energy chỉ đổi theo giờ run (không theo số ca) — official R1: 3 → 4 ca mà Energy giảm 8,5%', () => {
     const i = baselineInputs(d);
     i.ops.shifts = 3;
-    const r = simulate(i, d);
+    const r = withRunHourEnergy(() => simulate(i, d));
     const k = 1 + COEFFS.energyPerRunHourShare.value * (r.ops.line.run - d.ops.results.line.run);
     expect(fin(r, 'Energy')).toBeCloseTo(tab2(d, 'Energy') * k, 6);
     expect(Math.abs(fin(r, 'Energy') / tab2(d, 'Energy') - 1)).toBeLessThan(0.01);
