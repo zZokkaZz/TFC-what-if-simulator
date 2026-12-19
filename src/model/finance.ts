@@ -2,7 +2,7 @@
 // Inbound orders / Payment terms (M3 Purchasing), Contracted sales / Penalty / Payment terms AR (M3 Sales), Distribution costs (M4)
 // bằng số model; Interest = 7,5% × Payment terms (kiểm chứng R0/R1/R2, 01/12). GIỮ SỐ R0 (người dùng chốt, có lý do trong LINE_BASIS):
 // Other, Contracted suppliers, Outbound order lines/orders, Fixed. Water theo số lô sản xuất, Energy theo giờ run (13/12). ROI = Operating profit / Investment.
-// 18/12 (kết quả official R2): 3 luật suy từ số game đã viết nhưng TẮT chờ CEO duyệt — Energy theo lít đóng chai (COEFFS.energyLitersRule),
+// 18/12 (kết quả official R2): 3 luật suy từ số game đã viết sau công tắc, BẬT từ 19/12 (CEO giao Claude chọn, ASSUMPTIONS 62) — Energy theo lít đóng chai (COEFFS.energyLitersRule),
 // Other = R0 + 3% × Δ contracted (COEFFS.otherContractedRule), dòng Raw materials inspection (COEFFS.rmInspectionCostLine).
 import type { Round0Data } from '../data/types';
 import { COEFFS } from './assumptions';
@@ -50,7 +50,7 @@ const OTHER_RULE_BASIS: { basis: FinanceBasis; why: string } = {
   basis: 'model',
   why: 'R0 + COEFFS.otherContractedShare (3%) × Δ Contracted sales revenue. Game: Other = €67.750 + 3% × contracted, lệch ≤ €0,3 ở 6 round (trial R0–R2, official R0–R2) — 18/12',
 };
-/** 18/12: nguồn của dòng Energy khi bật luật lít (COEFFS.energyLitersRule = 1 — chờ CEO duyệt). */
+/** 18/12: nguồn của dòng Energy khi bật luật lít (COEFFS.energyLitersRule = 1 — bật từ 19/12). */
 const ENERGY_LITERS_BASIS: { basis: FinanceBasis; why: string } = {
   basis: 'rule',
   why: 'R0 × (lít đóng chai mới ÷ R0); lít = Σ dây chuyền giờ run/tuần × tốc độ (L/giờ, gồm increase speed). Game: Energy ÷ lít = €0,030 ±0,3% ở 6 round (trial R0–R2, official R0–R2; Swiss Fill 1, Swiss Fill 2, TopSpeed 1) — 18/12',
@@ -140,7 +140,7 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
       if (nR0 > 0) { value = Math.abs(n - nR0) < 1e-9 ? l.value : l.value * (n / nR0); modeled = true; }
     }
     // Energy. Mặc định (13/12): R0 × (1 + hệ số × Δ giờ run dây chuyền/tuần) — ước lượng (COEFFS.energyPerRunHourShare).
-    // 18/12 — luật game, TẮT chờ CEO duyệt (COEFFS.energyLitersRule = 1 để bật): Energy = R0 × (lít đóng chai ÷ R0); lít/tuần = Σ dây chuyền
+    // 18/12 — luật game, BẬT từ 19/12 (COEFFS.energyLitersRule = 0 để quay về cách theo giờ run): Energy = R0 × (lít đóng chai ÷ R0); lít/tuần = Σ dây chuyền
     // giờ run × tốc độ (giờ run đã neo R0; tốc độ gồm increase speed). Game: Energy ÷ (giờ run × tốc độ × 26) = €0,030 ±0,3% ở 6 round,
     // 3 loại dây chuyền (ASSUMPTIONS 57). Official R2 đổi sang TopSpeed 1 nhanh hơn → giờ run giảm nhưng lít tăng → game Energy TĂNG
     // (cách theo giờ run báo giảm, lệch €26,6k). Chưa bật vì official R1 / trial R2 lệch thêm (giờ run model lệch +1,6% / −0,6%).

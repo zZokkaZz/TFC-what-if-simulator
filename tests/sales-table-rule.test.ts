@@ -112,15 +112,19 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
       }
     } finally { setSalesBonusTableRule(true); }
   });
-  it('official 4 ca, MẶC ĐỊNH (bật thưởng ½ từ 03/12): thưởng = contracted × ½ × (CI bảng(SL) − CI) ÷ CI, lớn hơn thưởng phẳng', () => {
+  it('official 4 ca, MẶC ĐỊNH (bật thưởng ½ từ 03/12): thưởng = contracted × ½ × (CI bảng(SL) − CI) ÷ CI; vượt SL hứa ≥ 1 điểm thì lớn hơn thưởng phẳng', () => {
+    // 19/12 (gộp SL khách theo dòng đơn): SAVE 4 ca chỉ còn 90,09% vs hứa 90% → thưởng ½ bảng nhỏ hơn thưởng phẳng 0,675% (đúng luật: vượt ít thì thưởng ít)
     {
       const r = runOff((i) => { i.ops.shifts = 4; });
+      let checkedAbove = 0;
       for (const c of r.sales.customers) {
         expect(c.penaltyRule, c.customer).toBe('table');
         const ciSl = ciAt(off, c.customer, c.promised, c.contractIndex, c.slMeasured);
         expect(c.penalty).toBeCloseTo(c.contracted * B * (ciSl - c.contractIndex) / c.contractIndex, 6);
-        expect(c.penalty).toBeGreaterThan(c.contracted * COEFFS.salesBonusRate.value);
+        expect(c.penalty, c.customer).toBeGreaterThanOrEqual(0);
+        if (c.slMeasured - c.promised >= 0.01) { expect(c.penalty, c.customer).toBeGreaterThan(c.contracted * COEFFS.salesBonusRate.value); checkedAbove++; }
       }
+      expect(checkedAbove).toBeGreaterThanOrEqual(2);
     }
   });
   it('official: phạt theo luật có neo R0 — SL đổi rất ít thì phạt gần R0 (liên tục, không nhảy)', () => {

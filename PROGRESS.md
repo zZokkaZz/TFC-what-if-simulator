@@ -52,7 +52,11 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**19/12 — Kiểm ChatGPT R2 + lỗi gộp SL khách, CHỜ CEO.**
+**19/12 (2) — Đã bật 5 sửa (CEO giao chọn). Việc tiếp theo: chờ file R3.**
+- Có file R3 → làm theo `notes/R3_bai_hoc_tu_R2.md` mục 7.
+- Sửa model còn mở (cần lệnh): SL SKU PET vòng chính thức; đỉnh tồn TP theo ngày → overflow / thời vụ xuất; scrap, vốn tồn model cao.
+
+**19/12 — Kiểm ChatGPT R2 + lỗi gộp SL khách (đã giải quyết ở 19/12 (2)).**
 - Công tắc mới `customerSlLineWeights` (đang = 0): gộp SL SKU → SL khách theo dòng đơn, cộng thẳng (ASSUMPTIONS 61).
 - CEO chọn: (a) bật (ROI official R1 lệch 1,6 điểm do lỗi bù nhau lộ ra; cập nhật 10 test liệt kê ở ASSUMPTIONS 61) hoặc (b) giữ tắt, khi quyết SL hứa SAVE / Super thì xem số "bật".
 - Nếu bật cùng 5 công tắc 18/12: `deadlineOfficialRule` không còn tác dụng (0,0028 là phần bù).
@@ -134,6 +138,10 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 19/12/2026 (2) — **CEO: "m thấy như nào hợp lí nhất thì làm" → bật 5 sửa + viết bài học R2 → R3.**
+  - Bật Other, Energy lít, RM inspection, promotion sheet, SL theo dòng đơn; deadline official tắt. ROI official R1 / R2 model 20,77 / 28,02 (game 22,53 / 29,38). Bộ R2 đang nhập 20,77%.
+  - 17 test đổi theo (ASSUMPTIONS 62): ngưỡng cũ giữ nguyên cho cách cũ (công tắc = 0), thêm test ghi giá phải trả cho mặc định mới. 779 test.
+  - `notes/R3_bai_hoc_tu_R2.md`: SL hứa (hòa vốn 95,67%, phạt ≈ 4× thưởng), Heavy (+6,7% nhu cầu, CV tăng), NCC (hạ cam kết 18 điểm → đúng hẹn −31), kho TP theo ngày đỉnh (1.425–1.475 chỗ gần tối ưu), PET tự thổi (thiếu dữ liệu), bảng đọc lệch model.
 - 19/12/2026 — **Kiểm báo cáo ChatGPT R2 + sửa gộp SL khách (sau công tắc).**
   - 16 ý ChatGPT kiểm từng ý (OFFICIAL_R2_ANALYSIS mục 12): 13 đúng số (3 trùng công tắc 18/12; PET tự thổi đúng số học nhưng chưa kiểm được lợi ròng vì thiếu phí module), Other có luật tốt hơn, 1 chưa tái lập, 1 là hậu kiểm. Tái lập khớp: SAVE 97,37% khi đưa SL SKU thật; Pack + PET rejection → ROI 31,77%; tràn kho TP theo ngày €20.562; giờ kho TP đỉnh 91,78 ngày 104.
   - Lỗi chính: SL order lines khách gộp theo đơn vị bán thay vì dòng đơn → mũ 1,7 (11/12) và deadline official 0,0028 (18/12) là phần bù. Cách đúng: RMSE 1,22 → 0,27 điểm trên 12 khách × round (official 0,14, không dò tham số).

@@ -51,7 +51,7 @@ describe('Không thêm máy → giữ đúng số cũ', () => {
       expect(r.production.every((p) => p.line === inp.ops.bottlingLine && p.mixer === inp.ops.mixer)).toBe(true);
     }
     // 22,39% → 22,40% (13/12: Energy theo giờ run, Water theo số lô — game R1 22,53%)
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.224, 4);
+    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2077, 4); // 19/12: 0,2240 → 0,2077 khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
     expect(simulate(baselineInputs(d), d).finance.roi).toBeCloseTo(-0.2414, 4);
   });
   it('gán SKU sang máy không chọn / tên lạ → về máy chính (model không vỡ)', () => {

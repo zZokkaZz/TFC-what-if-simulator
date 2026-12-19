@@ -435,4 +435,4 @@ Báo cáo ChatGPT (gói "Team102_R2_gui_Claude") được coi là dữ liệu th
   - scrap và obsolete (model cao);
   - adherence (model thấp);
   - giờ kho NL.
-- **Quyết định:** công tắc TẮT, chờ CEO. Số đầy đủ ở ASSUMPTIONS 61.
+- **Quyết định:** lúc đầu tắt chờ CEO; sau đó CEO giao Claude chọn → **BẬT** cùng 4 luật 18/12, deadline 0,0028 tắt (ASSUMPTIONS 61–62). Bài học cho R3: `notes/R3_bai_hoc_tu_R2.md`.

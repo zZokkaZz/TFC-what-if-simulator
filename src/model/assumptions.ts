@@ -69,7 +69,7 @@ export const COEFFS = {
     verifyWith: 'Mỗi round mới: Other game − 3% × contracted game phải còn ≈ 67.750.',
   },
   otherContractedRule: {
-    value: 0,
+    value: 1,
     label: 'Công tắc: Other = R0 + COEFFS.otherContractedShare × Δ Contracted sales (1 = bật) hay giữ số R0 như người dùng chốt 25/11 (0 = mặc định)',
     unit: '0 / 1',
     source: 'Luật suy từ số game 18/12/2026 (kết quả official R2): Other = €67.750 + 3% × Contracted sales revenue, lệch ≤ €0,3 ở 6 round. Bật: Other lệch official R2 €21.914 → €2.169 (phần còn lại do contracted model lệch), R1 €3.590 → €2, trial R2 €1.120 → €0; NHƯNG ROI official R1 model 22,40% → 22,30% (game 22,53%: R1 đang khớp nhờ lỗi bù nhau, ASSUMPTIONS 60). TẮT vì tests/finance-m4.test.ts khóa quyết định của người dùng 25/11 "Other giữ R0" (lúc đó chưa biết công thức) và 3 test khóa ROI bộ R2 đang nhập 22,39% (tests/dual-sourcing, multi-machine, official-r2-data; bật → 22,30%) — chờ CEO duyệt (ASSUMPTIONS 56).',
@@ -78,7 +78,7 @@ export const COEFFS = {
     verifyWith: 'CEO duyệt → đặt 1; cập nhật tests/finance-m4.test.ts (bỏ Other khỏi danh sách giữ R0), số ROI khóa của bộ R2 đang nhập (dual-sourcing, multi-machine, official-r2-data) và test "mọi công tắc = 0" (tests/rules-r2-official.test.ts); chạy npm run verify.',
   },
   rmInspectionCostLine: {
-    value: 0,
+    value: 1,
     label: 'Công tắc: dòng P&L riêng "Raw materials inspection" = 2 giờ × €42 × dòng nhận hàng của NL bật RM inspection (1 = bật, 0 = không có dòng — như trước 18/12)',
     unit: '0 / 1',
     source: 'Số game 18/12/2026: P&L official R1 có dòng Raw materials inspection €1.362, R2 €5.403 (nhóm Inbound handling) = 2 giờ × €42 × số dòng nhận hàng game của NL bật kiểm (±€2) — luật Info Center "+2 giờ/dòng đơn", giá giờ thời vụ €42. Model trước 18/12 chỉ cộng giờ kiểm vào giờ công kho NL, KHÔNG có dòng chi phí này. Bật: dòng lệch R1 €1.362 → €40, R2 €5.403 → €875 (R2: model ít dòng nhận PET hơn game, 27,6 vs 39,1 dòng/round); ROI official R1 22,40% → 22,36% (game 22,53%). TẮT vì tests/multi-machine.test.ts khóa ROI bộ R2 đang nhập (quyết định R1 đã nộp, dữ liệu R2) ở 0,2240 ±0,00005 (bật → 0,2236) — chờ CEO duyệt (ASSUMPTIONS 56).',
@@ -96,7 +96,7 @@ export const COEFFS = {
     verifyWith: 'CEO duyệt → đặt 1; ngưỡng ROI official R1 ±0,5 / ±0,6 (tests/backtest-official-r1.test.ts) phải được CEO đồng ý đổi (hoặc sửa xong lỗi obsolete official trước); cập nhật số ROI khóa của bộ R2 đang nhập (dual-sourcing, multi-machine, official-r2-data) và test "mọi công tắc = 0".',
   },
   customerSlLineWeights: {
-    value: 0,
+    value: 1,
     label: 'Công tắc: gộp SL SKU → SL khách theo SỐ DÒNG ĐƠN của từng cặp khách × SKU, cộng thẳng (1 = bật) hay theo SỐ ĐƠN VỊ bán + mũ 1,7 (0 = như trước 19/12)',
     unit: '0 / 1',
     source: 'Kiểm 19/12/2026 trên 6 round số game (trial R0–R2, official R0–R2; ChatGPT nêu, Claude kiểm lại): số dòng đơn/tuần của từng SKU gần như bằng nhau bất kể lượng bán (trial R0: 3 / 2 / 3 / 4 / 3 / 3; official R0: 3 / 2 / 3 / 6 / 3 / 4 dòng) → SL order lines của khách là trung bình theo DÒNG, không theo đơn vị. Model trước 19/12 gia quyền theo đơn vị → dồn trọng số vào SKU bán chạy (SL cao), bỏ nhẹ SKU bán chậm (SL thấp) → rồi phải thêm mũ 1,7 (11/12) và hệ số deadline vòng chính thức 0,0028 (18/12) để bù. Dự báo SL order lines của 12 khách × round (ngoài R0) từ SL SKU THẬT, neo R0: cách cũ RMSE 1,22 điểm (official 1,47; SAVE R1 +1,59, R2 +2,37); trọng số dòng (IPF khớp tổng dòng R0 theo khách và SKU), cộng thẳng, deadline 0,0015 như trial: RMSE 0,27 (trial 0,36, official 0,14; SAVE −0,17 / +0,20) — official KHÔNG có tham số nào được dò. Pieces (trọng số đơn vị là đúng định nghĩa): cộng thẳng RMSE 0,35–0,40 vs mũ 1,7 1,15. Orders: thiếu orders ∝ thiếu order lines của khách, RMSE 0,17 (cộng thẳng 3,84). Khi bật: deadline vòng chính thức dùng lại COEFFS.deadlineShortagePerHour (0,0028 là bù), COEFFS.customerShortageExp không dùng (ASSUMPTIONS 61).',
@@ -114,7 +114,7 @@ export const COEFFS = {
     verifyWith: 'Official R2 (18/12) đã bác bỏ ngoài mẫu: đổi sang TopSpeed 1 (nhanh hơn) → giờ run giảm mà Energy game TĂNG → hệ số này báo sai chiều, lệch €26,6k. Thay bằng luật lít khi CEO duyệt (COEFFS.energyLitersRule, ASSUMPTIONS 57).',
   },
   energyLitersRule: {
-    value: 0,
+    value: 1,
     label: 'Công tắc: Energy theo luật game €0,030 × lít đóng chai (1 = bật) hay theo giờ run COEFFS.energyPerRunHourShare (0 = tắt, mặc định)',
     unit: '0 / 1',
     source: 'Luật suy từ số game 18/12/2026 (kết quả official R2): Energy ÷ (giờ run/tuần × tốc độ L/giờ × 26) = €0,02991 / 0,02996 / 0,02995 (trial R0, R1, R2) và 0,02999 / 0,03006 / 0,03004 (official R0, R1, R2) — 6 round, 3 dây chuyền (Swiss Fill 1, Swiss Fill 2, TopSpeed 1, có / không increase speed). Model bật luật: official R2 lệch €26.583 → €450; trial R1 €468 → €191; NHƯNG official R1 €1.314 → €2.697 và trial R2 €320 → €1.051 (lít đóng chai model lệch +1,6% / −0,6% so với game; cách theo giờ run được fit đúng trên 2 round này). Luật người dùng: "đổi nào làm round cũ lệch hơn → không giữ, báo mình" → TẮT, chờ CEO duyệt (ASSUMPTIONS 57). Bật làm đỏ: tests/water-energy.test.ts (2 test khóa cách theo giờ run: official R1 ±1%, "thêm ca chỉ đổi theo giờ run"), tests/multi-machine.test.ts (ROI bộ R2 đang nhập 0,2240 → 0,2236).',
@@ -269,8 +269,8 @@ export const COEFFS = {
     verifyWith: 'Official R3: SL order lines từng khách game vs model; nếu đổi deadline SAVE thì so chênh SL trước / sau. 19/12: hệ số này dò trên official R0 → R1, lúc deadline KHÔNG đổi → thực chất bù cho lỗi gộp SL SKU theo đơn vị (ASSUMPTIONS 61); khi bật COEFFS.customerSlLineWeights thì không dùng.',
   },
   promoMidpointRuleOfficial: {
-    value: 0,
-    label: 'Công tắc (vòng CHÍNH THỨC, đang TẮT chờ CEO duyệt): đổi promotional pressure → % bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo luật sheet (1 = bật) hay neo % R0 × tỷ số điểm giữa (0)',
+    value: 1,
+    label: 'Công tắc (vòng CHÍNH THỨC, BẬT từ 19/12): đổi promotional pressure → % bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo luật sheet (1 = bật) hay neo % R0 × tỷ số điểm giữa (0)',
     unit: '0 / 1',
     source: 'Luật sheet (tab 6, số game công bố): None 0% · Light 0,5–1% · Middle 1,5–2% · Heavy 4–5,5%; VfM ×2; slowmover ×2. Kết quả official R2 (18/12/2026, bảng khách × sản phẩm, cột promo): Light → Heavy cho Convi 9,5 / 9,8 / 10,3%, SAVE 9,7 / 10,3 / 10,3 / 10,5 / 11,0 / 10,4% — đều trong khoảng Heavy × 2 = 8–11%, TB 10,2%; điểm giữa × 2 = 9,5%. Cách neo cũ (% R0 × 4,75 ÷ 0,75) cho 7,0–8,9% → contracted Convi −2,1%, SAVE −2,0% so với game. Giả thuyết "giữ vị trí trong khoảng" (Light R0 → Heavy) cho 8,3–9,2% — bác bỏ. Trial chưa đổi mức lần nào (luôn Middle), official R0 / R1 = Light → backtest round cũ không đổi. Bật: contracted official R2 Convi lệch €22,8k → €1,1k, SAVE €48,6k → €10,4k, Purchase value €15,3k → €1,8k; nhưng ROI R2 model lệch xa hơn (model lạc quan hơn: phần game có mà model thiếu — phạt SAVE, overflow TP… — không đổi) và test cũ tests/forecast.test.ts (Heavy official: gợi ý forecast +5% cả 6 SKU; bật → Mango 1L gợi ý +10% vì slowmover) khóa cách neo → TẮT, chờ CEO duyệt (ASSUMPTIONS 59). ROI official R2 model 31,80% → 32,88% (game 29,38%).',
     status: 'đã xác minh',
@@ -429,13 +429,14 @@ export function coeffsSignature(): string {
 export type CoeffId = keyof typeof COEFFS;
 
 /**
- * 18/12/2026 — 5 sửa theo kết quả official R2, đã có bằng chứng số nhưng đang TẮT (value 0) chờ CEO duyệt, vì mỗi cái làm một dòng / ngưỡng của
+ * 19/12/2026: CEO giao Claude chọn → BẬT Other, Energy lít, RM inspection, promotion theo sheet; deadline official TẮT (phần bù, ASSUMPTIONS 61–62).
+ * 18/12/2026 — 5 sửa theo kết quả official R2, đã có bằng chứng số; lúc đó TẮT (value 0) chờ CEO duyệt, vì mỗi cái làm một dòng / ngưỡng của
  * round cũ lệch hơn hoặc chạm test khóa quyết định cũ (luật người dùng: "đổi nào làm round cũ lệch hơn → không giữ, báo mình"; không sửa test cho xanh).
  * Bật thử: BACKTEST_ON=all npx tsx scripts/backtest-all.ts. Số bật / tắt: OFFICIAL_R2_ANALYSIS.md mục 10, ASSUMPTIONS 56–59.
  */
 export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRule', 'rmInspectionCostLine', 'deadlineOfficialRule', 'promoMidpointRuleOfficial'] as const satisfies readonly CoeffId[];
 /**
- * 19/12/2026 — gộp SL khách theo dòng đơn (ChatGPT nêu, Claude kiểm 6 round). Cũng TẮT chờ CEO duyệt (ASSUMPTIONS 61).
+ * 19/12/2026 — gộp SL khách theo dòng đơn (ChatGPT nêu, Claude kiểm 6 round). BẬT từ 19/12 (ASSUMPTIONS 61–62).
  * Bật thử: BACKTEST_ON=customerSlLineWeights npx tsx scripts/backtest-all.ts (all19 = 5 công tắc 18/12 + công tắc này).
  */
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
