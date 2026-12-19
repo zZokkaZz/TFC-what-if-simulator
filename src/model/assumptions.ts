@@ -95,6 +95,15 @@ export const COEFFS = {
     usedIn: 'src/model/sales.ts (deadlinePerHour)',
     verifyWith: 'CEO duyệt → đặt 1; ngưỡng ROI official R1 ±0,5 / ±0,6 (tests/backtest-official-r1.test.ts) phải được CEO đồng ý đổi (hoặc sửa xong lỗi obsolete official trước); cập nhật số ROI khóa của bộ R2 đang nhập (dual-sourcing, multi-machine, official-r2-data) và test "mọi công tắc = 0".',
   },
+  customerSlLineWeights: {
+    value: 0,
+    label: 'Công tắc: gộp SL SKU → SL khách theo SỐ DÒNG ĐƠN của từng cặp khách × SKU, cộng thẳng (1 = bật) hay theo SỐ ĐƠN VỊ bán + mũ 1,7 (0 = như trước 19/12)',
+    unit: '0 / 1',
+    source: 'Kiểm 19/12/2026 trên 6 round số game (trial R0–R2, official R0–R2; ChatGPT nêu, Claude kiểm lại): số dòng đơn/tuần của từng SKU gần như bằng nhau bất kể lượng bán (trial R0: 3 / 2 / 3 / 4 / 3 / 3; official R0: 3 / 2 / 3 / 6 / 3 / 4 dòng) → SL order lines của khách là trung bình theo DÒNG, không theo đơn vị. Model trước 19/12 gia quyền theo đơn vị → dồn trọng số vào SKU bán chạy (SL cao), bỏ nhẹ SKU bán chậm (SL thấp) → rồi phải thêm mũ 1,7 (11/12) và hệ số deadline vòng chính thức 0,0028 (18/12) để bù. Dự báo SL order lines của 12 khách × round (ngoài R0) từ SL SKU THẬT, neo R0: cách cũ RMSE 1,22 điểm (official 1,47; SAVE R1 +1,59, R2 +2,37); trọng số dòng (IPF khớp tổng dòng R0 theo khách và SKU), cộng thẳng, deadline 0,0015 như trial: RMSE 0,27 (trial 0,36, official 0,14; SAVE −0,17 / +0,20) — official KHÔNG có tham số nào được dò. Pieces (trọng số đơn vị là đúng định nghĩa): cộng thẳng RMSE 0,35–0,40 vs mũ 1,7 1,15. Orders: thiếu orders ∝ thiếu order lines của khách, RMSE 0,17 (cộng thẳng 3,84). Khi bật: deadline vòng chính thức dùng lại COEFFS.deadlineShortagePerHour (0,0028 là bù), COEFFS.customerShortageExp không dùng (ASSUMPTIONS 61).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/sales.ts (SL khách → penalty / thưởng), deadlinePerHour',
+    verifyWith: 'CEO duyệt → đặt 1; cập nhật số khóa của các test bị đổi (ASSUMPTIONS 61) và test "mọi công tắc = 0"; round sau: SL order lines từng khách so với SL SKU (tests/customer-sl-lines.test.ts).',
+  },
   energyPerRunHourShare: {
     value: 0.0045,
     label: 'Energy theo giờ chạy dây chuyền (tỷ lệ của Energy R0 / giờ run/tuần)',
@@ -238,7 +247,7 @@ export const COEFFS = {
     source: '11/12: 1,4 → 1,7 khi tách phần thiếu do order deadline (COEFFS.deadlineShortagePerHour, cộng thẳng, không co): mũ suy từ bảng Analysis trên phần còn lại = 1,53 / 2,06 (F&G), 1,63 / 1,72 (LAND), 1,62 (Dom R1) → TB 1,71; dò trên 3 round (gồm official R1) cũng ra 1,7. Trước đó — Hiệu chỉnh R1 + R2 (01/12) từ bảng Analysis của game (Customer, Product): thiếu khách ÷ thiếu SKU gia quyền = 1,45 / 1,23 / 1,53 (R0) nhưng 1,27 / 0,97 / 1,07 (R1), 1,12 / 1,09 / 1,26 (R2) → tỷ lệ thuận neo R0 phóng đại thiếu khách. Thiếu khách = thiếu R0 × (thiếu SKU mới ÷ R0)^mũ; mũ từng điểm: F&G 1,21 / 1,66, LAND 1,38 / 1,26, Dom R1 1,63 (Dom R2 = 5,2 bất thường: Dom ưu tiên cuối khi thiếu Mango) → trung bình 1,43, lấy 1,4.',
     status: 'đã xác minh',
     usedIn: 'src/model/sales.ts (SL khách → penalty)',
-    verifyWith: 'Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick\'s khi có thiếu NL (ưu tiên cuối).',
+    verifyWith: 'Round sau: tỷ số thiếu khách ÷ thiếu SKU; Dominick\'s khi có thiếu NL (ưu tiên cuối). 19/12: mũ này bù cho lỗi gộp theo ĐƠN VỊ bán (SL order lines của khách gộp theo DÒNG đơn: dự báo từ SL SKU thật RMSE 1,22 → 0,27 điểm, ASSUMPTIONS 61); khi bật COEFFS.customerSlLineWeights thì không dùng.',
   },
 
   deadlineShortagePerHour: {
@@ -257,7 +266,7 @@ export const COEFFS = {
     source: 'Hiệu chỉnh 18/12/2026 theo kết quả official R2. Bằng chứng game (bảng khách × sản phẩm, CÙNG SKU): SAVE (20.00) thấp hơn Convi (12.00) 2,07 / 2,13 / 2,67 điểm SL order lines ở official R0 / R1 / R2, thấp hơn Super (17.00) 1,50 / 1,52 / 1,83 — khoảng chênh KHÔNG co khi mức thiếu của khách giảm từ 11–14% (R0) xuống 1–4% (R1). Model với 0,0015 (12.00 → 20.00 = 1,2 điểm) đoán SAVE cao +1,29 (R1) / +2,31 (R2), Super +0,33 / +0,82. Fit trên official R1 (SAVE + Super; Convi 12.00 không đổi): bình phương nhỏ nhất ≈ 0,003; chọn 0,0028 = mức cao nhất mà không khách R1 nào lệch hơn trước (Super còn tốt hơn khi ≤ 0,00295): R1 SAVE +1,29 → +0,34, Super +0,33 → −0,26. Kiểm ngoài mẫu R2 (chỉ bật công tắc deadline): SAVE +2,31 → +1,39, Super +0,82 → +0,26 (bật cả 5 công tắc: +1,24 / +0,13). Quét RMSE SL khách (điểm) 0,0015 / 0,002 / 0,0025 / 0,0028 / 0,003 / 0,0035: official R1 0,79 / 0,57 / 0,38 / 0,31 / 0,30 / 0,39; official R2 1,43 / 1,20 / 0,97 / 0,84 / 0,75 / 0,55. Thử chung 1 hệ số cho cả trial: 0,002 làm trial R2 lệch thêm (F&G 0,43 → 0,63, LAND 0,43 → 0,70 điểm; penalty F&G €17,7k → €30,8k) → không dùng chung; trial giữ 0,0015. Trial R2 cũng cho thấy 12.00 → 20.00 ≈ 2,2 điểm (Dom đổi deadline: Dom − F&G từ +1,5 (R1) xuống −0,7 (R2)) — cùng độ lớn 0,0028 × 8 giờ = 2,24. Chưa tách được deadline khỏi cỡ dòng đơn (SAVE 39–43 pallet/dòng đơn, Super 11, Convi 7–8).',
     status: 'chưa xác minh',
     usedIn: 'src/model/sales.ts (deadlinePerHour → SL khách, dữ liệu official)',
-    verifyWith: 'Official R3: SL order lines từng khách game vs model; nếu đổi deadline SAVE thì so chênh SL trước / sau.',
+    verifyWith: 'Official R3: SL order lines từng khách game vs model; nếu đổi deadline SAVE thì so chênh SL trước / sau. 19/12: hệ số này dò trên official R0 → R1, lúc deadline KHÔNG đổi → thực chất bù cho lỗi gộp SL SKU theo đơn vị (ASSUMPTIONS 61); khi bật COEFFS.customerSlLineWeights thì không dùng.',
   },
   promoMidpointRuleOfficial: {
     value: 0,
@@ -425,6 +434,11 @@ export type CoeffId = keyof typeof COEFFS;
  * Bật thử: BACKTEST_ON=all npx tsx scripts/backtest-all.ts. Số bật / tắt: OFFICIAL_R2_ANALYSIS.md mục 10, ASSUMPTIONS 56–59.
  */
 export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRule', 'rmInspectionCostLine', 'deadlineOfficialRule', 'promoMidpointRuleOfficial'] as const satisfies readonly CoeffId[];
+/**
+ * 19/12/2026 — gộp SL khách theo dòng đơn (ChatGPT nêu, Claude kiểm 6 round). Cũng TẮT chờ CEO duyệt (ASSUMPTIONS 61).
+ * Bật thử: BACKTEST_ON=customerSlLineWeights npx tsx scripts/backtest-all.ts (all19 = 5 công tắc 18/12 + công tắc này).
+ */
+export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 
 export interface Assumption {

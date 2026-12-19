@@ -1,5 +1,11 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
+> Cập nhật 19/12/2026: **Kiểm báo cáo ChatGPT R2 xong; tìm ra lỗi gộp SL khách: model gộp SL SKU theo ĐƠN VỊ bán, game gộp theo DÒNG ĐƠN.**
+> - Đã viết cách gộp đúng sau công tắc `COEFFS.customerSlLineWeights` (`CALIBRATION_SWITCHES_1912`), đang TẮT → model, web, test cũ không đổi.
+> - Bằng chứng số game 6 round: dự báo SL khách từ SL SKU thật RMSE 1,22 → 0,27 điểm; SAVE R2 lệch +2,37 → +0,20.
+> - Mũ `customerShortageExp` 1,7 và deadline official 0,0028 là **phần bù** cho lỗi này (không dùng khi bật).
+> - Bật cả chuỗi: SAVE khớp (R2 97,31 → 94,81, game 95,00) nhưng lộ lỗi SL SKU PET official (model thấp 1–3 điểm) → Convi lệch; ROI official R1 lệch 0,13 → 1,58, R2 2,42 → 0,68 điểm; 10 test khóa số cũ đỏ.
+> - Đọc: ASSUMPTIONS 61, `OFFICIAL_R2_ANALYSIS.md` mục 12 (bảng 16 ý ChatGPT). Test mới `tests/customer-sl-lines.test.ts`. Chờ CEO: bật hay giữ tắt; bước sửa tiếp: SL SKU PET official.
 > Cập nhật 18/12/2026 (tối): **Bước 3 hiệu chỉnh theo R2 xong: 5 sửa có bằng chứng, ĐANG TẮT chờ CEO duyệt.**
 > - Các sửa: luật Other = €67.750 + 3% contracted; Energy = €0,030 / lít đóng chai; dòng Raw materials inspection = 2 giờ × €42 × dòng nhận hàng; SL khách theo order deadline riêng official (0,0028 điểm / giờ); bán thêm khi đổi mức promotion theo luật sheet.
 > - Mỗi sửa là một công tắc `COEFFS` trong `CALIBRATION_SWITCHES_1812` (`src/model/assumptions.ts`), value 0 → model, web và mọi test cũ y như trước (backtest 6 round khác 0 dòng).
@@ -30,7 +36,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (763 test, 18/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (774 test, 19/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

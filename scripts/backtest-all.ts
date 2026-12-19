@@ -13,6 +13,7 @@
  * Công tắc hiệu chỉnh 18/12 (mặc định TẮT, chờ CEO duyệt — src/model/assumptions.ts CALIBRATION_SWITCHES_1812):
  *   BACKTEST_ON=all npx tsx scripts/backtest-all.ts --json > on.json          → bật cả 5
  *   BACKTEST_ON=energyLitersRule,otherContractedRule npx tsx scripts/backtest-all.ts …   → bật từng cái
+ *   BACKTEST_ON=customerSlLineWeights …  → công tắc 19/12 (gộp SL khách theo dòng đơn); BACKTEST_ON=all19 → 5 công tắc 18/12 + công tắc này
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -66,9 +67,10 @@ const LINES: { key: string; model: RegExp; game: string; parent?: string }[] = [
 async function child(mode: string): Promise<RoundOut[]> {
   if (mode === 'off1') process.env.OFFICIAL = '1';
   if (mode === 'off2') process.env.OFFICIAL_R2 = '1';
-  const { COEFFS, CALIBRATION_SWITCHES_1812 } = await import('../src/model/assumptions');
+  const { COEFFS, CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912 } = await import('../src/model/assumptions');
   const on = (process.env.BACKTEST_ON ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-  for (const id of on.includes('all') ? [...CALIBRATION_SWITCHES_1812] : on) {
+  const ids = on.includes('all19') ? [...CALIBRATION_SWITCHES_1812, ...CALIBRATION_SWITCHES_1912] : on.includes('all') ? [...CALIBRATION_SWITCHES_1812] : on;
+  for (const id of ids) {
     if (!(id in COEFFS)) throw new Error(`Không có công tắc COEFFS.${id}`);
     (COEFFS as Record<string, { value: number }>)[id].value = 1;
   }

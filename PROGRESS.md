@@ -52,6 +52,12 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
+**19/12 — Kiểm ChatGPT R2 + lỗi gộp SL khách, CHỜ CEO.**
+- Công tắc mới `customerSlLineWeights` (đang = 0): gộp SL SKU → SL khách theo dòng đơn, cộng thẳng (ASSUMPTIONS 61).
+- CEO chọn: (a) bật (ROI official R1 lệch 1,6 điểm do lỗi bù nhau lộ ra; cập nhật 10 test liệt kê ở ASSUMPTIONS 61) hoặc (b) giữ tắt, khi quyết SL hứa SAVE / Super thì xem số "bật".
+- Nếu bật cùng 5 công tắc 18/12: `deadlineOfficialRule` không còn tác dụng (0,0028 là phần bù).
+- Sửa tiếp theo (cần lệnh): SL SKU PET vòng chính thức (model thấp 1–3 điểm ở R1 + R2); đỉnh tồn TP theo ngày → overflow (model thấp 4–6 lần).
+
 **18/12 (tối) — Hiệu chỉnh theo R2 xong, CHỜ CEO duyệt 5 công tắc.**
 - Các công tắc: `otherContractedRule`, `energyLitersRule`, `rmInspectionCostLine`, `deadlineOfficialRule`, `promoMidpointRuleOfficial` (đang = 0).
 - CEO duyệt bật → đặt value 1 và cập nhật đúng các test ở bảng ASSUMPTIONS 56. Chỉ các test đó; không nới ngưỡng nào khác.
@@ -128,6 +134,11 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 19/12/2026 — **Kiểm báo cáo ChatGPT R2 + sửa gộp SL khách (sau công tắc).**
+  - 16 ý ChatGPT kiểm từng ý (OFFICIAL_R2_ANALYSIS mục 12): 13 đúng số (3 trùng công tắc 18/12; PET tự thổi đúng số học nhưng chưa kiểm được lợi ròng vì thiếu phí module), Other có luật tốt hơn, 1 chưa tái lập, 1 là hậu kiểm. Tái lập khớp: SAVE 97,37% khi đưa SL SKU thật; Pack + PET rejection → ROI 31,77%; tràn kho TP theo ngày €20.562; giờ kho TP đỉnh 91,78 ngày 104.
+  - Lỗi chính: SL order lines khách gộp theo đơn vị bán thay vì dòng đơn → mũ 1,7 (11/12) và deadline official 0,0028 (18/12) là phần bù. Cách đúng: RMSE 1,22 → 0,27 điểm trên 12 khách × round (official 0,14, không dò tham số).
+  - Công tắc `customerSlLineWeights` TẮT: bật làm ROI official R1 lệch 0,13 → 1,58 (lộ lỗi SL SKU PET official), trial R2 0,11 → 0,41; R2 2,42 → 0,68; Σ lệch thưởng/phạt €162k → €97k.
+  - Test mới `tests/customer-sl-lines.test.ts` (10). `scripts/backtest-all.ts` nhận `BACKTEST_ON=customerSlLineWeights` / `all19`.
 - 18/12/2026 (3) — **Hiệu chỉnh theo official R2 (prompt C, Bước 3 + 5).**
   - 5 sửa có bằng chứng, mỗi sửa một công tắc `COEFFS` (mặc định tắt; bảng test bị chặn ở ASSUMPTIONS 56):
     - Other 3% contracted (6 round);

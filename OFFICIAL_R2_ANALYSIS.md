@@ -397,3 +397,42 @@ Bước 4 (đọc màn hình R3 vào web) **bỏ qua**: chưa có file R3. Bản
 | 7 | 7 lựa chọn **MỚI** trong Inbox R2 | thiếu dữ liệu | Chưa có luật / số; cần Info Center R3 và màn hình quyết định | Gồm: chai PET thổi tại chỗ (phôi giá 1/2, chiếm 1/10 chỗ), VMI khách, MCC, supplier development, VMI NCC, promotion horizon, thuê ngoài kho TP. PET tại chỗ đụng Purchase value PET (dòng mua lớn) và kho NL. Promotion horizon đụng đúng chỗ thua R2 (biến động Heavy). Supplier development đụng reliability / rejection |
 
 Đội đang đứng đầu dải về chi phí (adherence 100%, production costs 99%, RM costs > 100%, stock costs 97%) → dư địa còn lại nằm ở **SL, doanh thu, tồn kho** và các lựa chọn mới.
+
+## 12. Kiểm báo cáo ChatGPT (19/12/2026) + lỗi gộp SL khách theo đơn vị
+
+Báo cáo ChatGPT (gói "Team102_R2_gui_Claude") được coi là dữ liệu tham khảo. Claude kiểm từng ý bằng file game trong `data/official/` và bằng model (git `95a28a7` + sửa 19/12).
+
+### 12.1 Từng ý
+
+| # | Ý ChatGPT | Kết quả kiểm | Bằng chứng | Có sửa model không |
+|---|---|---|---|---|
+| 1 | SL khách phải gộp theo **dòng đơn**, không theo đơn vị; đưa SL SKU thật vào model cũ vẫn báo SAVE 97,37% | **Đúng** (lỗi lớn nhất) | Tái lập đúng 97,37% (95,00 + 2,37). SAVE R2: trung bình đơn giản 6 cặp 94,80%, theo đơn vị 95,94%, game 95,00%. 9 khách × round official: lệch TB 0,231 (đều) vs 0,723 (đơn vị). Claude kiểm thêm trên cả 6 round: dòng IPF 0,17 điểm; dự báo từ SL SKU thật RMSE 1,22 → 0,27 | **Có**: công tắc `customerSlLineWeights` (ASSUMPTIONS 61), đang TẮT vì ROI official R1 lệch hơn. Xem 12.2 |
+| 2 | Tổng chi phí lệch +€104.115, lãi −€113.669; 91,6% do chi phí | **Đúng số học** | Doanh thu thực 4.321.070 − chi phí 3.118.146 = 1.202.924 (model lúc nộp); game 4.311.516 − 3.222.261 = 1.089.255 (R2_Finance) | Không: đây là bảng tách lệch, đã có ở mục 2 / 9 |
+| 3 | R1 khớp nhờ sai số trái dấu | **Đúng** | Như ASSUMPTIONS 60: thưởng SAVE model +€29k bù chi phí model cao | Ghi lại, không sửa |
+| 4 | Điện theo lít ≈ giờ chạy × L/giờ × 26 × €0,03 | **Đúng** (trùng kết quả Claude 18/12) | 6 round, ±€400 (test `rules-r2-official`) | Đã có: công tắc `energyLitersRule` (mục 57) |
+| 5 | Other theo lượng bán (đề xuất yếu) | **Có cách tốt hơn** | Other = €67.750 + 3% × contracted, lệch ≤ €0,3 ở 6 round | Đã có: công tắc `otherContractedRule` (mục 56) |
+| 6 | Phí kiểm NL = 64,3 dòng × 2 giờ × €42 = €5.401 (game €5.403) | **Đúng** | Như mục 56 | Đã có: `rmInspectionCostLine` |
+| 7 | Kho TP: đổi tồn theo ngày ra pallet → tràn ≈ €20.562 (game €18.656, model €3.329) | **Đúng số**; là phép đo hậu kiểm từ dữ liệu ngày của game | Tái lập: TB 1.259 pallet (game usage 1.268), đỉnh 1.985 ngày 68, 40 ngày > 1.425 chỗ, €20.562. Cùng cách cho official R1 ra €8.994 vs game €13.871 (−35%). Model R1 / R2: €2.456 / €3.332 → model thấp 4–6 lần vì không có đỉnh tồn theo ngày | **Chưa**: model cần tự dự báo đỉnh tồn (chu kỳ lô / interval + biến động nhu cầu). Dữ liệu ngày của game là kết quả, không dùng làm đầu vào. Ghi vào việc tiếp theo (mục 60: "dao động tồn TP theo ngày → overflow") |
+| 8 | Giờ kho TP đỉnh 91,78 giờ ngày 104; thời vụ ước từ giờ ngày €30.256 vs game €36.857 | **Đúng số** | Tái lập: đỉnh 91,78 ngày 104; kho NL đỉnh 59,97 ngày 61. Đồ thị ngày cho TB 122,59 / 66,16 giờ/tuần, báo cáo 124 / 69 | **Không**: chính ước tính của ChatGPT còn thấp 18–32% so với game → chưa ra công thức thời vụ |
+| 9 | PET giao 39,1 lần, model 32,28 | **Đúng hướng** | Game 39,1; model lúc nộp 32,3; model số NCC thật 27,6 (mục 5.4) | Chưa: cỡ đơn / số chuyến NCC chưa rõ luật |
+| 10 | Chỉ thay tỷ lệ loại thật Pack + PET → mua NL +€12.168, ROI 32,25 → 31,77% | **Đúng** (tái lập khớp từng euro) | Mua NL 1.288.400 → 1.300.568 | Không: đây là số NCC thực tế, model đã nhận khi có số |
+| 11 | Biết lượng bán + biến động + NCC thật vẫn ra 32,59% | **Chưa tái lập**, hợp lý | Cùng kết luận với ý 1: lỗi nằm ở bước gộp SL, không ở mức cầu | — |
+| 12 | Bản sửa sau khi xem kết quả: ROI 29,24% | **Đúng là hậu kiểm**; ChatGPT tự ghi không dùng làm bằng chứng | Convi theo cách đó 97,67% vs game 98,4% | Không dùng |
+| 13 | Nước: lô 117,62 dự kiến vs 108,5 thật | **Đúng** | Mục 5.3: tổng lô game 108,5, model 117,7 | Chưa: số lô thực hiện thấp hơn lý thuyết, cơ chế chưa rõ |
+| 14 | Heavy: mức bán thêm thật cao hơn mức đội nhập (+1,63% nhu cầu) | **Đúng** | Như mục 59: TB bán thêm 10,2% | Đã có: công tắc `promoMidpointRuleOfficial` |
+| 15 | Hòa vốn hứa 95 vs 96%: giao ≈ 95,67% | **Đúng số học** theo luật model | Bảng CI SAVE 0,9978 / 1,0088 / 1,0253 (95 / 96 / 97%); phạt ×2, thưởng ½; 1 − 2(1 − x) − 0,5x = 0 → x = 2/3 | Không phải sửa model. Ghi làm quy tắc tham khảo khi chọn SL hứa |
+| 16 | Tự thổi chai PET: nửa tiền vật tư €104.310 ≈ 2,81 điểm **gộp** | **Đúng số học, chưa kiểm được lợi ròng** | Inbox R2: phôi giá ½ chai, chiếm 1/10 chỗ. Không có phí module, vốn, công suất, điện | Thiếu dữ liệu: chờ Info Center / màn hình R3 |
+
+### 12.2 Vì sao ta bỏ sót ý 1, và còn lỗi nào bị che
+
+- **Bỏ sót vì:**
+  - gộp theo đơn vị đúng cho SL pieces, model dùng luôn cho order lines;
+  - khi trial R1 lệch (11/12), ta thêm mũ 1,7 thay vì hỏi lại trọng số;
+  - khi SAVE official R1 lệch (18/12), ta dò hệ số deadline 0,0028 trên round mà deadline không đổi. Cả hai đều là **phần bù**.
+- **Bật cách gộp đúng thì lộ ra lỗi tầng SKU:** SL order lines 3 SKU PET của model thấp hơn game 1–3 điểm ở cả official R1 và R2. Convi chỉ mua PET, nên bị kéo xuống: R2 model 96,47% vs game 98,40%. ROI official R1 lệch 0,13 → 1,58 điểm.
+- **Vẫn còn lệch, cùng chiều ở 2 round official (mục 60):**
+  - overflow kho TP (model thấp, ý 7);
+  - scrap và obsolete (model cao);
+  - adherence (model thấp);
+  - giờ kho NL.
+- **Quyết định:** công tắc TẮT, chờ CEO. Số đầy đủ ở ASSUMPTIONS 61.

@@ -1257,3 +1257,99 @@ Test: `tests/rules-r2-official.test.ts` (luật đọc thẳng file, 6 round), `
   1. Tồn TP đầu / cuối round → sản lượng.
   2. Dao động tồn TP theo ngày → overflow.
   3. Nguồn giờ kho NL.
+
+## 61. Gộp SL SKU → SL khách theo DÒNG ĐƠN, không theo đơn vị bán — đã viết, đang TẮT chờ CEO duyệt (19/12/2026)
+
+ChatGPT nêu (gói phân tích R2 của Team 102), Claude kiểm lại bằng số game 6 round. Công tắc `COEFFS.customerSlLineWeights` (src/model/assumptions.ts, `CALIBRATION_SWITCHES_1912`); test: `tests/customer-sl-lines.test.ts`.
+
+**Lỗi là gì.**
+- SL theo order lines của một khách = số dòng đơn giao đủ ÷ tổng số dòng đơn của khách đó.
+- Mỗi SKU có số dòng đơn/tuần gần như bằng nhau, dù lượng bán chênh rất xa:
+  - trial R0: 3 / 2 / 3 / 4 / 3 / 3 dòng; lượng bán chênh 10,4 lần;
+  - official R0: 3 / 2 / 3 / 6 / 3 / 4 dòng; lượng bán chênh 15,1 lần.
+- Model trước 19/12 lại gộp SL các SKU theo đơn vị bán. Kết quả:
+  - SKU bán chạy (thường SL cao) bị đếm quá nặng;
+  - SKU bán chậm (SL thấp, hủy nhiều) bị đếm quá nhẹ.
+
+**Vì sao trước đây không thấy.**
+1. Gộp theo đơn vị là cách tự nhiên cho SL pieces: SL pieces đúng là tính theo đơn vị. Model lấy luôn cách đó cho order lines.
+2. Trial R1 (11/12) cho thấy SL khách cải thiện nhanh hơn trung bình SKU. Khi đó ta thêm mũ 1,7 (`customerShortageExp`) thay vì hỏi lại trọng số. Mũ 1,7 được dò trên trial R1, R2 (bảng Analysis), nên trên trial nhìn vẫn ổn.
+3. Official R1 SAVE lệch 1,3 điểm. Ta (18/12) quy cho order deadline 20.00 và dò hệ số deadline riêng vòng chính thức 0,0028. Nhưng official R0 → R1 → R2 không đổi deadline lần nào. Hệ số 0,0028 thực ra được dò trên chính lỗi gộp, tức là **phần bù**.
+4. Ở tầng tổng, ROI official R1 khớp nhờ sai số bù nhau: thưởng SAVE model cao hơn game €29k, bù chi phí model cao (mục 60).
+
+**Bằng chứng (chỉ số game, không qua model).**
+
+| Phép kiểm | Gộp theo đơn vị (cũ) | Gộp theo dòng đơn |
+|---|---|---|
+| SL cặp khách × SKU → SL khách (4 round có số cặp, 12 khách × round), lệch TB | 1,09 điểm | 0,51 điểm (đều) / **0,17** (dòng ước bằng IPF) |
+| Dự báo SL order lines khách từ SL SKU THẬT, neo R0 (12 khách × round ngoài R0), RMSE | 1,22 điểm (official 1,47; SAVE R1 +1,59, R2 +2,37) | **0,27** (trial 0,36; official 0,14; SAVE −0,17 / +0,20) |
+| Pieces (gộp đơn vị đúng định nghĩa), RMSE | mũ 1,7: 1,15 | cộng thẳng: 0,40 (0,35 nếu bỏ phần deadline) |
+| Orders, RMSE | cộng thẳng theo mức thiếu dòng: 3,84 | (1 − orders) tỷ lệ (1 − order lines) của khách: **0,17** |
+
+Ghi chú về các phép kiểm:
+- Dòng đơn từng cặp ước bằng IPF: khớp tổng dòng R0 của game theo khách và theo SKU. Game không cho số dòng từng cặp.
+- Vòng chính thức dùng hệ số deadline trial 0,0015 và không dò tham số nào trên official.
+- Hệ số deadline (chỉ trial R2 có đổi deadline: LAND 17→20, Dom 12→20), RMSE theo k:
+
+| k | 0 | 0,001 | 0,0015 | 0,002 | 0,0028 |
+|---|---|---|---|---|---|
+| RMSE (điểm) | 0,53 | 0,33 | 0,27 | 0,26 | 0,34 |
+
+  Giữ 0,0015 (đã có từ 11/12), vẫn là **ước lượng** vì chỉ có 1 round đổi deadline.
+- Cùng một SKU, SAVE (20.00) vẫn thấp hơn Convi (12.00) 2,0–2,8 điểm ở cả 3 round (`tests/rules-r2-official.test.ts`), tức là có phần chênh riêng theo khách. Cách cộng thẳng giữ nguyên phần này từ R0 vì deadline không đổi. Phần chênh này không tách được độ lớn theo từng giờ: Super (17.00) chỉ cao hơn Convi khoảng 0,75 điểm cho 5 giờ, trong khi SAVE − Super ≈ 1,65 điểm cho 3 giờ. Nó còn lẫn trade unit và các khác biệt khác của khách.
+
+**Công thức khi bật** (`src/model/sales.ts`):
+- **Order lines:** SL khách = SL R0 − (mức thiếu SKU gộp theo dòng mới − R0) − (phần deadline mới − R0). Không có mũ.
+- **Pieces:** cộng thẳng, gộp theo đơn vị. Phần deadline co theo tỷ lệ thiếu pieces ÷ order lines R0 của khách, như cách cũ.
+- **Orders:** 1 − orders = (1 − orders R0) × (1 − order lines mới) ÷ (1 − order lines R0).
+- **Hai hệ số không dùng nữa:**
+  - mũ `customerShortageExp` 1,7;
+  - deadline official 0,0028: `deadlineOfficialOn()` trả false khi bật, kể cả khi bật `deadlineOfficialRule`.
+- Baseline R0 không đổi: test so đúng SL từng khách và ROI = sheet.
+
+**Backtest cả chuỗi** (`BACKTEST_ON=customerSlLineWeights npx tsx scripts/backtest-all.ts`; số NCC thật; SL order lines model / game):
+
+| | Tắt | Bật | Game |
+|---|---|---|---|
+| ROI trial R1 | 5,41 | 5,38 | 5,04 |
+| ROI trial R2 | 9,28 | **9,58** | 9,17 |
+| ROI official R1 | 22,40 | **20,95** | 22,53 |
+| ROI official R2 | 31,80 | **28,70** | 29,38 |
+| SL SAVE official R1 / R2 | 97,69 / 97,31 | **95,80 / 94,81** | 96,40 / 95,00 |
+| SL Convi official R1 / R2 | 98,78 / 98,07 | **97,59 / 96,47** | 99,10 / 98,40 |
+| Thưởng/phạt SAVE official R2 | +€28,1k | −€63,4k | −€53,6k |
+| Σ \|lệch\| thưởng/phạt 12 khách × round | €162k | **€97k** | — |
+
+- RMSE SL order lines 12 khách × round, cả chuỗi: tắt 0,94 = bật 0,94 điểm. Lỗi chuyển từ SAVE sang Convi.
+- **Vì sao Convi tệ đi: lỗi tầng SKU, trước bị che.** Convi chỉ mua 3 SKU PET. SL order lines PET của model thấp hơn game ở cả 2 round chính thức:
+
+| SKU | official R1 model / game | official R2 model / game |
+|---|---|---|
+| Orange PET | 96,8 / 98,6 | 95,9 / 98,9 |
+| C-power PET | 96,3 / 98,0 | 94,6 / 95,6 |
+| Mango PET | 97,5 / 98,9 | 96,4 / 97,2 |
+
+  - Nguyên nhân nghi ngờ: R0 các SKU PET có SL 88–90% mà "mức thiếu lý thuyết theo SS" của model rất nhỏ (Orange PET 0,9%). Toàn bộ phần thiếu bị quy cho capacity dây chuyền, rồi co theo một mũ chung cho 6 SKU (`capacitySlopeB`).
+  - Game R0 → R1 PET lên 98–99%, nhanh hơn 1L.
+  - Chưa sửa: cần dạng mới cho phần thiếu theo SKU, chưa có bằng chứng chọn dạng.
+
+**Quyết định: TẮT.**
+- Luật người dùng: "đổi nào làm round cũ lệch hơn → không giữ, báo mình". Bật thì ROI official R1 lệch 0,13 → 1,58 điểm và trial R2 0,11 → 0,41.
+- Bật cũng làm đỏ 10 test khóa số cũ (chạy thử trong bản sao repo):
+  - ROI official R1 ±0,5 / ±0,6 (`backtest-official-r1`) và giới hạn đã biết SAVE / Convi trong file đó;
+  - ROI bộ R2 đang nhập 22,39% → 20,95% (`dual-sourcing`, `multi-machine`, `official-r2-data`);
+  - thưởng ½ official 4 ca (`sales-table-rule`);
+  - 3 test so "bật 5 công tắc 18/12" (`rules-r2-official`, `calibration-switches-r1`), vì công tắc deadline không còn tác dụng khi bật cái này.
+
+**Rủi ro cho các round sau.** Phần cách gộp là đúng (số game). Hai hệ số bù của cách cũ sẽ dự báo sai khi:
+- tỷ lệ thiếu giữa SKU bán chạy và bán chậm đổi (vd hết Vitamin C chỉ làm thiếu SKU C-power bán chậm);
+- cat.mgmt bỏ / thêm SKU;
+- đổi order deadline. Hệ số 0,0028 sẽ trừ gần gấp đôi;
+- SL gần 100%, khi mũ 1,7 phóng đại.
+
+Model cũ báo SL SAVE cao hơn thật 1,3–2,4 điểm. Hứa SL SAVE theo model cũ dễ bị phạt (R2: model báo thưởng +€28k, game phạt −€54k).
+
+**Đề xuất cho CEO:**
+- (a) Bật công tắc này và chấp nhận ROI official R1 lệch 1,6 điểm. Con số này là lỗi bù nhau lộ ra, không phải lỗi mới.
+- (b) Hoặc giữ tắt, nhưng khi quyết SL hứa cho khách mua đủ 6 SKU (SAVE, Super) thì xem số "bật".
+- Bước sửa tiếp theo: SL SKU PET ở vòng chính thức. Sửa xong thì Convi hết lệch và có thể bật mà không đổi test cũ nhiều.
