@@ -1453,3 +1453,13 @@ Chi tiết: `notes/gemini_R2_kiem_lai.md`; chạy lại: `npx tsx scripts/kiem-g
 - **Order deadline → mức giao:** hướng rõ, độ lớn từ 0,15 (model) đến 0,5 điểm mỗi giờ. Giữ 0,15.
 - **PET lot 0,1:** model báo lợi 0,20 điểm, phần lớn là mức giao tăng mà game không cho thấy. Game giao khoảng 6 xe mỗi lần.
 - **Frozen period:** model không tính; đổi ô này không đổi số nào.
+
+## 65. Ước tính lựa chọn mới Round 3 (22/12/2026): CHƯA nối vào model
+
+Tính bằng `scripts/uoc-tinh-r3.ts`: đặt lựa chọn mới lên số báo cáo R2 của game, phí đọc từ `round3.json`. Kết quả ở `notes/R3_official_doc_file.md` mục 3. Các giả định chưa có số game:
+
+- **Kho thuê ngoài:** "mỗi ngày" = 130 ngày làm việc, tính trên pallet trung bình. Cơ sở: phí tràn kho thành phẩm R2 tính theo 130 ngày ra €18.792, game €18.656. Sai giả định này thì +0,76 điểm thành −1,55.
+- **MCC:** dùng biểu phí Automated [luật]; phí chuẩn bị pallet chưa trừ (thiếu dữ liệu).
+- **Tự thổi chai PET:** chừa 45% chỗ kho nguyên liệu cho lúc đầy; 80% phí tràn kho nguyên liệu biến mất; mỗi lần nhận một xe phôi; phí vận chuyển một pallet phôi = một pallet chai; module không thêm người, điện, hỏng máy (thiếu dữ liệu).
+- **VMI khách:** chỉ tính CI, phí và tác động của deadline 14.00 lên mức giao (hai độ dốc 0,15 và 0,5 điểm mỗi giờ). Dự báo tốt hơn: thiếu dữ liệu, không tính.
+- **Supplier development:** đầu cao coi như hết sạch hàng loại; lợi của giao đúng hẹn chưa tính.

@@ -1,9 +1,10 @@
 # HANDOFF — Nhật ký trạng thái (phiên mới: đọc `notes/BAT_DAU_CHAT_MOI_R3.md` trước)
 
+> Cập nhật 22/12/2026 (3): **File Round 3 đã đọc vào repo, so xong với R2, chờ CEO gật.** Đọc `notes/R3_official_doc_file.md`. Không đổi model, không đổi hệ số.
+
 > Cập nhật 22/12/2026 (2): **Kiểm xong bài của Gemini, viết file bắt đầu cho chat mới.** Không đổi hệ số nào.
 > - `notes/BAT_DAU_CHAT_MOI_R3.md` (sinh bằng `npx tsx scripts/chat-moi-r3.ts`): đọc đầu tiên. `notes/gemini_R2_kiem_lai.md`: ý nào đúng, sai. Kiểm lại bằng `npx tsx scripts/kiem-gemini-r2.ts`.
 > - Prompt K1–K4 (lấy màn hình R3) đã thêm các lựa chọn mới báo trong Inbox sau R2.
-> - Việc mở: chờ file `TFC Official R3.xlsx`.
 
 > Cập nhật 22/12/2026: **Sửa thêm 4 lỗi model + báo cáo R2 đầy đủ.** Model: tồn kho TP theo ngày, hàng hủy, tồn NL khi NCC trễ, giờ changeover (ASSUMPTIONS 63; giá trị cũ ở `BEFORE_2212`).
 > - ROI model − game: official R1 −1,76 → −1,16, R2 −1,36 → +0,66; trial R1 +0,27; trial R2 +0,40 → +0,72 (xấu hơn chút). Tổng lệch các dòng tiền −26%.

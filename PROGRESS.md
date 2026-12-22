@@ -1,5 +1,7 @@
 # PROGRESS — Dự án đang ở đâu
 
+> **22/12/2026 (3) — File Round 3 đã đọc vào repo, đã báo, CHỜ CEO gật.** Cái mới, cái đổi, ROI ước tính, chỗ thiếu: `notes/R3_official_doc_file.md`. Bảng CI và NCC không đổi so với R2; 5 ô mới đều đang tắt; forecast về 0%; dây chuyền Swiss Fill 2 đổi thành TopSpeed 2. Có `round3.json`, 14 test mới. Model CHƯA đổi. Việc tiếp theo (khi được gật): nối kho thuê ngoài và tự thổi chai PET vào model, rồi tìm phương án R3.
+
 > **22/12/2026:** xong Round 2 chính thức (29,38%, hạng 7 [game]). Model đã sửa theo R2, bài Gemini đã kiểm, file bắt đầu cho chat mới là `notes/BAT_DAU_CHAT_MOI_R3.md`. Việc tiếp theo: chờ file Round 3, đọc vào repo, so với R2, báo rồi dừng. Phần dưới là lịch sử tới 11/12.
 
 > Cập nhật: 11/12/2026 (vòng CHÍNH THỨC, **Team 102**: file Round 2 đã đọc → tab web "Round 2 mới" + ô Forecast (ASSUMPTIONS 47), mở khóa máy trộn/dây chuyền, CI promotion R2 — ASSUMPTIONS 46, `notes/R2_official_doc_file.md`). 10/12: Round 1 có kết quả 22,53% [game], model đã hiệu chỉnh — `OFFICIAL_R1_ANALYSIS.md`. 03/12: chốt phương án Round 1 — `notes/round1_official_phuong_an.md`. Trước đó 01/12: R2 trial có kết quả (game 9,17%, hạng 5; `ROUND2_BACKTEST.md`). **Đọc `HANDOFF.md` trước file này** (trạng thái hiện tại, quy tắc không phá model). Trial: Round 1 ROI thật 5,04%, hạng 14. **Phiên nào làm xong việc gì cũng phải sửa file này** (mục "Đã xong", "Việc tiếp theo", "Nhật ký phiên").
@@ -54,7 +56,9 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**19/12 (2) — Đã bật 5 sửa (CEO giao chọn). Việc tiếp theo: chờ file R3.**
+**22/12 (3) — Chờ CEO gật sau báo cáo file R3** (`notes/R3_official_doc_file.md` mục 7).
+
+**19/12 (2) — Đã bật 5 sửa (CEO giao chọn).**
 - Có file R3 → làm theo `notes/R3_bai_hoc_tu_R2.md` mục 7.
 - Sửa model còn mở (cần lệnh): SL SKU PET vòng chính thức; đỉnh tồn TP theo ngày → overflow / thời vụ xuất; scrap, vốn tồn model cao.
 

@@ -29,13 +29,13 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
 2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **Chưa có file Round 3.** Người dùng sẽ gửi. Chưa có thì không lập kế hoạch R3.
+3. **File Round 3 đã đọc vào repo (22/12)**: \`notes/R3_official_doc_file.md\`. Đã báo, chưa nối vào model, chưa lập phương án: **chờ CEO gật**.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
 7. Chỗ mất tiền lớn nhất R2: SAVE hứa giao 96%, giao ${pc(k2('SAVE').slOrderLines)}, phạt ${eur(Math.abs(f2('SAVE', 'Service level')))} [game].
 8. Gemini đã phản biện R2; từng ý đã được kiểm (mục 9).
-9. Việc đầu tiên khi có file R3: đọc file vào repo, liệt kê cái mới, **dừng lại báo** (mục 12).
+9. Đã xong bước 1–8 của mục 12. Khi CEO gật: làm bước 9 (nối lựa chọn mới vào model, rồi tìm phương án).
 10. Người dùng không gõ lệnh, không đọc code. Bạn làm hết và nói bằng tiếng Việt.
 
 ## 1. Người dùng và cách làm việc
@@ -65,6 +65,7 @@ ${tbl(['#', 'File', 'Cỡ', 'Đọc để biết'], [
   ['5', '`notes/R3_bai_hoc_tu_R2.md`', kb('notes/R3_bai_hoc_tu_R2.md'), 'Bài học R2 và bảng cộng trừ khi đọc số model'],
   ['6', '`OFFICIAL_R1_ANALYSIS.md`', kb('OFFICIAL_R1_ANALYSIS.md'), 'R1: vì sao 22,53%, đội đầu thắng ở đâu, model sửa gì'],
   ['7', '`OFFICIAL_R2_ANALYSIS.md`', kb('OFFICIAL_R2_ANALYSIS.md'), 'R2: từng dòng game so với model, mục 11 là cơ hội R3'],
+  ['7b', '`notes/R3_official_doc_file.md`', kb('notes/R3_official_doc_file.md'), '**Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì**'],
   ['8', '`MODEL_GUIDE.md`', kb('MODEL_GUIDE.md'), 'Các phòng nối nhau ở đâu trong code'],
   ['9', '`ASSUMPTIONS.md` mục 42–63', kb('ASSUMPTIONS.md') + ' cả file', 'Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần'],
 ])}
@@ -190,7 +191,7 @@ Bảng đầy đủ kèm bằng chứng: \`notes/gemini_R2_kiem_lai.md\`. Ba đi
 Chỉ sửa khi có bằng chứng từ hai round hoặc hai nguồn. Xếp theo giá trị:
 
 ${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
-  ['1', 'Đọc luật và số của lựa chọn mới R3, nối vào model', 'Chưa có', 'Chờ file R3. Thiếu luật thì ghi "thiếu dữ liệu" và hỏi'],
+  ['1', 'Nối lựa chọn mới R3 vào model', 'Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2', 'Chờ CEO gật. Làm trước: kho thuê ngoài, tự thổi chai PET. Luật còn thiếu thì để "ước lượng"'],
   ['2', 'Heavy làm nhu cầu giật mạnh hơn', 'Một round (R2). CV² mới = CV² gốc + Σ tỷ trọng khách² × 0,6²: sai số 0,146 → 0,066', 'Viết thành công tắc, mặc định TẮT. Bật khi thử kịch bản xấu'],
   ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách'],
   ['4', 'Số lần giao và cỡ đơn PET', 'R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3', 'Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu'],
@@ -202,10 +203,7 @@ ${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
 ])}
 Sau **mỗi** lần sửa: chạy lại đủ sáu round (\`npx tsx scripts/backtest-all.ts\`), toàn bộ test, ghi một mục \`ASSUMPTIONS.md\`. Round cũ xấu đi thì báo, không giữ lén. Không nới ngưỡng, không xóa test.
 
-**Lựa chọn mới đã báo trong Inbox sau R2 (17/12), chưa có giá, chưa có luật đủ:**
-
-- Tự thổi chai PET: phôi bằng nửa giá chai, chiếm 1/10 chỗ. PET R2 tốn ${eur(f2('Transparant', 'Purchase value'))}, riêng vận chuyển ${eur(c2('PET').transport)} [game].
-- VMI với khách; VMI với NCC; supplier development; MCC; đàm phán promotion horizon; thuê ngoài kho thành phẩm.
+**Lựa chọn mới R3: đã có giá.** Bảng phí, ROI ước tính và chỗ thiếu ở \`notes/R3_official_doc_file.md\`. Tóm tắt [suy luận]: kho thành phẩm thuê ngoài kiểu Conventional khoảng +0,76 điểm; tự thổi chai PET gần hòa vốn (−0,09 đến +0,22); supplier development lỗ. Bảng CI không đổi so với R2.
 
 ## 11. Muốn ROI cao hơn thì cần bao nhiêu tiền
 
@@ -215,7 +213,7 @@ ${tbl(['ROI R3', 'Tăng', 'Operating profit phải thêm'], [2, 3, 5, 7].map((x)
 - **Gần chắc, khoảng 1 điểm:** hứa đúng mức. Nếu giao y như R2 mà hứa Super 97, Convi 98, SAVE 95 thì thêm khoảng €37 nghìn [suy luận].
 - **Có cơ sở, chưa chắc:** giữ đệm SKU nhỏ khi Heavy, Order deadline SAVE, giảm tồn và hàng hủy.
 - **Giảm tồn ở đâu:** không cắt thêm đệm SKU nhỏ (C-power 1L, Mango 1L, C-power PET, Mango PET). Muốn giảm tồn thì xét Orange 1L, nguyên liệu và production interval. Đây là hướng để thử, chưa phải kế hoạch.
-- **Muốn hơn 3 điểm** thì gần như phải có lựa chọn mới (PET tại chỗ là ứng viên lớn nhất) hoặc thêm doanh thu. R2 kém đầu dải doanh thu ${eur(g2.kpis.find((x: any) => x.kpi === 'Revenue (customer)').bandHigh - f2('Realized revenue'))} [game].
+- **Muốn hơn 3 điểm** thì phải gộp nhiều đòn hoặc thêm doanh thu; file R3 cho thấy không lựa chọn mới nào một mình đáng quá 1 điểm (PET tại chỗ gần hòa vốn vì vốn €700.000). R2 kém đầu dải doanh thu ${eur(g2.kpis.find((x: any) => x.kpi === 'Revenue (customer)').bandHigh - f2('Realized revenue'))} [game].
 - Đội đầu R2 chỉ ${pc(top.topRoi, 2)}. +6 hay +7 điểm là vượt xa đội đầu của R2: nói thẳng với người dùng khi số chưa đỡ được, không ép model ra số đẹp.
 
 ## 12. File Excel và cách nhận file Round 3
@@ -228,14 +226,15 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
   ['`TFC_Official_R1_KQ.xlsx`', 'Kết quả R1', '`round1_results.json`'],
   ['`TFC_Official_R2.xlsx`', 'Màn hình R2: ô nhập, cái mới, CI, production interval tool, bấm thử', '`round2.json`'],
   ['`TFC_Official_R2_KQ.xlsx`', 'Kết quả R2', '`round2_results.json`'],
+  ['`TFC_Official_R3.xlsx`', 'Màn hình R3 trước khi nộp: ô nhập, cái mới, CI, NCC, interval tool', '`round3.json`'],
 ])}
 **Quy ước tên tab:** \`R2_<phòng>_<nội dung>\`, phòng là Pur, Ops, Sales, SC. File màn hình có \`_decisions\`, \`_market\`, \`_options\`, \`_moi\` (cái mới), \`_inbox\`, \`_kpi\`, \`_negotiate\` (đo CI), \`GHI_CHU_i_\` (chữ trong bóng đèn). File kết quả có \`_Finance\`, \`_supplier\`, \`_component\`, \`_warehousing_daily\`, \`_customer_product\`, \`_SC_daily\`, \`_weekly_demand\`, và các tab \`AN_\` (nhiều round trong một bảng).
 
 **R2 khác R1 ở đâu:** mở chọn máy trộn và dây chuyền, gán SKU cho máy, dual sourcing (chỉ cam, xoài, Vitamin C; €40.000 một năm mỗi NCC phụ), khuyến mãi, forecast, bỏ SKU theo khách, shortage rule, production interval tool. Service level type và promotion horizon vẫn khóa ở R2. Inbox sau R2 nói promotion horizon nay đàm phán được.
 
-**Khi người dùng gửi "TFC Official R3.xlsx" (đính kèm hoặc ở thư mục gốc repo), làm đúng thứ tự:**
+**Các bước nhận file Round 3. Bước 1–8 đã xong ngày 22/12; round sau làm y như vậy:**
 
-1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 791/791 test.
+1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 805/805 test.
 2. Đưa file vào \`data/official/TFC_Official_R3.xlsx\`. Không đè file nào.
 3. Liệt kê mọi tab, số dòng, ô "thiếu", tab trống. Đọc hết \`README\`, \`TIEN_DO\`, \`GHI_CHU_i\`, \`_moi\`, \`_inbox\` trước.
 4. **So R3 với R2, từng ô:** lựa chọn mới; ô mở khóa; giá, máy, NCC, nhu cầu, giới hạn nhập; và **bảng CI R3 với R2 theo từng mức**. Đừng coi bảng CI R2 còn đúng.
@@ -245,7 +244,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 8. **DỪNG. Báo người dùng:** cái gì mới, đáng bao nhiêu điểm ROI gộp, thiếu dữ liệu nào, đề nghị làm gì trước. Chờ gật.
 9. Sau khi gật: nối lựa chọn mới vào model, sửa mục 10, rồi mới tìm phương án.
 
-**Cần có trong file R3, thiếu thì xin ngay:** CI của Order deadline SAVE ở 17.00; CI mức hứa 92–99% từng khách; shelf life 72–76%; cam kết NCC từng 1 điểm (nhất là Transparant 88–93, Squeeze 85–88); promotion horizon; phí, vốn, công suất, nhân công của module thổi chai PET và giá phôi; phí VMI, MCC, supplier development, thuê ngoài kho; frozen period còn mở không.
+**Danh sách đã xin cho file R3** (có đủ, trừ công suất và nhân công module PET; chỗ thiếu mới ở \`notes/R3_official_doc_file.md\` mục 5)**:** CI của Order deadline SAVE ở 17.00; CI mức hứa 92–99% từng khách; shelf life 72–76%; cam kết NCC từng 1 điểm (nhất là Transparant 88–93, Squeeze 85–88); promotion horizon; phí, vốn, công suất, nhân công của module thổi chai PET và giá phôi; phí VMI, MCC, supplier development, thuê ngoài kho; frozen period còn mở không.
 
 ## 13. Cách chọn phương án R3
 
@@ -262,6 +261,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 - Kiểm tất cả: \`npm run verify\`. Nhanh hơn: ba lệnh song song \`npx vitest run --shard=1/3\`, \`2/3\`, \`3/3\`.
 - So sáu round: \`npx tsx scripts/backtest-all.ts\`. Riêng R2: \`npx tsx scripts/backtest-official-r2.ts\`.
+- So R3 với R2: \`npx tsx scripts/so-r3-r2.ts\`. Ước tính ROI lựa chọn mới: \`npx tsx scripts/uoc-tinh-r3.ts\`.
 - Đổi từng quyết định R2: \`npx tsx scripts/doi-chung-r2.ts\`. Đổi theo cặp: \`npx tsx scripts/kiem-gemini-r2.ts\`.
 - Kịch bản bất kỳ: \`OFFICIAL=1 npx tsx scripts/eval.ts '[{"name":"A","patch":{...}}]'\`. Tối ưu: \`scripts/optimize-r2.ts\` (xem đầu file).
 - Dựng lại báo cáo R2: \`npx tsx scripts/bao-cao-r2.ts\`. Dựng lại file này: \`npx tsx scripts/chat-moi-r3.ts\`.
