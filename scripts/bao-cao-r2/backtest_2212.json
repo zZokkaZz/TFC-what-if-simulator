@@ -1,0 +1,1383 @@
+{
+ "_nguon": "scripts/backtest-all.ts (số NCC thật); truoc = hệ số trước 22/12 (BEFORE_2212), sau = mặc định 22/12. [model], không phải số game.",
+ "truoc": [
+  {
+   "round": "trial R1",
+   "roiGame": 0.0504,
+   "roiModel": 0.054007509489263666,
+   "tongLech": 21818,
+   "adherence": {
+    "game": 0.896,
+    "model": 0.9040799926390947
+   },
+   "obsolete": {
+    "game": 0.07440000000000001,
+    "model": 0.07025513581201046
+   },
+   "sl": {
+    "Food & Groceries": {
+     "game": 0.959,
+     "model": 0.9648845243691803
+    },
+    "LAND Market": {
+     "game": 0.967,
+     "model": 0.9738845243691803
+    },
+    "Dominick's": {
+     "game": 0.974,
+     "model": 0.9830627717999941
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Food & Groceries",
+     "eur": 4867
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -4678
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": 2603
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": -2344
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": -2081
+    },
+    {
+     "dong": "Thưởng/phạt – Dominick's",
+     "eur": 1092
+    },
+    {
+     "dong": "Thưởng/phạt – LAND Market",
+     "eur": 1043
+    },
+    {
+     "dong": "Stock",
+     "eur": -949
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -476
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 459
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -378
+    },
+    {
+     "dong": "Payment terms",
+     "eur": 325
+    },
+    {
+     "dong": "Energy",
+     "eur": -191
+    },
+    {
+     "dong": "Interest components",
+     "eur": -99
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -98
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": -35
+    },
+    {
+     "dong": "Interest products",
+     "eur": 28
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 26
+    },
+    {
+     "dong": "Interest",
+     "eur": 25
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -19
+    },
+    {
+     "dong": "Water",
+     "eur": 2
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Other",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 0
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – Food & Groceries",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – LAND Market",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – Dominick's",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "trial R2",
+   "roiGame": 0.0917,
+   "roiModel": 0.09565142073170317,
+   "tongLech": 56949,
+   "adherence": {
+    "game": 0.911,
+    "model": 0.9014368988983638
+   },
+   "obsolete": {
+    "game": 0.0418,
+    "model": 0.03916212833205693
+   },
+   "sl": {
+    "Food & Groceries": {
+     "game": 0.954,
+     "model": 0.9504367451146695
+    },
+    "LAND Market": {
+     "game": 0.956,
+     "model": 0.9549367451146694
+    },
+    "Dominick's": {
+     "game": 0.947,
+     "model": 0.960635972585245
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Dominick's",
+     "eur": 15525
+    },
+    {
+     "dong": "Thưởng/phạt – Food & Groceries",
+     "eur": -13681
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -7204
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": -5188
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -4282
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 1808
+    },
+    {
+     "dong": "Payment terms",
+     "eur": 1676
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 1664
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 1093
+    },
+    {
+     "dong": "Energy",
+     "eur": -1051
+    },
+    {
+     "dong": "Stock",
+     "eur": 994
+    },
+    {
+     "dong": "Interest components",
+     "eur": 656
+    },
+    {
+     "dong": "Interest products",
+     "eur": -581
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 453
+    },
+    {
+     "dong": "Thưởng/phạt – LAND Market",
+     "eur": -308
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -212
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 185
+    },
+    {
+     "dong": "Interest",
+     "eur": 126
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -113
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": 52
+    },
+    {
+     "dong": "Water",
+     "eur": 27
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -21
+    },
+    {
+     "dong": "Contracted – LAND Market",
+     "eur": 16
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 11
+    },
+    {
+     "dong": "Contracted – Food & Groceries",
+     "eur": -10
+    },
+    {
+     "dong": "Contracted – Dominick's",
+     "eur": -6
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 5
+    },
+    {
+     "dong": "Other",
+     "eur": 0
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "official R1",
+   "roiGame": 0.2253,
+   "roiModel": 0.20772895296908675,
+   "tongLech": 121213,
+   "adherence": {
+    "game": 0.94,
+    "model": 0.9109895648782952
+   },
+   "obsolete": {
+    "game": 0.019,
+    "model": 0.04004294103564869
+   },
+   "sl": {
+    "Super": {
+     "game": 0.978,
+     "model": 0.972967801869955
+    },
+    "Convi": {
+     "game": 0.991,
+     "model": 0.9759025953622119
+    },
+    "SAVE": {
+     "game": 0.964,
+     "model": 0.9579678018699551
+    }
+   },
+   "lech": [
+    {
+     "dong": "Stock",
+     "eur": 22390
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 16534
+    },
+    {
+     "dong": "Thưởng/phạt – Convi",
+     "eur": -14812
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": 11558
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -11415
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 10196
+    },
+    {
+     "dong": "Thưởng/phạt – SAVE",
+     "eur": -9712
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -5960
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": 4029
+    },
+    {
+     "dong": "Energy",
+     "eur": 2697
+    },
+    {
+     "dong": "Payment terms",
+     "eur": -2672
+    },
+    {
+     "dong": "Interest components",
+     "eur": 2164
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 1849
+    },
+    {
+     "dong": "Water",
+     "eur": 1471
+    },
+    {
+     "dong": "Thưởng/phạt – Super",
+     "eur": -1353
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": 757
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 559
+    },
+    {
+     "dong": "Interest products",
+     "eur": -485
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -230
+    },
+    {
+     "dong": "Interest",
+     "eur": -200
+    },
+    {
+     "dong": "Contracted – Super",
+     "eur": -80
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -46
+    },
+    {
+     "dong": "Raw materials inspection",
+     "eur": 40
+    },
+    {
+     "dong": "Other",
+     "eur": -2
+    },
+    {
+     "dong": "Contracted – Convi",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – SAVE",
+     "eur": 0
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 0
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "official R2",
+   "roiGame": 0.2938,
+   "roiModel": 0.28019079172199607,
+   "tongLech": 153144,
+   "adherence": {
+    "game": 0.943,
+    "model": 0.8931308998597222
+   },
+   "obsolete": {
+    "game": 0.0373,
+    "model": 0.05089193078528985
+   },
+   "sl": {
+    "Super": {
+     "game": 0.968,
+     "model": 0.961012931603832
+    },
+    "Convi": {
+     "game": 0.984,
+     "model": 0.9630088004370676
+    },
+    "SAVE": {
+     "game": 0.95,
+     "model": 0.946012931603832
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Convi",
+     "eur": -27259
+    },
+    {
+     "dong": "Thưởng/phạt – SAVE",
+     "eur": -22086
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -15913
+    },
+    {
+     "dong": "Stock",
+     "eur": 14201
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": -13798
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 11235
+    },
+    {
+     "dong": "Contracted – SAVE",
+     "eur": -10426
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -6001
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": -5256
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 4620
+    },
+    {
+     "dong": "Water",
+     "eur": 3786
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 2979
+    },
+    {
+     "dong": "Thưởng/phạt – Super",
+     "eur": -2291
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 2079
+    },
+    {
+     "dong": "Interest components",
+     "eur": 1960
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -1809
+    },
+    {
+     "dong": "Energy",
+     "eur": 1746
+    },
+    {
+     "dong": "Contracted – Convi",
+     "eur": -1114
+    },
+    {
+     "dong": "Interest products",
+     "eur": -895
+    },
+    {
+     "dong": "Contracted – Super",
+     "eur": -894
+    },
+    {
+     "dong": "Raw materials inspection",
+     "eur": -827
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -568
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -554
+    },
+    {
+     "dong": "Other",
+     "eur": -373
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 206
+    },
+    {
+     "dong": "Payment terms",
+     "eur": -121
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -111
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 28
+    },
+    {
+     "dong": "Interest",
+     "eur": -9
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    }
+   ]
+  }
+ ],
+ "sau": [
+  {
+   "round": "trial R1",
+   "roiGame": 0.0504,
+   "roiModel": 0.05305829522240808,
+   "tongLech": 21270,
+   "adherence": {
+    "game": 0.896,
+    "model": 0.9068886052095311
+   },
+   "obsolete": {
+    "game": 0.07440000000000001,
+    "model": 0.07047445064607907
+   },
+   "sl": {
+    "Food & Groceries": {
+     "game": 0.959,
+     "model": 0.9658506546152977
+    },
+    "LAND Market": {
+     "game": 0.967,
+     "model": 0.9748506546152977
+    },
+    "Dominick's": {
+     "game": 0.974,
+     "model": 0.9838878337175385
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Food & Groceries",
+     "eur": 5613
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -3938
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": 2793
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": -2295
+    },
+    {
+     "dong": "Stock",
+     "eur": 1266
+    },
+    {
+     "dong": "Thưởng/phạt – Dominick's",
+     "eur": 1191
+    },
+    {
+     "dong": "Thưởng/phạt – LAND Market",
+     "eur": 1171
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 997
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 459
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -377
+    },
+    {
+     "dong": "Payment terms",
+     "eur": 321
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -286
+    },
+    {
+     "dong": "Energy",
+     "eur": -156
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 108
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -98
+    },
+    {
+     "dong": "Interest products",
+     "eur": 69
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": 59
+    },
+    {
+     "dong": "Interest components",
+     "eur": 27
+    },
+    {
+     "dong": "Interest",
+     "eur": 24
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -19
+    },
+    {
+     "dong": "Water",
+     "eur": 2
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Other",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 0
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – Food & Groceries",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – LAND Market",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – Dominick's",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "trial R2",
+   "roiGame": 0.0917,
+   "roiModel": 0.09889609777200842,
+   "tongLech": 49870,
+   "adherence": {
+    "game": 0.911,
+    "model": 0.9065578213975781
+   },
+   "obsolete": {
+    "game": 0.0418,
+    "model": 0.03770603722826016
+   },
+   "sl": {
+    "Food & Groceries": {
+     "game": 0.954,
+     "model": 0.9526892941432779
+    },
+    "LAND Market": {
+     "game": 0.956,
+     "model": 0.957189294143278
+    },
+    "Dominick's": {
+     "game": 0.947,
+     "model": 0.9625306030442768
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Dominick's",
+     "eur": 16580
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -8436
+    },
+    {
+     "dong": "Thưởng/phạt – Food & Groceries",
+     "eur": -5119
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": -4549
+    },
+    {
+     "dong": "Payment terms",
+     "eur": 1963
+    },
+    {
+     "dong": "Stock",
+     "eur": -1776
+    },
+    {
+     "dong": "Thưởng/phạt – LAND Market",
+     "eur": 1749
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 1666
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 1664
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -1359
+    },
+    {
+     "dong": "Energy",
+     "eur": -1282
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 1093
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -675
+    },
+    {
+     "dong": "Interest products",
+     "eur": -530
+    },
+    {
+     "dong": "Interest components",
+     "eur": 398
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -302
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 241
+    },
+    {
+     "dong": "Interest",
+     "eur": 147
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": -130
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -116
+    },
+    {
+     "dong": "Water",
+     "eur": 27
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -22
+    },
+    {
+     "dong": "Contracted – LAND Market",
+     "eur": 16
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 11
+    },
+    {
+     "dong": "Contracted – Food & Groceries",
+     "eur": -10
+    },
+    {
+     "dong": "Contracted – Dominick's",
+     "eur": -6
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 5
+    },
+    {
+     "dong": "Other",
+     "eur": 0
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "official R1",
+   "roiGame": 0.2253,
+   "roiModel": 0.21374984365571023,
+   "tongLech": 74443,
+   "adherence": {
+    "game": 0.94,
+    "model": 0.9189257593496053
+   },
+   "obsolete": {
+    "game": 0.019,
+    "model": 0.030943303066641406
+   },
+   "sl": {
+    "Super": {
+     "game": 0.978,
+     "model": 0.9759709939260188
+    },
+    "Convi": {
+     "game": 0.991,
+     "model": 0.9789798167806134
+    },
+    "SAVE": {
+     "game": 0.964,
+     "model": 0.9609709939260188
+    }
+   },
+   "lech": [
+    {
+     "dong": "Thưởng/phạt – Convi",
+     "eur": -12418
+    },
+    {
+     "dong": "Stock",
+     "eur": 11654
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 10860
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": 8305
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 8233
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -6216
+    },
+    {
+     "dong": "Thưởng/phạt – SAVE",
+     "eur": -5350
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -1901
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": 1849
+    },
+    {
+     "dong": "Water",
+     "eur": 1471
+    },
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -1395
+    },
+    {
+     "dong": "Interest components",
+     "eur": 1305
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -1267
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": 463
+    },
+    {
+     "dong": "Interest products",
+     "eur": -431
+    },
+    {
+     "dong": "Thưởng/phạt – Super",
+     "eur": -396
+    },
+    {
+     "dong": "Payment terms",
+     "eur": -303
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -260
+    },
+    {
+     "dong": "Energy",
+     "eur": 172
+    },
+    {
+     "dong": "Contracted – Super",
+     "eur": -80
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -52
+    },
+    {
+     "dong": "Raw materials inspection",
+     "eur": 34
+    },
+    {
+     "dong": "Interest",
+     "eur": -22
+    },
+    {
+     "dong": "Other",
+     "eur": -2
+    },
+    {
+     "dong": "Contracted – Convi",
+     "eur": 0
+    },
+    {
+     "dong": "Contracted – SAVE",
+     "eur": 0
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 0
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 0
+    }
+   ]
+  },
+  {
+   "round": "official R2",
+   "roiGame": 0.2938,
+   "roiModel": 0.30041967938525155,
+   "tongLech": 117294,
+   "adherence": {
+    "game": 0.943,
+    "model": 0.9055763342959912
+   },
+   "obsolete": {
+    "game": 0.0373,
+    "model": 0.0384768470875607
+   },
+   "sl": {
+    "Super": {
+     "game": 0.968,
+     "model": 0.9667397131996592
+    },
+    "Convi": {
+     "game": 0.984,
+     "model": 0.9686821529060055
+    },
+    "SAVE": {
+     "game": 0.95,
+     "model": 0.9517397131996593
+    }
+   },
+   "lech": [
+    {
+     "dong": "Purchase value (Σ NCC)",
+     "eur": -19877
+    },
+    {
+     "dong": "Thưởng/phạt – Convi",
+     "eur": -15087
+    },
+    {
+     "dong": "Contracted – SAVE",
+     "eur": -10426
+    },
+    {
+     "dong": "Outbound flexible",
+     "eur": -10322
+    },
+    {
+     "dong": "Thưởng/phạt – SAVE",
+     "eur": 8895
+    },
+    {
+     "dong": "Inbound flexible",
+     "eur": -6850
+    },
+    {
+     "dong": "Overflow FG",
+     "eur": -5326
+    },
+    {
+     "dong": "Mixer variable costs",
+     "eur": -5256
+    },
+    {
+     "dong": "Stock",
+     "eur": -4157
+    },
+    {
+     "dong": "Costs of scrap",
+     "eur": 3950
+    },
+    {
+     "dong": "Outsourcing tank yard",
+     "eur": -3927
+    },
+    {
+     "dong": "Water",
+     "eur": 3786
+    },
+    {
+     "dong": "Flexible manpower + Outsourcing (bottling)",
+     "eur": 3278
+    },
+    {
+     "dong": "Payment terms",
+     "eur": 3132
+    },
+    {
+     "dong": "Distribution costs",
+     "eur": 2979
+    },
+    {
+     "dong": "Overflow RM",
+     "eur": -2017
+    },
+    {
+     "dong": "Energy",
+     "eur": -1866
+    },
+    {
+     "dong": "Contracted – Convi",
+     "eur": -1114
+    },
+    {
+     "dong": "Contracted – Super",
+     "eur": -894
+    },
+    {
+     "dong": "Raw materials inspection",
+     "eur": -868
+    },
+    {
+     "dong": "Interest products",
+     "eur": -781
+    },
+    {
+     "dong": "Inbound orders",
+     "eur": -598
+    },
+    {
+     "dong": "Thưởng/phạt – Super",
+     "eur": -478
+    },
+    {
+     "dong": "Interest components",
+     "eur": 469
+    },
+    {
+     "dong": "Other",
+     "eur": -373
+    },
+    {
+     "dong": "Interest",
+     "eur": 235
+    },
+    {
+     "dong": "Outbound orders",
+     "eur": 206
+    },
+    {
+     "dong": "Inbound order lines",
+     "eur": -119
+    },
+    {
+     "dong": "Outbound order lines",
+     "eur": 28
+    },
+    {
+     "dong": "Bottling line fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Permanent employees (bottling)",
+     "eur": 0
+    },
+    {
+     "dong": "Mixer fixed costs",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations RM",
+     "eur": 0
+    },
+    {
+     "dong": "Pallet locations FG",
+     "eur": 0
+    },
+    {
+     "dong": "Inbound permanent",
+     "eur": 0
+    },
+    {
+     "dong": "Outbound permanent",
+     "eur": 0
+    }
+   ]
+  }
+ ]
+}

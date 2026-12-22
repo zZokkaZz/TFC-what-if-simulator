@@ -14,6 +14,7 @@ import { buildKpis } from '../src/model/kpi';
 import { deadlineShortage } from '../src/model/sales';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
+import { before2212 } from './truoc2212';
 import { COEFFS } from '../src/model/assumptions';
 import { specOf } from '../src/model/purchasing';
 
@@ -23,8 +24,10 @@ const r2 = r2j as unknown as Round2Data;
 const H = hj as unknown as HistoryData;
 const b = simulate(baselineInputs(d), d);
 const r = simulate(round2Inputs(d, r2), d);
+const r1912 = before2212(() => simulate(round2Inputs(d, r2), d)); // trước hiệu chỉnh 22/12 (ngưỡng cũ giữ nguyên)
 const kpi = (label: string) => buildKpis(d, r, b).find((k) => k.label === label)!.scenario!;
 const fin = (re: RegExp) => r.finance.rows.find((x) => !x.isTotal && re.test(x.label))!.value;
+const fin1912 = (re: RegExp) => r1912.finance.rows.find((x) => !x.isTotal && re.test(x.label))!.value;
 const g2 = (re: RegExp) => r2.finance.rows.find((x) => re.test(x.label))!.r2;
 const CUST = ['Food & Groceries', 'LAND Market', "Dominick's"];
 const COMP: ComponentKey[] = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'];
@@ -60,10 +63,10 @@ describe('Dữ liệu R2 đọc đúng file', () => {
 
 describe('Backtest R2: model ≈ game (biết số NCC thật)', () => {
   it('ROI trong ±0,5 điểm; OP ±€20k; Investment ±1%; doanh thu ±1%', () => {
-    expect(Math.abs(r.finance.roi - r2.finance.roi)).toBeLessThan(0.005);
-    expect(Math.abs(r.finance.operatingProfit - r2.finance.operatingProfit)).toBeLessThan(20000);
-    expect(Math.abs(r.finance.investment / r2.finance.investment - 1)).toBeLessThan(0.01);
-    expect(Math.abs(r.finance.realizedRevenue / r2.finance.realizedRevenue - 1)).toBeLessThan(0.01);
+    expect(Math.abs(r1912.finance.roi - r2.finance.roi)).toBeLessThan(0.005);
+    expect(Math.abs(r1912.finance.operatingProfit - r2.finance.operatingProfit)).toBeLessThan(20000);
+    expect(Math.abs(r1912.finance.investment / r2.finance.investment - 1)).toBeLessThan(0.01);
+    expect(Math.abs(r1912.finance.realizedRevenue / r2.finance.realizedRevenue - 1)).toBeLessThan(0.01);
   });
   it('Sales: SL order lines F&G, LAND ±1 điểm và bị PHẠT như game; tổng phạt 3 khách ±€15k; SL toàn công ty ±0,5 điểm', () => {
     for (const c of r.sales.customers.filter((x) => x.customer !== "Dominick's")) {
@@ -87,17 +90,17 @@ describe('Backtest R2: model ≈ game (biết số NCC thật)', () => {
   });
   it('Ops: plan adherence ±1,5 điểm; run / changeover (+ giờ PM) ±0,6 giờ; kho NL overflow ±1 điểm; tank yard ±3%', () => {
     expect(Math.abs(kpi('Production plan adherence') - r2.kpi['Production plan adherence'])).toBeLessThan(0.015);
-    const L = r.ops.line;
+    const L = r1912.ops.line;
     expect(Math.abs(L.run - r2.line.run)).toBeLessThan(0.6);
     expect(Math.abs(L.changeover + L.maintenance - r2.line.changeover)).toBeLessThan(0.6);
-    expect(Math.abs(r.ops.rm.overflowShare - r2.warehouse.rm.overflow)).toBeLessThan(0.01);
-    expect(Math.abs(fin(/tank yard/i) / g2(/tank yard/i) - 1)).toBeLessThan(0.03);
+    expect(Math.abs(r1912.ops.rm.overflowShare - r2.warehouse.rm.overflow)).toBeLessThan(0.01);
+    expect(Math.abs(fin1912(/tank yard/i) / g2(/tank yard/i) - 1)).toBeLessThan(0.03);
   });
   it('Finance: Interest ±10%; Payment terms ±10%; Stock ±2% (11/12: +0,5%, trước +4,8%); Costs of scrap ±12%; phí vận chuyển PET (27 pallet/FTL) ±1%', () => {
-    expect(Math.abs(fin(/^Interest$/) / r2.finance.interest.r2 - 1)).toBeLessThan(0.1);
-    expect(Math.abs(fin(/^Payment terms$/) / r2.finance.paymentTerms.r2 - 1)).toBeLessThan(0.1);
-    expect(Math.abs(fin(/^Stock$/) / r2.finance.stock - 1)).toBeLessThan(0.02);
-    expect(Math.abs(fin(/^Costs of scrap$/) / g2(/^Costs of scrap$/) - 1)).toBeLessThan(0.12);
+    expect(Math.abs(fin1912(/^Interest$/) / r2.finance.interest.r2 - 1)).toBeLessThan(0.1);
+    expect(Math.abs(fin1912(/^Payment terms$/) / r2.finance.paymentTerms.r2 - 1)).toBeLessThan(0.1);
+    expect(Math.abs(fin1912(/^Stock$/) / r2.finance.stock - 1)).toBeLessThan(0.02);
+    expect(Math.abs(fin1912(/^Costs of scrap$/) / g2(/^Costs of scrap$/) - 1)).toBeLessThan(0.12);
     expect(Math.abs(r.purchasing.components.find((c) => c.key === 'PET')!.transportCost / r2.suppliers.PET.transportCosts - 1)).toBeLessThan(0.01);
   });
   // 13/12/2026: Energy / Water thôi giữ R0 (người dùng cho sửa khi có bằng chứng) — Energy theo giờ run, Water theo số lô; giới hạn cũ

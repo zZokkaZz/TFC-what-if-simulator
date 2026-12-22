@@ -1,6 +1,13 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
-> Cập nhật 19/12/2026: **Kiểm báo cáo ChatGPT R2 xong; tìm ra lỗi gộp SL khách: model gộp SL SKU theo ĐƠN VỊ bán, game gộp theo DÒNG ĐƠN.**
+> Cập nhật 22/12/2026: **Sửa thêm 4 lỗi model + báo cáo R2 đầy đủ.** Model: tồn kho TP theo ngày, hàng hủy, tồn NL khi NCC trễ, giờ changeover (ASSUMPTIONS 63; giá trị cũ ở `BEFORE_2212`).
+> - ROI model − game: official R1 −1,76 → −1,16, R2 −1,36 → +0,66; trial R1 +0,27; trial R2 +0,40 → +0,72 (xấu hơn chút). Tổng lệch các dòng tiền −26%.
+> - **Báo cáo:** `notes/bao_cao_R2.html` (slide, 33 quyết định) và `notes/gemini_R2_tu_A_den_Z.md` (đưa cho Gemini). Sinh bằng `npx tsx scripts/bao-cao-r2.ts`; sửa lời ở `scripts/bao-cao-r2/`, không sửa tay hai file kia. Đối chứng từng quyết định: `scripts/doi-chung-r2.ts`.
+> - Việc mở: model có thể nhạy quá ít với safety stock TP; chưa có biến động nhu cầu khi Heavy. Chờ phản biện của Gemini và file R3.
+> Cập nhật 19/12/2026 (2): **CEO giao Claude chọn → đã BẬT 5 sửa có bằng chứng** (Other 3% contracted, Energy theo lít, dòng RM inspection, promotion theo luật sheet, SL khách gộp theo dòng đơn); deadline official 0,0028 TẮT (phần bù).
+> - Model mới thấp hơn game khoảng 1,4–1,8 điểm ROI ở cả official R1 (20,77 vs 22,53) và R2 (28,02 vs 29,38). Bộ R2 đang nhập: 20,77% (cách cũ 22,39%).
+> - **Đọc trước khi quyết R3: `notes/R3_bai_hoc_tu_R2.md`** (bài học R2 kèm số + bảng đọc lệch model). ASSUMPTIONS 62: test nào đổi và vì sao (cách cũ vẫn có test, công tắc = 0 là quay lại).
+> Cập nhật 19/12/2026 (1): **Kiểm báo cáo ChatGPT R2 xong; tìm ra lỗi gộp SL khách: model gộp SL SKU theo ĐƠN VỊ bán, game gộp theo DÒNG ĐƠN.**
 > - Đã viết cách gộp đúng sau công tắc `COEFFS.customerSlLineWeights` (`CALIBRATION_SWITCHES_1912`), đang TẮT → model, web, test cũ không đổi.
 > - Bằng chứng số game 6 round: dự báo SL khách từ SL SKU thật RMSE 1,22 → 0,27 điểm; SAVE R2 lệch +2,37 → +0,20.
 > - Mũ `customerShortageExp` 1,7 và deadline official 0,0028 là **phần bù** cho lỗi này (không dùng khi bật).
@@ -36,7 +43,7 @@
 5. `notes/kiem_dinh_doc_lap.md`: kiểm định model 03/12. Độ nhạy 184 ô, chuỗi nguyên nhân, top 10 rủi ro lạc quan, mục 9 là đối chiếu Info Center.
 6. `notes/mentor_sharing_phan_tich.md` và `notes/mentor_buoi_trao_doi_phan_tich.md`: tài liệu mentor, ý nào đã kiểm.
 7. `PROGRESS.md` (nhật ký, mới nhất ở trên) và `MODEL_GUIDE.md` (luồng tính).
-8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (774 test, 19/12) trước khi sửa gì.**
+8. Chạy `npm install`, rồi `npm run verify`. **Phải xanh hết (779 test, 19/12) trước khi sửa gì.**
 
 **Kiểm định ngoài (Antigravity / AI khác):** `REVIEW_BRIEF.md` + `notes/prompts_antigravity.md` (5 prompt). Lần 1 (07/12) và lần 2 Prompt 1 (09/12) đã kiểm xong: `notes/phan_bien_antigravity_ketqua.md` (cái gì đúng / sai, kèm số; lần 2 tìm ra lỗi phí vận chuyển FTL thật). Lần sau: kiểm từng phát hiện bằng số trước khi sửa; nhiều phát hiện nghe hợp lý nhưng bị dữ liệu trial bác bỏ.
 

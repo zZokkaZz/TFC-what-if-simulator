@@ -189,7 +189,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     // Giờ PM đã nằm trong needHours (→ overtime). Có tính PM như "gián đoạn" giống hỏng đột xuất không: COEFFS (mặc định 0)
     const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
     const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
-    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + changeover + pmDisruption + otDisruption) / (C + overtime)));
+    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
     lineExtra.push({ sigmaHours, avgChangeoverH });
     return {
       name: ls.name, skus: prods.map((p) => p.sku), shifts: ls.shifts, smed: ls.smed, increaseSpeed: ls.increaseSpeed, workersPerShift: line.workersPerShift,
@@ -273,7 +273,8 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     rmMeanHours.receiving += perWeek * (RM_NORMS.receiveHoursPerLine + f.palletsPerDelivery * RM_NORMS.receiveHoursPerPallet)
       + secPerWeek * (RM_NORMS.receiveHoursPerLine + secPallets * RM_NORMS.receiveHoursPerPallet);
     rmMeanHours.inspection += o.rmInspection[f.key] ? (perWeek + secPerWeek) * RM_NORMS.inspectionHoursPerLine : 0;
-    rmTheory[f.key] = f.avgStockUnits;
+    // 22/12: NCC giao trễ → tồn TB thấp hơn SS + ½ lô: × (1 − k × (1 − reliability thực)). 20 điểm (4 round × 5 NL): sai số 0,58 → 0,29 tuần (ASSUMPTIONS 63)
+    rmTheory[f.key] = f.avgStockUnits * Math.max(0, 1 - COEFFS.rmStockLateShortfall.value * (1 - risk[f.key].reliability));
     rmLot[f.key] = f.orderUnits;
   }
   let tankIssuesPerRound = 0;
@@ -378,7 +379,7 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
     const series = cal.replay.fgUnits[sku];
     const m0 = mean(series);
     const M = base ? core.fgTheory[sku] * (m0 / base.fgTheory[sku]) : m0;
-    const s = base ? core.fgBatch[sku] / base.fgBatch[sku] : 1;
+    const s = base ? Math.pow(core.fgBatch[sku] / base.fgBatch[sku], COEFFS.fgBatchDispersionExp.value) : 1;
     const upp = data.products.find((p) => p.key === sku)!.unitsPerPallet;
     for (let d = 0; d < D; d++) fgPallets[d] += Math.max(0, M + (series[d] - m0) * s) / upp;
   }
@@ -549,7 +550,7 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     // 18/12: dòng P&L riêng "Raw materials inspection" (Inbound handling) = 2 giờ × €42 × dòng nhận hàng/round của NL bật inspection.
     // Game official R1 1.362 và R2 5.403 khớp ±€2 khi nhân với số dòng đơn của game (ASSUMPTIONS 56). Giờ kiểm VẪN nằm trong giờ công
     // kho NL (luật Info Center "+2 giờ/dòng đơn"): giờ kho NL game R2 69 ≈ model 63,5 + kiểm 4,9 — bỏ ra thì model thiếu giờ hơn.
-    // Công tắc COEFFS.rmInspectionCostLine (mặc định TẮT, chờ CEO duyệt): tắt → không có dòng (như trước 18/12).
+    // Công tắc COEFFS.rmInspectionCostLine (BẬT từ 19/12): tắt → không có dòng (như trước 18/12).
     ...(COEFFS.rmInspectionCostLine.value >= 0.5 ? [{ id: 'rmInspect', label: 'Raw materials inspection', group: 'warehouse' as const, value: rmH.inspection * ROUND.weeks * WAREHOUSE.flexPerHour, basis: 'rule' as const }] : []),
     { id: 'outPerm', label: 'Outbound permanent employees', group: 'warehouse', value: o.fgFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'outFlex', label: 'Outbound flexible manpower', group: 'warehouse', value: fg.flexCost, basis: 'calibrated' },

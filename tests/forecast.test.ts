@@ -115,8 +115,20 @@ describe('Hướng tác động (bộ R2 đang nhập)', () => {
 
 describe('Promotion + forecast (game không tự chỉnh forecast)', () => {
   const h0 = simulate(heavy(start), d);
-  it('Heavy, forecast 0% → forecast thấp hơn nhu cầu ở cả 6 SKU, gợi ý +5% (nhu cầu model +5,6…+6,6%)', () => {
-    for (const p of h0.forecast.products) { expect(p.ratio, p.sku).toBeLessThan(0.97); expect(p.suggestPct, p.sku).toBeCloseTo(0.05, 12); }
+  it('Heavy, forecast 0% → forecast thấp hơn nhu cầu ở cả 6 SKU; mặc định 19/12 (promotion theo luật sheet, COEFFS.promoMidpointRuleOfficial): nhu cầu model +7,3…+8,1%, gợi ý +5%, SKU nào ≥ +7,5% thì +10% (game R2 thật: +6,7% với Super không khuyến mãi)', () => {
+    for (const p of h0.forecast.products) {
+      const up = p.demand / p.demandBase - 1;
+      expect(p.ratio, p.sku).toBeLessThan(0.94);
+      expect(up, p.sku).toBeGreaterThan(0.07); expect(up, p.sku).toBeLessThan(0.085);
+      expect(p.suggestPct, p.sku).toBeCloseTo(up >= 0.075 ? 0.10 : 0.05, 12);
+    }
+  });
+  it('Heavy, cách cũ (promoMidpointRuleOfficial = 0): gợi ý +5% cả 6 SKU (nhu cầu model +5,6…+6,6%)', () => {
+    const keep = COEFFS.promoMidpointRuleOfficial.value;
+    COEFFS.promoMidpointRuleOfficial.value = 0;
+    try {
+      for (const p of simulate(heavy(start), d).forecast.products) { expect(p.ratio, p.sku).toBeLessThan(0.97); expect(p.suggestPct, p.sku).toBeCloseTo(0.05, 12); }
+    } finally { COEFFS.promoMidpointRuleOfficial.value = keep; }
   });
   it('Heavy, forecast theo gợi ý → lệch còn < 2,5% và SL pieces cao hơn khi để 0%', () => {
     const i = withFc(heavy(start), (s) => h0.forecast.products.find((p) => p.sku === s)!.suggestPct);

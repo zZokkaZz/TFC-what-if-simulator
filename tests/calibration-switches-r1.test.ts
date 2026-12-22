@@ -9,7 +9,8 @@ import gj from '../src/data/official/round1_results.json';
 import type { Round0Data } from '../src/data/types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Results } from '../src/model/types';
-import { CALIBRATION_SWITCHES_1812, COEFFS } from '../src/model/assumptions';
+import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
+import { before2212 } from './truoc2212';
 import { simulate } from '../src/model/simulate';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
@@ -25,17 +26,20 @@ for (const c of Object.keys(patch.purchasing.terms)) {
   t.rejectionActual = comp.rejection;
 }
 const sw = COEFFS as unknown as Record<string, { value: number }>;
-const setSwitches = (v: number) => { for (const id of CALIBRATION_SWITCHES_1812) sw[id].value = v; };
+// Đo đúng GÓI 5 công tắc 18/12 như lúc thiết kế: công tắc 19/12 (gộp SL theo dòng đơn) giữ = 0 trong phép đo này
+// (bật nó thì deadline 0,0028 không còn tác dụng — ASSUMPTIONS 61; mặc định mới đo ở tests/backtest-official-r1.test.ts).
+const ALL = [...CALIBRATION_SWITCHES_1812, ...CALIBRATION_SWITCHES_1912];
+const setSwitches = (v: number) => { for (const id of CALIBRATION_SWITCHES_1812) sw[id].value = v; for (const id of CALIBRATION_SWITCHES_1912) sw[id].value = 0; };
 // Đặt TƯỜNG MINH cả "tắt" lẫn "bật" rồi trả về giá trị trong file → test không phụ thuộc mặc định (CEO bật thì vẫn đo đúng).
-const saved = CALIBRATION_SWITCHES_1812.map((id) => sw[id].value);
-const restore = () => CALIBRATION_SWITCHES_1812.forEach((id, i) => { sw[id].value = saved[i]; });
+const saved = ALL.map((id) => sw[id].value);
+const restore = () => ALL.forEach((id, i) => { sw[id].value = saved[i]; });
 const gf = (l: string) => g.finance.find((x) => x.label === l)!.r1;
 const fin = (r: Results, re: RegExp) => r.finance.rows.filter((x) => !x.isTotal && re.test(x.label)).reduce((s, x) => s + x.value, 0);
 const sl = (r: Results, c: string) => r.sales.customers.find((x) => x.customer === c)!.slOrderLines;
 
 describe('Official R1 (số NCC thật) khi bật cả 5 công tắc', () => {
   let offRes: Results, on: Results;
-  beforeAll(() => { setSwitches(0); offRes = simulate(apply(patch), d); setSwitches(1); on = simulate(apply(patch), d); restore(); });
+  beforeAll(() => { setSwitches(0); offRes = before2212(() => simulate(apply(patch), d)); setSwitches(1); on = before2212(() => simulate(apply(patch), d)); restore(); });
   afterAll(restore);
 
   it('Other ±€10 (luật 3% contracted), Raw materials inspection ±5% (luật 2 giờ × €42 × dòng nhận hàng)', () => {

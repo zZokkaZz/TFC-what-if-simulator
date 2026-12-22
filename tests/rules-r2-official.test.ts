@@ -11,8 +11,9 @@ import o1j from '../src/data/official/round1_results.json';
 import o2j from '../src/data/official/round2_results.json';
 import type { Round0Data } from '../src/data/types';
 import type { Results } from '../src/model/types';
-import { CALIBRATION_SWITCHES_1812, COEFFS } from '../src/model/assumptions';
+import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 import { BOTTLING, RM_NORMS, ROUND, WAREHOUSE } from '../src/model/rules';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
@@ -23,9 +24,12 @@ import { d as off, g as o2g, inputsAct } from '../scripts/backtest-official-r2';
 const t0 = t0j as any, t1 = t1j as any, t2 = t2j as any, o0 = o0j as any, o1 = o1j as any, o2 = o2j as any;
 const trial = t0j as unknown as Round0Data;
 const sw = COEFFS as unknown as Record<string, { value: number }>;
-const setSwitches = (v: number, ids: readonly string[] = CALIBRATION_SWITCHES_1812) => { for (const id of ids) sw[id].value = v; };
-const saved = CALIBRATION_SWITCHES_1812.map((id) => sw[id].value); // giá trị trong file — trả lại sau khi test bật / tắt
-const restore = () => CALIBRATION_SWITCHES_1812.forEach((id, i) => { sw[id].value = saved[i]; });
+// Các phép "bật / tắt cả 5" đo đúng GÓI 18/12 như lúc thiết kế: công tắc 19/12 (gộp SL theo dòng đơn) giữ = 0 trong phép đo
+// (bật nó thì deadline 0,0028 không còn tác dụng — ASSUMPTIONS 61). Mặc định mới (19/12) đo ở tests/customer-sl-lines.test.ts.
+const ALL = [...CALIBRATION_SWITCHES_1812, ...CALIBRATION_SWITCHES_1912];
+const setSwitches = (v: number, ids: readonly string[] = CALIBRATION_SWITCHES_1812) => { for (const id of ids) sw[id].value = v; for (const id of CALIBRATION_SWITCHES_1912) sw[id].value = 0; };
+const saved = ALL.map((id) => sw[id].value); // giá trị trong file — trả lại sau khi test bật / tắt
+const restore = () => ALL.forEach((id, i) => { sw[id].value = saved[i]; });
 const fin = (r: Results, re: RegExp) => r.finance.rows.filter((x) => !x.isTotal && re.test(x.label)).reduce((s, x) => s + x.value, 0);
 const has = (r: Results, re: RegExp) => r.finance.rows.some((x) => !x.isTotal && re.test(x.label));
 const sumContracted = (lines: { label: string; value: number }[]) => lines.filter((l) => /^Contracted sales/.test(l.label)).reduce((s, l) => s + l.value, 0);
@@ -119,10 +123,11 @@ describe('Luật suy từ số game (6 round) — không phụ thuộc model', (
   });
 });
 
-describe('5 công tắc hiệu chỉnh 18/12 đang TẮT (chờ CEO duyệt) — model mặc định không đổi', () => {
-  // Chốt quyết định hiện tại. CEO duyệt bật → đổi test này (chỉ test này) sang đúng giá trị CEO chọn.
-  it('mọi công tắc = 0', () => {
-    for (const id of CALIBRATION_SWITCHES_1812) expect(sw[id].value, id).toBe(0);
+describe('Công tắc hiệu chỉnh 18/12 — giá trị đã chốt 19/12 (CEO giao Claude chọn: "thấy hợp lí nhất thì làm")', () => {
+  // Bật 4 luật có bằng chứng nhiều round / luật sheet; deadline official 0,0028 TẮT (phần bù cho lỗi gộp SL, ASSUMPTIONS 61).
+  it('Other, Energy theo lít, dòng RM inspection, promotion theo sheet = 1; deadline official = 0', () => {
+    const want: Record<string, number> = { energyLitersRule: 1, otherContractedRule: 1, rmInspectionCostLine: 1, deadlineOfficialRule: 0, promoMidpointRuleOfficial: 1 };
+    for (const id of CALIBRATION_SWITCHES_1812) expect(saved[ALL.indexOf(id)], id).toBe(want[id]);
   });
 });
 
@@ -141,7 +146,7 @@ describe('Bật cả 5 công tắc', () => {
   });
 
   it('official R2 (B+, số NCC thật): Energy ±1%, Other ±€2,5k, Raw materials inspection ±20%, contracted Convi / SAVE ±1%, Purchase value ±1%', () => {
-    const r = simulate(inputsAct, off);
+    const r = before2212(() => simulate(inputsAct, off));
     const g = (l: string, parent?: string) => offRow(o2g, l, 'r2', parent);
     expect(Math.abs(fin(r, /^Energy$/) / g('Energy') - 1)).toBeLessThan(0.01);
     expect(Math.abs(fin(r, /^Other$/) - g('Other'))).toBeLessThan(2_500);
@@ -153,8 +158,8 @@ describe('Bật cả 5 công tắc', () => {
 
   it('official R2: SL order lines SAVE / Super sát game hơn hẳn khi tắt (deadline official, fit R1 — R2 là kiểm ngoài mẫu)', () => {
     const slOf = (r: Results, c: string) => r.sales.customers.find((x) => x.customer === c)!.slOrderLines;
-    const on = simulate(inputsAct, off);
-    setSwitches(0); const offRes = simulate(inputsAct, off); setSwitches(1);
+    const on = before2212(() => simulate(inputsAct, off));
+    setSwitches(0); const offRes = before2212(() => simulate(inputsAct, off)); setSwitches(1);
     for (const c of ['SAVE', 'Super']) {
       const game = o2g.customers[c as 'SAVE'].slOrderLines;
       expect(Math.abs(slOf(on, c) - game), c).toBeLessThan(Math.abs(slOf(offRes, c) - game));

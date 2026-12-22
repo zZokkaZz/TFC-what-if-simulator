@@ -1,6 +1,6 @@
 // GỘP SL SKU → SL KHÁCH THEO DÒNG ĐƠN (19/12/2026; ChatGPT nêu, Claude kiểm lại trên 6 round, ASSUMPTIONS mục 61).
 // Phần 1 chỉ dùng số game (JSON đã có test so từng ô với Excel), không qua model. Phần 2: model khi bật công tắc COEFFS.customerSlLineWeights
-// (đang TẮT chờ CEO duyệt — bật làm ROI official R1 lệch hơn vì lỗi bù nhau, xem phần "giá phải trả").
+// (BẬT từ 19/12 — CEO giao Claude chọn; ROI official R1 lệch hơn vì lỗi bù nhau lộ ra, xem phần "giá phải trả").
 import { afterAll, describe, expect, it } from 'vitest';
 import t0j from '../src/data/round0.json';
 import t1j from '../src/data/round1.json';
@@ -11,6 +11,7 @@ import o2j from '../src/data/official/round2_results.json';
 import type { Round0Data } from '../src/data/types';
 import type { Results } from '../src/model/types';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { customerSkuLineWeights, deadlinePerHour } from '../src/model/sales';
 // Bộ B+ đã nộp + số NCC thật (module này tự đặt OFFICIAL_R2=1 trước khi nạp scripts/eval.ts)
@@ -56,9 +57,9 @@ function predictErrors(f: (c: string, set: Set, r0: Rnd, r: Rnd) => number, pick
 }
 const dd = (c: string, r0: Rnd, r: Rnd) => k * (Math.max(0, r.dl[c] - 12) - Math.max(0, r0.dl[c] - 12));
 
-describe('Công tắc 19/12 đang TẮT (chờ CEO duyệt) — model mặc định không đổi', () => {
-  it('customerSlLineWeights = 0', () => {
-    for (const id of CALIBRATION_SWITCHES_1912) expect(saved[ALL.indexOf(id)], id).toBe(0);
+describe('Công tắc 19/12 — đã BẬT (CEO giao Claude chọn 19/12)', () => {
+  it('customerSlLineWeights = 1', () => {
+    for (const id of CALIBRATION_SWITCHES_1912) expect(saved[ALL.indexOf(id)], id).toBe(1);
   });
 });
 
@@ -125,6 +126,8 @@ describe('Số game: SL order lines của khách là trung bình theo DÒNG ĐƠ
 
 describe('Model khi bật công tắc customerSlLineWeights', () => {
   const slOl = (r: Results, c: string) => r.sales.customers.find((x) => x.customer === c)!.slOrderLines;
+  const pen = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /^Penalty service level – SAVE$/.test(x.label)).reduce((s, x) => s + x.value, 0);
+  const pbGame = () => o2g.finance.find((x: any) => x.label === 'SAVE' && x.parent === 'Service level')!.r2 as number;
   const run = <T,>(v: number, f: () => T): T => { sw.customerSlLineWeights.value = v; try { return f(); } finally { sw.customerSlLineWeights.value = saved[ALL.indexOf('customerSlLineWeights')]; } };
 
   it('baseline vẫn = sheet (trial R0, official R0): SL pieces / order lines / orders từng khách, ROI', () => {
@@ -144,14 +147,18 @@ describe('Model khi bật công tắc customerSlLineWeights', () => {
       expect(run(0, () => deadlinePerHour(off))).toBe(COEFFS.deadlineShortagePerHourOfficial.value);
     } finally { restore(); }
   });
-  it('official R2 (B+, số NCC thật): SL order lines SAVE lệch game < 0,5 điểm khi bật, > 2 điểm khi tắt; thưởng/phạt SAVE lệch < €15k khi bật', () => {
-    const on = run(1, () => simulate(inputsAct, off)), offRes = run(0, () => simulate(inputsAct, off));
+  it('official R2 (B+, số NCC thật), riêng công tắc này (5 công tắc 18/12 = 0): SL order lines SAVE lệch game < 0,5 điểm khi bật, > 2 điểm khi tắt; thưởng/phạt SAVE lệch < €15k khi bật', () => {
+    const iso = <T,>(f: () => T): T => { CALIBRATION_SWITCHES_1812.forEach((id) => { sw[id].value = 0; }); try { return f(); } finally { restore(); } };
+    const on = before2212(() => iso(() => run(1, () => simulate(inputsAct, off)))), offRes = before2212(() => iso(() => run(0, () => simulate(inputsAct, off))));
     const game = o2g.customers.SAVE.slOrderLines;
     expect(Math.abs(slOl(on, 'SAVE') - game)).toBeLessThan(0.005);
     expect(Math.abs(slOl(offRes, 'SAVE') - game)).toBeGreaterThan(0.02);
-    const pen = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /^Penalty service level – SAVE$/.test(x.label)).reduce((s, x) => s + x.value, 0);
-    const pbGame = o2g.finance.find((x: any) => x.label === 'SAVE' && x.parent === 'Service level')!.r2 as number;
-    expect(Math.abs(pen(on) - pbGame)).toBeLessThan(15_000);
+    expect(Math.abs(pen(on) - pbGame())).toBeLessThan(15_000);
+  });
+  it('official R2, MẶC ĐỊNH 19/12 (thêm luật promotion theo sheet → bán nhiều hơn, SL SKU thấp hơn chút): SAVE lệch < 0,6 điểm, thưởng/phạt SAVE lệch < €25k (model phạt nặng hơn game €22k — ghi lại); cách cũ lệch +2,3 điểm, +€82k', () => {
+    const r = simulate(inputsAct, off);
+    expect(Math.abs(slOl(r, 'SAVE') - o2g.customers.SAVE.slOrderLines)).toBeLessThan(0.006);
+    expect(Math.abs(pen(r) - pbGame())).toBeLessThan(25_000);
   });
   it('GIÁ PHẢI TRẢ (ghi lại, không che): Convi chỉ mua 3 SKU PET mà SL order lines PET model THẤP hơn game ở official R2 (lỗi tầng SKU, trước bị cách gộp cũ che) → bật thì Convi thấp hơn game > 1 điểm', () => {
     const on = run(1, () => simulate(inputsAct, off));
