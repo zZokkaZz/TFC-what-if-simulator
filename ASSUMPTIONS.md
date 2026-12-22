@@ -1427,6 +1427,8 @@ CEO: "sửa tiếp nốt phần còn lại". Bốn hệ số dưới đây nằm
 - Dòng Payment terms trial R2 lệch 11,4%, vượt ngưỡng test cũ 10%.
 - 13 test khóa số cũ bị đỏ khi đổi mặc định. Không nới ngưỡng: các test đó giữ nguyên ngưỡng và chạy với `BEFORE_2212` (`tests/truoc2212.ts`); mặc định mới có test riêng `tests/hieu-chinh-2212.test.ts`.
 
+- Bước nhảy ROI R1 → R2 lệch hơn: game +6,85 điểm, model trước +7,25, sau +8,67. Trước đây hai round lệch cùng chiều nên phần chênh triệt tiêu. Mới có một bước nhảy chính thức, chưa kết luận được; khi quyết R3 phải chạy cả hai bản.
+
 **Đã thử, không giữ:** mũ dao động cho giờ công kho; trọng số bảo trì 0,75; `rmStockLateShortfall` 0,75; trọng số changeover 0,5 và 0,25.
 
 **Còn lệch** (official R1 / R2):

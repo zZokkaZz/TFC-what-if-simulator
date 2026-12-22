@@ -1988,7 +1988,7 @@ Dùng số NCC thật. Thử nghiệm R2 lệch hơn trước một chút (0,40 
 
 | Chỗ sai | R1 (model − game) | R2 (model − game) | Khi dùng cho R3 |
 |---|---|---|---|
-| ROI | −1,16 điểm | +0,66 điểm | Không còn lệch một chiều. Sai số coi như ±1,2 điểm |
+| ROI | −1,16 điểm | +0,66 điểm | Đây là độ lệch khi đã biết kết quả. Dự báo trước khi nộp phải chừa 3–4 điểm, xem bảng dưới |
 | Mức giao Convi | −1,2 điểm | −1,5 điểm | Cộng khoảng 1,3 điểm rồi mới chọn mức hứa |
 | Mức giao SAVE | −0,3 điểm | +0,2 điểm | Khớp, nhưng vẫn chừa nửa điểm khi hứa |
 | Đạt kế hoạch sản xuất | −2,1 điểm | −3,7 điểm | Model bi quan. Đừng thêm ca chỉ vì con số này |
@@ -1998,6 +1998,15 @@ Dùng số NCC thật. Thử nghiệm R2 lệch hơn trước một chút (0,40 
 | Hàng hủy | +€10.860 | +€3.950 | Hơi cao |
 
 Dùng số NCC thật. [model]
+
+**Dự báo trước khi nộp thì lệch lớn hơn nhiều**
+
+| Round chính thức | Model báo lúc nộp | Game ra | Lệch |
+|---|---|---|---|
+| R1 | 18,44% | 22,53% | −4,09 điểm |
+| R2 | 32,25% | 29,38% | +2,87 điểm |
+
+Mới có hai lần và ngược chiều nhau. Bước nhảy R1 → R2: game +6,85 điểm, model trước 22/12 +7,25, model sau 22/12 +8,67. Tức là bản mới khớp từng round hơn nhưng đoán bước nhảy kém hơn. So phương án R3 thì nên chạy cả hai bản và chọn phương án thắng ở cả hai.
 
 **Thứ model chưa có, nên quyết định phải tự nghĩ thêm**
 

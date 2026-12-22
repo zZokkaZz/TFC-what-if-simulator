@@ -144,7 +144,7 @@ const model: Slide[] = [
       ['Heavy cho khách "value for money" bán thêm 8–11%', '9 cặp khách × sản phẩm', 'Đoán 7,0–8,9%', 'Doanh thu thiếu khoảng €71.000']] }] },
   { id: 'model-con', nhom: 'Model', t: 'Model còn sai ở đâu, và khi đọc số phải cộng trừ thế nào', b: [
     { k: 'table', h: ['Chỗ sai', 'R1 (model − game)', 'R2 (model − game)', 'Khi dùng cho R3'], r: ([
-      ['ROI', () => `${dd(le('official R1', 'sau'))} điểm`, () => `${dd(le('official R2', 'sau'))} điểm`, 'Không còn lệch một chiều. Sai số coi như ±1,2 điểm'],
+      ['ROI', () => `${dd(le('official R1', 'sau'))} điểm`, () => `${dd(le('official R2', 'sau'))} điểm`, 'Đây là độ lệch khi đã biết kết quả. Dự báo trước khi nộp phải chừa 3–4 điểm, xem bảng dưới'],
       ['Mức giao Convi', () => `${dd(100 * (BTr('sau', 'official R1').sl.Convi.model - BTr('sau', 'official R1').sl.Convi.game), 1)} điểm`, () => `${dd(100 * (BTr('sau', 'official R2').sl.Convi.model - BTr('sau', 'official R2').sl.Convi.game), 1)} điểm`, 'Cộng khoảng 1,3 điểm rồi mới chọn mức hứa'],
       ['Mức giao SAVE', () => `${dd(100 * (BTr('sau', 'official R1').sl.SAVE.model - BTr('sau', 'official R1').sl.SAVE.game), 1)} điểm`, () => `${dd(100 * (BTr('sau', 'official R2').sl.SAVE.model - BTr('sau', 'official R2').sl.SAVE.game), 1)} điểm`, 'Khớp, nhưng vẫn chừa nửa điểm khi hứa'],
       ['Đạt kế hoạch sản xuất', () => `${dd(100 * (BTr('sau', 'official R1').adherence.model - BTr('sau', 'official R1').adherence.game), 1)} điểm`, () => `${dd(100 * (BTr('sau', 'official R2').adherence.model - BTr('sau', 'official R2').adherence.game), 1)} điểm`, 'Model bi quan. Đừng thêm ca chỉ vì con số này'],
@@ -152,6 +152,8 @@ const model: Slide[] = [
       ['Thời vụ kho TP', () => vd('official R1', 'Outbound flexible', 'sau'), () => vd('official R2', 'Outbound flexible', 'sau'), 'Ngược chiều hai round, chưa hiểu. Đừng tin số này'],
       ['Thời vụ kho NL', () => vd('official R1', 'Inbound flexible', 'sau'), () => vd('official R2', 'Inbound flexible', 'sau'), 'Luôn thiếu: cộng khoảng €6.500'],
       ['Hàng hủy', () => vd('official R1', 'Costs of scrap', 'sau'), () => vd('official R2', 'Costs of scrap', 'sau'), 'Hơi cao']] as [string, () => string, () => string, string][]).map(([a, b, c, e]) => [a, b(), c(), e]), note: 'Dùng số NCC thật. [model]' },
+    { k: 'h', t: 'Dự báo trước khi nộp thì lệch lớn hơn nhiều' },
+    { k: 'table', h: ['Round chính thức', 'Model báo lúc nộp', 'Game ra', 'Lệch'], num: [1, 2, 3], r: [['R1', '18,44%', P(f1('ROI')), '−4,09 điểm'], ['R2', '32,25%', P(f2('ROI')), '+2,87 điểm']], note: 'Mới có hai lần và ngược chiều nhau. Bước nhảy R1 → R2: game +6,85 điểm, model trước 22/12 +7,25, model sau 22/12 +8,67. Tức là bản mới khớp từng round hơn nhưng đoán bước nhảy kém hơn. So phương án R3 thì nên chạy cả hai bản và chọn phương án thắng ở cả hai.' },
     { k: 'h', t: 'Thứ model chưa có, nên quyết định phải tự nghĩ thêm' },
     { k: 'ul', t: ['Khuyến mãi Heavy làm đơn giật mạnh hơn. Mới có một round Heavy nên chưa đủ bằng chứng để đưa vào.', 'Bật kiểm hàng làm tỷ lệ bị loại tăng.', 'Số lần giao PET thật (39) cao hơn model.', 'Frozen period, và đơn dồn vào một tuần.', 'Số lô thật ít hơn lý thuyết khi chu kỳ sản xuất rất ngắn.'] }] },
 ];

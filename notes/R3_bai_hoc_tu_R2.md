@@ -26,7 +26,7 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 
 | Dòng | R1 | R2 | Đọc model R3 thế nào |
 |---|---|---|---|
-| ROI | −1,16 điểm | +0,66 điểm | Hết lệch một chiều. Coi sai số là ±1,2 điểm |
+| ROI | −1,16 điểm | +0,66 điểm | Độ lệch khi **đã biết** kết quả, không phải sai số dự báo. Dự báo lúc nộp từng lệch −4,09 (R1) và +2,87 điểm (R2) → chừa 3–4 điểm |
 | SL Convi | −1,2 điểm | −1,5 điểm | Cộng khoảng 1,3 điểm trước khi chọn SL hứa |
 | SL SAVE / Super | −0,3 / −0,2 | +0,2 / −0,1 | Khớp; vẫn chừa biên |
 | Costs of scrap | +€10,9k | +€4,0k | Model hơi cao |
@@ -37,6 +37,7 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 | Mua nguyên liệu | −€1,4k | −€19,9k | Khi Heavy, cộng thêm 1–2% |
 
 - Nguồn: `scripts/backtest-all.ts`, mặc định 22/12.
+- **Bước nhảy R1 → R2:** game +6,85 điểm; model trước 22/12 +7,25; sau 22/12 +8,67. Bản mới khớp từng round hơn nhưng đoán bước nhảy kém hơn (chủ yếu ở phạt SAVE và vốn tồn). Quyết R3: chạy cả hai bản (`BEFORE_2212`), chọn phương án thắng ở cả hai.
 - Cách cũ (mọi công tắc = 0) cho ROI official R1 22,40% (game 22,53%) là nhờ lỗi bù nhau, R2 thì lệch +2,42 điểm.
 
 ## 1. Service level hứa với khách — chỗ R2 mất nhiều nhất
