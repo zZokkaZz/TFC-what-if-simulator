@@ -174,6 +174,7 @@ Nhiệm vụ:
   · cột cuối "Khác Round 2?": NCC mới, NCC biến mất, giá / free capacity / lead time đổi — ghi rõ ô nào.
 - R3_Pur_options: TỪNG nguyên liệu: mọi lựa chọn mỗi dropdown và khoảng cho phép; ô nào MỞ KHÓA / BỊ KHÓA so với Round 2; ô MỚI.
 - R3_Pur_moi: mọi màn hình / ô / tính năng MỚI ở Round 3: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center + thư Inbox liên quan. Không thấy → "không thấy".
+  BẮT BUỘC tìm và chép đủ phí, điều kiện, tác dụng (thư Inbox 17/12 báo mở): supplier development (chứng nhận NCC), VMI với NCC, giá và quy cách phôi PET (preform) của NCC chai PET. Không thấy cái nào thì ghi "không thấy".
 - R3_Pur_kpi: tab kpis: KPI đang tick + giá trị round −2…2 + benchmark nếu hiện.
 - R3_Pur_inbox: thư MỚI từ đầu Round 3 (nguyên văn).
 
@@ -240,6 +241,7 @@ Nhiệm vụ:
   Cột: Màn hình | Đối tượng | Tên ô | Giá trị Round 3 đang nhập | Giá trị Round 2 | Mọi lựa chọn / khoảng cho phép | KHÓA hay MỞ (so với Round 2) | Chi phí / tác dụng ghi trên màn hình | (i) / bóng đèn.
 - R3_Ops_machines: MỌI máy trộn và MỌI dây chuyền, mọi thông số: tốc độ, công nhân / ca, phí / năm, đầu tư, changeover formula / size, start-up loss %, hỏng, TOLERANCE / độ nhạy chất lượng bao bì, mẻ min / max, phí đổi máy. Ghi rõ nút Select từng máy BẬT hay XÁM, và mọi chữ về phí / thời gian đổi máy (nguyên văn).
 - R3_Ops_moi: mọi màn hình / ô / công cụ MỚI ở Round 3: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center + thư Inbox liên quan. Không thấy → "không thấy".
+  BẮT BUỘC tìm và chép đủ phí, vốn, công suất, nhân công, điều kiện (thư Inbox 17/12 báo mở): module tự thổi chai PET gắn vào dây chuyền, MCC, thuê ngoài kho thành phẩm. Không thấy cái nào thì ghi "không thấy".
 - R3_Ops_kpi: tab kpis: KPI đang tick + giá trị round −2…2 + benchmark nếu hiện.
 - R3_Ops_inbox: thư MỚI từ đầu Round 3 (nguyên văn).
 
@@ -293,6 +295,7 @@ Nhiệm vụ:
 - R3_Sales_forecast: ô forecast từng SKU (giá trị, đơn vị, khoảng cho phép), mọi chữ về forecast.
 - R3_Sales_ordmgmt, R3_Sales_catmgmt: mọi ô (shortage rule, thứ tự khách, bảng SKU × khách).
 - R3_Sales_moi: mọi màn hình / ô / khách / SKU MỚI, thay đổi thị trường (market share, nhu cầu, "market forces"): nguyên văn Info Center + thư Inbox liên quan. Không thấy → "không thấy".
+  BẮT BUỘC tìm và chép đủ (thư Inbox 17/12 báo mở): VMI với từng khách, promotion horizon. Khi đo CI, ưu tiên: Order deadline của SAVE ở MỌI giờ (đặc biệt 17.00), mức hứa 92–99% từng khách, shelf life 72–76%.
 - R3_Sales_kpi: tab kpis: KPI đang tick + giá trị round −2…2 + benchmark nếu hiện.
 - R3_Sales_inbox: thư MỚI từ đầu Round 3 (nguyên văn).
 
@@ -340,6 +343,7 @@ Nhiệm vụ:
 ==================== PHẦN 1: CHÉP GỐC ====================
 - R3_SC_decisions: safety stock + lot size TỪNG nguyên liệu; production interval + safety stock TỪNG SKU (đúng tên SKU như game); frozen period; ô MỚI. Cột: giá trị Round 3 | giá trị Round 2 | khoảng cho phép | KHÓA hay MỞ.
 - R3_SC_moi: mọi màn hình / ô / công cụ MỚI: ô, lựa chọn, chi phí, tác dụng, nguyên văn Info Center + thư Inbox liên quan.
+  BẮT BUỘC chép nguyên văn mọi chữ về Frozen period (còn mở không, giới hạn, tác dụng) và VMI với NCC (ai quản tồn, giới hạn dưới / trên).
 - R3_SC_kpi: tab kpis: KPI đang tick + giá trị round −2…2 + benchmark nếu hiện.
 - R3_SC_inbox: thư MỚI từ đầu Round 3 (nguyên văn).
 

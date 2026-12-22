@@ -599,7 +599,7 @@ Các cột không cộng lại thành tổng được, vì quyết định này 
 
 ### Bảng điểm 33 quyết định
 
-20 đúng · 2 một phần · 3 hòa · 4 sai · 4 chưa chấm được
+19 đúng · 2 một phần · 4 hòa · 4 sai · 4 chưa chấm được
 
 Chấm theo số thật của game trước, model sau. "Đúng" nghĩa là hướng đi đúng và có lợi, không phải là mức tốt nhất có thể.
 
@@ -607,7 +607,7 @@ Chấm theo số thật của game trước, model sau. "Đúng" nghĩa là hư�
 |---|---|---|---|---|
 | Purchasing | Pack 1L (Tight): hạ cam kết giao đúng hẹn 87% → 82% | ĐÚNG | Giá giảm chắc chắn, hàng không đứt. | +0,12 điểm |
 | Purchasing | PET (Transparant): hạ cam kết 93% → 88% | HÒA | Giá rẻ hơn, nhưng hàng trễ ăn lại gần hết phần lời. | gần 0 |
-| Purchasing | Orange (Squeeze): hạ cam kết 88% → 85%, không xuống 83% | ĐÚNG | Phần lời lớn nhất của phòng Purchasing, và dừng ở 85% là đúng. | +0,32 điểm |
+| Purchasing | Orange (Squeeze): hạ cam kết 88% → 85%, không xuống 83% | ĐÚNG | Có lời nhưng mỏng khi tính cả safety stock cam phải tăng theo; dừng ở 85% là đúng. | +0,32 điểm |
 | Purchasing | Vitamin C (C Plus Plus): hạ cam kết 90% → 85% | ĐÚNG | Lợi nhỏ, rủi ro nhỏ. | +0,05 điểm |
 | Purchasing | Giữ Bio Mango 98%, giữ 5 NCC, trả tiền sau 8 tuần, không mua hai nguồn | ĐÚNG | NCC không hạ cam kết thì giữ hẹn y như R1, đúng như một nhóm đối chứng. | ô giữ nguyên |
 | Operations | Đổi dây chuyền Swiss Fill 1 → TopSpeed 1 | ĐÚNG | Cược lớn nhất của phòng và thắng. Kế hoạch sản xuất đạt 94,3%, bằng mức tốt nhất dải các đội. | +2,25 điểm |
@@ -635,7 +635,7 @@ Chấm theo số thật của game trước, model sau. "Đúng" nghĩa là hư�
 | Supply Chain | Mango PET: giữ interval 10 ngày, safety stock 2,4 → 2 tuần | SAI | Dư đệm của R1 là dư khi Light, không phải khi Heavy. | gần 0 |
 | Supply Chain | Cam: safety stock 4 → 4,8 tuần, giữ lot 0,5 tuần | ĐÚNG | Tốn €24.719 vốn và €6.440 thuê bồn, đổi lấy cam không đứt dù NCC trễ gần 30%. | +0,72 điểm |
 | Supply Chain | Pack: safety stock 2,1 → 3,1 tuần, giữ lot 1,2 tuần | ĐÚNG | Thêm €5.416 vốn, không bao giờ thiếu. | +0,14 điểm |
-| Supply Chain | PET: giữ safety stock 1,4 tuần, lot 0,3 → 0,1 tuần | ĐÚNG | Kho nhỏ lại được là nhờ ô này, dù số chuyến vượt dự đoán. | +0,20 điểm |
+| Supply Chain | PET: giữ safety stock 1,4 tuần, lot 0,3 → 0,1 tuần | HÒA | Tồn giảm €2.286 nhưng thêm 12 chuyến phải nhận và kiểm. Phần lớn khoản lời model báo là mức giao tăng, mà game không cho thấy. | +0,20 điểm |
 | Supply Chain | Xoài và Vitamin C: xoài 4,6 → 4 tuần; Vitamin C 4,4 → 5 tuần, lot 2,1 → 2 | ĐÚNG | Hai ô nhỏ, đi đúng hướng. | Mango: safety stock NL (tuần) gần 0; Vitamin C: safety stock NL (tuần) gần 0; Vitamin C: lot size (tuần) +0,14 điểm |
 | Supply Chain | Giữ frozen period 3 tuần | CHƯA CHẤM ĐƯỢC | Chưa ai biết 3 tuần có phải mức tốt. | ô giữ nguyên |
 
@@ -763,7 +763,7 @@ Purchasing làm một việc chính: **hạ cam kết giao hàng của bốn NCC
 |---|---|---|---|
 | Pack 1L (Tight): hạ cam kết giao đúng hẹn 87% → 82% | ĐÚNG | Giá giảm chắc chắn, hàng không đứt. | +0,12 điểm |
 | PET (Transparant): hạ cam kết 93% → 88% | HÒA | Giá rẻ hơn, nhưng hàng trễ ăn lại gần hết phần lời. | gần 0 |
-| Orange (Squeeze): hạ cam kết 88% → 85%, không xuống 83% | ĐÚNG | Phần lời lớn nhất của phòng Purchasing, và dừng ở 85% là đúng. | +0,32 điểm |
+| Orange (Squeeze): hạ cam kết 88% → 85%, không xuống 83% | ĐÚNG | Có lời nhưng mỏng khi tính cả safety stock cam phải tăng theo; dừng ở 85% là đúng. | +0,32 điểm |
 | Vitamin C (C Plus Plus): hạ cam kết 90% → 85% | ĐÚNG | Lợi nhỏ, rủi ro nhỏ. | +0,05 điểm |
 | Giữ Bio Mango 98%, giữ 5 NCC, trả tiền sau 8 tuần, không mua hai nguồn | ĐÚNG | NCC không hạ cam kết thì giữ hẹn y như R1, đúng như một nhóm đối chứng. | ô giữ nguyên |
 
@@ -837,7 +837,7 @@ Purchasing làm một việc chính: **hạ cam kết giao hàng của bốn NCC
 
 #### Orange (Squeeze): hạ cam kết 88% → 85%, không xuống 83%
 
-**Chấm: ĐÚNG.** Phần lời lớn nhất của phòng Purchasing, và dừng ở 85% là đúng.
+**Chấm: ĐÚNG.** Có lời nhưng mỏng khi tính cả safety stock cam phải tăng theo; dừng ở 85% là đúng.
 
 | Ô trong game | Round 1 | Round 2 |
 |---|---|---|
@@ -1100,6 +1100,7 @@ Kho không chật quanh năm. Nó chật trong vài đợt, và €3 mỗi palle
 - Dòng kiểm hàng €1.362 → €5.403. Riêng Pack và PET khoảng €4.057. [game / suy luận]
 - Tỷ lệ bị loại tăng đúng ở hai NCC vừa bật kiểm: Pack 3,5% → 6,0%, PET 2,8% → 5,4%. Ba nguyên liệu kia không tăng (cam 0,9% → 0,9%, xoài 1,8% → 1,1%, Vitamin C 7,4% → 7,0%). [game]
 - Riêng phần bị loại thêm làm tiền mua tăng €12.168, model tính là −0,48 điểm ROI. [model]
+- Chưa quy được cho kiểm hàng: cùng round đó đội đổi sang TopSpeed 1 (dung sai Narrow), và Pack với PET là hai thứ duy nhất chạm dây chuyền. Hai thay đổi trùng nhau. [suy luận, Gemini chỉ ra]
 - Máy hỏng ít, nhưng không có round nào chạy TopSpeed 1 mà tắt kiểm để so.
 
 **Đổi riêng ô này thì sao [model]** (dấu + = mức đã chọn ở R2 tốt hơn):
@@ -1339,7 +1340,7 @@ Tuần 5 và tuần 21 gấp hơn 3 lần bình thường. Tồn đệm 3,1 tu�
 **Rút kinh nghiệm:**
 
 - Phạt nặng gấp 4 thưởng: lúc phân vân thì hứa thấp hơn một nấc.
-- Ngưỡng SAVE 95 hay 96 nằm ở mức giao 95,67%. Chỉ hứa 96 khi chắc trên mức đó ít nhất nửa điểm.
+- Ngưỡng SAVE 95 hay 96 nằm ở mức giao 95,7% nếu biết chắc. Vì mức giao còn lệch khoảng 1 điểm, chỉ hứa 96 khi dự báo đã khử lệch từ 96,0% trở lên.
 - R1 model đã đoán SAVE cao hơn thật 1,3 điểm. Lỗi lặp lại thì phải trừ thẳng vào mức hứa, không ghi chú rồi bỏ qua.
 
 #### Shelf life hứa cả 3 khách: 68% → 72%
@@ -1462,6 +1463,7 @@ Tuần 5 và tuần 21 gấp hơn 3 lần bình thường. Tồn đệm 3,1 tu�
 
 - Heavy là quyết định của ba phòng: Sales bán, Supply Chain tăng đệm, Operations chừa giờ. R2 chỉ làm hai trong ba.
 - Model chưa có phần biến động tăng khi Heavy, nên số +ROI trong bảng đối chứng là cận trên.
+- Bảng đối chứng còn giữ forecast +5% khi trả về Light, nên thổi phồng thêm. Cho forecast đi cùng (0–2%) thì model chỉ còn khoảng +1,6 đến +1,8 điểm.
 
 #### Forecast: 0% → +5% cho cả 6 SKU
 
@@ -1594,7 +1596,7 @@ Supply Chain làm hai việc ngược hướng. **Tăng đệm nguyên liệu l�
 | Mango PET: giữ interval 10 ngày, safety stock 2,4 → 2 tuần | SAI | Dư đệm của R1 là dư khi Light, không phải khi Heavy. | gần 0 |
 | Cam: safety stock 4 → 4,8 tuần, giữ lot 0,5 tuần | ĐÚNG | Tốn €24.719 vốn và €6.440 thuê bồn, đổi lấy cam không đứt dù NCC trễ gần 30%. | +0,72 điểm |
 | Pack: safety stock 2,1 → 3,1 tuần, giữ lot 1,2 tuần | ĐÚNG | Thêm €5.416 vốn, không bao giờ thiếu. | +0,14 điểm |
-| PET: giữ safety stock 1,4 tuần, lot 0,3 → 0,1 tuần | ĐÚNG | Kho nhỏ lại được là nhờ ô này, dù số chuyến vượt dự đoán. | +0,20 điểm |
+| PET: giữ safety stock 1,4 tuần, lot 0,3 → 0,1 tuần | HÒA | Tồn giảm €2.286 nhưng thêm 12 chuyến phải nhận và kiểm. Phần lớn khoản lời model báo là mức giao tăng, mà game không cho thấy. | +0,20 điểm |
 | Xoài và Vitamin C: xoài 4,6 → 4 tuần; Vitamin C 4,4 → 5 tuần, lot 2,1 → 2 | ĐÚNG | Hai ô nhỏ, đi đúng hướng. | Mango: safety stock NL (tuần) gần 0; Vitamin C: safety stock NL (tuần) gần 0; Vitamin C: lot size (tuần) +0,14 điểm |
 | Giữ frozen period 3 tuần | CHƯA CHẤM ĐƯỢC | Chưa ai biết 3 tuần có phải mức tốt. | ô giữ nguyên |
 
@@ -1847,7 +1849,7 @@ Supply Chain làm hai việc ngược hướng. **Tăng đệm nguyên liệu l�
 
 #### PET: giữ safety stock 1,4 tuần, lot 0,3 → 0,1 tuần
 
-**Chấm: ĐÚNG.** Kho nhỏ lại được là nhờ ô này, dù số chuyến vượt dự đoán.
+**Chấm: HÒA.** Tồn giảm €2.286 nhưng thêm 12 chuyến phải nhận và kiểm. Phần lớn khoản lời model báo là mức giao tăng, mà game không cho thấy.
 
 | Ô trong game | Round 1 | Round 2 |
 |---|---|---|
@@ -1856,13 +1858,14 @@ Supply Chain làm hai việc ngược hướng. **Tăng đệm nguyên liệu l�
 
 **Vì sao chọn (theo ghi chép lúc nộp):**
 
-- PET cồng kềnh nhất. Một xe đầy khoảng 0,15 tuần, nên đặt 0,1 nghĩa là mỗi lần đúng một xe: vẫn được giá xe đầy, tồn ít nhất.
+- PET cồng kềnh nhất. Một xe đầy khoảng 0,15 tuần, nên lúc nộp đội nghĩ đặt 0,1 là mỗi lần đúng một xe: vẫn được giá xe đầy, tồn ít nhất.
 - Đi kèm kho NL 400 chỗ. Lot 0,4 kém 0,52 ROBUST.
 
 **Kết quả:**
 
 - Tồn 1,6 → 1,3 tuần (€20.069 → €17.783); đủ hàng 99,9%. [game]
 - Số lần giao 27,1 → 39,1; cỡ đơn 238.895 → 184.442 chai. [game]
+- Đội đoán sai cỡ đơn: mỗi lần giao thật khoảng 6 xe, bằng hai phần ba lượng mua một tuần, không phải một xe. [suy luận]
 - Mỗi lần giao thêm là 1 giờ nhận hàng, cộng 2 giờ kiểm vì R2 bật kiểm Transparant. [luật]
 
 **Đổi riêng ô này thì sao [model]** (dấu + = mức đã chọn ở R2 tốt hơn):
@@ -2011,7 +2014,7 @@ Mới có hai lần và ngược chiều nhau. Bước nhảy R1 → R2: game +6
 **Thứ model chưa có, nên quyết định phải tự nghĩ thêm**
 
 - Khuyến mãi Heavy làm đơn giật mạnh hơn. Mới có một round Heavy nên chưa đủ bằng chứng để đưa vào.
-- Bật kiểm hàng làm tỷ lệ bị loại tăng.
+- Pack và PET bị loại nhiều hơn từ R2, do kiểm hàng hoặc do dung sai Narrow của TopSpeed 1: hai thứ đổi cùng lúc nên chưa tách được.
 - Số lần giao PET thật (39) cao hơn model.
 - Frozen period, và đơn dồn vào một tuần.
 - Số lô thật ít hơn lý thuyết khi chu kỳ sản xuất rất ngắn.

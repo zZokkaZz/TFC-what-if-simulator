@@ -50,9 +50,9 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
   - phạt = 2 × độ tụt CI theo bảng, trần 0,30;
   - thưởng = ½ × độ tăng CI theo bảng.
   - Phạt nặng khoảng 4 lần thưởng cho cùng 1 điểm SL (nếu bảng CI dốc đều) → **hứa thấp hơn mức giao kỳ vọng thì lợi hơn**.
-- **Ngưỡng hòa vốn [suy luận]:** bảng CI SAVE (R0) là 0,9978 / 1,0088 / 1,0253 tại 95 / 96 / 97%. Giữa hứa 95 và 96, mức giao hòa vốn ≈ **95,67%**:
-  - chắc giao ≥ 95,7% thì hứa 96;
-  - không chắc thì hứa 95.
+- **Ngưỡng hòa vốn [suy luận]:** bảng CI SAVE (R0) là 0,9978 / 1,0088 / 1,0253 tại 95 / 96 / 97%. Giữa hứa 95 và 96, mức giao hòa vốn ≈ **95,7%** (đã tính Other 3%):
+  - nếu biết chắc mức giao: từ 95,7% thì hứa 96;
+  - thực tế mức giao còn lệch: sai số 0,8 điểm thì cần dự báo ≥ 95,9%, sai số 1 điểm ≥ 96,0%, sai số 1,5 điểm ≥ 96,2%; dưới đó hứa 95.
   - Khi có bảng R3 phải tính lại với bảng mới.
 - **SAVE "nếu" [suy luận, giữ lượng và chi phí R2]:**
 
@@ -149,3 +149,13 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 4. **NCC:** không hạ cam kết thêm khi đúng hẹn đã 72–79% (mục 3).
 5. **PET tự thổi:** đọc Info Center R3 và tính hòa vốn.
 6. Đọc số model theo bảng lệch ở mục 0.
+
+## 8. Bổ sung sau khi kiểm bài của Gemini (22/12)
+
+Chi tiết và bằng chứng: `notes/gemini_R2_kiem_lai.md`.
+
+- **Order deadline SAVE 20.00 → 17.00 là ô đáng thử nhất chưa ai đụng.** Bảng CI R2 chỉ mất 0,003. Mức giao tăng bao nhiêu thì chưa chắc (model 0,45 điểm; so cùng SKU giữa SAVE và Super gợi ý tới 1,5–1,8 điểm).
+- **Frozen period:** sáu round đều để 3 tuần. Game cho 1–6. Model chưa tính ô này: đổi mà số đứng yên không có nghĩa là không ảnh hưởng.
+- **Tính theo cặp:** hạ cam kết NCC đi cùng safety stock nguyên liệu; Heavy đi cùng forecast, safety stock và mức hứa.
+- **Kiểm hàng và TopSpeed 1 bị trùng thời điểm:** chưa biết cái nào làm Pack / PET bị loại nhiều hơn.
+- **PET lot 0,1:** không coi là lời 0,20 điểm. Game giao mỗi lần khoảng 6 xe.

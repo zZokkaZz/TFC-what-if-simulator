@@ -1443,3 +1443,13 @@ CEO: "sửa tiếp nốt phần còn lại". Bốn hệ số dưới đây nằm
 - Số lần giao PET thật (39,1).
 
 **Nghi vấn lớn nhất:** model có thể nhạy quá ít với safety stock thành phẩm. Bốn SKU bị cắt safety stock ở R2 đều giao tụt cho SAVE; chúng chiếm 7,0 trong 8,4 điểm tụt cộng dồn. Trả cả sáu ô về mức R1 thì model chỉ cho SAVE +0,14 điểm. Chưa đủ bằng chứng để tách phần do cắt đệm và phần do Heavy, nên chưa sửa.
+
+## 64. Kiểm phản biện của Gemini (22/12/2026): không đổi hệ số
+
+Chi tiết: `notes/gemini_R2_kiem_lai.md`; chạy lại: `npx tsx scripts/kiem-gemini-r2.ts`.
+
+- **Sửa mục 63:** câu "kiểm hàng làm tỷ lệ bị loại tăng" là quá tay. R2 đổi kiểm hàng và TopSpeed 1 (Narrow) cùng lúc, trên cùng hai nguyên liệu. Chưa tách được.
+- **Heavy làm nhu cầu giật mạnh** [ước lượng, CHƯA đưa vào model]: CV² mới = CV² gốc + Σ tỷ trọng khách² × σ², σ ≈ 0,6 khớp R2 (sai số CV 0,146 → 0,066). Một round nên chỉ dùng làm kịch bản xấu.
+- **Order deadline → mức giao:** hướng rõ, độ lớn từ 0,15 (model) đến 0,5 điểm mỗi giờ. Giữ 0,15.
+- **PET lot 0,1:** model báo lợi 0,20 điểm, phần lớn là mức giao tăng mà game không cho thấy. Game giao khoảng 6 xe mỗi lần.
+- **Frozen period:** model không tính; đổi ô này không đổi số nào.

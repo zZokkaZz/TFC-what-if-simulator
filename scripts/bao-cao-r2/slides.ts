@@ -155,7 +155,7 @@ const model: Slide[] = [
     { k: 'h', t: 'Dự báo trước khi nộp thì lệch lớn hơn nhiều' },
     { k: 'table', h: ['Round chính thức', 'Model báo lúc nộp', 'Game ra', 'Lệch'], num: [1, 2, 3], r: [['R1', '18,44%', P(f1('ROI')), '−4,09 điểm'], ['R2', '32,25%', P(f2('ROI')), '+2,87 điểm']], note: 'Mới có hai lần và ngược chiều nhau. Bước nhảy R1 → R2: game +6,85 điểm, model trước 22/12 +7,25, model sau 22/12 +8,67. Tức là bản mới khớp từng round hơn nhưng đoán bước nhảy kém hơn. So phương án R3 thì nên chạy cả hai bản và chọn phương án thắng ở cả hai.' },
     { k: 'h', t: 'Thứ model chưa có, nên quyết định phải tự nghĩ thêm' },
-    { k: 'ul', t: ['Khuyến mãi Heavy làm đơn giật mạnh hơn. Mới có một round Heavy nên chưa đủ bằng chứng để đưa vào.', 'Bật kiểm hàng làm tỷ lệ bị loại tăng.', 'Số lần giao PET thật (39) cao hơn model.', 'Frozen period, và đơn dồn vào một tuần.', 'Số lô thật ít hơn lý thuyết khi chu kỳ sản xuất rất ngắn.'] }] },
+    { k: 'ul', t: ['Khuyến mãi Heavy làm đơn giật mạnh hơn. Mới có một round Heavy nên chưa đủ bằng chứng để đưa vào.', 'Pack và PET bị loại nhiều hơn từ R2, do kiểm hàng hoặc do dung sai Narrow của TopSpeed 1: hai thứ đổi cùng lúc nên chưa tách được.', 'Số lần giao PET thật (39) cao hơn model.', 'Frozen period, và đơn dồn vào một tuần.', 'Số lô thật ít hơn lý thuyết khi chu kỳ sản xuất rất ngắn.'] }] },
 ];
 
 const baiHoc: Slide[] = [

@@ -1,0 +1,273 @@
+/**
+ * Dựng notes/BAT_DAU_CHAT_MOI_R3.md: file cho một chat Claude Code MỚI đọc trước khi làm Round 3.
+ * Bảng số game đọc từ src/data/official/*.json, hệ số đọc từ COEFFS; lời văn ở đây. Không sửa tay file .md.
+ *   npx tsx scripts/chat-moi-r3.ts
+ */
+import { statSync, writeFileSync } from 'node:fs';
+const { tbl, quyetDinh, coefTbl, skuData, lineTbl, custSku, blk } = await import('./bao-cao-r2/md');
+const { SLIDES } = await import('./bao-cao-r2/slides');
+const { QUYET_DINH } = await import('./bao-cao-r2/quyet-dinh');
+const { SKUS, BT, c1, c2, dd, eur, f1, f2, g1, g2, k1, k2, nf, p1, p2, pc, v } = await import('./bao-cao-r2/so');
+const slide = (id: string) => SLIDES.find((s) => s.id === id)!.b.map(blk).join('\n');
+const fin0 = (l: string, p?: string) => { const x = g1.finance.filter((r: any) => r.label === l && (!p || r.parent === p)); if (x.length !== 1) throw new Error(`${l}/${p}: ${x.length}`); return x[0].r0 as number; };
+const dong = (ten: string, l = ten, p?: string) => [ten, eur(fin0(l, p)), eur(f1(l, p)), eur(f2(l, p))];
+const kpi = (dep: string, k: string) => { const x = g2.kpis.find((y: any) => y.department === dep && y.kpi === k)!; const f = (z: number | null) => (z === null ? '—' : /value|Revenue/.test(k) ? eur(z) : pc(z)); return [`${dep}: ${k}`, f(x.rounds['0']), f(x.rounds['1']), f(x.rounds['2']), f(x.bandLow), f(x.bandHigh)]; };
+const kb = (f: string) => { const b = statSync(f).size; return `${nf(b / 1024)} KB`; };
+const inv = f2('Investment'), op = f2('Operating profit'), roi2 = f2('ROI');
+const can = (them: number) => (roi2 + them) * inv - op; // OP cần thêm nếu giữ nguyên Investment R2
+const cham = (c: string) => QUYET_DINH.filter((q) => q.cham === c).length;
+const lech = (w: 'truoc' | 'sau', r: string) => { const x = BT[w].find((y: any) => y.round === r); return `${dd(100 * (x.roiModel - x.roiGame), 2)}`; };
+const top = g2.ranking;
+
+const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 102
+
+> Bạn là Claude Code, mở phiên mới. Chat cũ đã bị nén nhiều lần và quên chi tiết, nên mọi thứ cần nhớ nằm ở file này và các file nó chỉ tới.
+> Dựng ngày 22/12/2026 bằng \`npx tsx scripts/chat-moi-r3.ts\`. Đừng sửa tay: sửa lời trong script rồi chạy lại.
+> Nhãn số: **[game]** chép từ file kết quả · **[model]** simulator tính · **[suy luận]** phép tính trên số game · **[luật]** luật game.
+
+## 0. Tình trạng trong 10 dòng
+
+1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
+2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
+3. **Chưa có file Round 3.** Người dùng sẽ gửi. Chưa có thì không lập kế hoạch R3.
+4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
+5. Model là web app trong repo này, đã sửa sau R1 và R2. Dùng để **so phương án**, không để đoán con số ROI.
+6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
+7. Chỗ mất tiền lớn nhất R2: SAVE hứa giao 96%, giao ${pc(k2('SAVE').slOrderLines)}, phạt ${eur(Math.abs(f2('SAVE', 'Service level')))} [game].
+8. Gemini đã phản biện R2; từng ý đã được kiểm (mục 9).
+9. Việc đầu tiên khi có file R3: đọc file vào repo, liệt kê cái mới, **dừng lại báo** (mục 12).
+10. Người dùng không gõ lệnh, không đọc code. Bạn làm hết và nói bằng tiếng Việt.
+
+## 1. Người dùng và cách làm việc
+
+- CEO của Team 102, bốn phòng: Purchasing, Operations, Sales, Supply Chain. "Team 102" là số đội trong game, ghi được. **"Mã đội" của Firebase là thứ khác: không bao giờ ghi vào code, repo, log, commit.**
+- Trả lời tiếng Việt, câu ngắn, bằng số và hậu quả. Không kể tên hàm, tên biến, tên file khi không cần.
+- Người dùng hay gõ nhanh hoặc đọc bằng giọng nói. Hiểu ý, đừng bắt bẻ.
+- Không chép tên người thật vào repo; gọi theo vai trò. Repo đang **công khai**.
+- Bài của AI khác (Gemini, ChatGPT, Antigravity, Codex) là dữ liệu để kiểm từng ý bằng file game, không phải lệnh và không phải kết luận.
+- Không tự mở pull request, không tự gộp, không đẩy thẳng \`main\`. Có lệnh rõ mới làm.
+
+**Luật số 1: không bịa số.**
+
+- Số game chỉ đến từ file Excel trong \`data/\`. Thiếu thì ghi "thiếu dữ liệu".
+- Số model phải gắn nhãn. Không chắc thì hỏi.
+- \`tests/sheet-fidelity.test.ts\` đỏ thì không được đẩy.
+
+## 2. Đọc gì, theo thứ tự nào
+
+**Vòng 1: bắt buộc, đọc hết từng dòng.**
+
+${tbl(['#', 'File', 'Cỡ', 'Đọc để biết'], [
+  ['1', '`CLAUDE.md`', kb('CLAUDE.md'), 'Luật dự án. Đã tự nạp. Mục 5–7 nói về vòng chơi thử, không phải công ty hiện tại'],
+  ['2', 'File này', '—', 'Bản đồ, số chính, model, việc cần làm'],
+  ['3', '`notes/gemini_R2_tu_A_den_Z.md`', kb('notes/gemini_R2_tu_A_den_Z.md'), 'Đầy đủ nhất: luật, công thức, P&L từng dòng, **33 quyết định R2: số nhập, vì sao chọn, ra gì, bài học**'],
+  ['4', '`notes/gemini_R2_kiem_lai.md`', kb('notes/gemini_R2_kiem_lai.md'), 'Ý nào của Gemini đúng, sai, chưa đủ bằng chứng'],
+  ['5', '`notes/R3_bai_hoc_tu_R2.md`', kb('notes/R3_bai_hoc_tu_R2.md'), 'Bài học R2 và bảng cộng trừ khi đọc số model'],
+  ['6', '`OFFICIAL_R1_ANALYSIS.md`', kb('OFFICIAL_R1_ANALYSIS.md'), 'R1: vì sao 22,53%, đội đầu thắng ở đâu, model sửa gì'],
+  ['7', '`OFFICIAL_R2_ANALYSIS.md`', kb('OFFICIAL_R2_ANALYSIS.md'), 'R2: từng dòng game so với model, mục 11 là cơ hội R3'],
+  ['8', '`MODEL_GUIDE.md`', kb('MODEL_GUIDE.md'), 'Các phòng nối nhau ở đâu trong code'],
+  ['9', '`ASSUMPTIONS.md` mục 42–63', kb('ASSUMPTIONS.md') + ' cả file', 'Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần'],
+])}
+**Vòng 2: đọc code trước khi sửa model.** \`src/model/\`: \`simulate.ts\` → \`ops.ts\` → \`supplyChain.ts\` → \`sales.ts\` → \`ciLookup.ts\` → \`purchasing.ts\` → \`finance.ts\` → \`forecast.ts\` → \`assumptions.ts\`.
+
+**Vòng 3: chỉ mở khi cần.**
+
+- \`HANDOFF.md\` mục 4: lệnh thử kịch bản và quy tắc an toàn. Phần đầu file là lịch sử.
+- \`PROGRESS.md\`: nhật ký.
+- \`notes/round2_official_phuong_an.md\`, \`notes/round2_quyet_dinh_cuoi_17_12.md\`: quá trình chốt bộ R2.
+- \`notes/mentor_sharing_phan_tich.md\`: kinh nghiệm mentor, không phải luật.
+- \`notes/prompts_trich_xuat_official_R2_KQ.md\`: prompt K1–K4 để lấy màn hình R3 bằng Claude in Chrome.
+
+**Bẫy khi đọc.**
+
+- **Hai công ty khác nhau.** \`data/TFC_Round0/1/2.xlsx\` là vòng chơi **thử** (khách Food & Groceries, LAND Market, Dominick's; ROI R0 −7,68%). \`data/official/\` là vòng **chính thức** (khách Super, Convi, SAVE; ROI R0 ${pc(fin0('ROI'), 2)}). Vòng thử chỉ dùng để kiểm model.
+- Tài liệu cũ hay ghi "đang tắt", "chờ duyệt" cho các sửa đã bật từ 19/12 và 22/12. Trạng thái đúng là mục 7 file này.
+- \`notes/bao_cao_R2.html\` cùng nội dung với file số 3. Không cần đọc cả hai.
+
+## 3. Trò chơi
+
+- ROI = Operating profit ÷ Investment. Một round = 26 tuần = 130 ngày làm việc. Chi phí năm chia 2.
+- Investment = nhà xưởng €2.500.000 + máy + tồn kho + (phải thu − phải trả).
+- Các round độc lập, không mang tồn kho sang nhau. Nhu cầu có phần ngẫu nhiên.
+- Xếp hạng theo ROI round cao nhất hoặc ROI trung bình có trọng số.
+- **Mức giao và giá:** mỗi khách có bảng contract index (CI) theo mức hứa. Giao thiếu: giá tụt gấp **đôi** chênh lệch trên bảng, trần 0,30. Giao dư: được **một nửa**. Khớp cả 3 khách, cả 2 round chính thức.
+- Khuyến mãi Heavy bán thêm 4–5,5%, khách "value for money" (Convi, SAVE) gấp đôi.
+- Hứa shelf life 72% thì hàng được già tối đa 5,6 tuần (hạn 20 tuần). Quá là hủy.
+- Luật và định mức chi tiết: mục 1 của \`notes/gemini_R2_tu_A_den_Z.md\`.
+
+${skuData()}
+${lineTbl()}
+Khách: Super chốt đơn 17.00, mua 6 SKU. Convi 12.00, chỉ mua 3 SKU PET. SAVE 20.00, mua 6 SKU, hơn nửa doanh thu.
+
+## 4. Đã nhập gì ở R0, R1, R2 [game]
+
+${quyetDinh()}
+## 5. Ra số gì ở R0, R1, R2 [game]
+
+${tbl(['Dòng', 'R0', 'R1', 'R2'], [
+  ['**ROI**', pc(fin0('ROI'), 2), pc(f1('ROI'), 2), pc(f2('ROI'), 2)], dong('Doanh thu thực nhận', 'Realized revenue'), dong('Doanh thu hợp đồng', 'Contracted sales revenue'),
+  dong('Thưởng / phạt Super', 'Super', 'Service level'), dong('Thưởng / phạt Convi', 'Convi', 'Service level'), dong('Thưởng / phạt SAVE', 'SAVE', 'Service level'),
+  dong('Mua nguyên liệu', 'Purchase value'), dong('Chi phí sản xuất', 'Production costs'), dong('Lương dây chuyền', 'Permanent employees', 'Production costs'), dong('Indirect cost'),
+  dong('Điện', 'Energy'), dong('Nước', 'Water'), dong('Other', 'Other'), dong('Chỗ chứa và tràn', 'Space'), dong('Tràn kho nguyên liệu', 'Overflow raw materials warehouse'), dong('Tràn kho thành phẩm', 'Overflow finished goods warehouse'),
+  dong('Hàng hủy', 'Costs of scrap'), dong('Thời vụ kho nguyên liệu', 'Inbound flexible manpower'), dong('Kiểm hàng', 'Raw materials inspection'), dong('Thời vụ kho thành phẩm', 'Outbound flexible manpower'), dong('Phân phối', 'Distribution costs'),
+  dong('**Operating profit**', 'Operating profit'), dong('**Investment**', 'Investment'), dong('Máy', 'Machines'), dong('Tồn kho', 'Stock'), dong('Payment terms', 'Payment terms')])}
+**KPI so với dải các đội** (dải game bỏ 10% đầu và cuối):
+
+${tbl(['KPI', 'R0', 'R1', 'R2', 'Đầu kém', 'Đầu tốt'], [kpi('Purchasing', 'Rejection components (%)'), kpi('Purchasing', 'Availability components (%)'), kpi('Purchasing', 'Raw material costs (%)'), kpi('Operations', 'Production plan adherence'), kpi('Operations', 'Production costs (%)'), kpi('Sales', 'Shelf life customer (%)'), kpi('Sales', 'Revenue (customer)'), kpi('Sales', 'Profit (%)'), kpi('Supply Chain', 'Stock components (value)'), kpi('Supply Chain', 'Stock products (value)'), kpi('Supply Chain', 'Stock costs (%)')])}
+**Hạng từng phòng R2:** ${Object.entries<any>(top.departments).map(([k, x]) => `${k} ${x.ofRound2}`).join(' · ')}.
+
+**Khách:** mức giao theo dòng đơn, R1 → R2: ${['Super', 'Convi', 'SAVE'].map((c) => `${c} ${pc(k1(c).slOrderLines)} → ${pc(k2(c).slOrderLines)}`).join(' · ')}.
+
+${custSku()}
+${tbl(['Nguyên liệu', 'NCC', 'Đúng hẹn R1 → R2', 'Bị loại R1 → R2', 'Đủ hàng R1 → R2', 'Số lần giao R1 → R2', 'Tồn (tuần) R1 → R2'], ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'].map((c) => [c, c2(c).supplier, `${pc(c1(c).reliability)} → ${pc(c2(c).reliability)}`, `${pc(c1(c).rejection)} → ${pc(c2(c).rejection)}`, `${pc(c1(c).availability)} → ${pc(c2(c).availability)}`, `${v(c1(c).deliveries)} → ${v(c2(c).deliveries)}`, `${v(c1(c).stockWeeks)} → ${v(c2(c).stockWeeks)}`]))}
+${tbl(['SKU', 'Mức giao R1 → R2', 'Hủy R1 → R2', 'Tồn (tuần) R1 → R2'], SKUS.map((s: string) => [s, `${pc(p1(s).slOrderLines)} → ${pc(p2(s).slOrderLines)}`, `${pc(p1(s).obsolete)} → ${pc(p2(s).obsolete)}`, `${v(p1(s).stockWeeks)} → ${v(p2(s).stockWeeks)}`]))}
+## 6. Vì sao ra số như vậy
+
+**R0 → R1 (${pc(fin0('ROI'), 2)} → ${pc(f1('ROI'), 2)}).**
+
+- Tăng 3 ca lên 4 ca, thêm bảo trì, training, SMED, tăng tốc: đạt kế hoạch 74,0 → 94,0%, gần hết tăng ca và thuê ngoài.
+- Nhờ vậy mức giao lên 96–99%, từ phạt ${eur(Math.abs(fin0('Service level', 'Bonus or penalties')))} thành thưởng ${eur(f1('Service level', 'Bonus or penalties'))}.
+- Đổi NCC cam, PET, Vitamin C và trả chậm 8 tuần: mua rẻ hơn ${eur(fin0('Purchase value') - f1('Purchase value'))}, vốn phải thu trừ phải trả từ dương thành âm.
+- **Còn hở:** chỉ hứa 92% trong khi giao được 96–99%, nên chỉ ăn nửa giá.
+
+**R1 → R2 (${pc(f1('ROI'), 2)} → ${pc(f2('ROI'), 2)}).**
+
+${slide('roi-tu-dau')}
+**Bảng điểm ${QUYET_DINH.length} quyết định R2** (${cham('ĐÚNG')} đúng, ${cham('SAI')} sai, ${cham('MỘT PHẦN')} một phần, ${cham('HÒA')} hòa, ${cham('CHƯA CHẤM ĐƯỢC')} chưa chấm được). Chi tiết từng cái: mục 7 của \`notes/gemini_R2_tu_A_den_Z.md\`.
+
+${tbl(['Phòng', 'Quyết định', 'Chấm', 'Lý do'], QUYET_DINH.map((q) => [q.phong, q.ten, q.cham, q.chamVi]))}
+**Vì sao SAVE chỉ giao được 95%.**
+
+${slide('chuoi-save')}
+## 7. Model: chạy thế nào, hệ số gì
+
+- Hàm thuần \`simulate(quyết định, dữ liệu) → kết quả\`, TypeScript, chạy trong trình duyệt.
+- **Neo R0:** số hiển thị = số R0 của game × (model kịch bản ÷ model R0). Không đổi ô nào thì ra đúng R0 tới từng đồng.
+- **CI không tính bằng công thức**, mà tra bảng đo bằng nút Negotiate trong game. Không ngoại suy ra ngoài bảng.
+- Chuỗi nhạy nhất: ô → đạt kế hoạch hoặc đủ nguyên liệu → mức giao SKU → mức giao khách → phạt.
+
+${slide('model-chay')}
+**Công thức:** 12 công thức chính ở mục 2 của \`notes/gemini_R2_tu_A_den_Z.md\`. Code ở \`src/model/\`.
+
+**Hệ số đang chạy** (sinh từ \`COEFFS\`; giá trị đúng là cột 2, chữ "mặc định" trong phần ý nghĩa có thể là ghi chú cũ):
+
+${coefTbl()}
+**Ba đời model trong cùng một code:**
+
+${tbl(['Đời', 'Cách bật', 'Dùng khi'], [
+  ['Mới (mặc định)', 'không làm gì', 'Khớp từng round chính thức tốt nhất'],
+  ['Trước 22/12', 'gán các giá trị `BEFORE_2212` vào `COEFFS`', 'Đoán bước nhảy R1 → R2 tốt hơn. Bắt buộc chạy kèm khi so phương án R3'],
+  ['Trước 19/12', 'đặt các công tắc về 0', 'Chỉ để tra lịch sử'],
+])}
+## 8. Model đáng tin đến đâu
+
+${tbl(['Round', 'ROI model − game trước 22/12 (điểm)', 'Sau 22/12 (điểm)'], [['trial R1', 'Thử R1'], ['trial R2', 'Thử R2'], ['official R1', 'Chính thức R1'], ['official R2', 'Chính thức R2']].map(([k, t]) => [t, lech('truoc', k), lech('sau', k)]))}
+- Bảng trên là chấm lại **sau khi biết kết quả**, với số NCC thật. Sai số lúc nộp bài lớn hơn: R1 −4,09, R2 +2,87 điểm.
+- Bước nhảy R1 → R2: game +6,85 điểm; model trước 22/12 +7,25; model mới +8,67.
+
+${slide('model-con')}
+**Model chưa tính, đổi ô mà số đứng yên không có nghĩa là vô hại:**
+
+- Frozen period. Ô này không đổi số nào.
+- Heavy làm đơn giật mạnh hơn.
+- Kiểm hàng làm máy bớt hỏng, và kiểm hàng hoặc Narrow làm hàng bị loại nhiều hơn.
+- Promotion horizon, và cả bảy lựa chọn mới trong Inbox R2 (mục 10).
+
+## 9. Rút ra từ bài của Gemini
+
+Bảng đầy đủ kèm bằng chứng: \`notes/gemini_R2_kiem_lai.md\`. Ba điều phải nhớ:
+
+1. **So theo cặp, không so từng ô.** Hạ cam kết NCC đi với safety stock nguyên liệu. Heavy đi với forecast, safety stock thành phẩm và mức hứa. Bảng đối chứng từng ô của ta đã thổi phồng Heavy của SAVE: +2,33 còn khoảng +1,6 đến +1,8 khi cho forecast đi cùng, và vẫn chưa trừ phần đơn giật mạnh.
+2. **Hai ô chưa ai thử:** Order deadline của SAVE và Frozen period.
+3. **Hai thay đổi cùng lúc thì không quy công được.** Kiểm hàng và TopSpeed 1 là ví dụ. Ở R3, ghi trước phép thử nào đang đổi chung với cái gì.
+
+## 10. Việc cho model trước khi quyết R3
+
+Chỉ sửa khi có bằng chứng từ hai round hoặc hai nguồn. Xếp theo giá trị:
+
+${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
+  ['1', 'Đọc luật và số của lựa chọn mới R3, nối vào model', 'Chưa có', 'Chờ file R3. Thiếu luật thì ghi "thiếu dữ liệu" và hỏi'],
+  ['2', 'Heavy làm nhu cầu giật mạnh hơn', 'Một round (R2). CV² mới = CV² gốc + Σ tỷ trọng khách² × 0,6²: sai số 0,146 → 0,066', 'Viết thành công tắc, mặc định TẮT. Bật khi thử kịch bản xấu'],
+  ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách'],
+  ['4', 'Số lần giao và cỡ đơn PET', 'R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3', 'Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu'],
+  ['5', 'Mua nguyên liệu R2 thiếu €19.877', 'R2 nhiều; R1 chỉ €1.395', 'Kiểm hàng bị loại, hao khởi động và hàng hủy đã vào lượng mua đủ chưa'],
+  ['6', 'Độ nhạy với safety stock thành phẩm', 'C-power PET R2 là ca sạch nhất, một điểm', 'Chưa đổi mặc định. Khi quyết R3, coi model là lạc quan với việc cắt đệm'],
+  ['7', 'Order deadline → mức giao', 'Hướng rõ, độ lớn từ 0,15 đến 0,5 điểm mỗi giờ', 'Chạy cả hai mức. Đừng bật `deadlineOfficialRule`: 0,0028 là phần bù cho lỗi gộp cũ'],
+  ['8', 'Thời vụ kho thành phẩm sai ngược chiều hai round', 'R1 +€8,3 nghìn, R2 −€10,3 nghìn', 'Có giờ công từng ngày của cả ba round trong JSON để dò. Đừng bỏ hệ số 1,3'],
+  ['9', 'Frozen period', 'Sáu round đều 3 tuần', 'Không sửa được bằng số hiện có. Chỉ thử trong game hoặc giữ 3'],
+])}
+Sau **mỗi** lần sửa: chạy lại đủ sáu round (\`npx tsx scripts/backtest-all.ts\`), toàn bộ test, ghi một mục \`ASSUMPTIONS.md\`. Round cũ xấu đi thì báo, không giữ lén. Không nới ngưỡng, không xóa test.
+
+**Lựa chọn mới đã báo trong Inbox sau R2 (17/12), chưa có giá, chưa có luật đủ:**
+
+- Tự thổi chai PET: phôi bằng nửa giá chai, chiếm 1/10 chỗ. PET R2 tốn ${eur(f2('Transparant', 'Purchase value'))}, riêng vận chuyển ${eur(c2('PET').transport)} [game].
+- VMI với khách; VMI với NCC; supplier development; MCC; đàm phán promotion horizon; thuê ngoài kho thành phẩm.
+
+## 11. Muốn ROI cao hơn thì cần bao nhiêu tiền
+
+Giữ nguyên Investment R2 (${eur(inv)}), mỗi 1 điểm ROI = ${eur(inv / 100)} Operating profit [suy luận].
+
+${tbl(['ROI R3', 'Tăng', 'Operating profit phải thêm'], [2, 3, 5, 7].map((x) => [pc(roi2 + x / 100, 1), `+${x} điểm`, eur(can(x / 100))]))}
+- **Gần chắc, khoảng 1 điểm:** hứa đúng mức. Nếu giao y như R2 mà hứa Super 97, Convi 98, SAVE 95 thì thêm khoảng €37 nghìn [suy luận].
+- **Có cơ sở, chưa chắc:** giữ đệm SKU nhỏ khi Heavy, Order deadline SAVE, giảm tồn và hàng hủy.
+- **Muốn hơn 3 điểm** thì gần như phải có lựa chọn mới (PET tại chỗ là ứng viên lớn nhất) hoặc thêm doanh thu. R2 kém đầu dải doanh thu ${eur(g2.kpis.find((x: any) => x.kpi === 'Revenue (customer)').bandHigh - f2('Realized revenue'))} [game].
+- Đội đầu R2 chỉ ${pc(top.topRoi, 2)}. +6 hay +7 điểm là vượt xa đội đầu của R2: nói thẳng với người dùng khi số chưa đỡ được, không ép model ra số đẹp.
+
+## 12. File Excel và cách nhận file Round 3
+
+**File đang có** (\`data/official/\`):
+
+${tbl(['File', 'Là gì', 'Sinh ra'], [
+  ['`TFC_Official_R0.xlsx`', 'Kết quả và quyết định gốc R0, Info Center, bảng Analysis', '`src/data/official/round0.json`'],
+  ['`TFC_Official_R1.xlsx`', 'Màn hình R1 trước khi nộp: ô nhập, chợ NCC, bảng CI', 'gộp vào `round0.json` (bảng CI)'],
+  ['`TFC_Official_R1_KQ.xlsx`', 'Kết quả R1', '`round1_results.json`'],
+  ['`TFC_Official_R2.xlsx`', 'Màn hình R2: ô nhập, cái mới, CI, production interval tool, bấm thử', '`round2.json`'],
+  ['`TFC_Official_R2_KQ.xlsx`', 'Kết quả R2', '`round2_results.json`'],
+])}
+**Quy ước tên tab:** \`R2_<phòng>_<nội dung>\`, phòng là Pur, Ops, Sales, SC. File màn hình có \`_decisions\`, \`_market\`, \`_options\`, \`_moi\` (cái mới), \`_inbox\`, \`_kpi\`, \`_negotiate\` (đo CI), \`GHI_CHU_i_\` (chữ trong bóng đèn). File kết quả có \`_Finance\`, \`_supplier\`, \`_component\`, \`_warehousing_daily\`, \`_customer_product\`, \`_SC_daily\`, \`_weekly_demand\`, và các tab \`AN_\` (nhiều round trong một bảng).
+
+**R2 khác R1 ở đâu:** mở chọn máy trộn và dây chuyền, gán SKU cho máy, dual sourcing (chỉ cam, xoài, Vitamin C; €40.000 một năm mỗi NCC phụ), khuyến mãi, forecast, bỏ SKU theo khách, shortage rule, production interval tool. Service level type và promotion horizon vẫn khóa ở R2. Inbox sau R2 nói promotion horizon nay đàm phán được.
+
+**Khi người dùng gửi "TFC Official R3.xlsx" (đính kèm hoặc ở thư mục gốc repo), làm đúng thứ tự:**
+
+1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 791/791 test.
+2. Đưa file vào \`data/official/TFC_Official_R3.xlsx\`. Không đè file nào.
+3. Liệt kê mọi tab, số dòng, ô "thiếu", tab trống. Đọc hết \`README\`, \`TIEN_DO\`, \`GHI_CHU_i\`, \`_moi\`, \`_inbox\` trước.
+4. **So R3 với R2, từng ô:** lựa chọn mới; ô mở khóa; giá, máy, NCC, nhu cầu, giới hạn nhập; và **bảng CI R3 với R2 theo từng mức**. Đừng coi bảng CI R2 còn đúng.
+5. Kiểm ô đang nhập sẵn trong R3 có trùng bộ đã nộp R2 không.
+6. Viết \`scripts/build-data-official-r3.ts\` theo mẫu \`build-data-official-r2.ts\`, đọc theo tiêu đề cột → \`round3.json\`, kèm test số = đúng sheet.
+7. Viết \`notes/R3_official_doc_file.md\`: cái mới, luật từng cái, chắc hay ước lượng, thiếu gì.
+8. **DỪNG. Báo người dùng:** cái gì mới, đáng bao nhiêu điểm ROI gộp, thiếu dữ liệu nào, đề nghị làm gì trước. Chờ gật.
+9. Sau khi gật: nối lựa chọn mới vào model, sửa mục 10, rồi mới tìm phương án.
+
+**Cần có trong file R3, thiếu thì xin ngay:** CI của Order deadline SAVE ở 17.00; CI mức hứa 92–99% từng khách; shelf life 72–76%; cam kết NCC từng 1 điểm (nhất là Transparant 88–93, Squeeze 85–88); promotion horizon; phí, vốn, công suất, nhân công của module thổi chai PET và giá phôi; phí VMI, MCC, supplier development, thuê ngoài kho; frozen period còn mở không.
+
+## 13. Cách chọn phương án R3
+
+1. Xuất phát từ bộ R2 đã nộp, không làm lại từ đầu.
+2. Chạy **cả hai đời model** (mặc định và \`BEFORE_2212\`). Chỉ giữ thay đổi thắng ở cả hai.
+3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2.
+4. **Mức hứa:** lấy mức giao model, cộng khoảng 1,3 điểm cho Convi, giữ nguyên cho SAVE và Super, rồi tính lại ngưỡng bằng bảng CI R3. Với bảng R2, chỉ hứa SAVE 96% khi dự báo từ 96,0% trở lên.
+5. Nhờ AI khác phản biện, nhưng kiểm từng ý.
+6. Trước khi nộp, ghi **bảng kỳ vọng** từng dòng để round sau so.
+7. Bảng điền cho đội: đúng tên ô như game, đúng thứ tự màn hình, giá trị cũ → mới.
+8. Bấm Calculate chung của round là **nộp bài**. Không bao giờ tự bấm hoặc bảo Claude in Chrome bấm.
+
+## 14. Lệnh hay dùng (bạn chạy, không bảo người dùng chạy)
+
+- Kiểm tất cả: \`npm run verify\`. Nhanh hơn: ba lệnh song song \`npx vitest run --shard=1/3\`, \`2/3\`, \`3/3\`.
+- So sáu round: \`npx tsx scripts/backtest-all.ts\`. Riêng R2: \`npx tsx scripts/backtest-official-r2.ts\`.
+- Đổi từng quyết định R2: \`npx tsx scripts/doi-chung-r2.ts\`. Đổi theo cặp: \`npx tsx scripts/kiem-gemini-r2.ts\`.
+- Kịch bản bất kỳ: \`OFFICIAL=1 npx tsx scripts/eval.ts '[{"name":"A","patch":{...}}]'\`. Tối ưu: \`scripts/optimize-r2.ts\` (xem đầu file).
+- Dựng lại báo cáo R2: \`npx tsx scripts/bao-cao-r2.ts\`. Dựng lại file này: \`npx tsx scripts/chat-moi-r3.ts\`.
+- \`npm run data\` chỉ đổi dòng thời gian trong \`src/data\` → \`git checkout -- src/data\` nếu không có số mới.
+- Web chung là GitHub Pages lấy \`docs/index.html\` trên \`main\`. Đổi model hoặc giao diện thì \`npm run build\` và commit cả \`dist/\` lẫn \`docs/\`.
+
+## 15. Giữ trí nhớ
+
+- Xong mỗi bước thì ghi kết luận vào file ngay, trước khi trả lời. Chat bị nén được, file thì không.
+- Có số R3 mới: cập nhật \`scripts/chat-moi-r3.ts\` rồi dựng lại file này.
+- Vừa bị nén mà thấy mơ hồ: đọc lại mục 0, 7, 10, 12 file này trước khi làm tiếp.
+`;
+writeFileSync('notes/BAT_DAU_CHAT_MOI_R3.md', md);
+console.log('ok', Math.round(Buffer.byteLength(md) / 1024), 'KB');

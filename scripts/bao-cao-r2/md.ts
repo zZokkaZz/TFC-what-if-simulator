@@ -6,10 +6,10 @@ import { SKUS, coeffs, d, dcRows, dd, deur, eur, fgPallets, g1, g2, nf, p1, p2, 
 
 const D = d as any;
 const o = (x: string) => x.replace(/\|/g, '/').replace(/\n/g, ' ');
-const tbl = (h: string[], r: string[][]) => `| ${h.map(o).join(' | ')} |\n|${h.map(() => '---').join('|')}|\n${r.map((c) => `| ${c.map((x) => o(String(x))).join(' | ')} |`).join('\n')}\n`;
+export const tbl = (h: string[], r: string[][]) => `| ${h.map(o).join(' | ')} |\n|${h.map(() => '---').join('|')}|\n${r.map((c) => `| ${c.map((x) => o(String(x))).join(' | ')} |`).join('\n')}\n`;
 const ul = (t: string[], n = false) => `${t.map((x, i) => `${n ? `${i + 1}.` : '-'} ${x}`).join('\n')}\n`;
 const qd = (q: QD) => `**Chấm: ${q.cham}.** ${q.chamVi}\n\n${tbl(['Ô trong game', 'Round 1', 'Round 2'], q.o)}\n**Vì sao chọn (theo ghi chép lúc nộp):**\n\n${ul(q.viSao)}\n**Kết quả:**\n\n${ul(q.ketQua)}\n${q.dc.length ? `**Đổi riêng ô này thì sao [model]** (dấu + = mức đã chọn ở R2 tốt hơn):\n\n${tbl(['Phương án kia', 'ROI (điểm)', 'Operating profit', 'SL khách đổi (Super / Convi / SAVE, điểm)', 'Dòng tiền đổi nhiều nhất'], q.dc.map(dcOf).map((r) => [`${r.o}: ${r.tu} thay vì ${r.den}`, dd(100 * r.dRoi, 2), deur(r.dOp), ['Super', 'Convi', 'SAVE'].map((c) => dd(100 * r.sl[c], 2)).join(' / '), r.dong.slice(0, 5).map((l) => `${GON(l.label)} ${deur(l.d)}`).join('; ')]))}\n` : ''}**Rút kinh nghiệm:**\n\n${ul(q.hoc)}`;
-const blk = (b: Block): string => {
+export const blk = (b: Block): string => {
   switch (b.k) {
     case 'p': return `${b.t}\n`; case 'h': return `**${b.t}**\n`; case 'ul': return ul(b.t); case 'ol': return ul(b.t, true); case 'box': return `> ${b.t}\n`;
     case 'table': return tbl(b.h, b.r) + (b.note ? `\n${b.note}\n` : '');
@@ -22,11 +22,11 @@ const blk = (b: Block): string => {
     case 'qd': return qd(b.q);
   }
 };
-const nhom = (n: string, lv = '###') => SLIDES.filter((s) => s.nhom === n).map((s) => `${lv} ${s.t}\n\n${s.sub ? `${s.sub}\n\n` : ''}${s.b.map(blk).join('\n')}`).join('\n');
+export const nhom = (n: string, lv = '###') => SLIDES.filter((s) => s.nhom === n).map((s) => `${lv} ${s.t}\n\n${s.sub ? `${s.sub}\n\n` : ''}${s.b.map(blk).join('\n')}`).join('\n');
 const val = (x: any) => (x === true ? 'Yes' : x === false ? 'No' : typeof x === 'number' ? String(x).replace('.', ',') : String(x));
 const fin = () => tbl(['Dòng', 'R1 [game]', 'R2 [game]', 'Thay đổi'], g2.finance.map((r: any) => [`${'  '.repeat(Math.max(0, (r.level ?? 1) - 1)).replace(/ /g, '· ').trim()} ${r.label}${r.parent ? ` (${r.parent})` : ''}`.trim(), r.label === 'ROI' ? pc(r.r1, 2) : eur(r.r1), r.label === 'ROI' ? pc(r.r2, 2) : eur(r.r2), r.label === 'ROI' ? `${dd(100 * r.diff, 2)} điểm` : deur(r.r2 - r.r1)]));
 const opsR0 = D.ops.decisions, scR0 = D.supplyChain;
-function quyetDinh() {
+export function quyetDinh() {
   const chon = (o: any, ...ks: string[]) => { for (const k of ks) if (k in o) return val(o[k]); return 'thiếu dữ liệu'; };
   const R = 'Raw materials warehouse: ', F = 'Finished goods warehouse: ', F2 = 'Finished goods warehouse (DC Netherlands): ', L = 'Line settings: ', G0 = 'General settings: ';
   const n1 = 'Number of pallet locations', n2 = 'Number of permanent employees (FTE)';
@@ -44,10 +44,10 @@ function quyetDinh() {
   }
   return s + `Forecast R1: 0% mọi SKU. R2: +5% mọi SKU. Shortage rule: Proportional cả hai round. Convi chỉ mua 3 SKU PET; Super và SAVE mua cả 6.\n`;
 }
-const coefTbl = () => tbl(['Hệ số', 'Giá trị', 'Ý nghĩa', 'Trạng thái'], Object.entries<any>(coeffs).filter(([k, x]) => !(k.startsWith('salesCiPer') && x.value === 0)).map(([k, x]) => [`\`${k}\``, val(x.value), x.label, x.status]));
-const skuData = () => tbl(['SKU', 'Nhu cầu gốc/tuần', 'Lít/chai', 'Chai/pallet', 'Giá gốc', 'Công thức mỗi chai'], D.products.map((p: any) => [`${p.key} (${p.name})`, nf(p.demandPerWeek), val(p.litersPerUnit), nf(p.unitsPerPallet), `€${val(p.basePrice)}`, Object.entries(p.bom).filter(([, x]) => (x as number) > 0).map(([k, x]) => `${k} ${val(x)}`).join(', ')]));
-const custSku = () => tbl(['Khách', 'SKU', 'Nhu cầu/tuần R2', 'Bán thêm do KM R2', 'SL dòng đơn R1', 'SL dòng đơn R2'], g2.customerProducts.map((x: any) => { const a = g1.customerProducts.find((y: any) => y.customer === x.customer && y.sku === x.sku); return [x.customer, x.sku, nf(x.demandPerWeek), pc(x.promoExtra), pc(a.slOrderLines), pc(x.slOrderLines)]; }));
-const lineTbl = () => tbl(['Dây chuyền', 'L/giờ', 'Người/ca', 'Phí năm', 'Vốn', 'Đổi vị (giờ)', 'Đổi cỡ (giờ)', 'Tolerance', 'Start-up loss'], (D.ops.lines ?? D.ops.bottlingLines).map((l: any) => [l.name, nf(l.speedLph), l.workersPerShift, eur(l.annualFee), eur(l.investment), l.formulaChangeoverH, l.sizeChangeoverH, l.tolerance, pc(l.startupLoss, 0)]));
+export const coefTbl = () => tbl(['Hệ số', 'Giá trị', 'Ý nghĩa', 'Trạng thái'], Object.entries<any>(coeffs).filter(([k, x]) => !(k.startsWith('salesCiPer') && x.value === 0)).map(([k, x]) => [`\`${k}\``, val(x.value), x.label, x.status]));
+export const skuData = () => tbl(['SKU', 'Nhu cầu gốc/tuần', 'Lít/chai', 'Chai/pallet', 'Giá gốc', 'Công thức mỗi chai'], D.products.map((p: any) => [`${p.key} (${p.name})`, nf(p.demandPerWeek), val(p.litersPerUnit), nf(p.unitsPerPallet), `€${val(p.basePrice)}`, Object.entries(p.bom).filter(([, x]) => (x as number) > 0).map(([k, x]) => `${k} ${val(x)}`).join(', ')]));
+export const custSku = () => tbl(['Khách', 'SKU', 'Nhu cầu/tuần R2', 'Bán thêm do KM R2', 'SL dòng đơn R1', 'SL dòng đơn R2'], g2.customerProducts.map((x: any) => { const a = g1.customerProducts.find((y: any) => y.customer === x.customer && y.sku === x.sku); return [x.customer, x.sku, nf(x.demandPerWeek), pc(x.promoExtra), pc(a.slOrderLines), pc(x.slOrderLines)]; }));
+export const lineTbl = () => tbl(['Dây chuyền', 'L/giờ', 'Người/ca', 'Phí năm', 'Vốn', 'Đổi vị (giờ)', 'Đổi cỡ (giờ)', 'Tolerance', 'Start-up loss'], (D.ops.lines ?? D.ops.bottlingLines).map((l: any) => [l.name, nf(l.speedLph), l.workersPerShift, eur(l.annualFee), eur(l.investment), l.formulaChangeoverH, l.sizeChangeoverH, l.tolerance, pc(l.startupLoss, 0)]));
 const weekly = () => SKUS.map((s) => `- ${s} R1: ${g1.weeklyDemand[s].map((x: number) => Math.round(x)).join(', ')}\n- ${s} R2: ${g2.weeklyDemand[s].map((x: number) => Math.round(x)).join(', ')}`).join('\n');
 const stockD = () => SKUS.map((s) => `- ${s}: ${g2.dailyStockWeeks.products[s].slice(-130).filter((_: number, i: number) => i % 5 === 0).map((x: number) => nf(x, 1)).join(' ')}`).join('\n');
 
