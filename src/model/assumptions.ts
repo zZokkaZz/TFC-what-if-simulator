@@ -158,10 +158,10 @@ export const COEFFS = {
     verifyWith: 'Official R2: SKU có forecast lệch nhu cầu thật (cột Bias tab SC) — so tồn TP và SL pieces với model.',
   },
   obsoleteSpreadIntervalExp: {
-    value: 0.35,
+    value: 0.5,
     label: 'C2 — độ phân tán tuổi tồn theo production interval: σ × (chu kỳ mới ÷ chu kỳ R0)^mũ',
     unit: 'mũ',
-    source: 'Hiệu chỉnh official R1 + trial R2 (10/12), thay 0 (σ không đổi theo chu kỳ): official R1 rút interval 15 → 4 / 6 / 8 / 10 ngày làm obsolete 12,5 / 11,4 / 9,7 / 9,9% → 1,3 / 2,6 / 0,6 / 2,3% (2 SKU giữ 15 ngày gần như không đổi), model cũ chỉ ra 8,5 / 7,2 / 4,2 / 6,4%. Chu kỳ dài = lô lớn bán lâu → tuổi tồn phân tán rộng. RMSE obsolete 6 SKU (điểm) theo mũ 0 / 0,35 / 0,75: official R1 4,14 / 1,86 / 0,94; trial R2 1,87 / 1,53 / 1,35; trial R1 0,42 (không đổi interval). Bằng chứng từng SKU nghiêng về 0,75, NHƯNG tổng trial R2 thì không: mũ > ~0,4 làm obsolete KPI trial R2 thấp hơn game > 0,6 điểm và Payment terms R2 lệch > 10% (C-power PET 15 ngày game 12,4%, model 8,9–9,6%) → chọn 0,35 (ngưỡng test giữ nguyên). Official R1 obsolete KPI: model 6,53 → 4,01%, game 1,90%.',
+    source: '22/12 (official R2): 0,35 → 0,5. RMSE hủy hàng 6 SKU theo mũ 0,35 / 0,5 / 0,75 (điểm): trial R1 0,45 / 0,45 / 0,45; trial R2 1,46 / 1,36 / 1,29; official R1 1,94 / 1,22 / 0,92; official R2 1,96 / 1,11 / 1,57. Giá phải trả: Payment terms trial R2 lệch 9,7 → 11,6% (≈ €2,0k) — test cũ giữ nguyên ngưỡng, chạy với mũ 0,35 (ASSUMPTIONS mục 63). Trước đó: Hiệu chỉnh official R1 + trial R2 (10/12), thay 0 (σ không đổi theo chu kỳ): official R1 rút interval 15 → 4 / 6 / 8 / 10 ngày làm obsolete 12,5 / 11,4 / 9,7 / 9,9% → 1,3 / 2,6 / 0,6 / 2,3% (2 SKU giữ 15 ngày gần như không đổi), model cũ chỉ ra 8,5 / 7,2 / 4,2 / 6,4%. Chu kỳ dài = lô lớn bán lâu → tuổi tồn phân tán rộng. RMSE obsolete 6 SKU (điểm) theo mũ 0 / 0,35 / 0,75: official R1 4,14 / 1,86 / 0,94; trial R2 1,87 / 1,53 / 1,35; trial R1 0,42 (không đổi interval). Bằng chứng từng SKU nghiêng về 0,75, NHƯNG tổng trial R2 thì không: mũ > ~0,4 làm obsolete KPI trial R2 thấp hơn game > 0,6 điểm và Payment terms R2 lệch > 10% (C-power PET 15 ngày game 12,4%, model 8,9–9,6%) → chọn 0,35 (ngưỡng test giữ nguyên). Official R1 obsolete KPI: model 6,53 → 4,01%, game 1,90%.',
     status: 'chưa xác minh',
     usedIn: 'src/model/supplyChain.ts (obsolete theo tuổi tồn)',
     verifyWith: 'Đã thử 18/12/2026 (official R2): mũ riêng official 0,75 → obsolete KPI R1 4,00 → 1,98% (game 1,90), R2 5,42 → 2,40% (game 3,73) nhưng lít đóng chai và Purchase value lệch xa (R2 −4,1%, €58k), ROI R1 / R2 lệch 1,24 / 3,40 điểm → KHÔNG giữ (ASSUMPTIONS 60). Obsolete game thấp mà sản lượng game vẫn cao → thiếu một nguồn sản lượng khác (nghi tồn TP đầu round); kiểm lại khi có R3.',
@@ -210,6 +210,24 @@ export const COEFFS = {
     status: 'đã xác minh',
     usedIn: 'src/model/ops.ts (tồn & giờ công kho NL theo ngày)',
     verifyWith: 'Overflow kho NL ở round đổi lot size NL khác (vd tăng lot size, hoặc đổi nhiều NL cùng lúc).',
+  },
+  fgBatchDispersionExp: {
+    value: 0.5,
+    label: 'Kho TP — dao động tồn theo ngày co giãn theo (cỡ mẻ mới ÷ cỡ mẻ R0)^mũ',
+    unit: 'mũ',
+    source: 'Hiệu chỉnh official R1 + R2 (22/12), thay mũ 1 (tỷ lệ thuận) dùng từ M1. Tồn TP theo ngày (game, tab Theo ngày): TB model đúng (R1 1.236 vs 1.229 pallet; R2 1.238 vs 1.259) nhưng độ lệch chuẩn model 159 / 142 vs game 261 / 312 → overflow kho TP thiếu €11–16k. Mũ 0,5: overflow TP lệch R1 −11,4k → −1,6k, R2 −15,9k → −6,1k, trial R2 −4,3k → −1,6k, trial R1 +2,6k không đổi. Cùng dạng, cùng số mũ với kho NL (rmLotDispersionExp). Mũ 0,3 làm R1 vượt sang +6,1k. ASSUMPTIONS mục 63.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (stockDaily — tồn kho TP theo ngày, overflow)',
+    verifyWith: 'Tồn TP theo ngày của round 3.',
+  },
+  rmStockLateShortfall: {
+    value: 0.4,
+    label: 'Kho NL — tồn TB hụt đi vì NCC giao trễ: × (1 − k × (1 − reliability thực))',
+    unit: 'lần',
+    source: 'Hiệu chỉnh trial R1, R2 + official R1, R2 (22/12), trước = 0 (không có). NCC giao trễ thì tồn TB thấp hơn safety stock + ½ lô: official Orange reliability 78 / 72% → hụt 0,85 / 0,86 tuần; NCC ≥ 92% hụt ~0. 20 điểm (5 NL × 4 round): khớp tốt nhất 0,75, sai số 0,58 → 0,29 tuần, bỏ từng round vẫn 0,70–0,95. Chọn 0,4: 0,75 làm overflow kho NL trial R1 và dòng Stock official R2 lệch thêm; 0,4 thì tổng lệch P&L không round nào tệ đi đáng kể. ASSUMPTIONS mục 63.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (tồn NL lý thuyết → tồn, giá trị tồn, kho NL)',
+    verifyWith: 'Tồn NL (tuần) và reliability từng NCC ở round 3.',
   },
   deliveryWindowSpread: {
     value: 1,
@@ -334,6 +352,15 @@ export const COEFFS = {
     usedIn: 'src/model/ops.ts (hoursDaily kho TP)',
     verifyWith: 'Round chính thức R1: Outbound flexible manpower game so với model (FTE kho TP 3, mẻ nhỏ hơn R0 nhiều).',
   },
+  changeoverDisruptionWeight: {
+    value: 0.75,
+    label: 'Giờ changeover tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',
+    unit: '× giờ hỏng',
+    source: 'Hiệu chỉnh official R1 + R2 (22/12), thay giá trị 1 (viết cứng). Changeover là giờ dừng CÓ KẾ HOẠCH: official R1 → R2 changeover 9,5 → 14,9 giờ mà adherence game đứng ở 94,0 → 94,3%. Với giờ dây chuyền của game, RMSE adherence 4 round theo trọng số 1 / 0,75 / 0,5: 2,15 / 1,36 / 0,79 điểm. Chọn 0,75 (không phải 0,5): 0,5 làm SL khách trial R2 và official R2 vượt game, tổng lệch các dòng P&L tăng lại. ASSUMPTIONS mục 63.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (plan adherence), src/model/calibration.ts (k plan adherence)',
+    verifyWith: 'Plan adherence round 3 khi giờ changeover đổi nhiều.',
+  },
   maintenanceDisruptionWeight: {
     value: 1,
     label: 'Giờ bảo trì có kế hoạch (PM) tính vào "gián đoạn" của plan adherence, so với giờ hỏng đột xuất',
@@ -439,6 +466,8 @@ export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRu
  * 19/12/2026 — gộp SL khách theo dòng đơn (ChatGPT nêu, Claude kiểm 6 round). BẬT từ 19/12 (ASSUMPTIONS 61–62).
  * Bật thử: BACKTEST_ON=customerSlLineWeights npx tsx scripts/backtest-all.ts (all19 = 5 công tắc 18/12 + công tắc này).
  */
+/** Hiệu chỉnh 22/12/2026 (ASSUMPTIONS 63): giá trị TRƯỚC khi sửa của 4 hệ số — test cũ chạy lại bản cũ, script so trước / sau. */
+export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp: 0.35, rmStockLateShortfall: 0, changeoverDisruptionWeight: 1 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 

@@ -11,6 +11,7 @@ import o2j from '../src/data/official/round2_results.json';
 import type { Round0Data } from '../src/data/types';
 import type { Results } from '../src/model/types';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { customerSkuLineWeights, deadlinePerHour } from '../src/model/sales';
 // Bộ B+ đã nộp + số NCC thật (module này tự đặt OFFICIAL_R2=1 trước khi nạp scripts/eval.ts)
@@ -148,7 +149,7 @@ describe('Model khi bật công tắc customerSlLineWeights', () => {
   });
   it('official R2 (B+, số NCC thật), riêng công tắc này (5 công tắc 18/12 = 0): SL order lines SAVE lệch game < 0,5 điểm khi bật, > 2 điểm khi tắt; thưởng/phạt SAVE lệch < €15k khi bật', () => {
     const iso = <T,>(f: () => T): T => { CALIBRATION_SWITCHES_1812.forEach((id) => { sw[id].value = 0; }); try { return f(); } finally { restore(); } };
-    const on = iso(() => run(1, () => simulate(inputsAct, off))), offRes = iso(() => run(0, () => simulate(inputsAct, off)));
+    const on = before2212(() => iso(() => run(1, () => simulate(inputsAct, off)))), offRes = before2212(() => iso(() => run(0, () => simulate(inputsAct, off))));
     const game = o2g.customers.SAVE.slOrderLines;
     expect(Math.abs(slOl(on, 'SAVE') - game)).toBeLessThan(0.005);
     expect(Math.abs(slOl(offRes, 'SAVE') - game)).toBeGreaterThan(0.02);

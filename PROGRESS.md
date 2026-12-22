@@ -138,6 +138,8 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 6. Nhật ký phiên (thêm dòng mới ở trên cùng)
 
+- 22/12/2026 — Sửa 4 lỗi model còn lại (ASSUMPTIONS 63), viết `scripts/doi-chung-r2.ts` (đổi riêng từng quyết định R2), báo cáo slide `notes/bao_cao_R2.html` và file `notes/gemini_R2_tu_A_den_Z.md`. Tiếp theo: chờ CEO chuyển phản biện của Gemini và file R3.
+
 - 19/12/2026 (2) — **CEO: "m thấy như nào hợp lí nhất thì làm" → bật 5 sửa + viết bài học R2 → R3.**
   - Bật Other, Energy lít, RM inspection, promotion sheet, SL theo dòng đơn; deadline official tắt. ROI official R1 / R2 model 20,77 / 28,02 (game 22,53 / 29,38). Bộ R2 đang nhập 20,77%.
   - 17 test đổi theo (ASSUMPTIONS 62): ngưỡng cũ giữ nguyên cho cách cũ (công tắc = 0), thêm test ghi giá phải trả cho mặc định mới. 779 test.

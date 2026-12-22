@@ -189,7 +189,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     // Giờ PM đã nằm trong needHours (→ overtime). Có tính PM như "gián đoạn" giống hỏng đột xuất không: COEFFS (mặc định 0)
     const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
     const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
-    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + changeover + pmDisruption + otDisruption) / (C + overtime)));
+    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
     lineExtra.push({ sigmaHours, avgChangeoverH });
     return {
       name: ls.name, skus: prods.map((p) => p.sku), shifts: ls.shifts, smed: ls.smed, increaseSpeed: ls.increaseSpeed, workersPerShift: line.workersPerShift,
@@ -273,7 +273,8 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     rmMeanHours.receiving += perWeek * (RM_NORMS.receiveHoursPerLine + f.palletsPerDelivery * RM_NORMS.receiveHoursPerPallet)
       + secPerWeek * (RM_NORMS.receiveHoursPerLine + secPallets * RM_NORMS.receiveHoursPerPallet);
     rmMeanHours.inspection += o.rmInspection[f.key] ? (perWeek + secPerWeek) * RM_NORMS.inspectionHoursPerLine : 0;
-    rmTheory[f.key] = f.avgStockUnits;
+    // 22/12: NCC giao trễ → tồn TB thấp hơn SS + ½ lô: × (1 − k × (1 − reliability thực)). 20 điểm (4 round × 5 NL): sai số 0,58 → 0,29 tuần (ASSUMPTIONS 63)
+    rmTheory[f.key] = f.avgStockUnits * Math.max(0, 1 - COEFFS.rmStockLateShortfall.value * (1 - risk[f.key].reliability));
     rmLot[f.key] = f.orderUnits;
   }
   let tankIssuesPerRound = 0;
@@ -378,7 +379,7 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
     const series = cal.replay.fgUnits[sku];
     const m0 = mean(series);
     const M = base ? core.fgTheory[sku] * (m0 / base.fgTheory[sku]) : m0;
-    const s = base ? core.fgBatch[sku] / base.fgBatch[sku] : 1;
+    const s = base ? Math.pow(core.fgBatch[sku] / base.fgBatch[sku], COEFFS.fgBatchDispersionExp.value) : 1;
     const upp = data.products.find((p) => p.key === sku)!.unitsPerPallet;
     for (let d = 0; d < D; d++) fgPallets[d] += Math.max(0, M + (series[d] - m0) * s) / upp;
   }

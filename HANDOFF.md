@@ -1,5 +1,9 @@
 # HANDOFF — Đọc file này TRƯỚC TIÊN (phiên Claude mới)
 
+> Cập nhật 22/12/2026: **Sửa thêm 4 lỗi model + báo cáo R2 đầy đủ.** Model: tồn kho TP theo ngày, hàng hủy, tồn NL khi NCC trễ, giờ changeover (ASSUMPTIONS 63; giá trị cũ ở `BEFORE_2212`).
+> - ROI model − game: official R1 −1,76 → −1,16, R2 −1,36 → +0,66; trial R1 +0,27; trial R2 +0,40 → +0,72 (xấu hơn chút). Tổng lệch các dòng tiền −26%.
+> - **Báo cáo:** `notes/bao_cao_R2.html` (slide, 33 quyết định) và `notes/gemini_R2_tu_A_den_Z.md` (đưa cho Gemini). Sinh bằng `npx tsx scripts/bao-cao-r2.ts`; sửa lời ở `scripts/bao-cao-r2/`, không sửa tay hai file kia. Đối chứng từng quyết định: `scripts/doi-chung-r2.ts`.
+> - Việc mở: model có thể nhạy quá ít với safety stock TP; chưa có biến động nhu cầu khi Heavy. Chờ phản biện của Gemini và file R3.
 > Cập nhật 19/12/2026 (2): **CEO giao Claude chọn → đã BẬT 5 sửa có bằng chứng** (Other 3% contracted, Energy theo lít, dòng RM inspection, promotion theo luật sheet, SL khách gộp theo dòng đơn); deadline official 0,0028 TẮT (phần bù).
 > - Model mới thấp hơn game khoảng 1,4–1,8 điểm ROI ở cả official R1 (20,77 vs 22,53) và R2 (28,02 vs 29,38). Bộ R2 đang nhập: 20,77% (cách cũ 22,39%).
 > - **Đọc trước khi quyết R3: `notes/R3_bai_hoc_tu_R2.md`** (bài học R2 kèm số + bảng đọc lệch model). ASSUMPTIONS 62: test nào đổi và vì sao (cách cũ vẫn có test, công tắc = 0 là quay lại).

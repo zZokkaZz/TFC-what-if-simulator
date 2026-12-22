@@ -11,6 +11,7 @@ import type { Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { salesCiFromTable } from '../src/model/ciLookup';
@@ -132,7 +133,8 @@ describe('Bộ quyết định đang nhập ở R2 = bộ đã nộp Round 1 (no
     }
   });
   it('model chạy bộ R2 đang nhập: ROI 20,77% (model, hiệu chỉnh 19/12; cách cũ 22,39%; game R1 22,53% — backtest official R1)', () => {
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2077, 3); // 19/12: 22,39% → 20,77% khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
+    expect(simulate(start, d).finance.roi).toBeCloseTo(0.21375, 3); // 22/12 (ASSUMPTIONS 63); bản trước 22/12 vẫn 0,2077:
+    expect(before2212(() => simulate(start, d)).finance.roi).toBeCloseTo(0.2077, 3); // 19/12: 22,39% → 20,77% khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
   });
 });
 

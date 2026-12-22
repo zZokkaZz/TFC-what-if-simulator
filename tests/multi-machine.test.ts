@@ -11,6 +11,7 @@ import type { Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { lineSettings, mixerNames, primaryLinePatch, primaryMixerPatch } from '../src/model/machines';
@@ -51,7 +52,8 @@ describe('Không thêm máy → giữ đúng số cũ', () => {
       expect(r.production.every((p) => p.line === inp.ops.bottlingLine && p.mixer === inp.ops.mixer)).toBe(true);
     }
     // 22,39% → 22,40% (13/12: Energy theo giờ run, Water theo số lô — game R1 22,53%)
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2077, 4); // 19/12: 0,2240 → 0,2077 khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
+    expect(simulate(start, d).finance.roi).toBeCloseTo(0.21375, 4); // 22/12 (ASSUMPTIONS 63); bản trước 22/12 vẫn 0,2077:
+    expect(before2212(() => simulate(start, d)).finance.roi).toBeCloseTo(0.2077, 4); // 19/12: 0,2240 → 0,2077 khi bật hiệu chỉnh R2 (ASSUMPTIONS 62)
     expect(simulate(baselineInputs(d), d).finance.roi).toBeCloseTo(-0.2414, 4);
   });
   it('gán SKU sang máy không chọn / tên lạ → về máy chính (model không vỡ)', () => {

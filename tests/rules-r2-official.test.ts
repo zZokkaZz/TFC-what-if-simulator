@@ -13,6 +13,7 @@ import type { Round0Data } from '../src/data/types';
 import type { Results } from '../src/model/types';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 import { BOTTLING, RM_NORMS, ROUND, WAREHOUSE } from '../src/model/rules';
+import { before2212 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
@@ -145,7 +146,7 @@ describe('Bật cả 5 công tắc', () => {
   });
 
   it('official R2 (B+, số NCC thật): Energy ±1%, Other ±€2,5k, Raw materials inspection ±20%, contracted Convi / SAVE ±1%, Purchase value ±1%', () => {
-    const r = simulate(inputsAct, off);
+    const r = before2212(() => simulate(inputsAct, off));
     const g = (l: string, parent?: string) => offRow(o2g, l, 'r2', parent);
     expect(Math.abs(fin(r, /^Energy$/) / g('Energy') - 1)).toBeLessThan(0.01);
     expect(Math.abs(fin(r, /^Other$/) - g('Other'))).toBeLessThan(2_500);
@@ -157,8 +158,8 @@ describe('Bật cả 5 công tắc', () => {
 
   it('official R2: SL order lines SAVE / Super sát game hơn hẳn khi tắt (deadline official, fit R1 — R2 là kiểm ngoài mẫu)', () => {
     const slOf = (r: Results, c: string) => r.sales.customers.find((x) => x.customer === c)!.slOrderLines;
-    const on = simulate(inputsAct, off);
-    setSwitches(0); const offRes = simulate(inputsAct, off); setSwitches(1);
+    const on = before2212(() => simulate(inputsAct, off));
+    setSwitches(0); const offRes = before2212(() => simulate(inputsAct, off)); setSwitches(1);
     for (const c of ['SAVE', 'Super']) {
       const game = o2g.customers[c as 'SAVE'].slOrderLines;
       expect(Math.abs(slOf(on, c) - game), c).toBeLessThan(Math.abs(slOf(offRes, c) - game));

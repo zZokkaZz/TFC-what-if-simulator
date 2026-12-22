@@ -1,4 +1,4 @@
-# Bài học từ Round 2 để quyết Round 3 (19/12/2026)
+# Bài học từ Round 2 để quyết Round 3 (19/12/2026, cập nhật 22/12)
 
 > **Chưa phải kế hoạch R3.** Chưa có file R3, nên chưa biết bảng CI, giá NCC và lựa chọn mới của R3.
 > File này gom những gì R2 đã dạy, kèm số, để khi có file R3 thì quyết nhanh và tránh lặp lỗi.
@@ -21,19 +21,22 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 | Bán thêm khi đổi promotion = luật sheet | 9/9 cặp R2 nằm trong khoảng | Heavy: nhu cầu +7–8% (game R2 +6,7% khi Super không khuyến mãi) |
 
 - **Không bật** hệ số deadline official 0,0028: đó là phần bù cho lỗi gộp SL.
-- **Lệch còn lại của model mới** (official R1 / R2, model − game, số NCC thật):
+- **22/12 sửa thêm 4 lỗi** (ASSUMPTIONS 63): tồn kho TP theo ngày, hàng hủy, tồn NL khi NCC trễ, giờ changeover. Tổng độ lệch các dòng tiền qua 4 round giảm 26%.
+- **Lệch còn lại** (official R1 / R2, model − game, số NCC thật):
 
 | Dòng | R1 | R2 | Đọc model R3 thế nào |
 |---|---|---|---|
-| ROI | −1,76 điểm | −1,36 điểm | Model **thấp** hơn game khoảng 1,4–1,8 điểm |
-| SL Convi | −1,5 điểm | −2,1 điểm | SL 3 SKU PET model thấp 1–3 điểm → đừng hạ SL hứa Convi chỉ vì model |
-| SL SAVE / Super | −0,6 / −0,5 | −0,4 / −0,7 | Hơi thấp (thận trọng) |
-| Costs of scrap | +€16,5k | +€11,2k | Model báo hủy hàng cao hơn thật |
-| Stock (vốn) | +€22,4k | +€14,2k | Model báo tồn cao hơn thật |
-| Overflow kho TP | −€11,4k | −€15,9k | Model báo tràn kho TP **thấp 4–6 lần** (mục 4) |
-| Inbound flex | −€6,0k | −€6,0k | Thời vụ kho NL model thấp |
+| ROI | −1,16 điểm | +0,66 điểm | Hết lệch một chiều. Coi sai số là ±1,2 điểm |
+| SL Convi | −1,2 điểm | −1,5 điểm | Cộng khoảng 1,3 điểm trước khi chọn SL hứa |
+| SL SAVE / Super | −0,3 / −0,2 | +0,2 / −0,1 | Khớp; vẫn chừa biên |
+| Costs of scrap | +€10,9k | +€4,0k | Model hơi cao |
+| Stock (vốn) | +€11,7k | −€4,2k | Dùng được |
+| Overflow kho TP | −€1,3k | −€5,3k | Model hơi thấp |
+| Outbound flex | +€8,3k | −€10,3k | Ngược chiều hai round: đừng tin |
+| Inbound flex | −€6,2k | −€6,9k | Cộng khoảng €6,5k |
+| Mua nguyên liệu | −€1,4k | −€19,9k | Khi Heavy, cộng thêm 1–2% |
 
-- Các lệch trên nhất quán ở 2 round, nhưng không có quy luật để sửa trong code. Hãy đọc như hiệu chỉnh tay. Nguồn: `scripts/backtest-all.ts`, mặc định 19/12.
+- Nguồn: `scripts/backtest-all.ts`, mặc định 22/12.
 - Cách cũ (mọi công tắc = 0) cho ROI official R1 22,40% (game 22,53%) là nhờ lỗi bù nhau, R2 thì lệch +2,42 điểm.
 
 ## 1. Service level hứa với khách — chỗ R2 mất nhiều nhất
@@ -59,8 +62,13 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 | Hứa 96, giao 97 | 31,38% |
 
 - **Dùng model R3:**
-  - SL khách model giờ hơi thấp (−0,4…−0,7 điểm SAVE / Super; Convi −1,5…−2,1).
+  - SL khách model (22/12): SAVE / Super lệch trong ±0,3 điểm; Convi thấp hơn thật 1,2–1,5 điểm.
   - Sai số SL SKU còn ±1–2,5 điểm → chừa biên ít nhất 1 điểm giữa SL model và SL hứa.
+
+- **Cắt safety stock TP đúng lúc bật Heavy [suy luận]:** bốn SKU bị cắt (C-power 1L, C-power PET, Mango PET, Mango 1L) gây 83% cú tụt SL của SAVE.
+  - Nếu bốn SKU giữ SL của R1 thì SAVE khoảng 96,2%, không bị phạt. Đây là cận trên: model chỉ thấy tác động nhỏ.
+  - Cả bốn lần cắt chỉ bớt €12.799 vốn tồn.
+- **Mức hứa tốt nhất nếu giao y như R2 [suy luận]:** Super 97, Convi 98, SAVE 95 → thêm €36.863, gần 1 điểm ROI.
 
 ## 2. Promotion và forecast
 
@@ -114,14 +122,14 @@ CEO giao "thấy hợp lí nhất thì làm". Claude bật 5 sửa có bằng ch
 - **Giờ kho TP [game]:** đỉnh 91,78 giờ công ngày 104 (3 FTE ≈ 24 giờ / ngày); thời vụ xuất €36.857.
   - Model thấp ở R2 (€23k).
   - Đỉnh giờ trùng lúc Orange 1L tuần 21 khách đặt 465.000 (×3,5 tuần thường).
-- **Dùng model R3:** model chưa có đỉnh theo ngày → không tin số tràn kho TP và thời vụ xuất của model. Cộng thêm khoảng €15k cho tràn kho TP nếu cấu hình giống R2.
+- **Dùng model R3 (22/12):** đỉnh tồn theo ngày đã sửa, tràn kho TP chỉ còn thấp hơn thật khoảng €1–5k. Thời vụ xuất vẫn chưa tin được: R1 model cao hơn €8k, R2 thấp hơn €10k.
 
 ## 5. Dây chuyền, máy trộn, chi phí chung
 
 - **Điện theo lít [game, 6 round]:** R2 chạy ít giờ hơn R1 (84,6 vs 93 giờ / tuần) mà điện tăng €199.884 → €218.028, vì máy nhanh đóng nhiều lít hơn.
 - **Other theo contracted:** doanh thu R2 tăng → Other €198.257 (R1 €179.933).
 - **Nước:** game 108,5 lô × ~€343 / lô; model 117,7 lô (cao 8%). Số lô thật thấp hơn lý thuyết, cơ chế chưa rõ.
-- **Adherence** game 94,3% vs model 89,4% (official R2): model thận trọng về khả năng theo kế hoạch.
+- **Adherence** game 94,3% vs model 90,6% (official R2, mặc định 22/12): model thận trọng về khả năng theo kế hoạch.
 
 ## 6. Lựa chọn MỚI trong Inbox R2 — cần thông tin R3 mới quyết được
 

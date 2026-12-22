@@ -10,6 +10,7 @@ import type { Round0Data } from '../src/data/types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Results } from '../src/model/types';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
+import { before2212 } from './truoc2212';
 import { simulate } from '../src/model/simulate';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
@@ -38,7 +39,7 @@ const sl = (r: Results, c: string) => r.sales.customers.find((x) => x.customer =
 
 describe('Official R1 (số NCC thật) khi bật cả 5 công tắc', () => {
   let offRes: Results, on: Results;
-  beforeAll(() => { setSwitches(0); offRes = simulate(apply(patch), d); setSwitches(1); on = simulate(apply(patch), d); restore(); });
+  beforeAll(() => { setSwitches(0); offRes = before2212(() => simulate(apply(patch), d)); setSwitches(1); on = before2212(() => simulate(apply(patch), d)); restore(); });
   afterAll(restore);
 
   it('Other ±€10 (luật 3% contracted), Raw materials inspection ±5% (luật 2 giờ × €42 × dòng nhận hàng)', () => {

@@ -13,6 +13,7 @@ import type { Results } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
 import { salesSlCurve } from '../src/model/ciLookup';
+import { before2212 } from './truoc2212';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
@@ -38,8 +39,9 @@ const withOld = <T,>(f: () => T): T => {
   SW.forEach((id) => { cf[id].value = 0; });
   try { return f(); } finally { SW.forEach((id, i) => { cf[id].value = keep[i]; }); }
 };
-const rOld = withOld(() => simulate(apply(actual), d));
-const rEstOld = withOld(() => simulate(apply(patch), d));
+const rOld = before2212(() => withOld(() => simulate(apply(actual), d)));
+const rEstOld = before2212(() => withOld(() => simulate(apply(patch), d)));
+const r1912 = before2212(() => simulate(apply(actual), d)); // mặc định 19/12, trước hiệu chỉnh 22/12
 const gf = (l: string) => g.finance.find((x) => x.label === l)!.r1;
 const fin = (res: Results, l: string) => res.finance.rows.find((x) => x.label === l)!.value;
 const kpi = (res: Results, l: string) => buildKpis(d, res, b).find((k) => k.label === l)!.scenario!;
@@ -53,8 +55,8 @@ describe('Backtest official R1 (số NCC thật)', () => {
     expect(Math.abs(rOld.finance.realizedRevenue / gf('Realized revenue') - 1)).toBeLessThan(0.015);
   });
   it('GIÁ PHẢI TRẢ khi bật hiệu chỉnh 19/12 (mặc định): ROI model THẤP hơn game 1,2–2,3 điểm (20,77% vs 22,53%) — lỗi bù nhau lộ ra: SL SKU PET official model thấp → phạt / thưởng Convi thấp; scrap, tồn model cao (ASSUMPTIONS 61–62); doanh thu ±1,5%', () => {
-    expect(g.ranking.roi - r.finance.roi).toBeGreaterThan(0.012);
-    expect(g.ranking.roi - r.finance.roi).toBeLessThan(0.023);
+    expect(g.ranking.roi - r1912.finance.roi).toBeGreaterThan(0.012);
+    expect(g.ranking.roi - r1912.finance.roi).toBeLessThan(0.023);
     expect(Math.abs(r.finance.realizedRevenue / gf('Realized revenue') - 1)).toBeLessThan(0.015);
   });
   it('Purchase value ±2% (obsolete thấp hơn → mua ít hơn; trước hiệu chỉnh +5%)', () => {
@@ -76,7 +78,7 @@ describe('Backtest official R1 (số NCC thật)', () => {
     expect(g.line.adherence - r.ops.line.planAdherence).toBeLessThan(0.035);
   });
   it('Giới hạn đã biết: Stock model cao hơn game 3–8% (Orange tồn 4,6 vs 3,7 tuần do làm tròn cỡ đơn 60.000 L) → Investment cao hơn ≤ 1%; trước 11/12: +10,8% (giá vốn TP chỉ theo giá vật tư)', () => {
-    const k = fin(r, 'Stock') / gf('Stock') - 1;
+    const k = fin(r1912, 'Stock') / gf('Stock') - 1;
     expect(k).toBeGreaterThan(0.03);
     expect(k).toBeLessThan(0.08);
     expect(Math.abs(r.finance.investment / gf('Investment') - 1)).toBeLessThan(0.01);

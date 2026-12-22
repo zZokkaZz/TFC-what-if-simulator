@@ -1400,3 +1400,44 @@ Model cũ báo SL SAVE cao hơn thật 1,3–2,4 điểm. Hứa SL SAVE theo mod
 - **Phép đo "gói 5 công tắc 18/12"** (`rules-r2-official`, `calibration-switches-r1`): giữ công tắc 19/12 = 0 khi đo, đúng như lúc thiết kế.
 
 **Quay lại cách cũ:** đặt các công tắc về 0 trong `src/model/assumptions.ts`. Mọi test cách cũ vẫn có.
+
+## 63. Hiệu chỉnh 22/12/2026: bốn lỗi còn lại sau khi có số Round 2
+
+CEO: "sửa tiếp nốt phần còn lại". Bốn hệ số dưới đây nằm trong `COEFFS`; giá trị cũ giữ ở `BEFORE_2212` (`src/model/assumptions.ts`).
+
+| Hệ số | Cũ → mới | Lỗi | Bằng chứng |
+|---|---|---|---|
+| `fgBatchDispersionExp` | 1 → 0,5 | Tồn kho TP theo ngày quá phẳng khi lô nhỏ đi, nên báo tràn kho quá thấp | Tồn trung bình đúng (1.236 so với 1.229; 1.238 so với 1.259 pallet), nhưng độ lệch chuẩn ngày model 159 / 142, game 261 / 312 (official R1 / R2) |
+| `obsoleteSpreadIntervalExp` | 0,35 → 0,5 | Hàng hủy đoán quá cao khi rút production interval | RMSE theo SKU (điểm %): trial R1 0,45 → 0,45; trial R2 1,46 → 1,36; official R1 1,94 → 1,22; official R2 1,96 → 1,11 |
+| `rmStockLateShortfall` | 0 → 0,4 (mới) | NCC giao trễ thì tồn trung bình hụt, model không trừ | 20 điểm (5 NL × 4 round). Khớp nhất ở 0,75 (sai số 0,58 → 0,29 tuần), nhưng 0,75 làm tràn kho NL trial R1 và Stock official R2 xấu đi, nên chỉ lấy 0,4 |
+| `changeoverDisruptionWeight` | 1 → 0,75 (mới) | Giờ đổi hàng phá kế hoạch nặng như máy hỏng | Official R1 → R2: đổi hàng 9,5 → 14,9 giờ mà adherence 94,0 → 94,3%. RMSE adherence ở 1 / 0,75 / 0,5 = 2,15 / 1,36 / 0,79; mức 0,5 làm SL khách cao hơn thật |
+
+**Backtest** (số NCC thật, model − game):
+
+| Round | ROI trước → sau (điểm) | Tổng độ lệch tuyệt đối các dòng tiền |
+|---|---|---|
+| Trial R1 | +0,36 → +0,27 | €21,8k → €21,3k |
+| Trial R2 | +0,40 → **+0,72 (xấu hơn)** | €56,9k → €49,9k |
+| Official R1 | −1,76 → −1,16 | €121,2k → €74,4k |
+| Official R2 | −1,36 → +0,66 | €153,1k → €117,3k |
+| Cộng | | €353,1k → €262,9k (−26%) |
+
+**Cái giá, nói thẳng:**
+- ROI trial R2 lệch hơn 0,32 điểm. Tổng lệch từng dòng của round đó vẫn giảm.
+- Dòng Payment terms trial R2 lệch 11,4%, vượt ngưỡng test cũ 10%.
+- 13 test khóa số cũ bị đỏ khi đổi mặc định. Không nới ngưỡng: các test đó giữ nguyên ngưỡng và chạy với `BEFORE_2212` (`tests/truoc2212.ts`); mặc định mới có test riêng `tests/hieu-chinh-2212.test.ts`.
+
+**Đã thử, không giữ:** mũ dao động cho giờ công kho; trọng số bảo trì 0,75; `rmStockLateShortfall` 0,75; trọng số changeover 0,5 và 0,25.
+
+**Còn lệch** (official R1 / R2):
+- Mua nguyên liệu −€1,4k / −€19,9k.
+- Thưởng Convi −€12,4k / −€15,1k. SL Convi −1,2 / −1,5 điểm.
+- Thời vụ xuất +€8,3k / −€10,3k: ngược chiều, chưa rõ cơ chế.
+- Thời vụ nhập −€6,2k / −€6,9k. Hàng hủy +€10,9k / +€4,0k. Adherence −2,1 / −3,7 điểm.
+
+**Chưa mô hình:**
+- Heavy làm nhu cầu biến động mạnh hơn (mới có một round Heavy).
+- Kiểm hàng làm tỷ lệ bị loại tăng.
+- Số lần giao PET thật (39,1).
+
+**Nghi vấn lớn nhất:** model có thể nhạy quá ít với safety stock thành phẩm. Bốn SKU bị cắt safety stock ở R2 đều giao tụt cho SAVE; chúng chiếm 7,0 trong 8,4 điểm tụt cộng dồn. Trả cả sáu ô về mức R1 thì model chỉ cho SAVE +0,14 điểm. Chưa đủ bằng chứng để tách phần do cắt đệm và phần do Heavy, nên chưa sửa.

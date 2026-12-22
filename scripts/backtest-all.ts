@@ -74,6 +74,12 @@ async function child(mode: string): Promise<RoundOut[]> {
     if (!(id in COEFFS)) throw new Error(`Không có công tắc COEFFS.${id}`);
     (COEFFS as Record<string, { value: number }>)[id].value = 1;
   }
+  // BACKTEST_SET=fgBatchDispersionExp:0.5,… → đặt giá trị hệ số bất kỳ (chỉ để thử, không đổi mặc định)
+  for (const kv of (process.env.BACKTEST_SET ?? '').split(',').filter(Boolean)) {
+    const [id, v] = kv.split(':');
+    if (!(id in COEFFS) || !Number.isFinite(Number(v))) throw new Error(`BACKTEST_SET sai: ${kv}`);
+    (COEFFS as Record<string, { value: number }>)[id].value = Number(v);
+  }
   const { simulate, baselineInputs } = await import('../src/model/simulate');
   const { buildKpis } = await import('../src/model/kpi');
   type Res = ReturnType<typeof simulate>;
