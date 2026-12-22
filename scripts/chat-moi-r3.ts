@@ -111,7 +111,11 @@ ${tbl(['Dòng', 'R0', 'R1', 'R2'], [
   dong('Điện', 'Energy'), dong('Nước', 'Water'), dong('Other', 'Other'), dong('Chỗ chứa và tràn', 'Space'), dong('Tràn kho nguyên liệu', 'Overflow raw materials warehouse'), dong('Tràn kho thành phẩm', 'Overflow finished goods warehouse'),
   dong('Hàng hủy', 'Costs of scrap'), dong('Thời vụ kho nguyên liệu', 'Inbound flexible manpower'), dong('Kiểm hàng', 'Raw materials inspection'), dong('Thời vụ kho thành phẩm', 'Outbound flexible manpower'), dong('Phân phối', 'Distribution costs'),
   dong('**Operating profit**', 'Operating profit'), dong('**Investment**', 'Investment'), dong('Máy', 'Machines'), dong('Tồn kho', 'Stock'), dong('Payment terms', 'Payment terms')])}
-**KPI so với dải các đội** (dải game bỏ 10% đầu và cuối):
+**KPI so với dải các đội** (cột Đầu kém và Đầu tốt là hai đầu dải game vẽ):
+
+- Info Center nói dải bỏ 10% đội đầu và 10% đội cuối. [luật]
+- Số thật không khớp câu đó: đỉnh dải ROI R2 = 31,33%, đúng bằng đội hạng 1. R1 cũng vậy (28,4% và 28,40%). [game]
+- Với ROI thì đỉnh dải là đội tốt nhất. KPI khác thì chưa chắc: Raw material costs của đội mình R2 (30,49%) còn tốt hơn đỉnh dải (31,10%). Game không ghi nhãn hai đầu dải. [game]
 
 ${tbl(['KPI', 'R0', 'R1', 'R2', 'Đầu kém', 'Đầu tốt'], [kpi('Purchasing', 'Rejection components (%)'), kpi('Purchasing', 'Availability components (%)'), kpi('Purchasing', 'Raw material costs (%)'), kpi('Operations', 'Production plan adherence'), kpi('Operations', 'Production costs (%)'), kpi('Sales', 'Shelf life customer (%)'), kpi('Sales', 'Revenue (customer)'), kpi('Sales', 'Profit (%)'), kpi('Supply Chain', 'Stock components (value)'), kpi('Supply Chain', 'Stock products (value)'), kpi('Supply Chain', 'Stock costs (%)')])}
 **Hạng từng phòng R2:** ${Object.entries<any>(top.departments).map(([k, x]) => `${k} ${x.ofRound2}`).join(' · ')}.
@@ -177,7 +181,7 @@ ${slide('model-con')}
 
 Bảng đầy đủ kèm bằng chứng: \`notes/gemini_R2_kiem_lai.md\`. Ba điều phải nhớ:
 
-1. **So theo cặp, không so từng ô.** Hạ cam kết NCC đi với safety stock nguyên liệu. Heavy đi với forecast, safety stock thành phẩm và mức hứa. Bảng đối chứng từng ô của ta đã thổi phồng Heavy của SAVE: +2,33 còn khoảng +1,6 đến +1,8 khi cho forecast đi cùng, và vẫn chưa trừ phần đơn giật mạnh.
+1. **So theo cặp, không so từng ô.** Hạ cam kết NCC đi với safety stock nguyên liệu. Heavy đi với forecast, safety stock thành phẩm và mức hứa. Bảng đối chứng từng ô của ta đã thổi phồng Heavy của SAVE: +2,33 còn khoảng +1,6 đến +1,8 khi cho forecast đi cùng, và vẫn chưa trừ phần đơn giật mạnh. Heavy của Convi cũng vậy: +0,91 là số **chưa** cho forecast đi cùng; tính cặp thì khoảng +0,6 đến +0,9 (model mới 0,69–0,74; model trước 22/12 0,58–0,92, forecast khi Light từ 0 đến +3%). [model]
 2. **Hai ô chưa ai thử:** Order deadline của SAVE và Frozen period.
 3. **Hai thay đổi cùng lúc thì không quy công được.** Kiểm hàng và TopSpeed 1 là ví dụ. Ở R3, ghi trước phép thử nào đang đổi chung với cái gì.
 
@@ -191,7 +195,7 @@ ${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
   ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách'],
   ['4', 'Số lần giao và cỡ đơn PET', 'R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3', 'Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu'],
   ['5', 'Mua nguyên liệu R2 thiếu €19.877', 'R2 nhiều; R1 chỉ €1.395', 'Kiểm hàng bị loại, hao khởi động và hàng hủy đã vào lượng mua đủ chưa'],
-  ['6', 'Độ nhạy với safety stock thành phẩm', 'C-power PET R2 là ca sạch nhất, một điểm', 'Chưa đổi mặc định. Khi quyết R3, coi model là lạc quan với việc cắt đệm'],
+  ['6', 'Độ nhạy với safety stock thành phẩm', 'Cắt đệm kéo SAVE xuống bao nhiêu là **chưa biết**. Số game gợi ý tối đa khoảng 1,2 điểm mức giao, lẫn với Heavy [suy luận]. Model chỉ thấy 0,14 (trả cả 6 mã về R1) đến 0,27 (trả 4 mã bị cắt). C-power PET R2 là ca sạch nhất, một điểm', 'Chưa đổi mặc định. So phương án R3 thì chạy **cả hai trường hợp**: nhạy như model và nhạy như số game gợi ý'],
   ['7', 'Order deadline → mức giao', 'Hướng rõ, độ lớn từ 0,15 đến 0,5 điểm mỗi giờ', 'Chạy cả hai mức. Đừng bật `deadlineOfficialRule`: 0,0028 là phần bù cho lỗi gộp cũ'],
   ['8', 'Thời vụ kho thành phẩm sai ngược chiều hai round', 'R1 +€8,3 nghìn, R2 −€10,3 nghìn', 'Có giờ công từng ngày của cả ba round trong JSON để dò. Đừng bỏ hệ số 1,3'],
   ['9', 'Frozen period', 'Sáu round đều 3 tuần', 'Không sửa được bằng số hiện có. Chỉ thử trong game hoặc giữ 3'],
@@ -210,6 +214,7 @@ Giữ nguyên Investment R2 (${eur(inv)}), mỗi 1 điểm ROI = ${eur(inv / 100
 ${tbl(['ROI R3', 'Tăng', 'Operating profit phải thêm'], [2, 3, 5, 7].map((x) => [pc(roi2 + x / 100, 1), `+${x} điểm`, eur(can(x / 100))]))}
 - **Gần chắc, khoảng 1 điểm:** hứa đúng mức. Nếu giao y như R2 mà hứa Super 97, Convi 98, SAVE 95 thì thêm khoảng €37 nghìn [suy luận].
 - **Có cơ sở, chưa chắc:** giữ đệm SKU nhỏ khi Heavy, Order deadline SAVE, giảm tồn và hàng hủy.
+- **Giảm tồn ở đâu:** không cắt thêm đệm SKU nhỏ (C-power 1L, Mango 1L, C-power PET, Mango PET). Muốn giảm tồn thì xét Orange 1L, nguyên liệu và production interval. Đây là hướng để thử, chưa phải kế hoạch.
 - **Muốn hơn 3 điểm** thì gần như phải có lựa chọn mới (PET tại chỗ là ứng viên lớn nhất) hoặc thêm doanh thu. R2 kém đầu dải doanh thu ${eur(g2.kpis.find((x: any) => x.kpi === 'Revenue (customer)').bandHigh - f2('Realized revenue'))} [game].
 - Đội đầu R2 chỉ ${pc(top.topRoi, 2)}. +6 hay +7 điểm là vượt xa đội đầu của R2: nói thẳng với người dùng khi số chưa đỡ được, không ép model ra số đẹp.
 
@@ -246,7 +251,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 1. Xuất phát từ bộ R2 đã nộp, không làm lại từ đầu.
 2. Chạy **cả hai đời model** (mặc định và \`BEFORE_2212\`). Chỉ giữ thay đổi thắng ở cả hai.
-3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2.
+3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2. Phương án nào đổi safety stock thành phẩm thì chạy cả hai trường hợp độ nhạy ở mục 10, dòng 6.
 4. **Mức hứa:** lấy mức giao model, cộng khoảng 1,3 điểm cho Convi, giữ nguyên cho SAVE và Super, rồi tính lại ngưỡng bằng bảng CI R3. Với bảng R2, chỉ hứa SAVE 96% khi dự báo từ 96,0% trở lên.
 5. Nhờ AI khác phản biện, nhưng kiểm từng ý.
 6. Trước khi nộp, ghi **bảng kỳ vọng** từng dòng để round sau so.
