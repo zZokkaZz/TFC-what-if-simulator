@@ -11,4 +11,5 @@ for (const [from, to] of [
   ['notes/R3_doi_dau.md', '03_R3_DOI_DAU.md'], ['notes/R3_bai_hoc_tu_R2.md', '04_BAI_HOC_R2.md'], ['MODEL_GUIDE.md', '05_MODEL_GUIDE.md'],
   ['notes/gemini_R2_tu_A_den_Z.md', '06_R2_TU_A_DEN_Z.md'], ['ASSUMPTIONS.md', '07_ASSUMPTIONS.md'], ['notes/R3_pa1_an_toan.json', 'claude_1.json'],
   ['notes/R3_pa2_can_bang.json', 'claude_2.json'], ['notes/R3_pa3_tan_cong.json', 'claude_3.json'],
+  ['notes/R3_pa4_thong_nhat.json', 'thong_nhat.json'], ['notes/R3_vong2_tra_loi_chatgpt.md', '08_VONG_2.md'],
 ]) copyFileSync(from, `${out}/${to}`);

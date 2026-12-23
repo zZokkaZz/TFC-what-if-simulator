@@ -28,7 +28,7 @@ describe('bộ công cụ R3', () => {
     for (const p of [{ 'sales.customers.SAVE.ciGame': 1.2 }, { 'purchasing.terms.PET.reliabilityActual': 1 }, { 'ops.shifts': 9 }, { 'ops.mixer': 'x' }, { 'sc.products.C-power PET.safetyStockWeeks': 1 }, { 'purchasing.agreedReliability.Orange': 0.82 }]) expect(() => build(p as never), JSON.stringify(p)).toThrow();
   });
   it('3 phương án: không vi phạm giới hạn ô nhập, tăng ở cả hai vòng khi chơi lại', () => {
-    for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong']) {
+    for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong', '4_thong_nhat']) {
       const p = JSON.parse(readFileSync(`notes/R3_pa${n}.json`, 'utf8')), i = build(p);
       expect((['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), n).toEqual([]);
       for (const x of choiLai(p)) expect(x.g, `${n} ${x.name}`).toBeGreaterThan(0);
@@ -52,6 +52,12 @@ describe('lớp số thật dựng lại đúng game R1, R2', () => {
       expect(overflowScale[n]).toBeGreaterThan(0.8); expect(overflowScale[n]).toBeLessThan(1.1);
       expect(Math.abs(tronTP(n, dec, mq) / dong(n, 'Mixer variable costs') - 1)).toBeLessThan(0.02);
       expect(nguoiKhoTP(n)).toBe(dong(n, 'Outbound permanent employees') + dong(n, 'Outbound flexible manpower'));
+    }
+  });
+  it('phí tràn kho game thu ÷ (€3 × pallet tràn) = khoảng 130 ngày ở cả bốn kho R1, R2, không phải 182', () => {
+    for (const n of [1, 2] as const) for (const [w, ten] of [['rm', 'raw materials'], ['fg', 'finished goods']] as const) {
+      const x = G[n].warehouses[w], ngay = dong(n, `Overflow ${ten} warehouse`) / (3 * x.overflow * x.usage);
+      expect(Math.abs(ngay - 130), `R${n} ${w}`).toBeLessThan(4);
     }
   });
   it('phí theo ngày: tank yard khớp 5 ngày / tuần (130 ngày / round), không khớp 7', () => {

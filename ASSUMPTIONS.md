@@ -1490,6 +1490,6 @@ Nằm ở `scripts/so-that-r3.ts`, chỉ dùng khi chấm phương án. Kết qu
 | Đệm thành phẩm | Dời cả đường tồn từng ngày R1, R2 theo mức đổi safety stock; phần dưới 0 là hàng không giao được | suy luận |
 | Kho thành phẩm | Pallet từng ngày từ tồn × nhu cầu; hệ số chỉnh phí tràn 0,93 (R1), 0,85 (R2) | dựng lại từ game |
 | Máy trộn | Số mẻ con theo nhu cầu thật từng tuần; lệch dưới 2% so với P&L | dựng lại từ game |
-| Kho thuê | Biểu phí R3 × pallet thật, 130 ngày (bãi bồn game tính 5 ngày/tuần) | suy luận |
+| Kho thuê | Biểu phí R3 × pallet thật, 130 ngày. Phí tràn game thu ÷ (€3 × % tràn × pallet đang dùng) = 130 (R0 NL), 131, 129 (R1), 129, 129 (R2) ngày; bãi bồn cũng khớp 5 ngày/tuần | phí tràn: từ số game; áp cho kho thuê: suy luận |
 | Đệm Squeeze | Trả lại một nửa mức phạt của model | suy luận |
 | `orderTradeUnitRounding` | Công tắc mới, mặc định 1 = như cũ; bộ dò dùng 0 | chưa xác minh |

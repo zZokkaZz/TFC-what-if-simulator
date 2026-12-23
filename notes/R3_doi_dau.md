@@ -63,3 +63,11 @@ Tổng: model đoán R1 21,37% (game 22,53%), R2 30,04% (game 29,38%).
 - "Chơi lại R2" dùng đúng nhu cầu đã biết của R2. Nhu cầu R3 sẽ khác.
 
 Số lần chấm: 541.564 trong 36 lượt. 315 nghìn lần đầu dùng thước chưa sửa xong, chỉ để tìm hướng; 202 nghìn dùng thước gần cuối; 24.525 lần vét cuối dùng đúng thước này. Các lượt có thể chấm trùng nhau.
+
+## 5. Sau vòng 1 với ChatGPT: bộ thống nhất 9 ô
+
+ChatGPT chấm bằng gói cũ, nên hai bên mỗi bên thắng trên thước của mình. Bộ ghép `R3_pa4_thong_nhat.json` có mức xấu nhất cao hơn cả ba bộ của ChatGPT trên **cả hai** thước: +1,86 (mới), +2,05 (cũ, bỏ dòng 182 ngày). Web hiện 32,03%. Chi tiết và số chứng minh: `R3_vong2_tra_loi_chatgpt.md`.
+
+- Theo ChatGPT: SAVE 17.00, trả đệm Orange PET về 2,1.
+- Giữ ý mình: Conventional, đệm C-power PET 2,5 và Mango 1L 2,1, không máy thổi, Super None.
+- Còn mở: Orange PET 2,1 / 1,9 / 1,7; phí ẩn của Conventional.
