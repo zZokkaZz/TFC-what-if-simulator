@@ -146,6 +146,18 @@ await t('purchasing: payment term 0 và 9 bị chặn, 1 và 8 hợp lệ', Prom
 await t('purchasing: CI game 3,2735 (reliability 100%) hợp lệ', assertSucceeds(setDoc(purRef, pur({ ...terms, ciGame: 3.2735 }))));
 await t('official: CI game khách 0,123 (SL hứa 75%) hợp lệ', assertSucceeds(setDoc(salesOff, sal({ Super: { ...fullOff, ciGame: 0.123 } }))));
 await t('official: mã đội quá dài (> 64 ký tự sau hậu tố) bị chặn', assertFails(setDoc(doc(alice, 'teams', `${'a'.repeat(56)}-official`, 'decisions', 'ops'), decision('alice', 'ops', ops))));
+// Round 3: ô mới bật được, giá trị lạ bị chặn, bản lược ô tắt (leanR3) vẫn ghi được
+await t('R3 ops: tự thổi chai + thuê ngoài MCC hợp lệ', assertSucceeds(setDoc(opsRef, decision('alice', 'ops', { ...ops, inflatePet: true, outsourceFg: 'MCC', mccPartner: 'Metro' }))));
+await t('R3 ops: kiểu thuê ngoài lạ bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, outsourceFg: 'Khác' }))));
+await t('R3 ops: inflatePet là chuỗi bị chặn', assertFails(setDoc(opsRef, decision('alice', 'ops', { ...ops, inflatePet: 'yes' }))));
+const flags = { Pack: true, PET: true, Orange: true, Mango: true, 'Vitamin C': true };
+const sup5 = { Pack: 'a', PET: 'b', Orange: 'c', Mango: 'd', 'Vitamin C': 'e' };
+const term5 = { Pack: full, PET: full, Orange: full, Mango: full, 'Vitamin C': full };
+await t('R3 purchasing: 5 NL đủ ô + VMI + supplier development (ca tốn biểu thức nhất) hợp lệ', assertSucceeds(setDoc(purRef, decision('bob', 'purchasing', { suppliers: sup5, terms: term5, vmi: flags, supplierDevelopment: flags }))));
+await t('R3 purchasing: VMI = chuỗi bị chặn', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: sup5, terms: term5, vmi: { Orange: 'yes' } }))));
+await t('R3 purchasing: VMI nguyên liệu lạ bị chặn', assertFails(setDoc(purRef, decision('bob', 'purchasing', { suppliers: sup5, terms: term5, vmi: { Sugar: true } }))));
+await t('R3 sales: VMI 3 khách hợp lệ', assertSucceeds(setDoc(salesOff, sal({ Super: { ...fullOff, vmi: true }, Convi: { ...fullOff, vmi: true }, SAVE: { ...fullOff, vmi: true } }))));
+await t('R3 sales: VMI = 1 bị chặn', assertFails(setDoc(salesOff, sal({ Super: { ...fullOff, vmi: 1 } }))));
 await t('không xóa được decisions', assertFails(deleteDoc(doc(alice, 'teams', TEAM, 'decisions', 'ops'))));
 const log = { uid: 'alice', role: 'ops', dept: 'ops', summary: 'Ops đổi số ca 2 → 3', changes: [{ path: 'ops.shifts', label: 'số ca', from: '2', to: '3' }], at: serverTimestamp() };
 let logRef;

@@ -1,6 +1,6 @@
 // ROUND 3 CHÍNH THỨC (trước khi nộp): src/data/official/round3.json phải = data/official/TFC_Official_R3.xlsx, và những điều đã báo
 // người dùng ở notes/R3_official_doc_file.md (cái mới, cái đổi so với R2) phải còn đúng với dữ liệu.
-// Đọc thẳng Excel (không qua script build) rồi so — LUẬT SỐ 1: số game chép nguyên. Model CHƯA dùng round3.json.
+// Đọc thẳng Excel (không qua script build) rồi so — LUẬT SỐ 1: số game chép nguyên. Phần nối vào model: tests/round3-options.test.ts.
 import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import r3j from '../src/data/official/round3.json';

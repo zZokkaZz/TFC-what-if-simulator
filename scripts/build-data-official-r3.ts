@@ -4,14 +4,14 @@
  *
  * Nguyên tắc (CLAUDE.md mục 0): chép nguyên số; tìm bảng theo tiêu đề cột / nhãn dòng, không hard-code tọa độ ô;
  * thiếu cột / nhãn lạ → DỪNG, không đoán. Không ghi thời điểm tạo vào JSON. KHÔNG đọc tab *_inbox.
- * CHƯA nối vào model: model vẫn dùng dữ liệu R0 + bảng CI R1/R2 cho tới khi người dùng duyệt (notes/R3_official_doc_file.md).
+ * 23/12 (CEO gật): ghép lựa chọn mới (`newOptionsR3`) và dây chuyền TopSpeed 2 vào src/data/official/round0.json cho model (src/model/round3.ts).
  *
  * Chạy: npm run data (tự bỏ qua nếu chưa có file).
  */
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ComponentKey, SkuKey } from '../src/data/types';
+import type { ComponentKey, Round0Data, Round3Options, SkuKey } from '../src/data/types';
 import type { OfficialR2ToolResult } from '../src/data/officialR2Types';
 import type { OfficialR3Data, OfficialR3NewItem, OfficialR3OpsCell } from '../src/data/officialR3Types';
 
@@ -295,7 +295,7 @@ const newItems: OfficialR3NewItem[] = [
 const out: OfficialR3Data = {
   meta: {
     source: 'data/official/TFC_Official_R3.xlsx', sheets: wb.SheetNames.filter((s) => !/inbox/i.test(s)),
-    notes: ['Round 3 chính thức, TRƯỚC khi nộp. Đội đã trả mọi ô thử về như cũ. Chưa nối vào model.'],
+    notes: ['Round 3 chính thức, TRƯỚC khi nộp. Đội đã trả mọi ô thử về như cũ. Lựa chọn mới đã nối vào model 23/12 (src/model/round3.ts).'],
   },
   ops: { cells: opsCells, decisions: opsDecisions, lines, mixers, tool: { line: toolLine, products: toolProducts, result: toolResult }, tries },
   sc, purchasing: { contracts, market, negotiate: purNegotiate }, sales, newOptions, newItems,
@@ -303,3 +303,30 @@ const out: OfficialR3Data = {
 mkdirSync(resolve('src/data/official'), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 console.log(`✔ build-data-official-r3: ${OUT} — Ops ${opsCells.length} ô, tool ${sc.intervalTries.length} lần, NCC ${market.length}, CI Sales ${salesNegotiate.length} / Pur ${purNegotiate.length} dòng, mục mới ${newItems.length}`);
+
+// ======================= Ghép vào dữ liệu model (official/round0.json) =======================
+const MODEL = resolve('src/data/official/round0.json');
+const model = JSON.parse(readFileSync(MODEL, 'utf8')) as Round0Data;
+const { text: _a, ...inflatePet } = newOptions.inflatePet, { text: _b, ...mccOpt } = newOptions.outsourceFg.MCC;
+const horizon: Round3Options['promotionHorizon'] = {};
+for (const c of salesContracts) {
+  const hs = salesNegotiate.filter((x) => x.customer === c.customer && x.item === 'Promotion horizon');
+  count(hs.length, 3, `Promotion horizon ${c.customer}`);
+  horizon[c.customer] = { pressure: c.promotionalPressure, ci: Object.fromEntries(hs.map((x) => [str(x.tried), x.ci ?? fail(`horizon ${c.customer} thiếu CI`)])) };
+}
+model.newOptionsR3 = {
+  inflatePet, outsourceFg: { Conventional: newOptions.outsourceFg.Conventional, Automated: newOptions.outsourceFg.Automated, MCC: mccOpt },
+  supplierDevelopment: { feePerYear: newOptions.supplierDevelopment.feePerYear },
+  vmiSupplier: { feePerYear: newOptions.vmiSupplier.feePerYear, ciDelta: Object.fromEntries(purNegotiate.filter((x) => x.field === 'vmi' && x.delta !== null).map((x) => [x.supplier, x.delta!])) },
+  vmiCustomer: { feePerYear: newOptions.vmiCustomer.feePerYear, orderDeadline: newOptions.vmiCustomer.orderDeadline, tradeUnit: newOptions.vmiCustomer.tradeUnit },
+  promotionHorizon: horizon,
+  weeklyDemand: Object.fromEntries(sales.forecasting.map((f) => [f.sku, f.weeklyDemand])) as Record<SkuKey, number>,
+};
+// Dây chuyền R3 chưa có trong dữ liệu R0 (TopSpeed 2) → thêm để chọn được; dây chuyền cũ giữ nguyên số R0 (đã so: trùng)
+const newLines = lines.filter((l) => !model.ops.lines.some((x) => x.name === l.name));
+for (const l of newLines) model.ops.lines.push({
+  name: l.name, inUse: false, speedLph: l.capacityLph, workersPerShift: l.operators, annualFee: l.costsPerYear, investment: l.investment,
+  formulaChangeoverH: l.formulaChangeoverH, sizeChangeoverH: l.sizeChangeoverH, tolerance: l.tolerances as Round0Data['ops']['lines'][number]['tolerance'], startupLoss: l.startupLoss,
+});
+writeFileSync(MODEL, JSON.stringify(model, null, 1) + '\n');
+console.log(`  Ghép vào model: lựa chọn R3 + dây chuyền mới ${newLines.map((l) => l.name).join(', ') || 'không'}`);

@@ -5,6 +5,7 @@ import type { Round0Data, SalesOption, SalesOptionKey, SkuKey } from '../data/ty
 import type { Inputs, SalesCiBasis, SalesCiSteps, SalesCustomerResult, SalesCustomerTerms, SalesResults, ScResults } from './types';
 import { adherenceSlSlope } from './supplyChain';
 import { COEFFS } from './assumptions';
+import { horizonCiDelta, mccBenefit } from './round3';
 import { ROUND } from './rules';
 import { promotionCiDelta, salesCiFromTable, salesSlCurve } from './ciLookup';
 
@@ -142,6 +143,7 @@ export function baselineSalesTerms(data: Round0Data): Record<string, SalesCustom
     tradeUnit: pick('tradeUnit', c.tradeUnit),
     orderDeadline: pick('orderDeadline', c.orderDeadline),
     ciGame: null,
+    ...(data.newOptionsR3 ? { vmi: false } : {}), // Round 3
   }]));
 }
 
@@ -374,7 +376,8 @@ export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
 function tableRuleRate(data: Round0Data, k: { customer: string; serviceLevel: number; contractIndex: number }, t: SalesCustomerTerms, t0: SalesCustomerTerms,
   ci: number, slMeasured: number, slMeasuredR0: number, penaltyRateR0: number): { rate: number; anchor: number } | null {
   if (!tableRule || ci <= 0 || k.contractIndex <= 0) return null;
-  if (normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || normTxt(t.promotionHorizon) !== normTxt(t0.promotionHorizon)) return null;
+  // Horizon: R3 đã đo CI từng mức → chỉ dịch đường CI như promotion; chưa đo → cách cũ
+  if (normTxt(t.serviceLevelType) !== normTxt(t0.serviceLevelType) || horizonCiDelta(data, k.customer, t, t0) === null) return null;
   // Promotion: CI cộng dồn (game kiểm tổ hợp SL + promotion lệch 0,0000, R2_Sales_negotiate) → đường CI theo SL không đổi hình dạng,
   // chỉ dịch. Dùng được luật bảng khi bảng CÓ mức promotion đó (official R2); ngược lại giữ cách cũ.
   if (normTxt(t.promotionalPressure) !== normTxt(t0.promotionalPressure) && promotionCiDelta(k.customer, t, t0, data) === null) return null;
@@ -428,7 +431,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     // CI cộng dồn có thể ra ÂM khi gộp nhiều điều khoản rẻ (fuzz 12/12: Super SL 77% + shelf life/payment thấp → −0,050 → contracted âm,
     // "phạt" thành cộng tiền). Game chưa đo vùng này (điểm bảng thấp nhất 0,123) → chặn 0, gắn "ước lượng", yêu cầu nhập CI game.
     const ciFloored = t.ciGame === null && ciRaw < 0;
-    const ci = ciFloored ? 0 : ciRaw;
+    const ci = (ciFloored ? 0 : ciRaw) + mccBenefit(inputs, data).ci; // R3 MCC: mặc định 0 (thiếu dữ liệu)
     const ciBasis: SalesCiBasis = t.ciGame !== null ? 'game' : ciFloored ? 'estimate' : ciTable !== null ? 'table' : termsChanged ? 'estimate' : 'sheet';
     const ciRatio = k.contractIndex > 0 ? ci / k.contractIndex : 1;
     // Promotion → lượng bán (giá bán từng cặp khách × SKU, tab 6)
@@ -527,7 +530,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const ar = Math.abs(contracted - contractedR0) < 1e-9 && t.paymentTermWeeks === t0.paymentTermWeeks ? arR0 : (contracted / ROUND.weeks) * t.paymentTermWeeks;
     const distributionR0 = r.distributionCost;
     const pN = pick.find((x) => x.customer === k.customer)?.palletsPerWeek ?? 0, pB = pick0.find((x) => x.customer === k.customer)?.palletsPerWeek ?? 0;
-    const distribution = pB > 0 && Math.abs(pN - pB) > 1e-9 * pB ? distributionR0 * (pN / pB) : distributionR0;
+    const distribution = (pB > 0 && Math.abs(pN - pB) > 1e-9 * pB ? distributionR0 * (pN / pB) : distributionR0) * (1 - mccBenefit(inputs, data).distribution);
     return {
       customer: k.customer, contractIndex: ci, contractIndexR0: k.contractIndex, ciBasis, ciStale, ciSteps: steps, terms: t, termsR0: t0,
       tradeUnit: t.tradeUnit, tradeUnitR0: t0.tradeUnit, orderDeadline: t.orderDeadline, orderDeadlineR0: t0.orderDeadline,
@@ -558,6 +561,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     arDelta: customers.reduce((s, c) => s + (c.ar - c.arR0), 0),
     distributionR0: customers.reduce((s, c) => s + c.distributionR0, 0),
     distribution: customers.reduce((s, c) => s + c.distribution, 0),
+    vmiFee: Object.values(inputs?.sales?.customers ?? {}).filter((t) => t?.vmi).length * (data.newOptionsR3?.vmiCustomer.feePerYear ?? 0) * ROUND.annualToRound,
   };
 }
 

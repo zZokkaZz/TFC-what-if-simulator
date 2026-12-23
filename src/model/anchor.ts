@@ -4,6 +4,7 @@
 //   mô hình chỉ quyết định PHẦN THAY ĐỔI. Số mô hình thô vẫn giữ trong `opsRaw` để đo độ chính xác.
 import type { Round0Data } from '../data/types';
 import type { OpsResults, WarehouseResult } from './types';
+import { outsourcedWarehouse } from './ops';
 import { BOTTLING, ROUND, WAREHOUSE } from './rules';
 
 const cl = (x: number, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, x));
@@ -71,10 +72,14 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     util: r0.rm.utilization, usage: r0.rm.usage, overflow: r0.rm.overflow, ovfEur: fin(COST_R0.rmOverflow) ?? 0,
     hours: r0.rm.hoursPerWeek, flexEur: fin(COST_R0.inFlex) ?? 0, peak: Math.max(...days.map((x) => x.rmHours)), daysAbove: data.dailyStats.rmDaysAboveFixed,
   });
-  const fg = wh(raw.fg, base.fg, {
+  // R3 thuê ngoài kho TP: neo số pallet như thường, rồi bỏ mọi khoản của kho tự làm (cận tràn / cận thời vụ không áp)
+  const fgA = wh(raw.fg, base.fg, {
     util: r0.fg.utilization, usage: r0.fg.usage, overflow: r0.fg.overflow, ovfEur: fin(COST_R0.fgOverflow) ?? 0,
     hours: r0.fg.hoursPerWeek, flexEur: fin(COST_R0.outFlex) ?? 0, peak: Math.max(...days.map((x) => x.fgHours)), daysAbove: data.dailyStats.fgDaysAboveFixed,
   });
+  const fg = raw.fgOutsource ? outsourcedWarehouse(fgA) : fgA;
+  const x = raw.fgOutsource, kS = x && x.avgPallets > 1e-9 ? fg.avgPallets / x.avgPallets : 1;
+  const fgOutsource = x && { ...x, avgPallets: fg.avgPallets, storage: x.storage * kS, total: x.total + x.storage * (kS - 1) };
 
   const L = raw.line, LB = base.line;
   const run = a(L.run, LB.run, r0.line.run);
@@ -121,7 +126,7 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     cost: a(raw.tankYard.cost, base.tankYard.cost, fin(COST_R0.tankYard) ?? raw.tankYard.cost),
     avgTanks: a(raw.tankYard.avgTanks, base.tankYard.avgTanks, r0.tankYard.usage ?? base.tankYard.avgTanks),
   };
-  const anchored: Record<string, number> = { rmOverflow: rm.overflowCost, fgOverflow: fg.overflowCost, inFlex: rm.flexCost, outFlex: fg.flexCost, tankYard: tankYard.cost };
+  const anchored: Record<string, number> = { rmOverflow: rm.overflowCost, fgOverflow: fg.overflowCost, inFlex: rm.flexCost, outFlex: fg.flexCost, tankYard: tankYard.cost, ...(fgOutsource ? { fgOutsource: fgOutsource.total } : {}) };
   const costs = raw.costs.map((c) => {
     if (anchored[c.id] !== undefined) return { ...c, value: anchored[c.id] };
     // Thuê ngoài: trial R0 = 0 giờ → chỉ tính phần tăng thêm so với baseline mô hình.
@@ -141,7 +146,7 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
   });
   const mixers = raw.mixers.map((m) => ({ ...m, avgLotL: m.avgLotL * k(mixer.avgLotL, raw.mixer.avgLotL) }));
   return {
-    ...raw, line, lines, mixer, mixers, rm, fg, production, tankYard, costs,
+    ...raw, fgOutsource, line, lines, mixer, mixers, rm, fg, production, tankYard, costs,
     productionCost: costs.filter((c) => c.group === 'production').reduce((s, c) => s + c.value, 0),
     warehouseCost: costs.filter((c) => c.group === 'warehouse').reduce((s, c) => s + c.value, 0),
   };

@@ -53,7 +53,7 @@
    "R3_BaoCao_R0_R1"
   ],
   "notes": [
-   "Round 3 chính thức, TRƯỚC khi nộp. Đội đã trả mọi ô thử về như cũ. Chưa nối vào model."
+   "Round 3 chính thức, TRƯỚC khi nộp. Đội đã trả mọi ô thử về như cũ. Lựa chọn mới đã nối vào model 23/12 (src/model/round3.ts)."
   ]
  },
  "ops": {

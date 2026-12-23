@@ -1,15 +1,16 @@
 // Tab Sales (M3): ô hợp đồng từng khách (mục 1: trade unit, order deadline, CI game hiển thị — lựa chọn đọc từ tab 6
 // "LỰA CHỌN HỢP ĐỒNG SALES"), SL dự kiến → penalty service level → realized revenue, neo vào số R0 (tab 2, 6).
 // Đủ ô hợp đồng game (SL hứa / type, shelf life, payment term, promotion) + R2: forecasting, category management, ord.mgmt.
+import { gameForecastPctR3 } from '../model/officialR2';
 import type { ComponentChildren } from 'preact';
 import { IssuesPanel } from './IssuesPanel';
 import { skuLabel } from './dataset';
-import type { Round0Data } from '../data/types';
+import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
 import { CI_STEP_KEYS, catKey, catMgmtCells, deadlineOfficialOn, deadlinePerHour, SKUS, salesOption, salesOptionChecks } from '../model/sales';
 import { SALES_FORECAST, SALES_LIMITS } from '../sync/limits';
-import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table } from './components';
+import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table, YesNo } from './components';
 import { eur, num, pct } from './format';
 import { causesFor } from './trace';
 import { WarningsPanel } from './WarningsPanel';
@@ -48,6 +49,8 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
   const sa = inputs.sales, sb = base.sales;
   const anyChanged = changed.some((p) => p.startsWith('sales.'));
   const optSR = salesOption(data, 'shortageRule');
+  // Round 3: game tính % trên Weekly demand R3 → nói rõ % phải gõ trong game để ra cùng số forecast
+  const gR3 = (sku: SkuKey, v: number) => { const g = gameForecastPctR3(data, sku, v); return g === null ? '' : `Gõ trong game Round 3: ${g >= 0 ? '+' : '−'}${num(Math.abs(g) * 100, 1)}% (game nhận bước 5%). `; };
   const isPrio = /priority/i.test(sa.shortageRule);
   const movePrio = (k: number, dir: -1 | 1) => { const p = [...sa.customerPriority]; const j = k + dir; if (j < 0 || j >= p.length) return; [p[k], p[j]] = [p[j], p[k]]; setSales({ ...sa, customerPriority: p }); };
   const setCust = (name: string, patch: Partial<SalesCustomerTerms>) => setSales({ ...sa, customers: { ...sa.customers, [name]: { ...sa.customers[name], ...patch } } });
@@ -98,7 +101,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           <p class="f-hint">Game: Forecast = Weekly demand × (1 + %), bước 5%. Safety stock và lot size (SC) tính theo <b>tuần forecast</b>. Game <b>KHÔNG</b> tự chỉnh forecast khi đổi promotion. Forecast thấp hơn nhu cầu → đệm mỏng, thiếu hàng; cao hơn → tồn, hủy. Độ lớn: <Badge basis="estimate" /></p>
           <div class="pur-grid">
             {res.forecast.products.map((p) => {
-              const v = Math.round(p.pct * 100), vb = Math.round((sb.forecastPct?.[p.sku] ?? 0) * 100);
+              const v = Math.round(p.pct * 1000) / 10, vb = Math.round((sb.forecastPct?.[p.sku] ?? 0) * 1000) / 10;
               // Khoảng theo SALES_FORECAST (−100% … +305%, bước 5%) — trước 12/12 cắt ở +100% (Antigravity R2 #10)
               const lo = Math.round(SALES_FORECAST.min * 100), hi = Math.round(SALES_FORECAST.max * 100);
               const steps = [...new Set([...Array.from({ length: Math.floor((hi - lo) / 5) + 1 }, (_, k) => lo + k * 5), v])].sort((a, b) => a - b);
@@ -106,7 +109,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
               return <SelectField label={skuLabel(p.sku, data)} value={String(v)} disabled={dis} changed={v !== vb}
                 options={steps.map((x) => ({ value: String(x), label: `${x > 0 ? '+' : ''}${x}%${x === vb ? ' (gốc)' : ''}${x === Math.round(p.suggestPct * 100) && x !== v ? ' ← gợi ý' : ''}` }))}
                 onChange={(x) => setSales({ ...sa, forecastPct: { ...sa.forecastPct, [p.sku]: Number(x) / 100 } })}
-                hint={`${p.weeklyDemand !== null ? `Weekly demand ${num(p.weeklyDemand, 0)} [game] → forecast ${num(p.forecast ?? 0, 0)}. ` : ''}Nhu cầu model ${p.demand >= p.demandBase ? '+' : '−'}${num(Math.abs(p.demand / p.demandBase - 1) * 100, 1)}% (promotion)${off ? ` → lệch ${p.ratio >= 1 ? '+' : '−'}${num(Math.abs(p.ratio - 1) * 100, 1)}%, SS ${num(p.ssDecision, 1)} tuần ≈ ${num(p.ssEffective, 2)} tuần thật` : ' → khớp'}. Gợi ý ${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%.`} />;
+                hint={`${gR3(p.sku, p.pct)}${p.weeklyDemand !== null ? `Weekly demand ${num(p.weeklyDemand, 0)} [game] → forecast ${num(p.forecast ?? 0, 0)}. ` : ''}Nhu cầu model ${p.demand >= p.demandBase ? '+' : '−'}${num(Math.abs(p.demand / p.demandBase - 1) * 100, 1)}% (promotion)${off ? ` → lệch ${p.ratio >= 1 ? '+' : '−'}${num(Math.abs(p.ratio - 1) * 100, 1)}%, SS ${num(p.ssDecision, 1)} tuần ≈ ${num(p.ssEffective, 2)} tuần thật` : ' → khớp'}. Gợi ý ${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%.`} />;
             })}
           </div>
           {res.forecast.products.some((p) => Math.abs(p.ratio - 1) > 0.005) && <p class="warn-text small-text">⚠ Forecast lệch nhu cầu model: xem cảnh báo "Forecast lệch nhu cầu" bên phải. Hạ forecast dưới nhu cầu ≈ giảm safety stock; muốn bớt tồn thì giảm SS ở tab SC cho rõ ràng.</p>}
@@ -140,15 +143,17 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           return (
             <fieldset>
               <legend>{k.customer}</legend>
+              {data.newOptionsR3 && <YesNo label="VMI với khách (Round 3)" value={!!t.vmi} disabled={dis} changed={!!t.vmi !== !!tb.vmi} onChange={(v) => setCust(k.customer, { vmi: v })}
+                hint={`[game] ${eur(data.newOptionsR3.vmiCustomer.feePerYear)}/năm. Bật thì game tự đặt Order deadline ${data.newOptionsR3.vmiCustomer.orderDeadline} và ${data.newOptionsR3.vmiCustomer.tradeUnit}; model dùng đúng hai mức đó`} />}
               <div class="pur-grid">
-                <SelectField label="Trade unit" value={t.tradeUnit} disabled={dis} changed={t.tradeUnit !== tb.tradeUnit} options={opts(optTU?.choices, t.tradeUnit, tb.tradeUnit)} onChange={(v) => setCust(k.customer, { tradeUnit: v })} hint="→ giờ soạn hàng kho TP (Ops)" />
-                <SelectField label="Order deadline" value={t.orderDeadline} disabled={dis} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={`→ SL khách: trừ ${num(deadlinePerHour(data) * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, ${deadlineOfficialOn(data) ? 'vòng chính thức: fit official R1, kiểm R2' : 'hiệu chỉnh 3 round'}); giờ kho TP chưa mô hình`} />
+                <SelectField label="Trade unit" value={cu.terms.tradeUnit} disabled={dis || !!t.vmi} changed={t.tradeUnit !== tb.tradeUnit} options={opts(optTU?.choices, t.tradeUnit, tb.tradeUnit)} onChange={(v) => setCust(k.customer, { tradeUnit: v })} hint="→ giờ soạn hàng kho TP (Ops)" />
+                <SelectField label="Order deadline" value={cu.terms.orderDeadline} disabled={dis || !!t.vmi} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={`→ SL khách: trừ ${num(deadlinePerHour(data) * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, ${deadlineOfficialOn(data) ? 'vòng chính thức: fit official R1, kiểm R2' : 'hiệu chỉnh 3 round'}); giờ kho TP chưa mô hình`} />
                 <SelectField label="Service level type" value={t.serviceLevelType} disabled={dis || lockedOpt(optSLT)} changed={t.serviceLevelType !== tb.serviceLevelType} options={opts(optSLT?.choices, t.serviceLevelType, tb.serviceLevelType)} onChange={(v) => setCust(k.customer, { serviceLevelType: v })} hint="→ loại đo của mốc penalty" />
                 <NumberField label="Service level" unit="%" value={Math.round(t.serviceLevel * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.serviceLevel)} step={1} disabled={dis} changed={Math.abs(t.serviceLevel - tb.serviceLevel) > 1e-9} onChange={(v) => setCust(k.customer, { serviceLevel: v / 100 })} hint="→ mốc penalty (ước lượng)" />
                 <NumberField label="Shelf life" unit="%" value={Math.round(t.shelfLife * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.shelfLife)} step={1} disabled={dis} changed={Math.abs(t.shelfLife - tb.shelfLife) > 1e-9} onChange={(v) => setCust(k.customer, { shelfLife: v / 100 })} hint={`→ tuổi tồn cho phép ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life) → obsolete`} />
                 <NumberField label="Payment term" unit="tuần" value={t.paymentTermWeeks} limit={SALES_LIMITS.paymentTermWeeks} step={1} disabled={dis} changed={t.paymentTermWeeks !== tb.paymentTermWeeks} onChange={(v) => setCust(k.customer, { paymentTermWeeks: v })} hint="→ phải thu (AR) → Investment" />
                 <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis || lockedOpt(optPromo)} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint={promoHint} />
-                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || lockedOpt(optHz)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint="Chưa mô hình vào số — chỉ cảnh báo" />
+                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || (lockedOpt(optHz) && !data.newOptionsR3)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint={data.newOptionsR3 ? 'Round 3 mở: → CI theo số đo game (khi promotion đúng mức lúc đo). Tác động lên kế hoạch: chưa mô hình' : 'Chưa mô hình vào số — chỉ cảnh báo'} />
               </div>
               {(() => {
                 const up = CI_STEP_KEYS.some((x) => cu.ciSteps[x] > 0), down = CI_STEP_KEYS.some((x) => cu.ciSteps[x] < 0);

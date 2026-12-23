@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-12T13:53:08.403Z",
+  "generatedAt": "2026-12-23T06:09:28.672Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -2000,6 +2000,18 @@
     "sizeChangeoverH": 3,
     "tolerance": "Middle",
     "startupLoss": 0.1
+   },
+   {
+    "name": "TopSpeed 2",
+    "inUse": false,
+    "speedLph": 3000,
+    "workersPerShift": 4,
+    "annualFee": 115000,
+    "investment": 575000,
+    "formulaChangeoverH": 3,
+    "sizeChangeoverH": 4,
+    "tolerance": "Narrow",
+    "startupLoss": 0.15
    }
   ],
   "norms": [
@@ -16837,5 +16849,88 @@
     "comment": null
    }
   ]
+ },
+ "newOptionsR3": {
+  "inflatePet": {
+   "feePerYear": 140000,
+   "investment": 700000,
+   "priceFactor": 0.5,
+   "spaceFactor": 0.1
+  },
+  "outsourceFg": {
+   "Conventional": {
+    "perPalletDay": 1.3,
+    "perPalletIn": 1.25,
+    "perOrderLineOut": 3,
+    "perObsoleteLot": 2.5
+   },
+   "Automated": {
+    "perPalletDay": 1.5,
+    "perPalletIn": 1,
+    "perOrderLineOut": 2.5
+   },
+   "MCC": {
+    "feePerYear": 10000,
+    "partners": [
+     "With a yoghurt drink manufacturer",
+     "With an ice cream manufacturer",
+     "With a tissue manufacturer"
+    ],
+    "maxDistributionSaving": 0.05,
+    "maxCiIncrease": 0.005
+   }
+  },
+  "supplierDevelopment": {
+   "feePerYear": 60000
+  },
+  "vmiSupplier": {
+   "feePerYear": 5000,
+   "ciDelta": {
+    "Tight": -0.0037,
+    "Transparant": -0.0037,
+    "Squeeze": -0.0075,
+    "Bio Mango": -0.0045,
+    "C Plus Plus": -0.015
+   }
+  },
+  "vmiCustomer": {
+   "feePerYear": 5000,
+   "orderDeadline": "14.00 pm",
+   "tradeUnit": "Pallet"
+  },
+  "promotionHorizon": {
+   "Super": {
+    "pressure": "None",
+    "ci": {
+     "Short": 1.0492,
+     "Middle": 1.0492,
+     "Long": 1.0492
+    }
+   },
+   "Convi": {
+    "pressure": "Heavy",
+    "ci": {
+     "Short": 1.0432,
+     "Middle": 1.0432,
+     "Long": 1.0417
+    }
+   },
+   "SAVE": {
+    "pressure": "Heavy",
+    "ci": {
+     "Short": 0.9948,
+     "Middle": 0.9948,
+     "Long": 0.9933
+    }
+   }
+  },
+  "weeklyDemand": {
+   "Orange 1L": 134200,
+   "Mango 1L": 11800,
+   "C-power 1L": 44800,
+   "Orange PET": 177100,
+   "C-power PET": 19300,
+   "Mango PET": 54900
+  }
  }
 }

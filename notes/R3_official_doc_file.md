@@ -1,7 +1,7 @@
 # Round 3 CHÍNH THỨC — đọc file `data/official/TFC_Official_R3.xlsx` (22/12/2026)
 
 > File đội trích từ game 19–22/12/2026, **chưa nộp round**, mọi ô thử đã trả về như cũ. 53 tab (1 tab trống).
-> **Chưa nối vào model, chưa lập phương án.** Chờ CEO gật.
+> **Đã nối vào model ngày 23/12** (ASSUMPTIONS 66). Số ROI ở file này là ước tính tay trước khi nối; số mới ở `notes/R3_do_phuong_an.md`.
 > Nhãn: **[game]** chép từ file · **[model]** simulator tính · **[suy luận]** phép tính trên số game R2 · **[luật]** chữ trong game.
 > Kiểm lại: so R3 với R2 `npx tsx scripts/so-r3-r2.ts`; ước tính ROI `npx tsx scripts/uoc-tinh-r3.ts`; test `tests/official-r3-data.test.ts`.
 

@@ -45,7 +45,12 @@ service cloud.firestore {
     function validOps(d) {
       return d.keys().hasOnly(['rmInspection', 'rmPalletLocations', 'rmFte', 'intakeDays', 'mixer',
                'preventiveMaintenance', 'breakdownTraining', 'bottlingLine', 'shifts', 'smed',
-               'increaseSpeed', 'fgPalletLocations', 'fgFte', 'extraLines', 'extraMixers', 'skuLine', 'skuMixer'])
+               'increaseSpeed', 'fgPalletLocations', 'fgFte', 'extraLines', 'extraMixers', 'skuLine', 'skuMixer',
+               'inflatePet', 'outsourceFg', 'mccPartner'])
+        // Round 3: tự thổi chai PET, thuê ngoài kho thành phẩm
+        && (!('inflatePet' in d) || d.inflatePet is bool)
+        && (!('outsourceFg' in d) || d.outsourceFg in ['None', 'Conventional', 'Automated', 'MCC'])
+        && (!('mccPartner' in d) || shortStr(d.mccPartner, 60))
         && (!('extraLines' in d) || (d.extraLines is list && d.extraLines.size() <= 2
               && (d.extraLines.size() < 1 || validLine(d.extraLines[0]))
               && (d.extraLines.size() < 2 || validLine(d.extraLines[1]))))
@@ -90,10 +95,17 @@ service cloud.firestore {
         && (t.rejectionActual == null || (t.rejectionActual >= 0 && t.rejectionActual <= 0.5));
     }
     function validPurchasing(d) {
-      return d.keys().hasOnly(['suppliers', 'terms', 'secondary'])
+      return d.keys().hasOnly(['suppliers', 'terms', 'secondary', 'vmi', 'supplierDevelopment'])
+        && (!('vmi' in d) || validFlags(d.vmi))
+        && (!('supplierDevelopment' in d) || validFlags(d.supplierDevelopment))
         && d.suppliers is map && d.suppliers.size() <= 5
         && (!('terms' in d) || validTermsMap(d.terms))
         && (!('secondary' in d) || validSecondary(d.secondary, d.suppliers));
+    }
+    // Round 3: dự án VMI / supplier development từng nguyên liệu (bật / tắt)
+    function validFlags(m) {
+      return m is map && m.keys().hasOnly(['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'])
+        && m.values().toSet().union([true, false].toSet()).size() == 2;
     }
     // R2 dual sourcing: NCC phụ chỉ cho Orange / Mango / Vitamin C; tên ≤ 60 ký tự, khác NCC chính (12/12: trước chỉ kiểm khóa)
     function secVal(s, sup, k) {
@@ -116,7 +128,8 @@ service cloud.firestore {
     // SL hứa / shelf life / payment term: khoảng game cho phép (tab 6), tỷ lệ lưu 0–1. Bản cũ chỉ có 3 trường vẫn hợp lệ.
     function validCust(c) {
       return c.keys().hasOnly(['tradeUnit', 'orderDeadline', 'ciGame', 'serviceLevelType', 'serviceLevel', 'shelfLife',
-               'paymentTermWeeks', 'promotionalPressure', 'promotionHorizon'])
+               'paymentTermWeeks', 'promotionalPressure', 'promotionHorizon', 'vmi'])
+        && (!('vmi' in c) || c.vmi is bool)
         && c.tradeUnit.size() <= 20 && c.orderDeadline.size() <= 20
         && (c.ciGame == null || (c.ciGame >= 0 && c.ciGame <= 2))
         && (!('serviceLevelType' in c) || c.serviceLevelType.size() <= 20)

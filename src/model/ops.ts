@@ -7,6 +7,7 @@
 //  2. replay theo ngày: dao động 130 ngày lấy từ tab 11 của R0, co giãn theo cỡ lô mới,
 //     cộng quanh mức trung bình của mô hình → đỉnh, số ngày vượt, overflow, thời vụ.
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
+import { inflateOn, outsourceFgCost, outsourceTariff, storageData } from './round3';
 import type { CostLine, Inputs, LineResult, LineSetting, MixerResult, OpsResults, SkuProduction, WarehouseResult, ComponentFlow } from './types';
 import type { Calibration } from './calibration';
 import type { Est } from './assumptions';
@@ -458,6 +459,17 @@ function warehouse(capacity: number, fte: number, pallets: number[], hours: numb
   };
 }
 
+/** R3: kho TP thuê ngoài — giữ số pallet (để trả phí lưu), bỏ chỗ, tràn, giờ công của mình. */
+export function outsourcedWarehouse(w: WarehouseResult): WarehouseResult {
+  const D0 = w.daily.pallets.map(() => 0);
+  return {
+    ...w, capacity: 0, utilization: 0, avgOverflowPallets: 0, overflowShare: 0, overflowCost: 0, hoursPerWeek: 0,
+    hoursBreakdown: Object.fromEntries(Object.keys(w.hoursBreakdown).map((k) => [k, 0])), fixedHoursPerWeek: 0, excessHours: 0, flexHours: 0,
+    flexCost: 0, flexShare: 0, flexWarn: false, peakDayHours: 0, daysAboveFixed: 0, daysOverCapacity: 0, recommendedCapacity: 0, costOptimalCapacity: 0,
+    costAtOptimal: 0, daily: { pallets: w.daily.pallets, overflow: D0, hours: D0 },
+  };
+}
+
 // Baseline core được cache theo (data, cal, est) để co giãn dao động theo ngày
 const baseCache = new WeakMap<Calibration, Map<Est, { core: Core; daily: Daily }>>();
 function baselineCore(data: Round0Data, cal: Calibration, est: Est) {
@@ -478,8 +490,10 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
   const o = inputs.ops;
   const base = baselineCore(data, cal, est);
   const baseShort = Object.fromEntries(COMPONENTS.map((c) => [c, base.core.risk[c].shortRate])) as Record<ComponentKey, number>;
-  const core = opsCore(inputs, data, cal, est, baseShort, prodMult, obsoleteRatio, fcRatio);
-  const daily = stockDaily(inputs, data, cal, est, core, base.core);
+  // R3 tự thổi chai PET: 1 pallet / FTL chở nhiều preform hơn → kho NL, trade unit, chuyến hàng dùng dataW (tắt → = data)
+  const dataW = storageData(inputs, data), inflate = inflateOn(inputs, data);
+  const core = opsCore(inputs, dataW, cal, est, baseShort, prodMult, obsoleteRatio, fcRatio);
+  const daily = stockDaily(inputs, dataW, cal, est, core, base.core);
 
   const intakeShape = Math.pow(data.ops.decisions.intakeDays / Math.max(1, o.intakeDays), est.intakeSmoothingExp);
   const lotShape = base.core.rmLotPallets > 0 ? Math.pow(core.rmLotPallets / base.core.rmLotPallets, COEFFS.rmLotDispersionExp.value) : 1;
@@ -501,9 +515,16 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
   const rm = warehouse(o.rmPalletLocations, o.rmFte, daily.rmPallets, rmHours,
     { fixed: RM_NORMS.fixedHoursPerDay * ROUND.daysPerWeek, receiving: rmH.receiving, inspection: rmH.inspection, issuing: rmH.issuing, overflowMoves: daily.rmOverflowMoves },
     core.rmPalletsInPerWeek, core.rmLinesPerWeek, cal, est);
-  const fg = warehouse(o.fgPalletLocations, o.fgFte, daily.fgPallets, fgHours,
+  // R3 thuê ngoài kho TP: không có chỗ, người, tràn của mình; số pallet vẫn tính để trả phí lưu
+  const out = outsourceTariff(inputs, data);
+  const fgOwn = warehouse(o.fgPalletLocations, o.fgFte, daily.fgPallets, fgHours,
     { fixed: FG_NORMS.fixedHoursPerDay * ROUND.daysPerWeek, inbound: fgH.inbound, picking: fgH.picking, scrap: fgH.scrap, overflowMoves: daily.fgOverflowMoves },
     core.fgPalletsInPerWeek, core.fgLinesPerWeek, cal, est);
+  const fg = out ? outsourcedWarehouse(fgOwn) : fgOwn;
+  const fgOutsource = out ? outsourceFgCost(out, {
+    avgPallets: fg.avgPallets, palletsIn: core.fgPalletsInPerWeek * ROUND.weeks, orderLines: core.fgLinesPerWeek * ROUND.weeks,
+    lots: core.production.reduce((s, p) => s + p.batchesPerWeek, 0) * ROUND.weeks,
+  }) : null;
 
   const tankDays = daily.tanks.reduce((s, x) => s + x, 0);
   const tankReceipts = core.rmIn.filter((x) => x.f.storage === 'tank').reduce((s, { f, perWeek, secPerWeek, secUnits }) => {
@@ -540,10 +561,11 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     { id: 'smed', label: 'SMED action', group: 'production', value: core.lines.filter((l) => l.smed).length * BOTTLING.smedAnnual * half, basis: 'rule' },
     { id: 'speed', label: 'Increase speed', group: 'production', value: core.lines.filter((l) => l.increaseSpeed).length * BOTTLING.speedAnnual * half, basis: 'rule' },
     { id: 'training', label: 'Solve breakdowns training', group: 'production', value: o.breakdownTraining ? BOTTLING.trainingPerPerson * crewShifts : 0, basis: 'estimate' },
+    ...(inflate ? [{ id: 'inflatePet', label: 'Inflate PET bottles', group: 'production' as const, value: inflate.feePerYear * half, basis: 'rule' as const }] : []),
     { id: 'rmPallets', label: 'Pallet locations raw materials warehouse', group: 'warehouse', value: o.rmPalletLocations * WAREHOUSE.palletLocationPerYear * half, basis: 'rule' },
     { id: 'rmOverflow', label: 'Overflow raw materials warehouse', group: 'warehouse', value: rm.overflowCost, basis: 'calibrated' },
     { id: 'tankYard', label: 'Outsourcing tank yard', group: 'warehouse', value: tankYard.cost, basis: 'estimate' },
-    { id: 'fgPallets', label: 'Pallet locations finished goods warehouse', group: 'warehouse', value: o.fgPalletLocations * WAREHOUSE.palletLocationPerYear * half, basis: 'rule' },
+    { id: 'fgPallets', label: 'Pallet locations finished goods warehouse', group: 'warehouse', value: out ? 0 : o.fgPalletLocations * WAREHOUSE.palletLocationPerYear * half, basis: 'rule' },
     { id: 'fgOverflow', label: 'Overflow finished goods warehouse', group: 'warehouse', value: fg.overflowCost, basis: 'calibrated' },
     { id: 'inPerm', label: 'Inbound permanent employees', group: 'warehouse', value: o.rmFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'inFlex', label: 'Inbound flexible manpower', group: 'warehouse', value: rm.flexCost, basis: 'calibrated' },
@@ -552,8 +574,9 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     // kho NL (luật Info Center "+2 giờ/dòng đơn"): giờ kho NL game R2 69 ≈ model 63,5 + kiểm 4,9 — bỏ ra thì model thiếu giờ hơn.
     // Công tắc COEFFS.rmInspectionCostLine (BẬT từ 19/12): tắt → không có dòng (như trước 18/12).
     ...(COEFFS.rmInspectionCostLine.value >= 0.5 ? [{ id: 'rmInspect', label: 'Raw materials inspection', group: 'warehouse' as const, value: rmH.inspection * ROUND.weeks * WAREHOUSE.flexPerHour, basis: 'rule' as const }] : []),
-    { id: 'outPerm', label: 'Outbound permanent employees', group: 'warehouse', value: o.fgFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
+    { id: 'outPerm', label: 'Outbound permanent employees', group: 'warehouse', value: out ? 0 : o.fgFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'outFlex', label: 'Outbound flexible manpower', group: 'warehouse', value: fg.flexCost, basis: 'calibrated' },
+    ...(fgOutsource ? [{ id: 'fgOutsource', label: `Outsourcing finished goods warehouse (${fgOutsource.type})`, group: 'warehouse' as const, value: fgOutsource.total, basis: 'estimate' as const }] : []),
   ];
   const productionCost = costs.filter((c) => c.group === 'production').reduce((s, c) => s + c.value, 0);
   const warehouseCost = costs.filter((c) => c.group === 'warehouse').reduce((s, c) => s + c.value, 0);
@@ -570,7 +593,8 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     costs,
     productionCost,
     warehouseCost,
-    machinesInvestment: core.mixers.reduce((s, m) => s + mspec(m.name).investment, 0) + sumL((l) => spec(l.name).investment),
+    machinesInvestment: core.mixers.reduce((s, m) => s + mspec(m.name).investment, 0) + sumL((l) => spec(l.name).investment) + (inflate?.investment ?? 0),
+    fgOutsource,
     lines: core.lines,
     mixers: core.mixers,
     scLink: {

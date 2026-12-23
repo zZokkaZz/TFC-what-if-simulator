@@ -55,6 +55,8 @@ const ENERGY_LITERS_BASIS: { basis: FinanceBasis; why: string } = {
   basis: 'rule',
   why: 'R0 × (lít đóng chai mới ÷ R0); lít = Σ dây chuyền giờ run/tuần × tốc độ (L/giờ, gồm increase speed). Game: Energy ÷ lít = €0,030 ±0,3% ở 6 round (trial R0–R2, official R0–R2; Swiss Fill 1, Swiss Fill 2, TopSpeed 1) — 18/12',
 };
+/** R3: tự thổi chai PET (dòng mới, chỉ có khi bật). */
+const INFLATE_WHY = 'Phí module thổi chai theo game R3 (€/năm × 0,5); vốn module nằm ở dòng Machines. Game chưa cho thấy dòng này xếp vào nhóm nào';
 const mua = { basis: 'model' as FinanceBasis, why: 'Giá cơ bản × CI × lượng mua (đã kiểm chứng R0, lệch ≤ €1) + phí vận chuyển (ước lượng)' };
 export function lineBasis(group: string, label: string): { basis: FinanceBasis; why: string } | null {
   if (/mua NL/i.test(group)) return mua;
@@ -84,7 +86,7 @@ const OPS_LINE_MAP: { re: RegExp; ids: string[] }[] = [
 ];
 
 /** Dòng chi phí kho trong P&L (cùng định nghĩa cho điểm phòng Ops ở finance và kpi). */
-export const OPS_WAREHOUSE_ROW = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible)/i;
+export const OPS_WAREHOUSE_ROW = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible|Outsourcing finished goods warehouse)/i;
 
 export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResults, pur?: PurchasingResults, sales?: SalesResults): FinanceResults {
   const cost = (id: string) => ops.costs.find((c) => c.id === id)?.value ?? 0;
@@ -180,9 +182,19 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
     if (/^Distribution costs$/i.test(l.label)) {
       for (const c of ops.costs.filter((c) => c.group === 'production' && !OPS_LINE_MAP.some((m) => m.ids.includes(c.id)))) {
         const lbn = lineBasis(l.group, c.label);
-        rows.push({ id: c.id, group: l.group, label: `${c.label} (dòng mới)`, r0: 0, value: c.value, modeled: true, isNew: true, basis: lbn?.basis ?? 'rule', why: lbn?.why });
+        rows.push({ id: c.id, group: l.group, label: `${c.label} (dòng mới)`, r0: 0, value: c.value, modeled: true, isNew: true, basis: lbn?.basis ?? 'rule', why: c.id === 'inflatePet' ? INFLATE_WHY : lbn?.why });
         used.add(c.id);
       }
+      // R3: kho TP thuê ngoài + phí dự án hợp tác — dòng mới; game chưa cho thấy xếp vào nhóm nào
+      const r3 = (id: string, label: string, value: number, basis: FinanceBasis, why: string) => { if (value > 0) rows.push({ id, group: l.group, label: `${label} (dòng mới)`, r0: 0, value, modeled: true, isNew: true, basis, why }); };
+      if (ops.fgOutsource) {
+        r3('fgOutsource', `Outsourcing finished goods warehouse (${ops.fgOutsource.type})`, cost('fgOutsource'), 'estimate',
+          `Biểu phí game R3 × pallet TB × ${COEFFS.outsourceFgDays.value} ngày + nhận + xuất${ops.fgOutsource.type === 'MCC' ? ' + phí năm MCC; CHƯA gồm phí chuẩn bị pallet (thiếu dữ liệu)' : ''}. "Mỗi ngày" là 130 ngày làm việc hay 182 ngày lịch: chưa xác nhận`);
+        used.add('fgOutsource');
+      }
+      r3('vmiCustomer', 'VMI với khách', sales?.vmiFee ?? 0, 'rule', 'Phí game R3 mỗi khách / năm × ½ round');
+      r3('vmiSupplier', 'VMI với NCC', pur?.vmiFee ?? 0, 'rule', 'Phí game R3 mỗi NCC / năm × ½ round');
+      r3('supplierDevelopment', 'Supplier development', pur?.supplierDevelopmentFee ?? 0, 'rule', 'Phí game R3 mỗi NCC / năm × ½ round; lợi ích (reliability, hàng loại) thiếu dữ liệu nên CHƯA tính');
       // R2 dual sourcing: phí NCC phụ = số NCC phụ × €/năm [game R2_Pur_moi] × ½ — dòng mới; game chưa cho thấy xếp vào nhóm nào (đặt cạnh các dòng mới khác)
       if (pur && pur.dualSourcingFee > 0) {
         const n = pur.components.filter((x) => x.secondary).map((x) => `${x.secondary!.supplier} (${x.key})`);

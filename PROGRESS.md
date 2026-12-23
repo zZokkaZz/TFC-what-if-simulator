@@ -1,5 +1,7 @@
 # PROGRESS — Dự án đang ở đâu
 
+> **23/12/2026 — CEO đã gật: lựa chọn mới R3 ĐÃ nối vào model và web.** ASSUMPTIONS 66, `src/model/round3.ts`, `scripts/do-phuong-an-r3.ts`. Kết quả dò lần đầu: `notes/R3_do_phuong_an.md`. 830/830 test. Cần người dùng Publish `firestore.rules` mới trước khi nhóm bật ô R3. Chưa chốt phương án nộp.
+
 > **22/12/2026 (3) — File Round 3 đã đọc vào repo, đã báo, CHỜ CEO gật.** Cái mới, cái đổi, ROI ước tính, chỗ thiếu: `notes/R3_official_doc_file.md`. Bảng CI và NCC không đổi so với R2; 5 ô mới đều đang tắt; forecast về 0%; dây chuyền Swiss Fill 2 đổi thành TopSpeed 2. Có `round3.json`, 14 test mới. Model CHƯA đổi. Việc tiếp theo (khi được gật): nối kho thuê ngoài và tự thổi chai PET vào model, rồi tìm phương án R3.
 
 > **22/12/2026:** xong Round 2 chính thức (29,38%, hạng 7 [game]). Model đã sửa theo R2, bài Gemini đã kiểm, file bắt đầu cho chat mới là `notes/BAT_DAU_CHAT_MOI_R3.md`. Việc tiếp theo: chờ file Round 3, đọc vào repo, so với R2, báo rồi dừng. Phần dưới là lịch sử tới 11/12.
@@ -56,7 +58,9 @@ Test: xem số mới nhất ở nhật ký phiên (12/12: 705 test + 110 test ru
 
 ## 2. Việc tiếp theo (CHỜ người dùng ra lệnh — không tự làm)
 
-**22/12 (3) — Chờ CEO gật sau báo cáo file R3** (`notes/R3_official_doc_file.md` mục 7).
+**23/12 — Việc tiếp theo:** CEO chọn hướng trong `notes/R3_do_phuong_an.md`; hỏi game phí lưu kho tính 130 hay 182 ngày; rồi viết phiếu nhập và bảng kỳ vọng.
+
+**22/12 (3) — (đã gật) báo cáo file R3** (`notes/R3_official_doc_file.md` mục 7).
 
 **19/12 (2) — Đã bật 5 sửa (CEO giao chọn).**
 - Có file R3 → làm theo `notes/R3_bai_hoc_tu_R2.md` mục 7.

@@ -8,13 +8,13 @@
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI 29,38%, hạng 7**, đội đầu 31,33% [game].
 2. ROI có trọng số 27,10%, hạng 6, đội đầu 29,13% [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **File Round 3 đã đọc vào repo (22/12)**: `notes/R3_official_doc_file.md`. Đã báo, chưa nối vào model, chưa lập phương án: **chờ CEO gật**.
+3. **File Round 3 đã đọc vào repo (22/12)**: `notes/R3_official_doc_file.md`. Lựa chọn mới **đã nối vào model (23/12)**, kết quả dò: `notes/R3_do_phuong_an.md`. Chưa chốt phương án nộp.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
 7. Chỗ mất tiền lớn nhất R2: SAVE hứa giao 96%, giao 95,0%, phạt €53.581 [game].
 8. Gemini đã phản biện R2; từng ý đã được kiểm (mục 9).
-9. Đã xong bước 1–8 của mục 12. Khi CEO gật: làm bước 9 (nối lựa chọn mới vào model, rồi tìm phương án).
+9. Đã xong bước 1–9 của mục 12. Việc tiếp: CEO chọn hướng, rồi viết phiếu nhập và bảng kỳ vọng.
 10. Người dùng không gõ lệnh, không đọc code. Bạn làm hết và nói bằng tiếng Việt.
 
 ## 1. Người dùng và cách làm việc
@@ -47,7 +47,7 @@
 | 7 | `OFFICIAL_R2_ANALYSIS.md` | 42 KB | R2: từng dòng game so với model, mục 11 là cơ hội R3 |
 | 7b | `notes/R3_official_doc_file.md` | 10 KB | **Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì** |
 | 8 | `MODEL_GUIDE.md` | 13 KB | Các phòng nối nhau ở đâu trong code |
-| 9 | `ASSUMPTIONS.md` mục 42–63 | 181 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
+| 9 | `ASSUMPTIONS.md` mục 42–63 | 183 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
 
 **Vòng 2: đọc code trước khi sửa model.** `src/model/`: `simulate.ts` → `ops.ts` → `supplyChain.ts` → `sales.ts` → `ciLookup.ts` → `purchasing.ts` → `finance.ts` → `forecast.ts` → `assumptions.ts`.
 
@@ -91,6 +91,7 @@
 | TopSpeed 1 | 3.000 | 4 | €115.000 | €575.000 | 3 | 4 | Narrow | 15% |
 | MultiFlex 1 | 1.200 | 4 | €50.000 | €100.000 | 1 | 2 | Wide | 4% |
 | Swiss Fill 2 | 2.800 | 5 | €100.000 | €500.000 | 2 | 3 | Middle | 10% |
+| TopSpeed 2 | 3.000 | 4 | €115.000 | €575.000 | 3 | 4 | Narrow | 15% |
 
 Khách: Super chốt đơn 17.00, mua 6 SKU. Convi 12.00, chỉ mua 3 SKU PET. SAVE 20.00, mua 6 SKU, hơn nửa doanh thu.
 
@@ -427,6 +428,8 @@ Phép tính trên số [game]: thay đổi của mỗi dòng ÷ Investment R2; d
 | `scrapObsoleteElasticity` | 0,7 | C2 — Costs of scrap theo giá trị obsolete (mũ co giãn) | đã xác minh |
 | `obsoleteAgeSpreadScale` | 4 | C2 — độ phân tán tuổi tồn kịch bản so với σ hiệu chỉnh R0 | đã xác minh |
 | `fgProtectionSigmaScale` | 1,1 | SL thành phẩm — hệ số σ bảo vệ của safety stock TP (σ tuần × √(interval + frozen) × hệ số) | chưa xác minh |
+| `outsourceFgDays` | 130 | Thuê ngoài kho thành phẩm (R3): số ngày tính phí lưu / pallet / ngày trong 1 round | chưa xác minh |
+| `mccBenefitShare` | 0 | MCC (R3): phần lợi ích tối đa đạt được (0 = không tính, 1 = đủ −5% phân phối và +0,5% giá bán) | chưa xác minh |
 | `forecastBiasWindow` | 1 | Forecast lệch nhu cầu (R2) — phần thiếu / thừa tích lũy trong (interval + frozen) × hệ số tuần trước khi kế hoạch kịp bù | chưa xác minh |
 | `obsoleteSpreadIntervalExp` | 0,5 | C2 — độ phân tán tuổi tồn theo production interval: σ × (chu kỳ mới ÷ chu kỳ R0)^mũ | chưa xác minh |
 | `salesBonusRate` | 0,00675 | Sales — thưởng khi service level đạt/vượt mức hứa (tỷ lệ trên contracted sales) | đã xác minh |
@@ -523,7 +526,7 @@ Chỉ sửa khi có bằng chứng từ hai round hoặc hai nguồn. Xếp theo
 
 | # | Việc | Bằng chứng đang có | Cách làm |
 |---|---|---|---|
-| 1 | Nối lựa chọn mới R3 vào model | Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2 | Chờ CEO gật. Làm trước: kho thuê ngoài, tự thổi chai PET. Luật còn thiếu thì để "ước lượng" |
+| 1 | Nối lựa chọn mới R3 vào model | Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2 | ĐÃ XONG 23/12 (ASSUMPTIONS mục 66). Còn hở: 130 hay 182 ngày, lợi ích MCC, người và điện của module PET |
 | 2 | Heavy làm nhu cầu giật mạnh hơn | Một round (R2). CV² mới = CV² gốc + Σ tỷ trọng khách² × 0,6²: sai số 0,146 → 0,066 | Viết thành công tắc, mặc định TẮT. Bật khi thử kịch bản xấu |
 | 3 | Mức giao Convi thấp hơn game 1,2–1,5 điểm | Hai round chính thức | Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách |
 | 4 | Số lần giao và cỡ đơn PET | R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3 | Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu |

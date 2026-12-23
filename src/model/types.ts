@@ -26,6 +26,12 @@ export interface OpsInputs {
   skuLine?: Partial<Record<SkuKey, string>>;
   /** Round 2: Allocate products to mixers. Thiếu / tên không có = máy trộn chính. */
   skuMixer?: Partial<Record<SkuKey, string>>;
+  /** Round 3: tự thổi chai PET từ preform (Inflate PET bottles) */
+  inflatePet?: boolean;
+  /** Round 3: thuê ngoài kho thành phẩm — None / Conventional / Automated / MCC */
+  outsourceFg?: string;
+  /** Round 3: đối tác MCC (chỉ dùng khi outsourceFg = MCC) */
+  mccPartner?: string;
 }
 
 /** Ô của một dây chuyền (game: Line settings từng dây chuyền). */
@@ -59,6 +65,10 @@ export interface PurchasingInputs {
   /** R2 dual sourcing: NCC phụ cho từng NL (chỉ NL game cho phép — data.purchasing.dualSourcing; tối đa 1 / NL). Thiếu / rỗng = không có.
    *  NCC phụ dùng điều kiện niêm yết (listingTerms), chưa đàm phán. */
   secondary?: Partial<Record<ComponentKey, string>>;
+  /** Round 3: dự án VMI với NCC của NL đó */
+  vmi?: Partial<Record<ComponentKey, boolean>>;
+  /** Round 3: supplier development với NCC của NL đó (chỉ tính phí; lợi ích thiếu dữ liệu) */
+  supplierDevelopment?: Partial<Record<ComponentKey, boolean>>;
 }
 
 /** Điều khoản hợp đồng một khách (ô Negotiate trong game; lựa chọn / khoảng đọc từ tab 6 "LỰA CHỌN HỢP ĐỒNG SALES"). */
@@ -81,6 +91,8 @@ export interface SalesCustomerTerms {
   orderDeadline: string;
   /** Contract index game hiển thị sau đàm phán. null = bỏ trống → CI R0 × hệ số ước lượng (COEFFS). */
   ciGame: number | null;
+  /** Round 3: dự án VMI với khách → deadline 14.00 + Pallet (game tự đặt) */
+  vmi?: boolean;
 }
 
 export interface SalesInputs {
@@ -223,6 +235,14 @@ export interface CostLine {
   basis: Basis;
 }
 
+/** R3: phí thuê ngoài kho thành phẩm cả round (€) */
+export interface FgOutsource {
+  type: string; partner: string | null;
+  /** pallet TB × €/pallet/ngày × số ngày */
+  storage: number; inbound: number; outbound: number; obsolete: number; fixedFee: number; total: number;
+  avgPallets: number; palletsIn: number; orderLines: number; lots: number;
+}
+
 export interface OpsResults {
   production: SkuProduction[];
   prodFactor: number;
@@ -269,6 +289,8 @@ export interface OpsResults {
   productionCost: number;
   warehouseCost: number;
   machinesInvestment: number;
+  /** R3: thuê ngoài kho TP — phí tính lại theo tồn đã neo (anchor.ts). null = kho tự làm */
+  fgOutsource: FgOutsource | null;
   scLink: {
     risk: Record<ComponentKey, import('./supplyChain').ComponentRisk>;
     componentAvailability: Record<ComponentKey, number>;
@@ -426,6 +448,8 @@ export interface SalesResults {
   /** M4: Σ phí phân phối theo khách (tab 6) — R0 và kịch bản; P&L dùng 192.114 (tab 2) × tỷ lệ */
   distributionR0: number;
   distribution: number;
+  /** R3: phí dự án VMI với khách cả round [game] */
+  vmiFee: number;
 }
 
 /** Nguồn của một số Purchasing: sheet (= R0), game (đội nhập), estimate (ước lượng), scaled (R0 × tỷ lệ mô hình). */
@@ -495,6 +519,9 @@ export interface PurchasingResults {
   paymentTermsDelta: number;
   /** R2 dual sourcing: phí cố định NCC phụ cả round = số NCC phụ × phí / năm [game] × ½ (dòng Indirect mới) */
   dualSourcingFee: number;
+  /** R3: phí dự án VMI / supplier development với NCC cả round [game] */
+  vmiFee: number;
+  supplierDevelopmentFee: number;
   /** KPI dashboard (đã neo R0 + chênh lệch) */
   kpi: { rejection: number; reliability: number; rawMaterialCosts: number; avgContractIndex: number };
 }

@@ -61,6 +61,43 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
   // Dấu theo ROI: chi phí tăng = xấu; ở đây trả Δ của dòng (chi phí dương), UI tô màu theo loại dòng
   const imp = (label: string, re: RegExp, note?: string): RoiImpact => ({ label, delta: row(re), note });
   const notModeled = (label: string, note: string): RoiImpact => ({ label, delta: null, note });
+  // ---------- Round 3: lựa chọn mới ----------
+  const r3 = data.newOptionsR3;
+  if (r3) {
+    const co = cur.ops, x = res.ops.fgOutsource;
+    if (co.inflatePet) {
+      const spare = res.ops.rm.recommendedCapacity < co.rmPalletLocations;
+      out.push({
+        id: 'r3-inflate', severity: spare ? 'warn' : 'info', from: 'Ops', to: ['Purchasing', 'Finance'],
+        title: `Tự thổi chai PET${spare ? `: kho NL đang thuê dư chỗ (${n0(co.rmPalletLocations)}, đỉnh ≈ ${n0(res.ops.rm.peakPallets)})` : ''}`,
+        detail: `Phôi rẻ và gọn hơn nên tiền mua, vận chuyển và kho NL giảm, nhưng Investment tăng €${n0(r3.inflatePet.investment)}. Chỉ có lợi khi giảm luôn số chỗ và FTE kho NL. Điện, người, hỏng máy của module: thiếu dữ liệu, chưa tính.`,
+        roi: [imp('Machines (Investment)', /^Machines$/), imp('Phí module', /^Inflate PET/), imp('Kho NL', /^(Pallet locations raw|Overflow raw|Inbound)/)],
+      });
+    }
+    if (x) {
+      const own = co.fgFte > 0 || co.fgPalletLocations > 0;
+      out.push({
+        id: 'r3-outsource', severity: 'warn', from: 'Ops', to: ['SC', 'Finance'],
+        title: `Thuê ngoài kho thành phẩm (${x.type}): €${n0(x.total)} một round`,
+        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Rủi ro: nếu game tính 182 ngày lịch thay vì ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc, phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ''}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
+        roi: [imp('Thuê ngoài kho TP', /^Outsourcing finished goods/), imp('Kho TP tự làm', /^(Pallet locations finished|Overflow finished|Outbound permanent|Outbound flexible)/)],
+      });
+    }
+    const vc = Object.entries(cur.sales.customers).filter(([, t]) => t.vmi).map(([c]) => c);
+    if (vc.length) out.push({
+      id: 'r3-vmi-cust', severity: 'info', from: 'Sales', to: ['SC', 'Finance'],
+      title: `VMI với khách: ${vc.join(', ')}`,
+      detail: `Game tự đặt deadline ${r3.vmiCustomer.orderDeadline} và ${r3.vmiCustomer.tradeUnit}. Khách đang ở deadline sớm hơn thì mức giao giảm; muộn hơn thì tăng. Tự đổi hai ô đó cho cùng CI mà không mất phí. Lợi ích dự báo, hủy hàng: thiếu dữ liệu, chưa tính.`,
+      roi: [imp('Phí VMI khách', /^VMI với khách/), imp('Penalty service level', PEN)],
+    });
+    const sd = COMPONENTS.filter((c) => cur.purchasing.supplierDevelopment?.[c]);
+    if (sd.length) out.push({
+      id: 'r3-supdev', severity: 'warn', from: 'Purchasing', to: ['Finance'],
+      title: `Supplier development: ${sd.map((c) => cur.purchasing.suppliers[c]).join(', ')}`,
+      detail: 'Model chỉ trừ phí. Game không cho biết reliability tăng, hàng loại giảm bao nhiêu; NCC còn có quyền từ chối.',
+      roi: [imp('Phí supplier development', /^Supplier development/), notModeled('Reliability, rejection', 'thiếu dữ liệu')],
+    });
+  }
 
   const scLot = changed(base, cur, (i) => Object.values(i.sc.components).map((c) => c.lotSizeWeeks));
   const scSsRm = changed(base, cur, (i) => Object.values(i.sc.components).map((c) => c.safetyStockWeeks));
@@ -374,7 +411,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-horizon-${name}`, severity: 'info', from: 'Sales', to: ['SC', 'Ops'],
         title: `Promotion horizon ${name}: ${t0.promotionHorizon} → ${t.promotionHorizon}`,
-        detail: `CHƯA MÔ HÌNH vào số (ước lượng chiều hướng): horizon dài hơn → biết trước đợt khuyến mãi, dễ lên kế hoạch (có thể cần ít safety stock TP hơn); ngắn hơn → ngược lại. ${ciNote(cu)} Info Center: ${impact('promotionHorizon')}`,
+        detail: `${data.newOptionsR3 ? 'Round 3: CI theo số đo game đã vào model; tác động lên kế hoạch CHƯA MÔ HÌNH' : 'CHƯA MÔ HÌNH vào số'} (ước lượng chiều hướng): horizon dài hơn → biết trước đợt khuyến mãi, dễ lên kế hoạch (có thể cần ít safety stock TP hơn); ngắn hơn → ngược lại. ${ciNote(cu)} Info Center: ${impact('promotionHorizon')}`,
         roi: [notModeled('Service level / safety stock TP', 'promotion horizon chưa mô hình')],
       });
     }

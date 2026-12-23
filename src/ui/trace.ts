@@ -52,6 +52,12 @@ const LABELS: [RegExp, Dept, string][] = [
   [/^ops\.skuMixer\./, 'Ops', 'gán SKU → máy trộn'],
   [/^sales\.catMgmtOff\./, 'Sales', 'category management'],
   [/^purchasing\.secondary\./, 'Purchasing', 'NCC phụ (dual sourcing)'],
+  // Round 3
+  [/^ops\.inflatePet$/, 'Ops', 'tự thổi chai PET'],
+  [/^ops\.(outsourceFg|mccPartner)$/, 'Ops', 'thuê ngoài kho TP'],
+  [/^purchasing\.vmi\./, 'Purchasing', 'VMI với NCC'],
+  [/^purchasing\.supplierDevelopment\./, 'Purchasing', 'supplier development'],
+  [/^sales\.customers\..*\.vmi$/, 'Sales', 'VMI với khách'],
 ];
 
 const INTERVAL = /^sc\.products\..*\.productionIntervalDays$/;
@@ -63,10 +69,11 @@ const PUR = /^purchasing\./;
 const PUR_QUALITY = /^purchasing\.(suppliers\.(Pack|PET)|terms\.(Pack|PET)\.quality)$/;
 const BREAKDOWN = [...LINE_BASE, /^ops\.preventiveMaintenance$/, /^ops\.breakdownTraining$/, /^ops\.rmInspection\.(Pack|PET)$/, PUR_QUALITY];
 const LINE_ALL = [...BREAKDOWN, /^ops\.smed$/, /^ops\.shifts$/];
-const RM_STOCK = [/^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/, /^sales\.forecastPct\./, MULTI, CAT];
+const INFLATE = /^ops\.inflatePet$/, OUTFG = /^ops\.(outsourceFg|mccPartner)$/;
+const RM_STOCK = [INFLATE, /^ops\.rmPalletLocations$/, /^sc\.components\./, PUR, /^ops\.mixer$/, /^sales\.customers\..*\.promotionalPressure$/, /^sales\.forecastPct\./, MULTI, CAT];
 const RM_HOURS = [...RM_STOCK, /^ops\.rmInspection\./, /^ops\.intakeDays$/, INTERVAL];
-const FG_STOCK = [/^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/, /^sales\.forecastPct\./, MULTI, CAT];
-const SALES_TU = /^sales\.customers\..*\.tradeUnit$/;
+const FG_STOCK = [OUTFG, /^ops\.fgPalletLocations$/, /^sc\.products\./, /^ops\.mixer$/, /^sales\.customers\..*\.(promotionalPressure|shelfLife)$/, /^sales\.forecastPct\./, MULTI, CAT];
+const SALES_TU = /^sales\.customers\..*\.(tradeUnit|vmi)$/;
 const SALES_CI = /^sales\.customers\./;
 const SALES_PROMO = /^sales\.customers\..*\.promotionalPressure$/;
 const SALES_SHELF = /^sales\.customers\..*\.shelfLife$/;
@@ -92,8 +99,8 @@ export const DRIVERS: Record<string, RegExp[]> = {
   fgFlex: [...FG_STOCK, INTERVAL, /^ops\.fgFte$/, SALES_TU],
   tank: [/^sc\.components\.(Orange|Mango|Vitamin C)/, /^purchasing\.(suppliers|terms)\.(Orange|Mango|Vitamin C)/, INTERVAL],
   // M3 Purchasing
-  purchase: [PUR, /^sc\.components\./, /^ops\.mixer$/, INTERVAL, SALES_PROMO, MULTI, CAT],
-  trips: [/^sc\.components\..*\.lotSizeWeeks$/, PUR, /^ops\.mixer$/, INTERVAL, CAT],
+  purchase: [PUR, INFLATE, /^sc\.components\./, /^ops\.mixer$/, INTERVAL, SALES_PROMO, MULTI, CAT],
+  trips: [INFLATE, /^sc\.components\..*\.lotSizeWeeks$/, PUR, /^ops\.mixer$/, INTERVAL, CAT],
   // M3 Sales: SL dự kiến ← safety stock TP, interval (SC) + plan adherence (Ops, NL, NCC); frozen period chưa mô hình
   sales: [/^sc\.(components|products)\./, ...LINE_ALL, /^ops\.intakeDays$/, PUR, SALES_CI, FORECAST, CAT],
   // Sales mục 1: contract index khách ← điều khoản hợp đồng (ước lượng) hoặc CI game

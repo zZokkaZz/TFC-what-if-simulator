@@ -7,6 +7,7 @@ import {
   doc, setDoc, addDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit as qLimit,
   serverTimestamp, Timestamp, connectFirestoreEmulator, type Firestore, type DocumentData,
 } from 'firebase/firestore';
+import { leanR3 } from './limits';
 import type { Backend, Dept, DeptDoc, LogEntry, Snapshot, Unsub } from './types';
 import { DEPTS } from './types';
 import { firebaseConfig } from './firebaseConfig';
@@ -62,7 +63,7 @@ export class FirebaseBackend implements Backend {
   }
 
   async writeDecision(team: string, dept: Dept, d: Omit<DeptDoc, 'updatedAt'>) {
-    await setDoc(doc(this.db, 'teams', team, 'decisions', dept), { ...d, updatedAt: serverTimestamp() });
+    await setDoc(doc(this.db, 'teams', team, 'decisions', dept), { ...d, data: leanR3(dept, d.data), updatedAt: serverTimestamp() });
   }
 
   watchLog(team: string, limit: number, cb: (e: LogEntry[]) => void, onError: (e: Error) => void): Unsub {

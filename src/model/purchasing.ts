@@ -15,6 +15,7 @@ import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../d
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
 import { ROUND, TRANSPORT } from './rules';
 import { COEFFS } from './assumptions';
+import { inflateOn } from './round3';
 
 export const COMPONENTS: ComponentKey[] = ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C'];
 
@@ -120,15 +121,18 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
   const modes = spec?.transportModes ?? [listed.transport];
   const transport = modes.includes(t.transport) ? t.transport : defaultTerms(data, c, supplier).transport;
   const leadTimeDays = spec?.leadTimeDays[transport] ?? purLeadTimeFromTable(supplier, transport, data) ?? listed.leadTimeDays;
-  const basePrice = spec?.basePrice ?? data.components.find((x) => x.key === c)!.basePrice;
+  // R3 tự thổi chai: preform giá bằng 1/2 chai, mua của chính NCC PET, cùng hợp đồng [game]
+  const basePrice = (spec?.basePrice ?? data.components.find((x) => x.key === c)!.basePrice) * (c === 'PET' ? inflateOn(inputs, data)?.priceFactor ?? 1 : 1);
 
   const negotiated = termsNegotiated(data, c, supplier, { ...t, transport });
   const ciGame = t.ciGame;
   // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > CI hợp đồng/niêm yết
+  // R3 VMI NCC: CI giảm theo số đo Negotiate; NCC chưa đo → 0. CI game nhập tay được coi là số TRƯỚC VMI (bộ đang nhập), vẫn cộng phần VMI
+  const vmi = inputs.purchasing.vmi?.[c] ? data.newOptionsR3?.vmiSupplier.ciDelta[supplier] ?? 0 : 0;
   const ciTableNow = purCiFromTable(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier), data);
   const ciTable = ciGame === null ? ciTableNow : null;
   const ciGameVsTable = ciGame !== null && ciTableNow !== null && Math.abs(ciGame - ciTableNow) > 0.005 ? ciTableNow : null;
-  const contractIndex = ciGame ?? ciTable ?? listed.contractIndex;
+  const contractIndex = (ciGame ?? ciTable ?? listed.contractIndex) + vmi;
   const ciBasis: PurBasis = ciGame !== null ? 'game' : ciTable !== null && (negotiated || !isR0) ? 'table' : isR0 && !negotiated ? 'sheet' : 'estimate';
 
   const r0 = isR0 ? r0ResultOf(data, c) : null;
@@ -247,6 +251,7 @@ export function simulatePurchasing(
   baseSup: Record<ComponentKey, ActiveSupplier>, baseFlows: ComponentFlow[],
   realizedRevenue: number, baseRealizedRevenue: number,
   dual: Partial<Record<ComponentKey, { sup: ActiveSupplier; ordersPerRound: number; forecastRatio?: number }>> = {},
+  dataNow: Round0Data = data, // R3 tự thổi chai: pallet PET chứa nhiều hơn (round3.storageData)
 ): PurchasingResults {
   const components: PurchasingComponentResult[] = COMPONENTS.map((c) => {
     const s = sup[c], sb = baseSup[c];
@@ -258,7 +263,7 @@ export function simulatePurchasing(
     // NCC R0: neo phí R0 × (mô hình ÷ baseline). NCC MỚI: tính thẳng theo bảng giá NCC (phí/chuyến + phí/đơn vị hoặc/xe) × số chuyến,
     // quy theo lượng mua đã neo — neo vào phí của NCC cũ làm lệch (R1: Philyp neo theo Trio thiếu €7,6k; tính thẳng ≈ €93,7k vs game €94.074)
     const qtyAdj = fb.purchasedPerWeek > 0 ? (r0.purchasedInRound ?? fb.purchasedPerWeek * ROUND.weeks) / (fb.purchasedPerWeek * ROUND.weeks) : 1;
-    const transportMain = s.isR0Supplier ? r0.transportCost * ratio(transportModel(data, s, f), transportModel(data, sb, fb)) : transportModel(data, s, f) * qtyAdj;
+    const transportMain = s.isR0Supplier ? r0.transportCost * ratio(transportModel(dataNow, s, f), transportModel(data, sb, fb)) : transportModel(dataNow, s, f) * qtyAdj;
     // R2 dual sourcing (ước lượng): mỗi đơn NCC phụ = 1 tuần nhu cầu kế hoạch [game] → phần lượng = dualShare(), mua theo giá × CI NCC phụ.
     // Tổng lượng mua cả round vẫn theo nhu cầu: hàng NCC phụ về thì NCC chính đặt muộn hơn → NCC chính giao ÍT chuyến hơn (cỡ lot giữ nguyên)
     // → tiền hàng VÀ phí vận chuyển NCC chính cùng × (1 − phần NCC phụ). Trước 12/12 phí vận chuyển NCC chính giữ 100% → tính trùng
@@ -334,6 +339,7 @@ export function simulatePurchasing(
     inboundOrders: finRow(/^Inbound orders$/i) * kDel,
     deliveriesPerRound: del,
     paymentTermsDelta: -(payables - payablesBase),
+    vmiFee: 0, supplierDevelopmentFee: 0, // R3: tính ở simulate.ts (cần ô quyết định)
     dualSourcingFee: Object.values(dual).filter(Boolean).length * (data.purchasing.dualSourcing?.feePerYear ?? 0) * ROUND.annualToRound,
     kpi: {
       rejection: (pd.rejection ?? baseRej) + (rej - baseRej),

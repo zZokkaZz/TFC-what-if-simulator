@@ -1463,3 +1463,20 @@ Tính bằng `scripts/uoc-tinh-r3.ts`: đặt lựa chọn mới lên số báo 
 - **Tự thổi chai PET:** chừa 45% chỗ kho nguyên liệu cho lúc đầy; 80% phí tràn kho nguyên liệu biến mất; mỗi lần nhận một xe phôi; phí vận chuyển một pallet phôi = một pallet chai; module không thêm người, điện, hỏng máy (thiếu dữ liệu).
 - **VMI khách:** chỉ tính CI, phí và tác động của deadline 14.00 lên mức giao (hai độ dốc 0,15 và 0,5 điểm mỗi giờ). Dự báo tốt hơn: thiếu dữ liệu, không tính.
 - **Supplier development:** đầu cao coi như hết sạch hàng loại; lợi của giao đúng hẹn chưa tính.
+
+## 66. Lựa chọn mới Round 3 ĐÃ nối vào model (23/12/2026)
+
+Phí, hệ số đọc từ `TFC_Official_R3.xlsx` → `data.newOptionsR3`. Mọi ô mặc định tắt: tắt hết thì không đổi số nào của R0–R2 (có test). Code: `src/model/round3.ts`; test: `tests/round3-options.test.ts` (23 test, gồm 200 tổ hợp ngẫu nhiên, cả hai đời model).
+
+| Lựa chọn | Đã tính | Ước lượng hoặc chưa tính |
+|---|---|---|
+| Thuê ngoài kho thành phẩm | Bỏ phí chỗ, tràn, người, thời vụ; trả theo biểu phí | "Mỗi ngày" = 130 ngày làm việc (`outsourceFgDays`), pallet trung bình. Phí hủy tính như mẻ nào cũng có hủy (cận trên) |
+| MCC | Phí năm + biểu phí Automated | Lợi ích để 0 (`mccBenefitShare`), phí chuẩn bị pallet: thiếu dữ liệu |
+| Tự thổi chai PET | Phí ½ năm, vốn, giá phôi, chỗ chứa, số chuyến | Điện, người, hỏng máy của module: thiếu dữ liệu |
+| VMI khách | Đặt deadline 14.00 và Pallet như game, CI bảng, phí | Dự báo tốt hơn, hủy ít hơn: thiếu dữ liệu |
+| VMI NCC | CI đo được, phí | Lower / upper limit: chưa tính |
+| Supplier development | Chỉ phí | Mức cải thiện: thiếu dữ liệu |
+| Promotion horizon | CI đo ở R3 | Tác động lên kế hoạch |
+
+- **Forecast:** ô trên web tính trên Weekly demand R2, game R3 tính trên Weekly demand R3. Nút "Nạp R3 đang nhập" quy đổi để 0% ở game R3 ra đúng cùng số forecast; dưới mỗi ô có dòng "Gõ trong game Round 3".
+- **Đồng bộ nhóm:** ô R3 đang tắt không được ghi lên Firebase, nên rules cũ vẫn lưu được. Bật một ô R3 trong nhóm thì phải Publish `firestore.rules` mới (kiểm bằng emulator: 118/118).

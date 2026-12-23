@@ -7,7 +7,7 @@ import type { Inputs, PurBasis, PurchasingInputs, PurchasingTerms, Results } fro
 import type { Warning } from '../model/warnings';
 import { activeSupplier, listingTerms, specOf } from '../model/purchasing';
 import { PUR_LIMITS } from '../sync/limits';
-import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField } from './components';
+import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, YesNo } from './components';
 import { eur, num, pct } from './format';
 import { causesFor } from './trace';
 import { WarningsPanel } from './WarningsPanel';
@@ -62,6 +62,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
     setPur({ ...pu, secondary });
   };
   const ds = data.purchasing.dualSourcing;
+  const r3 = data.newOptionsR3;
   const nego = (k: ComponentKey) => data.purchasing.negotiation.find((n) => n.component === k);
   const c = (key: string) => causesFor(key, changed);
   const finRow = (re: RegExp, r: Results) => r.finance.rows.find((x) => re.test(x.label))?.value ?? 0;
@@ -112,6 +113,14 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
                   placeholder={`trống = ${pct(blank.rejection)}`} hint={blank.rejectionBasis === 'sheet' ? 'Trống: số R0 tab 4' : 'Trống: ước lượng'}
                   onChange={(v) => setTerms(k, { rejectionActual: v })} />
               </div>
+              {r3 && (
+                <div class="pur-grid">
+                  <YesNo label="VMI với NCC (Round 3)" value={!!pu.vmi?.[k]} disabled={dis} changed={!!pu.vmi?.[k] !== !!b.vmi?.[k]} onChange={(v) => setPur({ ...pu, vmi: { ...pu.vmi, [k]: v } })}
+                    hint={`[game] ${eur(r3.vmiSupplier.feePerYear)}/năm; CI ${r3.vmiSupplier.ciDelta[pu.suppliers[k]] === undefined ? 'giảm bao nhiêu: thiếu dữ liệu' : num(r3.vmiSupplier.ciDelta[pu.suppliers[k]], 4)}. Ô CI game: nhập số TRƯỚC khi bật VMI`} />
+                  <YesNo label="Supplier development (Round 3)" value={!!pu.supplierDevelopment?.[k]} disabled={dis} changed={!!pu.supplierDevelopment?.[k] !== !!b.supplierDevelopment?.[k]} onChange={(v) => setPur({ ...pu, supplierDevelopment: { ...pu.supplierDevelopment, [k]: v } })}
+                    hint={`[game] ${eur(r3.supplierDevelopment.feePerYear)}/năm. Model chỉ trừ phí; mức tăng reliability: thiếu dữ liệu, muốn thử thì nhập ô Reliability thực tế`} />
+                </div>
+              )}
               {ds?.components.includes(k) && (
                 <div class="sub-block">
                   <SelectField label="Dual sourcing (NCC phụ) — Round 2" value={pu.secondary?.[k] ?? ''} disabled={dis} changed={(pu.secondary?.[k] ?? '') !== (b.secondary?.[k] ?? '')}

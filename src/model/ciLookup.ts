@@ -7,6 +7,7 @@ import type { ComponentKey, Round0Data } from '../data/types';
 import type { Round1Data } from '../data/round1Types';
 import type { PurchasingTerms, SalesCustomerTerms } from './types';
 import { TRANSPORT } from './rules';
+import { horizonCiDelta } from './round3';
 
 const r1 = r1j as unknown as Round1Data;
 const TABLES = r1.ciTables ?? { sales: [], purchasing: [] };
@@ -52,10 +53,12 @@ export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: Sa
   if (!rows.length) return null;
   // Official: bảng đo từ CI "Calculate lại hợp đồng gốc" (vd Super 0,9443, màn hình 0,9442) → Δ tính so với gốc của bảng, cộng vào CI màn hình
   const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined) ?? baseCi;
-  if (t.serviceLevelType !== t0.serviceLevelType || t.promotionHorizon !== t0.promotionHorizon) return null;
+  if (t.serviceLevelType !== t0.serviceLevelType) return null;
+  const dHor = horizonCiDelta(data, customer, t, t0); // R3: đo từng mức; bảng chưa có → null như cũ
+  if (dHor === null) return null;
   const dProm = promotionCiDelta(customer, t, t0, data);
   if (dProm === null) return null;
-  let delta = dProm;
+  let delta = dProm + dHor;
   const of = (f: string) => rows.filter((x) => x.field === f);
   for (const [f, v, v0] of [['serviceLevel', t.serviceLevel, t0.serviceLevel], ['shelfLife', t.shelfLife, t0.shelfLife], ['paymentTermWeeks', t.paymentTermWeeks, t0.paymentTermWeeks]] as const) {
     if (Math.abs(v - v0) < 1e-9) continue;

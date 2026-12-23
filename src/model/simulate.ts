@@ -11,6 +11,8 @@ import { baselineInputs } from './baseline';
 import { anchorOps } from './anchor';
 import { activeSupplier, COMPONENTS, secondarySuppliers, simulatePurchasing, type ActiveSupplier } from './purchasing';
 import { forecastEffect } from './forecast';
+import { applyVmi, storageData } from './round3';
+import { ROUND } from './rules';
 import type { ComponentKey, SkuKey } from '../data/types';
 
 export { baselineInputs } from './baseline';
@@ -56,7 +58,9 @@ function basePurchasing(data: Round0Data, est: Est) {
   return b;
 }
 
-export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Results {
+export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): Results {
+  // R3 VMI khách: game tự đặt deadline 14.00 + Pallet → mọi phòng dùng điều khoản đó. Không bật → đúng `decisions`.
+  const inputs = applyVmi(decisions, data);
   const cal = getCalibration(data);
   const base = baseOps(data, est);
   // R2: ô forecast (Sales) → SS / lot size hiệu dụng cho SC + Ops (SS, lot tính theo tuần FORECAST). Không lệch → mi = inputs.
@@ -91,7 +95,10 @@ export function simulate(inputs: Inputs, data: Round0Data, est: Est = EST): Resu
   // R2 dual sourcing: NCC phụ + số đơn của nó (từ rủi ro thiếu NL trong model Ops/SC)
   const sec = secondarySuppliers(inputs, data);
   const dual = Object.fromEntries(Object.entries(sec).map(([c, s2]) => [c, { sup: s2!, ordersPerRound: opsRaw.scLink.risk[c as ComponentKey].dual?.ordersPerRound ?? 0, forecastRatio: fcRatio[c as ComponentKey] ?? 1 }]));
-  const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0, dual);
+  const purchasing = simulatePurchasing(data, supOf(inputs), opsRaw.components, supOf(baselineInputs(data)), base.components, rev, rev0, dual, storageData(inputs, data));
+  const r3 = data.newOptionsR3, nOn = (m?: Partial<Record<ComponentKey, boolean>>) => COMPONENTS.filter((c) => m?.[c]).length;
+  purchasing.vmiFee = nOn(inputs.purchasing.vmi) * (r3?.vmiSupplier.feePerYear ?? 0) * ROUND.annualToRound;
+  purchasing.supplierDevelopmentFee = nOn(inputs.purchasing.supplierDevelopment) * (r3?.supplierDevelopment.feePerYear ?? 0) * ROUND.annualToRound;
   // Định giá lại tồn theo giá mua mới (R1: PET Philyp rẻ hơn Trio → tồn NL, Interest components, tồn TP, start-up loss giảm)
   const priceOf = (p: typeof purchasing) => Object.fromEntries(p.components.map((c) => [c.key, c.pricePaid])) as Record<ComponentKey, number>;
   // Giá vốn TP còn theo chi phí sản xuất / đv nhu cầu (ca, tăng ca, thuê ngoài, máy trộn…) so với R0 — game định giá tồn TP theo giá vốn

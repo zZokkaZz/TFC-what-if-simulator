@@ -30,7 +30,11 @@ import r2offRaw from '../data/official/round2.json';
 import r1resRaw from '../data/official/round1_results.json';
 import type { OfficialR2Data } from '../data/officialR2Types';
 import type { OfficialR1Results } from '../data/officialR1Types';
-import { officialR2StartInputs } from '../model/officialR2';
+import { officialR2StartInputs, officialR3StartInputs } from '../model/officialR2';
+import r3offRaw from '../data/official/round3.json';
+import r2resRaw from '../data/official/round2_results.json';
+import type { OfficialR3Data } from '../data/officialR3Types';
+import { Round3Card } from './Round3Card';
 import { Round2Tab } from './Round2Tab';
 
 const data: Round0Data = DATA;
@@ -41,6 +45,8 @@ const R2_SUBMITTED = DATASET === 'trial' ? round2Inputs(data, r2Raw as unknown a
 const R2_OFF = r2offRaw as unknown as OfficialR2Data;
 const R1_RES = r1resRaw as unknown as OfficialR1Results;
 const R2_START = DATASET === 'official' ? officialR2StartInputs(data, R2_OFF, R1_RES) : null;
+/** CHÍNH THỨC: bộ ĐANG NHẬP ở Round 3 (= bộ đã nộp Round 2, forecast 0%; TFC_Official_R3.xlsx) + reliability / rejection thật Round 2. */
+const R3_START = DATASET === 'official' ? officialR3StartInputs(data, r3offRaw as unknown as OfficialR3Data, r2resRaw as unknown as OfficialR1Results) : null;
 /** Ô bị khóa ở round đang chơi (dataset.ts LOCKS): model luôn dùng giá trị R0 của ô đó. */
 const applyLocks = (i: Inputs): Inputs => {
   let o = i.ops;
@@ -56,7 +62,7 @@ const TABS = [
   { id: 'pur', label: 'Purchasing' },
   { id: 'sales', label: 'Sales' },
   { id: 'fin', label: 'Finance' },
-  { id: 'r2', label: 'Round 2 mới' },
+  { id: 'r2', label: 'Round 3 & 2 mới' },
   { id: 'team', label: 'Nhóm' },
   { id: 'info', label: 'Giả định & R0' },
 ] as const;
@@ -122,6 +128,11 @@ export function App() {
     if (!team) { if (confirm(`Thay mọi quyết định bằng ${what}?`)) setSolo(structuredClone(src)); return; }
     team.ctl.editLocal(structuredClone(src));
   };
+  const loadR3 = () => {
+    if (!R3_START) return;
+    if (team) { team.ctl.editLocal(structuredClone(R3_START)); return; }
+    if (confirm('Thay mọi quyết định bằng bộ ĐANG NHẬP ở Round 3 chính thức (= bộ đã nộp Round 2, forecast 0%)?')) setSolo(structuredClone(R3_START));
+  };
   const push = async () => {
     if (!team) return;
     const skipped = team.ctl.localDiffDepts().filter((d) => d !== team.state.role);
@@ -181,6 +192,7 @@ export function App() {
           )}
           {!team && <button class="chip" onClick={() => setGateOpen(true)}>Vào nhóm…</button>}
           {changed.length > 0 && <span class="chg">{changed.length} ô khác R0</span>}
+          {R3_START && <button class="btn primary" onClick={loadR3} title="Nạp bộ đang nhập ở Round 3 (= bộ đã nộp Round 2, forecast 0% trên Weekly demand mới, kèm số NCC thật Round 2)">Nạp R3 đang nhập</button>}
           {R2_START && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật)'}>Nạp R2 đang nhập</button>}
           {R2_SUBMITTED && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>}
           <button class="btn" disabled={!canReset} onClick={resetAll} title={team && !isLocal ? 'Chỉ đặt lại phần của vai trò bạn' : 'Đặt lại mọi quyết định'}>Reset về R0</button>
@@ -232,6 +244,7 @@ export function App() {
         {tab === 'pur' && <PurchasingTab data={data} inputs={inputs} base={BASE} res={res} baseRes={baseRes} changed={changed} setPur={(v) => setDept('purchasing', v)} editable={editable('purchasing')} lockReason={team && !editable('purchasing') ? `Bạn đang ở vai trò ${ROLE_LABEL[team.state.role]}: ô của Purchasing chỉ xem. Bấm "Tách kịch bản riêng" để thử số trên máy mình.` : undefined} warnings={warnings} />}
         {tab === 'sales' && <SalesTab data={data} inputs={inputs} base={BASE} res={res} baseRes={baseRes} changed={changed} setSales={(v) => setDept('sales', v)} editable={editable('sales')} lockReason={team && !editable('sales') ? `Bạn đang ở vai trò ${ROLE_LABEL[team.state.role]}: ô của Sales chỉ xem. Bấm "Tách kịch bản riêng" để thử số trên máy mình.` : undefined} warnings={warnings} />}
         {tab === 'fin' && <FinanceTab data={data} res={res} baseRes={baseRes} roiR0={data.finance.totals.roi} />}
+        {tab === 'r2' && R3_START && data.newOptionsR3 && <div class="single"><Round3Card data={data} inputs={inputs} res={res} est={est} /></div>}
         {tab === 'r2' && R2_START && <Round2Tab data={data} r2={R2_OFF} r1={R1_RES} start={R2_START} inputs={inputs} res={res} est={est} />}
         {tab === 'team' && team && <TeamTab data={data} est={est} ctl={team.ctl} state={team.state} res={res} />}
         {tab === 'info' && <AssumptionsTab data={data} estOver={estOver} setEstOver={setEstOver} />}

@@ -298,6 +298,8 @@ export interface Round0Data {
   /** Round 2 chính thức: màn hình Sales > forecasting (R2_Sales_forecasting). Có → ô forecast có tác dụng (forecast cố định, game
    *  KHÔNG tự chỉnh theo nhu cầu). Weekly demand = số game (TB round trước, làm tròn trăm). Không có (trial, file R2 chưa có) → forecast theo nhu cầu. */
   forecasting?: { sku: SkuKey; weeklyDemand: number }[];
+  /** Official R3: lựa chọn mới + phí [game], do scripts/build-data-official-r3.ts ghép từ TFC_Official_R3.xlsx. Không có = bộ dữ liệu chưa mở. */
+  newOptionsR3?: Round3Options;
   /** Dashboard Sales / Ops / SC (official, Highcharts) */
   dashboards?: Record<string, { kpi: string; rMinus2: number | null; rMinus1: number | null; r0: number | null; comment: string | null }[]>;
   issues: { no: number; issue: string; evidence: string; owner: string; opsLink: string | null }[];
@@ -353,4 +355,26 @@ export interface Round0Data {
   weekly: { weeks: { week: number; demand: Record<SkuKey, number> }[]; mean: Record<SkuKey, number>; std: Record<SkuKey, number>; cv: Record<SkuKey, number> };
   rules: { topic: string; rule: string; opsImpact: string | null }[];
   glossary: { term: string; full: string; explain: string }[];
+}
+
+/** Biểu phí thuê ngoài kho thành phẩm (€): lưu / pallet / ngày, nhận / pallet, xuất / order line, hủy / lô (chỉ Conventional). */
+export interface OutsourceTariff { perPalletDay: number; perPalletIn: number; perOrderLineOut: number; perObsoleteLot?: number }
+/** Lựa chọn mới Round 3 chính thức dùng trong model (src/model/round3.ts). Mọi số chép từ file R3. */
+export interface Round3Options {
+  /** Tự thổi chai PET: preform giá × priceFactor, chỗ × spaceFactor */
+  inflatePet: { feePerYear: number; investment: number; priceFactor: number; spaceFactor: number };
+  outsourceFg: {
+    Conventional: OutsourceTariff; Automated: OutsourceTariff;
+    MCC: { feePerYear: number; partners: string[]; maxDistributionSaving: number; maxCiIncrease: number };
+  };
+  /** €60.000 / năm / NCC — mức tăng reliability, giảm rejection: thiếu dữ liệu */
+  supplierDevelopment: { feePerYear: number };
+  /** ciDelta theo tên NCC (Negotiate > Calculate); NCC không có = chưa đo */
+  vmiSupplier: { feePerYear: number; ciDelta: Record<string, number> };
+  /** Bật VMI khách = game tự đặt deadline + trade unit này */
+  vmiCustomer: { feePerYear: number; orderDeadline: string; tradeUnit: string };
+  /** CI đo ở từng mức horizon, với promotion đang nhập lúc đo */
+  promotionHorizon: Record<string, { pressure: string; ci: Record<string, number> }>;
+  /** Weekly demand R3 (nền của ô forecast khi nộp R3) */
+  weeklyDemand: Record<SkuKey, number>;
 }

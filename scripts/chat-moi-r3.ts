@@ -29,13 +29,13 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
 2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **File Round 3 đã đọc vào repo (22/12)**: \`notes/R3_official_doc_file.md\`. Đã báo, chưa nối vào model, chưa lập phương án: **chờ CEO gật**.
+3. **File Round 3 đã đọc vào repo (22/12)**: \`notes/R3_official_doc_file.md\`. Lựa chọn mới **đã nối vào model (23/12)**, kết quả dò: \`notes/R3_do_phuong_an.md\`. Chưa chốt phương án nộp.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
 7. Chỗ mất tiền lớn nhất R2: SAVE hứa giao 96%, giao ${pc(k2('SAVE').slOrderLines)}, phạt ${eur(Math.abs(f2('SAVE', 'Service level')))} [game].
 8. Gemini đã phản biện R2; từng ý đã được kiểm (mục 9).
-9. Đã xong bước 1–8 của mục 12. Khi CEO gật: làm bước 9 (nối lựa chọn mới vào model, rồi tìm phương án).
+9. Đã xong bước 1–9 của mục 12. Việc tiếp: CEO chọn hướng, rồi viết phiếu nhập và bảng kỳ vọng.
 10. Người dùng không gõ lệnh, không đọc code. Bạn làm hết và nói bằng tiếng Việt.
 
 ## 1. Người dùng và cách làm việc
@@ -191,7 +191,7 @@ Bảng đầy đủ kèm bằng chứng: \`notes/gemini_R2_kiem_lai.md\`. Ba đi
 Chỉ sửa khi có bằng chứng từ hai round hoặc hai nguồn. Xếp theo giá trị:
 
 ${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
-  ['1', 'Nối lựa chọn mới R3 vào model', 'Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2', 'Chờ CEO gật. Làm trước: kho thuê ngoài, tự thổi chai PET. Luật còn thiếu thì để "ước lượng"'],
+  ['1', 'Nối lựa chọn mới R3 vào model', 'Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2', 'ĐÃ XONG 23/12 (ASSUMPTIONS mục 66). Còn hở: 130 hay 182 ngày, lợi ích MCC, người và điện của module PET'],
   ['2', 'Heavy làm nhu cầu giật mạnh hơn', 'Một round (R2). CV² mới = CV² gốc + Σ tỷ trọng khách² × 0,6²: sai số 0,146 → 0,066', 'Viết thành công tắc, mặc định TẮT. Bật khi thử kịch bản xấu'],
   ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách'],
   ['4', 'Số lần giao và cỡ đơn PET', 'R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3', 'Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu'],

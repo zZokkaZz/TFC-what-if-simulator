@@ -1,6 +1,7 @@
 // Giới hạn hợp lệ cho từng ô quyết định — DÙNG CHUNG cho ô nhập trên giao diện và kiểm tra trước khi
 // ghi Firebase. Các giới hạn ops/sc khớp với firestore.rules (sửa ở đây thì sửa cả rules).
 import type { Dept } from './types';
+import { OUTSOURCE_TYPES } from '../model/round3';
 
 export interface NumLimit { min: number; max: number; int?: boolean; label: string; unit?: string }
 
@@ -114,6 +115,10 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
       if (m === undefined) continue;
       if (!m || typeof m !== 'object' || Array.isArray(m) || Object.entries(m).some(([s, v]) => !(OPS_SKUS as readonly string[]).includes(s) || typeof v !== 'string' || v.length > 60)) add(`ops.${k}`, k === 'skuLine' ? 'Gán SKU → dây chuyền' : 'Gán SKU → máy trộn', m, 'không hợp lệ');
     }
+    // Round 3 (khớp firestore.rules validOps)
+    if (d.inflatePet !== undefined && typeof d.inflatePet !== 'boolean') add('ops.inflatePet', 'Inflate PET bottles', d.inflatePet, 'chỉ được Yes / No');
+    if (d.outsourceFg !== undefined && !(OUTSOURCE_TYPES as readonly unknown[]).includes(d.outsourceFg)) add('ops.outsourceFg', 'Outsource finished goods warehouse', d.outsourceFg, `chỉ được ${OUTSOURCE_TYPES.join(' / ')}`);
+    if (d.mccPartner !== undefined && (typeof d.mccPartner !== 'string' || d.mccPartner.length > 60)) add('ops.mccPartner', 'Đối tác MCC', d.mccPartner, 'tên không hợp lệ');
   } else if (dept === 'sc') {
     add('sc.frozenPeriodWeeks', SC_LIMITS.frozenPeriodWeeks.label, d.frozenPeriodWeeks, checkNumber(d.frozenPeriodWeeks, SC_LIMITS.frozenPeriodWeeks));
     for (const [c, v] of Object.entries((d.components ?? {}) as Record<string, Record<string, unknown>>)) {
@@ -134,6 +139,12 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
       for (const k of ['ciGame', 'reliabilityActual', 'rejectionActual'] as const) {
         if (t?.[k] !== null) add(`purchasing.terms.${c}.${k}`, `${PUR_LIMITS[k].label} (${c})`, t?.[k], checkNumber(t?.[k], PUR_LIMITS[k]));
       }
+    }
+    // Round 3: dự án với NCC, từng NL bật / tắt (khớp rules validFlags)
+    for (const [f, l] of [['vmi', 'VMI với NCC'], ['supplierDevelopment', 'Supplier development']] as const) {
+      const m = d[f];
+      if (m === undefined) continue;
+      if (!m || typeof m !== 'object' || Array.isArray(m) || Object.entries(m).some(([c, v]) => !(PUR_COMPONENTS as readonly string[]).includes(c) || typeof v !== 'boolean')) add(`purchasing.${f}`, l, m, 'giá trị không hợp lệ');
     }
     // R2 dual sourcing: NCC phụ chỉ cho Orange / Mango / Vitamin C (luật game R2_Pur_moi), tên ≤ 60 ký tự, khác NCC chính
     if (d.secondary !== undefined) {
@@ -166,6 +177,7 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
     for (const [c, t] of Object.entries((d.customers ?? {}) as Record<string, Record<string, unknown>>)) {
       if (!ALL_CUSTOMERS.includes(c)) { add(`sales.customers.${c}`, `Khách ${c}`, c, 'khách hàng không hợp lệ'); continue; }
       for (const k of SALES_TEXT) if (typeof t?.[k] !== 'string' || (t[k] as string).length > SALES_TEXT_MAX) add(`sales.customers.${c}.${k}`, `${k} (${c})`, t?.[k], 'giá trị không hợp lệ');
+      if (t?.vmi !== undefined && typeof t.vmi !== 'boolean') add(`sales.customers.${c}.vmi`, `VMI (${c})`, t.vmi, 'chỉ được Yes / No');
       if (t?.ciGame !== null) add(`sales.customers.${c}.ciGame`, `${SALES_LIMITS.ciGame.label} (${c})`, t?.ciGame, checkNumber(t?.ciGame, SALES_LIMITS.ciGame));
       for (const k of ['serviceLevel', 'shelfLife', 'paymentTermWeeks'] as const) add(`sales.customers.${c}.${k}`, `${SALES_LIMITS[k].label} (${c})`, t?.[k], checkNumber(t?.[k], SALES_LIMITS[k]));
     }
@@ -175,3 +187,26 @@ export function validateDept(dept: Dept, data: unknown): Issue[] {
 
 export const describeIssues = (issues: Issue[]) =>
   issues.slice(0, 3).map((i) => `${i.label} = ${i.value} (${i.message})`).join('; ') + (issues.length > 3 ? ` … +${issues.length - 3}` : '');
+
+/**
+ * Bỏ các ô Round 3 đang ở mức TẮT trước khi ghi Firebase: khi đọc lại, sanitize điền mức mặc định. Nhờ vậy, trong lúc bản rules mới
+ * CHƯA được Publish, đội vẫn lưu bình thường (rules cũ chặn khóa lạ); chỉ khi bật một ô Round 3 mới cần rules mới.
+ */
+export function leanR3(dept: Dept, data: unknown): unknown {
+  const d = { ...(data as Record<string, unknown>) };
+  const empty = (o: unknown) => !o || !Object.values(o as object).some(Boolean);
+  if (dept === 'ops') {
+    if (d.inflatePet === false) delete d.inflatePet;
+    if (d.outsourceFg === 'None') delete d.outsourceFg;
+    if (d.mccPartner === '') delete d.mccPartner;
+  } else if (dept === 'purchasing') {
+    for (const k of ['vmi', 'supplierDevelopment']) if (k in d && empty(d[k])) delete d[k];
+  } else if (dept === 'sales' && d.customers) {
+    d.customers = Object.fromEntries(Object.entries(d.customers as Record<string, Record<string, unknown>>).map(([c, t]) => {
+      if (t?.vmi !== false) return [c, t];
+      const { vmi: _v, ...rest } = t;
+      return [c, rest];
+    }));
+  }
+  return d;
+}

@@ -6,6 +6,7 @@
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
 import type { OfficialR2Data } from '../data/officialR2Types';
 import type { OfficialR1Results } from '../data/officialR1Types';
+import type { OfficialR3Data } from '../data/officialR3Types';
 import type { Inputs, PM } from './types';
 import { baselineInputs } from './baseline';
 
@@ -69,4 +70,33 @@ export function officialR2StartInputs(data: Round0Data, r2: OfficialR2Data, r1?:
   // Sales > forecasting: % đang nhập từng SKU (R2_Sales_forecasting)
   for (const f of r2.sales.forecasting) i.sales.forecastPct[f.sku] = f.pct;
   return i;
+}
+
+/**
+ * ROUND 3: bộ ĐANG NHẬP (TFC_Official_R3.xlsx = bộ đã nộp Round 2, forecast 0%) + số NCC quan sát ở Round 2.
+ * Ô forecast của web tính trên Weekly demand ROUND 2 (data.forecasting); game R3 tính trên Weekly demand R3 (đã gồm khuyến mãi)
+ * → quy đổi để ra đúng CÙNG số forecast: % web = Weekly demand R3 × (1 + % game R3) ÷ Weekly demand R2 − 1.
+ */
+export function officialR3StartInputs(data: Round0Data, r3: OfficialR3Data, r2Results?: OfficialR1Results): Inputs {
+  const i = officialR2StartInputs(data, r3 as unknown as OfficialR2Data, r2Results);
+  const d = r3.ops.decisions;
+  Object.assign(i.ops, { inflatePet: d.inflatePet, outsourceFg: d.outsourceFg, mccPartner: d.mccPartner ?? '' });
+  for (const k of r3.purchasing.contracts) {
+    if (k.vmi) i.purchasing.vmi = { ...i.purchasing.vmi, [k.component]: true };
+    if (k.supplierDevelopment) i.purchasing.supplierDevelopment = { ...i.purchasing.supplierDevelopment, [k.component]: true };
+  }
+  for (const k of r3.sales.contracts) i.sales.customers[k.customer].vmi = k.vmi;
+  for (const f of r3.sales.forecasting) i.sales.forecastPct[f.sku] = webForecastPct(data, f.sku, f.pct);
+  return i;
+}
+const wd = (data: Round0Data, sku: SkuKey) => ({ r2: data.forecasting?.find((f) => f.sku === sku)?.weeklyDemand, r3: data.newOptionsR3?.weeklyDemand[sku] });
+/** % gõ trong game R3 → % của ô web (cùng số forecast). */
+export function webForecastPct(data: Round0Data, sku: SkuKey, gamePct: number): number {
+  const w = wd(data, sku);
+  return w.r2 && w.r3 ? (w.r3 * (1 + gamePct)) / w.r2 - 1 : gamePct;
+}
+/** % của ô web → % phải gõ trong game R3; null = thiếu Weekly demand R3. */
+export function gameForecastPctR3(data: Round0Data, sku: SkuKey, webPct: number): number | null {
+  const w = wd(data, sku);
+  return w.r2 && w.r3 ? (w.r2 * (1 + webPct)) / w.r3 - 1 : null;
 }

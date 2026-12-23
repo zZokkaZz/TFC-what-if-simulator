@@ -14,6 +14,8 @@ import { RawMissing, RawTable, HistoryTable } from './RawTable';
 import { opsChecks } from '../model/acceptance';
 import { BOTTLING } from '../model/rules';
 import { COMPONENTS } from '../model/purchasing';
+import { OUTSOURCE_TYPES } from '../model/round3';
+import { COEFFS } from '../model/assumptions';
 import { OPS_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, SelectField, Table, YesNo } from './components';
 import { DailyChart, LineHoursChart } from './charts';
@@ -44,6 +46,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
   const c = (k: string) => causesFor(k, changed);
   const anyOpsChanged = changed.some((p) => p.startsWith('ops.'));
   const dis = !editable;
+  const outOn = !!R.fgOutsource;
   // Nguồn hệ số inspection: breakdown nếu bật inspection cho PET (so với không bật)
   const inspPet = useMemo(() => {
     const on = structuredClone(inputs), off = structuredClone(inputs);
@@ -85,6 +88,12 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <NumberField label="Intake time" unit="ngày" value={o.intakeDays} limit={OPS_LIMITS.intakeDays} step={1} disabled={dis} changed={o.intakeDays !== b.intakeDays} hint={<>Cộng vào lead time NL → component availability (tab Supply Chain) → plan adherence; dàn đỉnh giờ nhận hàng (mũ 0,5) <Badge basis="estimate" /></>} onChange={(v) => setOps({ intakeDays: v })} />
         </fieldset>
 
+        {data.newOptionsR3 && <fieldset>
+          <legend>Tự thổi chai PET (Round 3)</legend>
+          <YesNo label="Inflate PET bottles" value={!!o.inflatePet} disabled={dis} changed={!!o.inflatePet !== !!b.inflatePet} onChange={(v) => setOps({ inflatePet: v })}
+            hint={`[game] ${eur(data.newOptionsR3.inflatePet.feePerYear)}/năm + vốn ${eur(data.newOptionsR3.inflatePet.investment)} · phôi bằng ${num(data.newOptionsR3.inflatePet.priceFactor, 1)} giá chai, chiếm ${num(data.newOptionsR3.inflatePet.spaceFactor, 1)} chỗ. Bật thì giảm luôn chỗ và FTE kho NL`} />
+        </fieldset>}
+
         <fieldset>
           <legend>Mixing</legend>
           <SelectField label="Mixer" value={o.mixer} disabled={dis || !!LOCKS.mixer} changed={o.mixer !== b.mixer} hint={LOCKS.mixer ? `🔒 ${LOCKS.mixer}` : MACHINE_NOTE.mixer}
@@ -114,8 +123,14 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
 
         <fieldset>
           <legend>Outbound · Kho thành phẩm (DC Netherlands)</legend>
-          <NumberField label="Number of pallet locations" unit="pallet" value={o.fgPalletLocations} disabled={dis} limit={OPS_LIMITS.fgPalletLocations} step={10} changed={o.fgPalletLocations !== b.fgPalletLocations} hint="€200/chỗ/năm · thiếu chỗ → overflow €3/pallet/ngày" onChange={(v) => setOps({ fgPalletLocations: v })} />
-          <NumberField label="Number of permanent employees" unit="FTE" value={o.fgFte} disabled={dis} limit={OPS_LIMITS.fgFte} step={1} changed={o.fgFte !== b.fgFte} hint="€40.000/năm, 40 giờ/tuần · thiếu → thời vụ €42/giờ" onChange={(v) => setOps({ fgFte: v })} />
+          {data.newOptionsR3 && <SelectField label="Outsource warehouse (Round 3)" value={o.outsourceFg ?? 'None'} disabled={dis} changed={(o.outsourceFg ?? 'None') !== (b.outsourceFg ?? 'None')}
+            options={OUTSOURCE_TYPES.map((x) => ({ value: x, label: x === 'None' ? 'None (kho tự làm)' : x }))} onChange={(v) => setOps({ outsourceFg: v })}
+            hint={outOn ? `Hết phí chỗ, tràn và người kho TP; trả theo biểu phí (tính ${COEFFS.outsourceFgDays.value} ngày làm việc, ước lượng)` : 'Thuê ngoài: hai ô bên dưới không còn tính phí'} />}
+          {o.outsourceFg === 'MCC' && data.newOptionsR3 && <SelectField label="Đối tác MCC" value={o.mccPartner ?? ''} disabled={dis} changed={(o.mccPartner ?? '') !== (b.mccPartner ?? '')}
+            options={[{ value: '', label: '— Chọn đối tác —' }, ...data.newOptionsR3.outsourceFg.MCC.partners.map((x) => ({ value: x, label: x }))]} onChange={(v) => setOps({ mccPartner: v })}
+            hint="Mức giảm phân phối của từng đối tác: thiếu dữ liệu, model chưa tính" />}
+          <NumberField label="Number of pallet locations" unit="pallet" value={o.fgPalletLocations} disabled={dis || outOn} limit={OPS_LIMITS.fgPalletLocations} step={10} changed={o.fgPalletLocations !== b.fgPalletLocations} hint="€200/chỗ/năm · thiếu chỗ → overflow €3/pallet/ngày" onChange={(v) => setOps({ fgPalletLocations: v })} />
+          <NumberField label="Number of permanent employees" unit="FTE" value={o.fgFte} disabled={dis || outOn} limit={OPS_LIMITS.fgFte} step={1} changed={o.fgFte !== b.fgFte} hint="€40.000/năm, 40 giờ/tuần · thiếu → thời vụ €42/giờ" onChange={(v) => setOps({ fgFte: v })} />
         </fieldset>
 
         <details class="ctx">
@@ -205,8 +220,20 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           </Grid>
         </Card>
 
-        <WarehouseCard title="Kho thành phẩm (TP) — DC Netherlands" w={R.fg} wb={B.fg} fte={o.fgFte} r0={{ util: r0.fg.utilization, overflow: r0.fg.overflow, hours: r0.fg.hoursPerWeek, usage: r0.fg.usage, daysAbove: data.dailyStats.fgDaysAboveFixed, peak: Math.max(...data.daily.map((d) => d.fgHours)), flexEur: finR0(data, /^Outbound flexible/), ovfEur: finR0(data, /^Overflow finished/) }} causes={{ stock: c('fgStock'), hours: c('fgHours'), flex: c('fgFlex') }} labels={{ fixed: 'Việc cố định', inbound: 'Nhập từ sản xuất', picking: 'Soạn hàng', scrap: 'Hủy hàng obsolete', overflowMoves: 'Chuyển overflow' }} stockBasis="calibrated">
-        </WarehouseCard>
+        {R.fgOutsource ? (
+          <Card title={`Kho thành phẩm thuê ngoài — ${R.fgOutsource.type}${R.fgOutsource.partner ? ` (${R.fgOutsource.partner})` : ''}`} extra={<Badge basis="estimate" />}>
+            <Table head={['Khoản', 'Lượng / round', '€ / round']} rows={[
+              ['Lưu kho', `${num(R.fgOutsource.avgPallets)} pallet TB × ${COEFFS.outsourceFgDays.value} ngày`, eur(R.fgOutsource.storage)],
+              ['Nhận hàng', `${num(R.fgOutsource.palletsIn)} pallet`, eur(R.fgOutsource.inbound)],
+              ['Xuất hàng', `${num(R.fgOutsource.orderLines)} order line`, eur(R.fgOutsource.outbound)],
+              ...(R.fgOutsource.obsolete > 0 ? [['Hủy hàng (tối đa)', `${num(R.fgOutsource.lots)} lô`, eur(R.fgOutsource.obsolete)]] : []),
+              ...(R.fgOutsource.fixedFee > 0 ? [['Phí năm MCC', '½ năm', eur(R.fgOutsource.fixedFee)]] : []),
+              [<b>Tổng</b>, '', <b>{eur(R.fgOutsource.total)}</b>],
+            ]} />
+            <p class="muted">Biểu phí [game] Round 3. Không còn phí chỗ, tràn, người cố định, thời vụ kho TP. "Mỗi ngày" là 130 ngày làm việc hay 182 ngày lịch: chưa xác nhận; phí lưu tính 182 ngày = {eur(R.fgOutsource.storage * 182 / COEFFS.outsourceFgDays.value)}.</p>
+          </Card>
+        ) : (<WarehouseCard title="Kho thành phẩm (TP) — DC Netherlands" w={R.fg} wb={B.fg} fte={o.fgFte} r0={{ util: r0.fg.utilization, overflow: r0.fg.overflow, hours: r0.fg.hoursPerWeek, usage: r0.fg.usage, daysAbove: data.dailyStats.fgDaysAboveFixed, peak: Math.max(...data.daily.map((d) => d.fgHours)), flexEur: finR0(data, /^Outbound flexible/), ovfEur: finR0(data, /^Overflow finished/) }} causes={{ stock: c('fgStock'), hours: c('fgHours'), flex: c('fgFlex') }} labels={{ fixed: 'Việc cố định', inbound: 'Nhập từ sản xuất', picking: 'Soạn hàng', scrap: 'Hủy hàng obsolete', overflowMoves: 'Chuyển overflow' }} stockBasis="calibrated">
+        </WarehouseCard>)}
 
         <CostCard res={res} baseRes={baseRes} />
 
