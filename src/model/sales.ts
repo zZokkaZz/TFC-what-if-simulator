@@ -50,7 +50,13 @@ export function pickUnitOf(tradeUnit: string): PickUnit {
 }
 
 // ======================= Ô hợp đồng Sales: lựa chọn đọc từ sheet =======================
-const normTxt = (x: unknown) => String(x ?? '').normalize('NFC').trim().toLowerCase();
+const normMemo = new Map<string, string>(); // tập chuỗi nhỏ, cố định (tên ô, mức chọn) → nhớ lại cho nhanh
+const normTxt = (x: unknown) => {
+  const k = String(x ?? '');
+  let v = normMemo.get(k);
+  if (v === undefined) { v = k.normalize('NFC').trim().toLowerCase(); if (normMemo.size < 5000) normMemo.set(k, v); }
+  return v;
+};
 
 export function salesOption(data: Round0Data, key: SalesOptionKey): SalesOption | undefined {
   return data.sales.options.find((o) => o.key === key);
@@ -246,12 +252,21 @@ export function promoMid(data: Round0Data, level: string): number | null {
   const key = Object.keys(lv ?? {}).find((k) => normTxt(k) === normTxt(level));
   return key && lv ? (lv[key].min + lv[key].max) / 2 : null;
 }
+/** baselineSalesTerms chỉ để ĐỌC trong vòng lặp nóng (nhớ theo bộ dữ liệu + hợp đồng; không trả ra ngoài nên không ai sửa được). */
+const baseReadMemo = new WeakMap<object, { key: unknown; t: ReturnType<typeof baselineSalesTerms> }>();
+function baselineTermsRead(data: Round0Data) {
+  const h = baseReadMemo.get(data);
+  if (h && h.key === data.sales.contracts) return h.t;
+  const t = baselineSalesTerms(data);
+  baseReadMemo.set(data, { key: data.sales.contracts, t });
+  return t;
+}
 /** Hệ số nhu cầu của cặp khách × SKU so với R0 (1 = không đổi). */
 export function promoFactor(data: Round0Data, inputs: Inputs | undefined, customer: string, sku: SkuKey): number {
   if (!inputs) return 1;
   // Category management: bỏ tick → khách không được giao SKU → nhu cầu (và doanh thu, soạn hàng, phân phối) của cặp = 0 [luật game]
   if (!soldTo(inputs, customer, sku)) return 0;
-  const t = termsOf(data, inputs, customer), t0 = baselineSalesTerms(data)[customer];
+  const t = termsOf(data, inputs, customer), t0 = baselineTermsRead(data)[customer];
   if (!t || !t0 || normTxt(t.promotionalPressure) === normTxt(t0.promotionalPressure)) return 1;
   const row = data.sales.customerProduct.find((r) => r.customer === customer && r.sku === sku);
   const k = data.sales.contracts.find((c) => c.customer === customer);

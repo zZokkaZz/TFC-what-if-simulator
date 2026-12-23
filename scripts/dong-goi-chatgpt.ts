@@ -8,6 +8,7 @@ mkdirSync(out, { recursive: true });
 buildSync({ entryPoints: ['scripts/bo-cong-cu-r3.ts'], bundle: true, platform: 'node', format: 'esm', outfile: `${out}/tfc-r3.mjs`, logLevel: 'warning' });
 for (const [from, to] of [
   ['notes/prompt_chatgpt_R3.md', '00_CAU_LENH.md'], ['notes/BAT_DAU_CHAT_MOI_R3.md', '01_BAT_DAU.md'], ['notes/R3_official_doc_file.md', '02_R3_CAI_MOI.md'],
-  ['notes/R3_do_phuong_an.md', '03_R3_DO_LAN_DAU.md'], ['notes/R3_bai_hoc_tu_R2.md', '04_BAI_HOC_R2.md'], ['MODEL_GUIDE.md', '05_MODEL_GUIDE.md'],
-  ['notes/gemini_R2_tu_A_den_Z.md', '06_R2_TU_A_DEN_Z.md'], ['ASSUMPTIONS.md', '07_ASSUMPTIONS.md'], ['notes/R3_pa_loi_chung.json', 'pa_loi_chung.json'],
+  ['notes/R3_doi_dau.md', '03_R3_DOI_DAU.md'], ['notes/R3_bai_hoc_tu_R2.md', '04_BAI_HOC_R2.md'], ['MODEL_GUIDE.md', '05_MODEL_GUIDE.md'],
+  ['notes/gemini_R2_tu_A_den_Z.md', '06_R2_TU_A_DEN_Z.md'], ['ASSUMPTIONS.md', '07_ASSUMPTIONS.md'], ['notes/R3_pa1_an_toan.json', 'claude_1.json'],
+  ['notes/R3_pa2_can_bang.json', 'claude_2.json'], ['notes/R3_pa3_tan_cong.json', 'claude_3.json'],
 ]) copyFileSync(from, `${out}/${to}`);

@@ -1,16 +1,23 @@
 // Bộ công cụ đưa cho AI khác (scripts/bo-cong-cu-r3.ts) phải chấm giống bộ dò trong repo và chặn ô ngoài mức.
 import { describe, expect, it } from 'vitest';
-import { build, cham } from '../scripts/bo-cong-cu-r3';
-import { gains, START } from '../scripts/do-phuong-an-r3';
+import { readFileSync } from 'node:fs';
+import { build, CASES, cham, chamNhanh, choiLai } from '../scripts/bo-cong-cu-r3';
+import { d, gains, SKUS, START } from '../scripts/do-phuong-an-r3';
+import { khoTP, lost, nguoiKhoTP, overflowScale, tronTP } from '../scripts/so-that-r3';
+import r1 from '../src/data/official/round1_results.json';
+import r2 from '../src/data/official/round2_results.json';
+import { validateDept } from '../src/sync/limits';
 
 const A = { 'sales.customers.SAVE.orderDeadline': '12.00', 'sc.products.Orange 1L.safetyStockWeeks': 2.8, 'purchasing.vmi.Orange': true, 'ops.outsourceFg': 'Conventional' };
 describe('bộ công cụ R3', () => {
   it('không đổi ô nào = 0 ở mọi tình huống', () => { for (const g of cham({}).g) expect(g).toBeCloseTo(0, 9); });
-  it('phương án mẫu: 6 tình huống đầu bằng đúng bộ dò của repo', () => {
+  it('tình huống "web" = đúng model trên web (cùng số với bộ dò cũ); bản nhanh = bản đủ', () => {
     const i = structuredClone(START);
     for (const t of Object.values(i.sales.customers)) t.ciGame = null;
     i.sales.customers.SAVE.orderDeadline = '12.00'; i.sc.products['Orange 1L'].safetyStockWeeks = 2.8; i.purchasing.vmi = { Orange: true }; i.ops.outsourceFg = 'Conventional';
-    gains(i).forEach((g, n) => expect(cham(A).g[n], `tình huống ${n}`).toBeCloseTo(g, 9));
+    const a = cham(A);
+    expect(a.g[CASES.findIndex((c) => c.name === 'web')]).toBeCloseTo(gains(i)[0], 9);
+    chamNhanh(A).g.forEach((g, n) => expect(g, CASES[n].name).toBeCloseTo(a.g[n], 6));
   });
   it('hạ cam kết NCC kéo reliability thực tế xuống, bỏ CI đã ghim; forecast 0% ở game = bộ gốc', () => {
     const t = build({ 'purchasing.agreedReliability.Orange': 0.83 }).purchasing.terms.Orange, t0 = START.purchasing.terms.Orange;
@@ -18,6 +25,40 @@ describe('bộ công cụ R3', () => {
     expect(build({ 'sales.forecastGame.Orange 1L': 0 }).sales.forecastPct).toEqual(START.sales.forecastPct);
   });
   it('chặn ô lạ, ô số thật (CI, reliability) và giá trị ngoài mức', () => {
-    for (const p of [{ 'sales.customers.SAVE.ciGame': 1.2 }, { 'purchasing.terms.PET.reliabilityActual': 1 }, { 'ops.shifts': 9 }, { 'ops.mixer': 'x' }, { 'sc.products.C-power PET.safetyStockWeeks': 1.5 }]) expect(() => build(p as never), JSON.stringify(p)).toThrow();
+    for (const p of [{ 'sales.customers.SAVE.ciGame': 1.2 }, { 'purchasing.terms.PET.reliabilityActual': 1 }, { 'ops.shifts': 9 }, { 'ops.mixer': 'x' }, { 'sc.products.C-power PET.safetyStockWeeks': 1 }, { 'purchasing.agreedReliability.Orange': 0.82 }]) expect(() => build(p as never), JSON.stringify(p)).toThrow();
+  });
+  it('3 phương án: không vi phạm giới hạn ô nhập, tăng ở cả hai vòng khi chơi lại', () => {
+    for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong']) {
+      const p = JSON.parse(readFileSync(`notes/R3_pa${n}.json`, 'utf8')), i = build(p);
+      expect((['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), n).toEqual([]);
+      for (const x of choiLai(p)) expect(x.g, `${n} ${x.name}`).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('lớp số thật dựng lại đúng game R1, R2', () => {
+  const G = { 1: r1, 2: r2 } as const, dong = (n: 1 | 2, label: string) => (G[n].finance as any[]).find((x) => x.label === label)[`r${n}`] as number;
+  it('chính quyết định của vòng đó: không mất thêm hàng; cắt nhiều hơn thì mất nhiều hơn', () => {
+    for (const n of [1, 2] as const) for (const s of SKUS) {
+      const ss = (G[n].decisions.sc.products as any)[s].safetyStockWeeks;
+      expect(lost(n, s, ss)).toBe(0); expect(lost(n, s, ss - 1.2)).toBeGreaterThanOrEqual(lost(n, s, ss - 0.6));
+    }
+  });
+  it('tiền kho thành phẩm = game; hệ số chỉnh tràn gần 1; tiền máy trộn lệch dưới 2%', () => {
+    const mq = d.ops.mixers.find((m) => m.name === 'Fruitmix MQ')!;
+    for (const n of [1, 2] as const) {
+      const dec = G[n].decisions.sc.products as any, cap = G[n].warehouses.fg.capacity;
+      expect(khoTP(n, dec, cap)).toBeCloseTo(dong(n, 'Pallet locations finished goods warehouse') + dong(n, 'Overflow finished goods warehouse'), 4);
+      expect(overflowScale[n]).toBeGreaterThan(0.8); expect(overflowScale[n]).toBeLessThan(1.1);
+      expect(Math.abs(tronTP(n, dec, mq) / dong(n, 'Mixer variable costs') - 1)).toBeLessThan(0.02);
+      expect(nguoiKhoTP(n)).toBe(dong(n, 'Outbound permanent employees') + dong(n, 'Outbound flexible manpower'));
+    }
+  });
+  it('phí theo ngày: tank yard khớp 5 ngày / tuần (130 ngày / round), không khớp 7', () => {
+    for (const n of [1, 2] as const) {
+      const x = G[n].dailyStockWeeks.components.Orange.slice(1), dem = G[n].components.Orange.demandPerWeek;
+      const tb = x.reduce((a: number, v: number) => a + Math.ceil((v * dem) / 30000), 0) / x.length, game = G[n].warehouses.tankYardTankDaysPerWeek;
+      expect(Math.abs(tb * 5 - game)).toBeLessThan(2); expect(tb * 7 - game).toBeGreaterThan(9);
+    }
   });
 });

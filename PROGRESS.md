@@ -1,5 +1,7 @@
 # PROGRESS — Dự án đang ở đâu
 
+> **24/12/2026 (2):** đã soi model bằng tồn kho thật R1, R2 và dò lại; có 3 phương án: `notes/R3_doi_dau.md`, `notes/R3_pa1_an_toan.json`, `R3_pa2_can_bang.json`, `R3_pa3_tan_cong.json`. Web không đổi số. Đang chờ ChatGPT phản biện theo `notes/prompt_chatgpt_R3.md`; nhận bài thì chấm JSON của nó bằng `scripts/bo-cong-cu-r3.ts cham`.
+
 > **24/12/2026:** bản R3 đã gộp vào `main`. Có bộ công cụ và câu lệnh cho ChatGPT dò phương án (`notes/prompt_chatgpt_R3.md`); lõi chung lần dò đầu: `notes/R3_do_phuong_an.md` mục 4. Chờ kết quả ChatGPT, rồi chấm lại bằng `scripts/bo-cong-cu-r3.ts cham` và viết phiếu nhập.
 
 > **23/12/2026 — CEO đã gật: lựa chọn mới R3 ĐÃ nối vào model và web.** ASSUMPTIONS 66, `src/model/round3.ts`, `scripts/do-phuong-an-r3.ts`. Kết quả dò lần đầu: `notes/R3_do_phuong_an.md`. 830/830 test. Cần người dùng Publish `firestore.rules` mới trước khi nhóm bật ô R3. Chưa chốt phương án nộp.

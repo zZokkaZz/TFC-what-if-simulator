@@ -41,6 +41,8 @@ Convi: model đoán mức giao thấp hơn game 1,2–1,5 điểm ở cả hai r
 
 ## 4. Dò rộng hơn (24/12): lõi chung
 
+> **ĐÃ THAY** bằng `R3_doi_dau.md`: chấm lại bằng tồn kho thật thì lõi này gần như không còn chắc tăng.
+
 Bộ dò mới (`scripts/bo-cong-cu-r3.ts`) chấm 8 tình huống, gồm cả "deadline vô tác dụng" và "kho tính 182 ngày". Ba lần dò độc lập, 11.415 phương án, kho tự làm. Cả ba cùng chọn: SAVE hứa 95, SAVE chốt đơn sớm hơn (14.00 hoặc 17.00), SAVE horizon ngắn hơn, Orange 1L safety stock 2,5 (chạm sàn), Squeeze cam kết 83%, kho thành phẩm khoảng 1.300 chỗ; VMI Squeeze ở 97% phương án đứng đầu.
 
 | Bộ (`notes/R3_pa_loi_chung.json`) | Xấu nhất | Trung bình 8 tình huống | Cao nhất |

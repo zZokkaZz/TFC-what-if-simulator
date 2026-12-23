@@ -148,6 +148,15 @@ export const COEFFS = {
     usedIn: 'src/model/supplyChain.ts (productRisk: mức thiếu TP theo safety stock / interval)',
     verifyWith: 'SL pieces từng SKU khi đổi safety stock TP mà adherence ít đổi (official R2).',
   },
+  orderTradeUnitRounding: {
+    value: 1,
+    label: 'Cỡ đơn nguyên liệu khi trade unit khác Round 0: 1 = làm tròn lên bội số xe/bồn, 0 = giữ đúng lot size (tối thiểu 1 xe/bồn)',
+    unit: 'công tắc 0/1',
+    source: 'Kiểm 24/12/2026 trên official R1 + R2 (10 dòng NCC): cỡ đơn TB của game KHÔNG phải bội số trade unit (Squeeze 51.164 và 56.955 L, bồn 30.000 L; Transparant 238.895 và 184.442, xe 43.200). Không tròn sát hơn ở 5 dòng, bằng 1, kém hơn 4 dòng (Vitamin C ≤ 3 điểm %).',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/supplyChain.ts (componentFlows)',
+    verifyWith: 'Official R3: cỡ đơn TB Squeeze / Transparant ở tab Analysis.',
+  },
   outsourceFgDays: {
     value: 130,
     label: 'Thuê ngoài kho thành phẩm (R3): số ngày tính phí lưu / pallet / ngày trong 1 round',

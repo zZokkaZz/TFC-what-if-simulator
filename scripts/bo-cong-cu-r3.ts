@@ -1,22 +1,24 @@
 /**
  * BỘ CÔNG CỤ DÒ PHƯƠNG ÁN R3 cho AI khác (ChatGPT, Codex…): model thật + dữ liệu, gói thành MỘT file chạy bằng Node, không cần cài gì.
  * Đóng gói: npx tsx scripts/dong-goi-chatgpt.ts. Không đổi model, không đổi hệ số trong file.
- *   goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|tudo] [thoi=khong|co|tudo] [out=f.json] | chung <f.json…> | boc <pa.json>
+ *   goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>
  * Phương án = CHỈ các ô đổi so với bộ R3 đang nhập, vd {"sc.products.Orange 1L.safetyStockWeeks":2.8,"sales.customers.SAVE.orderDeadline":"12.00"}.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { d, gains as _g, ROI0 as _r, roiAdj, SCEN, SKUS, SS_SENS, START as S0, withC } from './do-phuong-an-r3';
+import { d, roiAdj, SKUS, START as S0, withC } from './do-phuong-an-r3';
+import { khoThue, khoTP, lost, nguoiKhoTP, tronTP, type Vong } from './so-that-r3';
 import type { ComponentKey, SkuKey } from '../src/data/types';
 import type { Inputs, Results } from '../src/model/types';
+import { BEFORE_2212 } from '../src/model/assumptions';
+import { purCiFromTable } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
-import { listingTerms, reliabilityShift } from '../src/model/purchasing';
+import { defaultTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { simulate } from '../src/model/simulate';
 import { validateDept } from '../src/sync/limits';
 
 type V = string | number | boolean;
 type Plan = Record<string, V>;
 type Dom = { v: V[]; ord: boolean };
-void _g; void _r;
 const START = structuredClone(S0);
 for (const t of Object.values(START.sales.customers)) t.ciGame = null; // CI tra bảng Negotiate
 const COMPS = Object.keys(START.sc.components) as ComponentKey[], CUSTS = Object.keys(START.sales.customers);
@@ -35,27 +37,29 @@ cat('ops.bottlingLine', d.ops.lines.map((l) => l.name)); cat('ops.mixer', d.ops.
 cat('ops.outsourceFg', ['None', 'Conventional', 'Automated', 'MCC']); cat('ops.inflatePet', [false, true]);
 for (const c of COMPS) {
   const ss = START.sc.components[c].safetyStockWeeks;
-  ord(`sc.components.${c}.safetyStockWeeks`, range(Math.max(0.5, r2(ss - 1.5)), r2(ss + 2), 0.1));
+  ord(`sc.components.${c}.safetyStockWeeks`, range(r2(c === 'Orange' ? ss - 1 : ss), r2(ss + 2), 0.1));
   ord(`sc.components.${c}.lotSizeWeeks`, range(0.1, 4, 0.1));
   const a = START.purchasing.terms[c].agreedReliability;
-  ord(`purchasing.agreedReliability.${c}`, range(r2(a - 0.05), Math.min(0.99, r2(a + 0.05)), 0.01));
+  // chỉ mức đã đo giá trong game (bảng Negotiate); ngoài bảng thì model rơi về giá niêm yết → lợi/lỗ giả
+  const t0 = START.purchasing.terms[c], sup = START.purchasing.suppliers[c];
+  ord(`purchasing.agreedReliability.${c}`, range(r2(a - 0.05), Math.min(0.99, r2(a + 0.05)), 0.01).filter((v) => purCiFromTable(c, sup, { ...t0, agreedReliability: v }, defaultTerms(d, c, sup), d) !== null));
   cat(`purchasing.suppliers.${c}`, [...new Set(d.purchasing.market.filter((m) => m.component === c).map((m) => m.supplier))]);
   cat(`purchasing.vmi.${c}`, [false, true]);
 }
 for (const s of SKUS) {
-  const p = START.sc.products[s], lo = s === 'Orange 1L' ? 2.5 : s === 'Orange PET' ? 2 : p.safetyStockWeeks;
-  // SKU nhỏ: không cắt thêm đệm (bài học R2). Hai SKU cam: có sàn, vì model có thể nhạy quá ít với đệm
-  ord(`sc.products.${s}.safetyStockWeeks`, range(lo, 4.5, 0.1));
+  // Sàn: không cắt quá 0,8 tuần dưới mức Round 2 (xa hơn thì đường tồn thật hết tin được)
+  ord(`sc.products.${s}.safetyStockWeeks`, range(r2(START.sc.products[s].safetyStockWeeks - 0.8), 4.5, 0.1));
   ord(`sc.products.${s}.productionIntervalDays`, range(3, 20, 1));
 }
 for (const c of CUSTS) {
-  ord(`sales.customers.${c}.serviceLevel`, range(0.92, 0.99, 0.01)); ord(`sales.customers.${c}.shelfLife`, range(0.62, 0.8, 0.01));
+  // Convi không dưới 97%: game giao 99,1% (R1), 98,4% (R2), model đoán thấp
+  ord(`sales.customers.${c}.serviceLevel`, range(c === 'Convi' ? 0.97 : 0.92, 0.99, 0.01)); ord(`sales.customers.${c}.shelfLife`, range(0.62, 0.8, 0.01));
   cat(`sales.customers.${c}.orderDeadline`, ['12.00', '14.00', '17.00', '20.00']);
-  cat(`sales.customers.${c}.promotionalPressure`, ['None', 'Light', 'Middle', 'Heavy']);
   cat(`sales.customers.${c}.promotionHorizon`, ['Short', 'Middle', 'Long']); cat(`sales.customers.${c}.vmi`, [false, true]);
 }
 /** Được CHẤM nhưng bộ dò không tự đổi: forecast % ở game (hạ forecast = cắt đệm trá hình); kiểm hàng (model chỉ thấy phí, không thấy lợi). */
 const EXTRA: Record<string, Dom> = Object.fromEntries(SKUS.map((s) => [`sales.forecastGame.${s}`, { v: range(-0.1, 0.15, 0.05), ord: true }]));
+for (const c of CUSTS) EXTRA[`sales.customers.${c}.promotionalPressure`] = { v: ['None', 'Light', 'Middle', 'Heavy'], ord: false }; // model chưa tính biến động thêm do khuyến mãi
 for (const c of COMPS) EXTRA[`ops.rmInspection.${c}`] = { v: [true, false], ord: false };
 
 const split = (k: string) => k.split('.');
@@ -87,29 +91,109 @@ export function build(p: Plan): Inputs {
   return i;
 }
 
-// ---------- Chấm 8 tình huống ----------
-const CASES = [...SCEN, { name: 'deadline vô tác dụng', c: { deadlineShortagePerHour: 0 } }, { name: 'kho thuê tính 182 ngày', c: { deadlineShortagePerHour: 0.0015, outsourceFgDays: 182 } }] as typeof SCEN;
-function rois(i: Inputs): number[] {
-  const memo = new Map<string, Results>();
-  return CASES.map((s) => withC(s.c, () => {
-    const k = JSON.stringify(s.c), r = memo.get(k) ?? simulate(i, d); memo.set(k, r);
-    if (s.slip) return roiAdj(i, r, () => s.slip!);
-    if (s.ss) return roiAdj(i, r, (p) => SS_SENS * Math.max(0, START.sc.products[p].safetyStockWeeks - (r.forecast.products.find((x) => x.sku === p)?.ssEffective ?? i.sc.products[p].safetyStockWeeks)));
-    return r.finance.roi;
-  }));
+// ---------- Chấm: 9 tình huống ----------
+// "số thật": đệm thành phẩm và chỗ kho chấm bằng đường tồn thật từng ngày của R1 + R2 (so-that-r3.ts) thay cho công thức; cỡ đơn không nhảy bậc xe/bồn;
+// đệm Squeeze chỉ bị phạt một nửa mức model (hai vòng thật tồn chưa từng dưới 1,2 tuần). "web" = đúng model đang chạy trên web.
+interface Case { name: string; c: Record<string, number>; slip?: number; that?: 'tb' | 'xau' | Vong }
+const OLD = BEFORE_2212 as unknown as Record<string, number>, N0 = { orderTradeUnitRounding: 0 }, DL = 'deadlineShortagePerHour';
+export const CASES: Case[] = [
+  { name: 'số thật', c: { ...N0, [DL]: 0.0015 }, that: 'tb' },
+  { name: 'số thật, deadline nhạy', c: { ...N0, [DL]: 0.005 }, that: 'tb' },
+  { name: 'số thật, deadline vô tác dụng', c: { ...N0, [DL]: 0 }, that: 'tb' },
+  { name: 'số thật, model cũ', c: { ...OLD, ...N0, [DL]: 0.0015 }, that: 'tb' },
+  { name: 'số thật, trượt 1 điểm', c: { ...N0, [DL]: 0.0015 }, that: 'tb', slip: 0.01 },
+  { name: 'đệm tệ (vòng tệ hơn, tồn −0,3 tuần)', c: { ...N0, [DL]: 0.0015 }, that: 'xau' },
+  { name: 'xui kép (trượt, đệm tệ, deadline 0)', c: { ...N0, [DL]: 0 }, that: 'xau', slip: 0.01 },
+  { name: 'web', c: { [DL]: 0.0015 } },
+  { name: 'model cũ, deadline nhạy', c: { ...OLD, ...N0, [DL]: 0.005 } },
+];
+/** Chơi lại đúng một vòng bằng đường tồn của vòng đó. */
+const REPLAY: Case[] = [2, 1].flatMap((n) => [0.0015, 0].map((x) => ({ name: `chơi lại Round ${n}, deadline ${x ? 'thường' : 'vô tác dụng'}`, c: { ...N0, [DL]: x }, that: n as Vong })));
+/** Hai vòng là mẫu nhỏ: tình huống "đệm tệ" cho cả đường tồn thật thấp hơn 0,3 tuần rồi mới cắt, lấy vòng tệ hơn. */
+const BIEN = 0.3;
+const own = new Map<string, number>(), slOf = (r: Results, s: string) => r.sc.products.find((p) => p.sku === s)!.slPiecesEst;
+const penalty = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && x.label.startsWith('Penalty service level')).reduce((a, x) => a + x.value, 0);
+/** Phần model tự trừ khi CHỈ đổi một ô đệm trên bộ đang nhập (để thay bằng số thật, không trừ hai lần). Gọi trong withC. */
+function ownEffect(sig: string, k: string, v: number, f: (r: Results) => number, ngay?: number): number {
+  const id = `${sig}|${k}|${v}|${ngay ?? ''}`, h = own.get(id);
+  if (h !== undefined) return h;
+  const i = structuredClone(START), s = split(k); if (ngay !== undefined) (i as any)[s[0]][s[1]][s[2]].productionIntervalDays = ngay; // cùng interval của phương án
+  const a = f(simulate(i, d)); (i as any)[s[0]][s[1]][s[2]][s[3]] = v;
+  const x = a - f(simulate(i, d));
+  own.set(id, x);
+  return x;
 }
-const BASE = rois(START);
-/** Bộ dò: tình huống đầu đã lỗ hơn 1 điểm thì khỏi chấm 7 tình huống còn lại. */
-export function lo(p: Plan) { return withC(CASES[0].c, () => (simulate(build(p), d).finance.roi - BASE[0]) * 100) < -1; }
-export function cham(p: Plan) {
-  const g = rois(build(p)).map((x, n) => (x - BASE[n]) * 100), chac = Math.min(...g), tb = g.reduce((a, b) => a + b, 0) / g.length;
-  return { g, chac, tb, diem: 0.7 * chac + 0.3 * tb };
+const mixModel = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && x.label === 'Mixer variable costs').reduce((a, x) => a + x.value, 0);
+const khoAll = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /(finished goods warehouse|Outbound (permanent|flexible))/i.test(x.label)).reduce((a, x) => a + x.value, 0);
+const khoModel = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /(Pallet locations|Overflow) finished goods/.test(x.label)).reduce((a, x) => a + x.value, 0);
+function roiCase(s: Case, i: Inputs, r: Results, r0: () => Results): number {
+  if (!s.that) return s.slip || s.c[DL] !== 0.0015 ? roiAdj(i, r, () => s.slip ?? 0) : r.finance.roi;
+  const sig = JSON.stringify(s.c), inv = r.finance.investment, P = i.sc.products, P0 = START.sc.products;
+  const vs: Vong[] = typeof s.that === 'number' ? [s.that] : [1, 2];
+  const drop = Object.fromEntries(SKUS.map((k) => {
+    const a = P[k].safetyStockWeeks, b = P0[k].safetyStockWeeks;
+    if (Math.abs(a - b) < 1e-9) return [k, 0];
+    const m = s.that === 'xau' ? BIEN : 0, l = vs.map((n) => lost(n, k, r2(a - m)) - lost(n, k, r2(b - m))), real = s.that === 'xau' ? Math.max(...l) : l.reduce((x, y) => x + y, 0) / l.length;
+    const mine = ownEffect(sig, `sc.products.${k}.safetyStockWeeks`, a, (z) => slOf(z, k), P[k].productionIntervalDays);
+    return [k, a < b ? real - mine : Math.min(0, real - mine)]; // tăng đệm: lấy mức lợi lớn hơn giữa model và đường tồn thật
+  })) as Record<SkuKey, number>;
+  let roi = roiAdj(i, r, (k) => (s.slip ?? 0) + drop[k]);
+  if ((i.ops.outsourceFg ?? 'None') === 'None') {
+    const real = vs.reduce((x, n) => x + khoTP(n, P, i.ops.fgPalletLocations) - khoTP(n, P0, START.ops.fgPalletLocations), 0) / vs.length;
+    roi += (khoModel(r) - khoModel(r0()) - real) / inv;
+  } else if (i.ops.outsourceFg === 'Conventional') {
+    // thuê ngoài: cả hai vế theo số thật (chỗ + tràn + người game ghi ↔ biểu phí R3 × pallet thật)
+    const real = vs.reduce((x, n) => x + khoThue(n, P, d.newOptionsR3!.outsourceFg.Conventional) - khoTP(n, P0, START.ops.fgPalletLocations) - nguoiKhoTP(n), 0) / vs.length;
+    roi += (khoAll(r) - khoAll(r0()) - real) / inv;
+  }
+  const M = (x: Inputs) => d.ops.mixers.find((m) => m.name === x.ops.mixer)!, tron = vs.reduce((x, n) => x + tronTP(n, P, M(i)) - tronTP(n, P0, M(START)), 0) / vs.length;
+  if (Math.abs(tron) > 1e-9) roi += (mixModel(r) - mixModel(r0()) - tron) / inv;
+  const o = i.sc.components.Orange.safetyStockWeeks;
+  if (o < START.sc.components.Orange.safetyStockWeeks - 1e-9) {
+    // phạt do cắt đệm Squeeze, tính ngay trên phương án này (đúng mức hứa của nó), rồi trả lại một nửa
+    const j = structuredClone(i); j.sc.components.Orange.safetyStockWeeks = START.sc.components.Orange.safetyStockWeeks;
+    const id = `${sig}|squeeze|${JSON.stringify(i)}`, v = own.get(id) ?? penalty(simulate(j, d)) - penalty(r);
+    if (own.size < 200000) own.set(id, v);
+    roi += (0.5 * Math.max(0, v)) / inv;
+  }
+  return roi;
 }
+const startMemo = new Map<string, Results>();
+/** Bản nhanh cho bộ dò: các tình huống chỉ khác độ dốc deadline dùng chung một lần chạy model, tính lại riêng Sales (deadline chỉ chạm Sales). */
+function roisNhanh(i: Inputs): number[] {
+  const memo = new Map<string, Results>(), noOut = (i.ops.outsourceFg ?? 'None') === 'None';
+  return CASES.map((s) => {
+    const c = noOut ? Object.fromEntries(Object.entries(s.c).filter(([k]) => k !== 'outsourceFgDays')) : s.c, k = JSON.stringify({ ...c, [DL]: 0 });
+    const r = memo.get(k) ?? withC({ ...c, [DL]: 0.0015 }, () => simulate(i, d)); memo.set(k, r);
+    const at = JSON.stringify(c);
+    return withC(c, () => roiCase({ ...s, c }, i, r, () => { let z = startMemo.get(at); if (!z) { z = simulate(START, d); startMemo.set(at, z); } return z; }));
+  });
+}
+function rois(i: Inputs, cases = CASES): number[] {
+  const memo = new Map<string, Results>(), noOut = (i.ops.outsourceFg ?? 'None') === 'None';
+  return cases.map((s) => {
+    const c = noOut ? Object.fromEntries(Object.entries(s.c).filter(([k]) => k !== 'outsourceFgDays')) : s.c, k = JSON.stringify(c);
+    return withC(c, () => {
+      const r = memo.get(k) ?? simulate(i, d); memo.set(k, r);
+      return roiCase({ ...s, c }, i, r, () => { let z = startMemo.get(k); if (!z) { z = simulate(START, d); startMemo.set(k, z); } return z; });
+    });
+  });
+}
+const BASE = rois(START), BASE_R = rois(START, REPLAY);
+/** Tăng ROI (điểm) nếu chơi lại R2 / R1 thật với phương án này. */
+export const choiLai = (p: Plan) => rois(build(p), REPLAY).map((x, n) => ({ name: REPLAY[n].name, g: (x - BASE_R[n]) * 100 }));
+let TRONG = 0.7, BO: number[] = []; // trọng số cho tình huống xấu nhất; tình huống bỏ qua (chỉ khi dò riêng kho thuê ngoài)
+const gop = (all: number[]) => { const g = all.filter((_, n) => !BO.includes(n)), chac = Math.min(...g), tb = g.reduce((a, b) => a + b, 0) / g.length; return { g: all, chac, tb, diem: TRONG * chac + (1 - TRONG) * tb }; };
+export const datMucTieu = (trong: number, bo: number[] = []) => { TRONG = trong; BO = bo; };
+export const cham = (p: Plan) => gop(rois(build(p)).map((x, n) => (x - BASE[n]) * 100));
+let BASE_N: number[] | null = null;
+export const chamNhanh = (p: Plan) => { BASE_N ??= roisNhanh(START); return gop(roisNhanh(build(p)).map((x, n) => (x - BASE_N![n]) * 100)); };
 const f = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
 function detail(p: Plan) {
   const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), c = cham(p), r = simulate(i, d);
   console.log('Tăng ROI (điểm %) so với bộ R3 đang nhập, từng tình huống:');
-  CASES.forEach((s, n) => console.log(`  ${s.name.padEnd(26)} ${f(c.g[n])}   (ROI model ${((BASE[n] + c.g[n] / 100) * 100).toFixed(2)}%)`));
+  CASES.forEach((s, n) => console.log(`  ${s.name.padEnd(42)} ${f(c.g[n])}   (ROI model ${((BASE[n] + c.g[n] / 100) * 100).toFixed(2)}%)`));
+  for (const x of choiLai(p)) console.log(`  ${x.name.padEnd(42)} ${f(x.g)}`);
   console.log(`CHẮC (xấu nhất) ${f(c.chac)} | TRUNG BÌNH ${f(c.tb)} | ĐIỂM ${f(c.diem)} | số ô đổi ${Object.keys(p).length}`);
   console.log(`Operating profit ${Math.round(r.finance.operatingProfit)} | Investment ${Math.round(r.finance.investment)} | đạt kế hoạch ${(r.ops.line.planAdherence * 100).toFixed(1)}%`);
   for (const x of r.sales.customers) console.log(`  ${x.customer}: hứa ${(x.promised * 100).toFixed(0)}%, model giao ${(x.slOrderLines * 100).toFixed(2)}%`);
@@ -118,20 +202,20 @@ function detail(p: Plan) {
 
 // ---------- Dò: tôi luyện + khởi động lại ngẫu nhiên, có hạt để chạy lại được ----------
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const PEN = 0.02; // mỗi ô đổi phải đáng ít nhất 0,02 điểm ROI
+const PEN = 0.03; // mỗi ô đổi phải đáng ít nhất 0,03 điểm
 type Hit = { diem: number; chac: number; tb: number; g: number[]; phuongAn: Plan };
-function search(sec: number, seed: number, kho: string, thoi: string) {
+function search(sec: number, seed: number, kho: string, thoi: string, tu: Plan[] = []) {
   const r = rng(seed * 7919 + 13), fixed: Plan = {};
   if (kho !== 'tudo') fixed['ops.outsourceFg'] = kho;
   if (thoi !== 'tudo') fixed['ops.inflatePet'] = thoi === 'co';
   const keys = Object.keys(DOM).filter((k) => !(k in fixed)), seen = new Map<string, Hit>();
   const clean = (p: Plan) => Object.fromEntries(Object.entries(p).filter(([k, v]) => norm(v) !== current(k)).sort(([a], [b]) => (a < b ? -1 : 1)));
-  let n = 0, loi = 0, som = 0;
+  let n = 0, loi = 0;
   const ev = (raw: Plan): Hit | null => {
     const p = clean(raw), k = JSON.stringify(p), h = seen.get(k);
     if (h) return h;
     n++;
-    try { if (lo(p)) { som++; return null; } const c = cham(p); if (!c.g.every(Number.isFinite)) { loi++; return null; } const x = { ...c, phuongAn: p }; if (c.diem > 0) seen.set(k, x); return x; } catch { loi++; return null; }
+    try { const c = chamNhanh(p); if (!c.g.every(Number.isFinite)) { loi++; return null; } const x = { ...c, phuongAn: p }; if (c.diem > 0) seen.set(k, x); return x; } catch { loi++; return null; }
   };
   const val = (h: Hit) => h.diem - PEN * Object.keys(h.phuongAn).length;
   const step = (p: Plan): Plan => {
@@ -146,17 +230,24 @@ function search(sec: number, seed: number, kho: string, thoi: string) {
     return q;
   };
   const end = Date.now() + sec * 1000; let vong = 0;
+  let best: Hit | null = null;
   while (Date.now() < end) {
     vong++;
-    let cur = ev(fixed)!;
-    for (let z = 0; z < (vong === 1 ? 0 : 6); z++) { const x = ev({ ...step(cur.phuongAn), ...fixed }); if (x && x.chac > -6) cur = x; }
+    let cur = ev({ ...(tu.length ? tu[(vong - 1) % tu.length] : {}), ...fixed })!;
+    for (let z = 0; z < (vong === 1 || tu.length ? 0 : 6); z++) { const x = ev({ ...step(cur.phuongAn), ...fixed }); if (x && x.chac > -6) cur = x; }
     const T0 = Date.now(), len = Math.min(end - T0, Math.max(8000, (sec * 1000) / 4));
     while (Date.now() < T0 + len) {
       const T = 0.25 * Math.pow(0.01, (Date.now() - T0) / len), x = ev({ ...step(cur.phuongAn), ...fixed });
       if (x && (val(x) >= val(cur) || r() < Math.exp((val(x) - val(cur)) / T))) cur = x;
+      if (!best || val(cur) > val(best)) best = cur;
+    }
+    // vét: từ bộ tốt nhất, thử MỌI mức của MỌI ô, lặp tới khi không ô nào cải thiện
+    for (let more = true, cap = Date.now() + sec * 500; more && Date.now() < cap;) {
+      more = false;
+      for (const k of keys) for (const v of DOM[k].v) { const x = ev({ ...best!.phuongAn, [k]: v }); if (x && val(x) > val(best!) + 1e-6) { best = x; more = true; } }
     }
   }
-  return { n, loi, som, vong, top: [...seen.values()].sort((a, b) => val(b) - val(a)).slice(0, 200) };
+  return { n, loi, vong, top: [...seen.values()].sort((a, b) => val(b) - val(a)).slice(0, 200) };
 }
 
 function cli() {
@@ -170,8 +261,9 @@ if (cmd === 'goc') {
   for (const [k, D] of Object.entries({ ...DOM, ...EXTRA })) console.log(`${k} = ${current(k)} → ${D.ord ? `${D.v[0]} … ${D.v.at(-1)}, bước ${r2(Number(D.v[1]) - Number(D.v[0]))}` : D.v.join(' / ')}`);
 } else if (cmd === 'cham') detail(planOf(files[0]));
 else if (cmd === 'do') {
-  const x = search(Number(opt.giay ?? 60), Number(opt.hat ?? 1), opt.kho ?? 'tudo', opt.thoi ?? 'tudo');
-  console.log(`Đã chấm ${x.n} phương án (${x.som} bộ lỗ rõ, loại sớm sau 1 tình huống; còn lại đủ ${CASES.length} tình huống), ${x.vong} lần khởi động, ${x.loi} bộ lỗi`);
+  datMucTieu(Number(opt.trong ?? 0.7), opt.bo ? opt.bo.split(',').map(Number) : []);
+  const x = search(Number(opt.giay ?? 60), Number(opt.hat ?? 1), opt.kho ?? 'tudo', opt.thoi ?? 'tudo', opt.tu ? opt.tu.split(',').map(planOf) : []);
+  console.log(`Đã chấm ${x.n} phương án khác nhau, mỗi bộ ${CASES.length} tình huống, ${x.vong} lần khởi động, ${x.loi} bộ lỗi`);
   for (const h of x.top.slice(0, 3)) console.log(`chắc ${f(h.chac)} | tb ${f(h.tb)} | ${JSON.stringify(h.phuongAn)}`);
   if (opt.out) writeFileSync(opt.out, JSON.stringify(x));
 } else if (cmd === 'chung') {
@@ -188,6 +280,6 @@ else if (cmd === 'do') {
   console.log(`Cả bộ: chắc ${f(all.chac)} | tb ${f(all.tb)}. Bỏ từng ô thì mất:`);
   const rows = Object.keys(p).map((k) => { const q = { ...p }; delete q[k]; const c = cham(q); return { k, a: all.chac - c.chac, b: all.tb - c.tb }; }).sort((x, y) => y.a + y.b - x.a - x.b);
   for (const x of rows) console.log(`  ${x.k}: ${current(x.k)} → ${p[x.k]} | chắc ${f(x.a)} | tb ${f(x.b)}`);
-} else console.log('Lệnh: goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|Automated|MCC|tudo] [thoi=khong|co|tudo] [out=f.json] | chung <f.json…> | boc <pa.json>');
+} else console.log('Lệnh: goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|Automated|MCC|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>');
 }
 if (/bo-cong-cu-r3|tfc-r3/.test(process.argv[1] ?? '')) cli();

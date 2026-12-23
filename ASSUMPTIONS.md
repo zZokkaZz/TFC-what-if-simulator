@@ -1480,3 +1480,16 @@ Phí, hệ số đọc từ `TFC_Official_R3.xlsx` → `data.newOptionsR3`. Mọ
 
 - **Forecast:** ô trên web tính trên Weekly demand R2, game R3 tính trên Weekly demand R3. Nút "Nạp R3 đang nhập" quy đổi để 0% ở game R3 ra đúng cùng số forecast; dưới mỗi ô có dòng "Gõ trong game Round 3".
 - **Đồng bộ nhóm:** ô R3 đang tắt không được ghi lên Firebase, nên rules cũ vẫn lưu được. Bật một ô R3 trong nhóm thì phải Publish `firestore.rules` mới (kiểm bằng emulator: 118/118).
+
+## 67. Lớp số thật cho bộ dò R3 (24/12/2026): KHÔNG đổi model trên web
+
+Nằm ở `scripts/so-that-r3.ts`, chỉ dùng khi chấm phương án. Kết quả: `notes/R3_doi_dau.md`.
+
+| Phần | Cách làm | Nhãn |
+|---|---|---|
+| Đệm thành phẩm | Dời cả đường tồn từng ngày R1, R2 theo mức đổi safety stock; phần dưới 0 là hàng không giao được | suy luận |
+| Kho thành phẩm | Pallet từng ngày từ tồn × nhu cầu; hệ số chỉnh phí tràn 0,93 (R1), 0,85 (R2) | dựng lại từ game |
+| Máy trộn | Số mẻ con theo nhu cầu thật từng tuần; lệch dưới 2% so với P&L | dựng lại từ game |
+| Kho thuê | Biểu phí R3 × pallet thật, 130 ngày (bãi bồn game tính 5 ngày/tuần) | suy luận |
+| Đệm Squeeze | Trả lại một nửa mức phạt của model | suy luận |
+| `orderTradeUnitRounding` | Công tắc mới, mặc định 1 = như cũ; bộ dò dùng 0 | chưa xác minh |

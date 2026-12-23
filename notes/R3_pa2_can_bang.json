@@ -1,0 +1,11 @@
+{
+ "sales.customers.SAVE.serviceLevel": 0.95,
+ "sales.customers.SAVE.promotionHorizon": "Middle",
+ "purchasing.agreedReliability.Orange": 0.83,
+ "purchasing.vmi.Orange": true,
+ "sc.products.Orange 1L.safetyStockWeeks": 2.5,
+ "sc.products.Orange PET.safetyStockWeeks": 1.7,
+ "sc.products.C-power PET.safetyStockWeeks": 2.5,
+ "sc.products.Mango 1L.safetyStockWeeks": 2.1,
+ "ops.outsourceFg": "Conventional"
+}

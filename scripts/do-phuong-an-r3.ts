@@ -16,6 +16,7 @@ import type { Inputs, Results } from '../src/model/types';
 import { BEFORE_2212, COEFFS } from '../src/model/assumptions';
 import { officialR3StartInputs } from '../src/model/officialR2';
 import { reliabilityShift } from '../src/model/purchasing';
+import { applyVmi } from '../src/model/round3';
 import { simulateSales } from '../src/model/sales';
 import { simulate } from '../src/model/simulate';
 
@@ -43,7 +44,7 @@ export const SCEN: { name: string; c: Record<string, number>; slip?: number; ss?
 const clip = (x: number) => Math.max(0, Math.min(1, x));
 export function roiAdj(i: Inputs, r: Results, drop: (s: SkuKey) => number): number {
   const sc = { ...r.sc, products: r.sc.products.map((p) => ({ ...p, slPiecesEst: clip(p.slPiecesEst - drop(p.sku)), sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: clip((p.sheet.slOrderLines.value ?? p.slPiecesEst) - drop(p.sku)) } } })) };
-  return (r.finance.operatingProfit - (r.sales.realizedRevenue - simulateSales(d, sc, i).realizedRevenue)) / r.finance.investment;
+  return (r.finance.operatingProfit - (r.sales.realizedRevenue - simulateSales(d, sc, applyVmi(i, d)).realizedRevenue)) / r.finance.investment;
 }
 export function rois(i: Inputs): number[] {
   const memo = new Map<string, Results>();
