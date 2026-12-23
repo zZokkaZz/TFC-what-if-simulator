@@ -1,0 +1,9 @@
+{
+  "sc.products.Orange 1L.safetyStockWeeks": 2.5,
+  "sales.customers.SAVE.serviceLevel": 0.95,
+  "sales.customers.SAVE.orderDeadline": "14.00",
+  "sales.customers.SAVE.promotionHorizon": "Middle",
+  "purchasing.agreedReliability.Orange": 0.83,
+  "purchasing.vmi.Orange": true,
+  "ops.fgPalletLocations": 1300
+}

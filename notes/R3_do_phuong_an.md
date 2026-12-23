@@ -38,3 +38,17 @@ Convi: model đoán mức giao thấp hơn game 1,2–1,5 điểm ở cả hai r
 - Dò tự do từng ô (nhiều thay đổi nhỏ hơn) tới +2,65 ở model mới, +3,99 ở model cũ. Phần thêm chủ yếu do cắt Orange 1L xuống 2,5 tuần, là chỗ model có thể nhạy quá ít.
 - Hạ forecast 5% làm model báo thêm khoảng +0,5: bỏ, vì đó là cắt đệm trá hình.
 - Sai số dự báo lúc nộp của hai round trước là −4,09 và +2,87 điểm.
+
+## 4. Dò rộng hơn (24/12): lõi chung
+
+Bộ dò mới (`scripts/bo-cong-cu-r3.ts`) chấm 8 tình huống, gồm cả "deadline vô tác dụng" và "kho tính 182 ngày". Ba lần dò độc lập, 11.415 phương án, kho tự làm. Cả ba cùng chọn: SAVE hứa 95, SAVE chốt đơn sớm hơn (14.00 hoặc 17.00), SAVE horizon ngắn hơn, Orange 1L safety stock 2,5 (chạm sàn), Squeeze cam kết 83%, kho thành phẩm khoảng 1.300 chỗ; VMI Squeeze ở 97% phương án đứng đầu.
+
+| Bộ (`notes/R3_pa_loi_chung.json`) | Xấu nhất | Trung bình 8 tình huống | Cao nhất |
+|---|---|---|---|
+| Lõi 7 ô, Orange 1L 2,5 tuần | +1,35 | +2,54 | +4,80 |
+| Lõi 7 ô, Orange 1L 2,8 tuần | +0,91 | +2,16 | +4,50 |
+
+- Lõi này chắc hơn bộ A ở mục 2: deadline vô tác dụng thì vẫn +1,35 (bộ A: 0,00), nhờ hứa SAVE 95.
+- Hơn một nửa mức tăng xấu nhất đến từ cắt Orange 1L, là chỗ model có thể nhạy quá ít.
+- Bộ dò KHÔNG được tắt kiểm hàng (model chỉ thấy phí) và không hạ forecast.
+- Đưa ChatGPT dò tiếp: `notes/prompt_chatgpt_R3.md`; đóng gói bằng `npx tsx scripts/dong-goi-chatgpt.ts <thư mục>`.

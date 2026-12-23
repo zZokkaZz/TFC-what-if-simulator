@@ -26,7 +26,7 @@ const COMPS = Object.keys(START.sc.components) as ComponentKey[], CUSTS = Object
 /** Cắt 1 tuần safety stock TP của một SKU → mức giao SKU đó tụt thêm bao nhiêu [suy luận, cận trên]: 4 mã cắt R2 mất 7,0 điểm cho 1,9 tuần. */
 export const SS_SENS = 0.07 / 1.9;
 const cf = COEFFS as unknown as Record<string, { value: number }>;
-const withC = <T>(v: Record<string, number>, f: () => T): T => {
+export const withC = <T>(v: Record<string, number>, f: () => T): T => {
   const k = Object.keys(v), keep = k.map((x) => cf[x].value);
   k.forEach((x) => { cf[x].value = v[x]; });
   try { return f(); } finally { k.forEach((x, n) => { cf[x].value = keep[n]; }); }
@@ -41,7 +41,7 @@ export const SCEN: { name: string; c: Record<string, number>; slip?: number; ss?
   { name: 'mới, đệm nhạy', c: { deadlineShortagePerHour: 0.0015 }, ss: true },
 ];
 const clip = (x: number) => Math.max(0, Math.min(1, x));
-function roiAdj(i: Inputs, r: Results, drop: (s: SkuKey) => number): number {
+export function roiAdj(i: Inputs, r: Results, drop: (s: SkuKey) => number): number {
   const sc = { ...r.sc, products: r.sc.products.map((p) => ({ ...p, slPiecesEst: clip(p.slPiecesEst - drop(p.sku)), sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: clip((p.sheet.slOrderLines.value ?? p.slPiecesEst) - drop(p.sku)) } } })) };
   return (r.finance.operatingProfit - (r.sales.realizedRevenue - simulateSales(d, sc, i).realizedRevenue)) / r.finance.investment;
 }
@@ -125,7 +125,7 @@ export function search(init: Inputs, keepDl = false, log: (s: string) => void = 
   return { i: cur, best, path };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (/do-phuong-an-r3/.test(process.argv[1] ?? '') && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), i = structuredClone(START);
   for (const c of CUSTS) i.sales.customers[c].ciGame = null; // CI tra bảng Negotiate khi đổi điều khoản
   i.ops.outsourceFg = a[0] ?? 'None'; i.ops.inflatePet = a[1] === 'inflate';

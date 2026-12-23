@@ -1,5 +1,7 @@
 # HANDOFF — Nhật ký trạng thái (phiên mới: đọc `notes/BAT_DAU_CHAT_MOI_R3.md` trước)
 
+> **24/12/2026:** bản R3 đã gộp vào `main`. Có bộ công cụ và câu lệnh cho ChatGPT dò phương án (`notes/prompt_chatgpt_R3.md`); lõi chung lần dò đầu: `notes/R3_do_phuong_an.md` mục 4. Chờ kết quả ChatGPT, rồi chấm lại bằng `scripts/bo-cong-cu-r3.ts cham` và viết phiếu nhập.
+
 > **23/12/2026 — CEO đã gật: lựa chọn mới R3 ĐÃ nối vào model và web.** ASSUMPTIONS 66, `src/model/round3.ts`, `scripts/do-phuong-an-r3.ts`. Kết quả dò lần đầu: `notes/R3_do_phuong_an.md`. 830/830 test. Cần người dùng Publish `firestore.rules` mới trước khi nhóm bật ô R3. Chưa chốt phương án nộp.
 
 > Cập nhật 22/12/2026 (3): **File Round 3 đã đọc vào repo, so xong với R2, chờ CEO gật.** Đọc `notes/R3_official_doc_file.md`. Không đổi model, không đổi hệ số.

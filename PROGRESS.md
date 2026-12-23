@@ -1,5 +1,7 @@
 # PROGRESS — Dự án đang ở đâu
 
+> **24/12/2026:** bản R3 đã gộp vào `main`. Có bộ công cụ và câu lệnh cho ChatGPT dò phương án (`notes/prompt_chatgpt_R3.md`); lõi chung lần dò đầu: `notes/R3_do_phuong_an.md` mục 4. Chờ kết quả ChatGPT, rồi chấm lại bằng `scripts/bo-cong-cu-r3.ts cham` và viết phiếu nhập.
+
 > **23/12/2026 — CEO đã gật: lựa chọn mới R3 ĐÃ nối vào model và web.** ASSUMPTIONS 66, `src/model/round3.ts`, `scripts/do-phuong-an-r3.ts`. Kết quả dò lần đầu: `notes/R3_do_phuong_an.md`. 830/830 test. Cần người dùng Publish `firestore.rules` mới trước khi nhóm bật ô R3. Chưa chốt phương án nộp.
 
 > **22/12/2026 (3) — File Round 3 đã đọc vào repo, đã báo, CHỜ CEO gật.** Cái mới, cái đổi, ROI ước tính, chỗ thiếu: `notes/R3_official_doc_file.md`. Bảng CI và NCC không đổi so với R2; 5 ô mới đều đang tắt; forecast về 0%; dây chuyền Swiss Fill 2 đổi thành TopSpeed 2. Có `round3.json`, 14 test mới. Model CHƯA đổi. Việc tiếp theo (khi được gật): nối kho thuê ngoài và tự thổi chai PET vào model, rồi tìm phương án R3.
