@@ -8,6 +8,7 @@
  *   do [tu=pa.json] [chac=0.3] [khoa=ops.shifts,…]  leo dốc từ bộ đang nhập hoặc từ một phương án; điểm = (1 − chac) × TB + chac × xấu nhất; ô trong khoa giữ nguyên
  * Phương án = CHỈ các ô đổi so với bộ R3 đang nhập, vd {"sales.customers.SAVE.orderDeadline":"12.00","sales.uuTien":"SAVE>Convi>Super"}.
  */
+import { COEFFS } from '../src/model/assumptions';
 import { readFileSync } from 'node:fs';
 import { build, current, DOM, type Plan, type V } from './bo-cong-cu-r3';
 import { d, START as S0, withC } from './do-phuong-an-r3';
@@ -63,7 +64,7 @@ export function bang(ten: string[], ps: Plan[]) {
   console.log(`${'TRUNG BÌNH có trọng số'.padEnd(38)}${c.map((x) => n2(x.tb).padStart(14)).join('')}\n${'XẤU NHẤT'.padEnd(38)}${c.map((x) => n2(x.xau).padStart(14)).join('')}`);
   for (const k of Object.keys(c[0].giao[0])) console.log(`${`giao ${k} (cơ sở)`.padEnd(38)}${c.map((x) => n2(x.giao[0][k] * 100).padStart(14)).join('')}`);
   console.log(`${'CI Super / Convi / SAVE'.padEnd(38)}${c.map((x) => x.r.sales.customers.map((k) => k.contractIndex.toFixed(4)).join(' ')).join('   ')}`);
-  ps.forEach((p, k) => { const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((q) => validateDept(q, i[q])); if (bad.length) console.log(`VI PHẠM GIỚI HẠN Ô NHẬP (${ten[k]}):`, JSON.stringify(bad)); });
+  ps.forEach((p, k) => { const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((q) => validateDept(q, i[q])); if (bad.length) console.log(`VI PHẠM GIỚI HẠN Ô NHẬP (${ten[k]}):`, JSON.stringify(bad)); if ('sc.frozenPeriodWeeks' in p && COEFFS.frozenEffectR2.value === 0) console.log(`LƯU Ý (${ten[k]}): sc.frozenPeriodWeeks chưa được tính; thêm frozen=1 để thử chiều lợi.`); });
 }
 const UU = ['Proportional', 'SAVE>Convi>Super', 'SAVE>Super>Convi', 'Convi>SAVE>Super', 'Super>SAVE>Convi'];
 const at = (p: Plan, k: string): V => p[k] ?? current(k);
@@ -95,6 +96,7 @@ export function leo(p: Plan, chac = 0.3, phi = 0.03, giay = 50, khoa: string[] =
 if (/cham-r3|tfc-r3/.test(process.argv[1] ?? '')) {
   const [cmd, ...rest] = process.argv.slice(2), files = rest.filter((x) => !x.includes('=')), opt = Object.fromEntries(rest.filter((x) => x.includes('=')).map((x) => x.split('=')));
   const doc = (f: string): Plan => { const j = JSON.parse(readFileSync(f, 'utf8')); return j.phuongAn ?? j; };
+  if (opt.frozen) COEFFS.frozenEffectR2.value = Number(opt.frozen); // mặc định tắt: chỉ đo được chiều lợi của frozen ngắn, chưa có số cho chiều hại (đạt kế hoạch)
   if (cmd === 'goc') { bang(['đang nhập'], [{}]); console.log('\nÔ được đổi: đang nhập → mức cho phép'); for (const [k, D] of Object.entries(DOM)) console.log(`${k} = ${current(k)} → ${D.ord ? `${D.v[0]} … ${D.v.at(-1)}, bước ${n2(Number(D.v[1]) - Number(D.v[0]))}` : D.v.join(' / ')}`); console.log(`sales.uuTien = ${current('sales.uuTien')} → ${UU.join(' / ')} …`); }
   else if (cmd === 'cham') bang(['đang nhập', ...files.map((f) => f.replace(/^.*\//, '').replace('.json', '').slice(0, 13))], [{}, ...files.map(doc)]);
   else if (cmd === 'quanh') {
@@ -104,5 +106,5 @@ if (/cham-r3|tfc-r3/.test(process.argv[1] ?? '')) {
     console.log('ĐỔI THÊM MỘT Ô (20 nước tốt nhất theo TB):');
     for (const x of keBen(p).flatMap(([k, v]) => { try { return [in_(k, v)]; } catch { return []; } }).sort((a, b) => b.tb - a.tb).slice(0, 20)) console.log(`  ${x.k}: ${at(p, x.k)} → ${x.v}`.padEnd(66), `${sg(x.tb)} | ${sg(x.xau)} | ${sg(x.cs)}`);
   } else if (cmd === 'do') { const q = leo(opt.tu ? doc(opt.tu) : {}, Number(opt.chac ?? 0.3), 0.03, Number(opt.giay ?? 50), (opt.khoa ?? '').split(',')); bang(['tìm được'], [q]); console.log(JSON.stringify(q)); }
-  else console.log('Lệnh: goc | cham <pa.json> [<pa2.json> …] | quanh <pa.json> | do [tu=pa.json] [chac=0.3] [giay=50] [khoa=ô,ô]');
+  else console.log('Lệnh: goc | cham <pa.json> [<pa2.json> …] | quanh <pa.json> | do [tu=pa.json] [chac=0.3] [giay=50] [khoa=ô,ô]   (thêm frozen=1 ở mọi lệnh để tính ô sc.frozenPeriodWeeks: chỉ thấy chiều lợi)');
 }

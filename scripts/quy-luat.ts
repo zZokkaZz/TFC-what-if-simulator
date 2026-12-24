@@ -11,6 +11,11 @@ import hj from '../src/data/history.json';
 import o0j from '../src/data/official/round0.json';
 import o1j from '../src/data/official/round1_results.json';
 import o2j from '../src/data/official/round2_results.json';
+import type { ComponentKey, Round0Data } from '../src/data/types';
+import { COEFFS } from '../src/model/assumptions';
+import { purCiR3 } from '../src/model/ciLookup';
+import { expectedLots } from '../src/model/ops';
+import { listingTerms } from '../src/model/purchasing';
 
 const t0 = t0j as any, t1 = t1j as any, t2 = t2j as any, h = hj as any, o0 = o0j as any, o1 = o1j as any, o2 = o2j as any;
 export interface O { khach: string; ma: string; /** hụt dòng, hụt thùng (0–1) */ dong: number; thung: number }
@@ -86,6 +91,61 @@ export const taiVaKeHoach = () => VONG.map((v) => ({ vong: v.ten, tai: v.taiMay,
 export const catDem = () => { const a = V('chính thức R1'), b = V('chính thức R2'); return Object.keys(a.dem).map((m) => ({ ma: m, tu: a.dem[m], den: b.dem[m], hutR1: (1 - o1.products[m].slOrderLines) * 100, hutR2: (1 - o2.products[m].slOrderLines) * 100 })); };
 /** QL8. Vòng sau một vòng giao tốt: mức giao TB ba khách và tổng thưởng / phạt. */
 export const lapLai = () => (['thử', 'chính thức'] as const).map((g) => ({ game: g, giao: [0, 1, 2].map((n) => tb(V(`${g} R${n}`).khach.map((k) => k.giao))), tien: [0, 1, 2].map((n) => V(`${g} R${n}`).khach.reduce((s, k) => s + k.thuongPhat, 0)) }));
+/** Hàng bị loại có phải trả tiền không: lượng mua ÷ nhu cầu so với 1 ÷ (1 − tỷ lệ loại), và tiền mua ÷ (giá × lượng mua). Vòng chính thức, 5 nguyên liệu × 3 vòng. */
+export const traTienHangLoai = () => [
+  ...o0.purchasing.results.map((r: any) => ({ vong: 'chính thức R0', nl: r.component as string, loai: r.rejection as number, mua: r.purchasedInRound / r.demandPerWeek / 26, tien: r.purchaseValue / (r.pricePaid * r.purchasedInRound) })),
+  ...([['chính thức R1', o1], ['chính thức R2', o2]] as const).flatMap(([vong, d]) => Object.entries<any>(d.components).map(([nl, r]) => ({ vong, nl, loai: r.rejection as number, mua: r.amountPurchased / r.demandPerWeek / 26, tien: r.purchaseValue / (r.price * r.amountPurchased) }))),
+].map((x) => ({ ...x, mongDoi: 1 / (1 - x.loai) }));
+/** Tỷ lệ hàng loại theo quality, TB mọi vòng đã chơi (bảng web dùng, sinh từ file kết quả). */
+export const loaiTheoQuality = () => Object.entries<any>(o0.rejectionByQuality).map(([nl, q]) => ({ nl, ...Object.fromEntries(['High', 'Middle', 'Poor'].map((x) => [x, q[x] ? { tb: q[x].avg as number, n: q[x].n as number } : null])) })) as { nl: string; High: { tb: number; n: number } | null; Middle: { tb: number; n: number } | null; Poor: { tb: number; n: number } | null }[];
+/** Số mẻ trộn THẬT, rút từ tiền máy trộn (€135/giờ; mỗi mẻ 2 giờ, rửa 2 giờ mỗi lô), so hai cách đếm: chia đều rồi làm tròn lên | cỡ lô dao động như web dùng. */
+export function meTron() {
+  const M = o0.ops.mixers.find((m: any) => m.inUse), pet = (d: any) => Object.fromEntries(d.products.map((p: any) => [p.key, p.litersPerUnit]));
+  const nguon: [string, any, any, any, number][] = [['thử R0', t0, 0, t0.ops.results.mixer.avgLotL, 0], ['thử R1', t1, 1, t1.mixer.avgLotL, 0], ['thử R2', t2, 2, t2.mixer.avgLotL, 0], ['chính thức R0', o0, 0, o0.ops.results.mixer.avgLotL, 1], ['chính thức R1', o1, 1, o1.mixer.avgLot, 1], ['chính thức R2', o2, 2, o2.mixer.avgLot, 1]];
+  return nguon.map(([vong, x, n, avgL, ct]) => {
+    const sp: { k: string; nhuCau: number; lo: number; huy: number }[] = n === 0 ? x.supplyChain.productStock.map((y: any) => ({ k: y.sku, nhuCau: y.demandPerWeek, lo: y.batches, huy: y.obsolete })) : Object.entries<any>(x.products).map(([k, y]) => ({ k, nhuCau: y.demandPerWeek, lo: y.batches, huy: y.obsolete ?? y.obsoletes }));
+    const rows = x.finance.lines ?? x.finance.rows ?? x.finance, tien = pl(rows, `r${n}`)('Mixer variable costs'), lit = pet(ct ? o0 : t0);
+    const lo = sp.reduce((s, y) => s + y.lo, 0), that = (tien / M.costPerRunHour - lo * M.cleanHours) / M.mixHoursPerBatch, can = sp.reduce((s, y) => s + y.nhuCau * lit[y.k] * (1 + y.huy) * 26, 0), f = (that * avgL) / can;
+    const dem = (cv: number) => sp.reduce((s, y) => s + y.lo * expectedLots((y.nhuCau * lit[y.k] * (1 + y.huy) * 26 * f) / y.lo, M.maxBatchL, cv), 0);
+    return { vong, tien, that, deu: dem(0) / that - 1, daoDong: dem(COEFFS.mixerLotsVary.value) / that - 1 };
+  });
+}
+/** Đường giá chung của nhà cung cấp: hạ reliability cam kết bao nhiêu điểm so với niêm yết thì contract index đổi bao nhiêu (điều khoản hợp đồng Round 2 của Squeeze). */
+export const duongGia = () => {
+  const d = o0 as Round0Data, i = d.slAnchorR2!.inputs.purchasing, c: ComponentKey = 'Orange', s = i.suppliers[c], g = d.purchasing.market.find((m) => m.component === c && m.supplier === s)!, ci = (r: number) => purCiR3(c, s, { ...i.terms[c], agreedReliability: r }, listingTerms(d, c, s), d)?.ci ?? null, moc = ci(g.agreedReliability)!;
+  return [-0.12, -0.1, -0.08, -0.06, -0.05, -0.04, -0.03, -0.02, -0.01, 0, 0.01, 0.02, 0.03, 0.04, 0.05].filter((x) => g.agreedReliability + x < 0.995).map((x) => ({ lech: x, doi: (ci(Math.round((g.agreedReliability + x) * 100) / 100) ?? NaN) - moc }));
+};
+
+/**
+ * Sau một tuần đơn cao, tuần thứ mấy xưởng mới bù hàng? Sản lượng về kho mỗi tuần = tồn cuối tuần − tồn đầu tuần + nhu cầu (đơn vị: tuần nhu cầu),
+ * hồi quy theo nhu cầu của chính tuần đó và 8 tuần trước, 24 chuỗi mã × vòng (4 vòng có số từng ngày), mã nhiễu nhiều thì nhẹ cân.
+ * p = tỷ lệ hoán vị tuần (có hạt giống) cho ra phần bù tuần 4–6 lớn bằng hoặc hơn số thật.
+ */
+export function treLich(hoanVi = 1500) {
+  const K = 9, tuNgay = (x: any) => ({ ton: (k: string) => x.daily.slice(-130).map((y: any) => y.fgWeeks[k]) as number[], cau: (k: string) => x.weekly.weeks.slice(-26).map((y: any) => y.demand[k]) as number[] });
+  const tuKq = (o: any) => ({ ton: (k: string) => o.dailyStockWeeks.products[k].slice(-130) as number[], cau: (k: string) => o.weeklyDemand[k].slice(-26) as number[] });
+  const tb = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+  const chuoi = [tuNgay(t0), tuNgay(o0), tuKq(o1), tuKq(o2)].flatMap((v) => o0.products.map((p: any) => {
+    const cau = v.cau(p.key), m = tb(cau), d = cau.map((x) => x / m), ton = v.ton(p.key), cuoi = d.map((_, w) => ton[5 * w + 4]), sx = d.map((x, w) => (w ? cuoi[w] - cuoi[w - 1] + x : NaN)), m1 = tb(sx.slice(1));
+    return { X: d.slice(K).map((_, i) => Array.from({ length: K }, (_, k) => d[i + K - k] - 1)), y: sx.slice(K).map((x) => x - m1) };
+  })) as { X: number[][]; y: number[] }[];
+  const giai = (A: number[][], b: number[]) => { // khử Gauss
+    const M = A.map((r, i) => [...r, b[i]]), n = b.length;
+    for (let i = 0; i < n; i++) { let j = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[j][i])) j = k; [M[i], M[j]] = [M[j], M[i]]; for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i] / M[i][i]; for (let l = i; l <= n; l++) M[k][l] -= f * M[i][l]; } }
+    return M.map((r, i) => r[n] / r[i]);
+  };
+  const fit = (w: number[], ys: number[][]) => {
+    const A = Array.from({ length: K }, () => new Array(K).fill(0)), b = new Array(K).fill(0);
+    chuoi.forEach((c, s) => c.X.forEach((x, i) => { for (let a = 0; a < K; a++) { b[a] += w[s] * x[a] * ys[s][i]; for (let e = 0; e < K; e++) A[a][e] += w[s] * x[a] * x[e]; } }));
+    return giai(A, b);
+  };
+  const y0 = chuoi.map((c) => c.y); let w = y0.map((y) => 1 / tb(y.map((x) => x * x))), bu = fit(w, y0);
+  for (let l = 0; l < 5; l++) { w = chuoi.map((c) => 1 / tb(c.X.map((x, i) => (c.y[i] - x.reduce((s, z, k) => s + z * bu[k], 0)) ** 2))); bu = fit(w, y0); }
+  const tong = (b: number[], a: number, z: number) => b.slice(a, z + 1).reduce((s, x) => s + x, 0), that = tong(bu, 4, 6);
+  let h = 12345, hon = 0; const u = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296, xao = (a: number[]) => { const z = [...a]; for (let i = z.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } return z; };
+  for (let i = 0; i < hoanVi; i++) if (tong(fit(w, y0.map(xao)), 4, 6) >= that) hon++;
+  return { bu, tuan1den3: tong(bu, 1, 3), tuan4den6: that, p: hon / hoanVi, chuoi: chuoi.length };
+}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const p1 = (x: number) => (x * 100).toFixed(1), eur = (x: number) => Math.round(x).toLocaleString('vi-VN'), sg = (x: number, n = 2) => `${x >= 0 ? '+' : ''}${x.toFixed(n)}`, hang = (t: string, f: (v: Vong) => string) => console.log(`| ${t} | ${VONG.map(f).join(' | ')} |`);
@@ -102,4 +162,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log('\n## QL6. Tải dây chuyền → đạt kế hoạch'); for (const x of taiVaKeHoach()) console.log(`- ${x.vong}: tải ${p1(x.tai)}% → đạt ${p1(x.dat)}%`);
   console.log('\n## QL7. Đổi đệm chính thức R1 → R2 (tuần / ngày) và hụt dòng'); for (const x of catDem()) console.log(`- ${x.ma}: ${x.tu.join('/')} → ${x.den.join('/')}; hụt ${x.hutR1.toFixed(1)}% → ${x.hutR2.toFixed(1)}%`);
   console.log('\n## QL8. Sau một vòng giao tốt là một vòng tụt'); for (const x of lapLai()) console.log(`- ${x.game}: giao TB ${x.giao.map(p1).join(' → ')}%; thưởng/phạt ${x.tien.map(eur).join(' → ')} €`);
+  const tt = traTienHangLoai(); console.log(`\n## QL9. Hàng bị loại vẫn phải trả tiền: ${tt.filter((x) => Math.abs(x.mua / x.mongDoi - 1) < 0.005 && Math.abs(x.tien - 1) < 0.005).length}/${tt.length} dòng khớp`); for (const x of tt) console.log(`- ${x.vong}, ${x.nl}: loại ${p1(x.loai)}% → mua ${x.mua.toFixed(3)} lần nhu cầu (1 ÷ (1 − loại) = ${x.mongDoi.toFixed(3)})`);
+  console.log('\nTỷ lệ loại theo quality (TB các vòng, trong ngoặc = số vòng):'); for (const x of loaiTheoQuality()) console.log(`- ${x.nl}: ${(['High', 'Middle', 'Poor'] as const).filter((q) => x[q]).map((q) => `${q} ${p1(x[q]!.tb)}% (${x[q]!.n})`).join(' · ')}`);
+  console.log('\n## QL10. Số mẻ trộn: cỡ lô dao động, không chia đều'); for (const x of meTron()) console.log(`- ${x.vong}: tiền trộn ${eur(x.tien)} → ${x.that.toFixed(0)} mẻ thật; chia đều lệch ${sg(x.deu * 100)}%, cỡ lô dao động 15% lệch ${sg(x.daoDong * 100)}%`);
+  console.log('\n## QL11. Giá nhà cung cấp theo reliability cam kết (chung cho cả 22 nhà, so với mức niêm yết)'); console.log(duongGia().map((x) => `${sg(x.lech * 100, 0)} điểm: ${sg(x.doi, 4)}`).join(' · '));
+  const tl = treLich(); console.log(`\n## QL12. Sau một tuần đơn cao, tuần thứ mấy xưởng mới bù (${tl.chuoi} chuỗi mã × vòng, frozen period 3 tuần)\n${tl.bu.map((x, k) => `tuần ${k}: ${sg(x)}`).join(' · ')}\n- Cộng tuần 1–3: ${sg(tl.tuan1den3)} phần · tuần 4–6: ${sg(tl.tuan4den6)} phần (hoán vị p = ${tl.p.toFixed(3)})`);
 }

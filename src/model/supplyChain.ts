@@ -170,6 +170,10 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
       return acc + sd * sd;
     }, 0));
     const leadTimeWeeks = s.leadTimeDays / 7 + inputs.ops.intakeDays / ROUND.daysPerWeek;
+    // Frozen period (24/12, chỉ vòng chính thức): nhu cầu nguyên liệu biết chắc trong vùng đóng băng [Info Center]. Rút ngắn thì hàng nhập xa
+    // (lead time dài hơn vùng đóng băng) phải đỡ thêm chừng ấy tuần chưa biết. 3 tuần như mọi vòng đã chơi → thêm 0, số cũ giữ nguyên.
+    const F0 = data.supplyChain.frozenPeriodWeeks, F1 = data.slAnchorR2 ? F0 + COEFFS.frozenEffectR2.value * (inputs.sc.frozenPeriodWeeks - F0) : F0;
+    const demandWeeks = (lt: number) => lt + Math.max(0, lt - F1) - Math.max(0, lt - F0);
     const d = f.usagePerWeek;
     // Delivery window: NCC được giao sớm/trễ trong ±window (thư game "Delivery window") → lệch ngày ~ Đều[−W, W], σ = W/√3 × hệ số (COEFFS, ước lượng)
     const wWeeks = windowWeeks(s.deliveryWindow);
@@ -178,7 +182,7 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
     // bù chuyến trễ → mức trễ hiệu dụng bị chặn ở chu kỳ giao (R2: Orange 22,5 chuyến, reliability 87,5% mà availability vẫn 99,9%)
     const cycleWeeks = f.deliveriesPerRound > 0 ? ROUND.weeks / f.deliveriesPerRound : leadTimeWeeks;
     const sigmaLT = Math.sqrt(((1 - reliability) * Math.min(leadTimeWeeks, cycleWeeks) * COEFFS.reliabilityDelaySpread.value) ** 2 + sigmaWindow ** 2); // độ lệch giao hàng (tuần) — ước lượng
-    const sigmaProtection = Math.sqrt(leadTimeWeeks * sigmaWeek * sigmaWeek + d * d * sigmaLT * sigmaLT);
+    const sigmaProtection = Math.sqrt(demandWeeks(leadTimeWeeks) * sigmaWeek * sigmaWeek + d * d * sigmaLT * sigmaLT);
     const ssUnits = inputs.sc.components[c].safetyStockWeeks * d;
     const z = sigmaProtection > 0 ? ssUnits / sigmaProtection : 10;
     const shortSingle = d > 0 ? (f.deliveriesPerRound * sigmaProtection * G(z)) / (d * ROUND.weeks) : 0;
@@ -192,7 +196,7 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
       const lt2 = s2.leadTimeDays / 7 + inputs.ops.intakeDays / ROUND.daysPerWeek;
       const ltEff = Math.min(leadTimeWeeks, lt2);
       const sigmaLTEff = Math.min(sigmaLT, lt2);
-      const spDual = Math.sqrt(ltEff * sigmaWeek * sigmaWeek + d * d * sigmaLTEff * sigmaLTEff);
+      const spDual = Math.sqrt(demandWeeks(ltEff) * sigmaWeek * sigmaWeek + d * d * sigmaLTEff * sigmaLTEff);
       const zD = spDual > 0 ? ssUnits / spDual : 10;
       const shortDual = (f.deliveriesPerRound * spDual * G(zD)) / (d * ROUND.weeks);
       const gain = Math.max(0, shortSingle - shortDual) * s2.reliability * COEFFS.dualSourcingCoverage.value;

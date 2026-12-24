@@ -92,7 +92,7 @@ export function SupplyChainTab({ data, inputs, base, res, baseRes, changed, setS
         <fieldset>
           <legend>Lập kế hoạch sản xuất</legend>
           <NumberField label="Frozen period of production" unit="tuần" value={sc.frozenPeriodWeeks} limit={SC_LIMITS.frozenPeriodWeeks} disabled={dis} changed={sc.frozenPeriodWeeks !== b.frozenPeriodWeeks}
-            hint={<><Badge basis="r0" /> <b class="warn-text">chưa mô hình</b>: đổi ô này không đổi số nào (gợi ý SS, service level, doanh thu, giờ dây chuyền dùng frozen R0 = {data.supplyChain.frozenPeriodWeeks} tuần).</>}
+            hint={<><Badge basis="r0" /> <b class="warn-text">chưa mô hình</b>: đổi ô này không đổi số nào (gợi ý SS, service level, doanh thu, giờ dây chuyền dùng frozen R0 = {data.supplyChain.frozenPeriodWeeks} tuần).{data.slAnchorR2 && <> Đo từ số từng ngày: để 3 tuần thì sau một tuần đơn cao, tới tuần 4–6 xưởng mới bù hàng. Ngắn hơn thì bù sớm hơn, nhưng game nói đạt kế hoạch sản xuất cũng đổi theo và chưa vòng nào thử, nên chưa biết lãi hay lỗ.</>}</>}
             onChange={(v) => setSc({ ...sc, frozenPeriodWeeks: v })} />
         </fieldset>
       </aside>

@@ -4,7 +4,7 @@ import { LOCKS, MACHINE_NOTE, MULTI_MACHINE, skuLabel } from './dataset';
 import { ExtraLineFields, ExtraMixerFields } from './MachinesFields';
 import { primaryLinePatch, primaryMixerPatch } from '../model/machines';
 import type { ComponentKey, Round0Data } from '../data/types';
-import type { Inputs, OpsInputs, Results, WarehouseResult } from '../model/types';
+import type { Inputs, OpsInputs, Results, WarehouseResult, SkuProduction } from '../model/types';
 import type { Est } from '../model/assumptions';
 import { simulate } from '../model/simulate';
 import { useMemo } from 'preact/hooks';
@@ -38,6 +38,9 @@ interface Props {
 }
 
 const COMP_LABEL: Record<ComponentKey, string> = { Pack: 'Pack 1L', PET: 'PET', Orange: 'Orange', Mango: 'Mango', 'Vitamin C': 'Vitamin C' };
+
+/** Chu kỳ ở ô SC; mẻ tối thiểu của máy trộn kéo dài chu kỳ thật thì ghi "chọn → thật". */
+const chuKy = (p: SkuProduction, chon: number) => { const that = p.batchesPerWeek > 0 ? 5 / p.batchesPerWeek : chon; return that > chon + 0.3 ? `${chon} → ${num(that, 1)} (đủ mẻ tối thiểu)` : chon; };
 
 export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, resetOps, editable, lockReason, est, warnings }: Props) {
   const o = inputs.ops, b = base.ops;
@@ -185,7 +188,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <details>
             <summary>Chi tiết theo SKU</summary>
             <Table head={['SKU', 'Interval (ngày)', 'Mẻ/round', 'Lít/mẻ', 'Lô trộn/mẻ', 'Availability NL (R0)', 'Plan adherence', 'Start-up loss']}
-              rows={R.production.map((p) => [skuLabel(p.sku, data), p.intervalDays, num(p.batchesPerWeek * 26, 0), num(p.batchLiters), `${p.mixerLotsPerBatch} × ${num(p.mixerLotL)} L`, pct(p.availability), pct(p.adherence), eur(p.startupLossEur)])} />
+              rows={R.production.map((p) => [skuLabel(p.sku, data), chuKy(p, inputs.sc.products[p.sku]?.productionIntervalDays ?? p.intervalDays), num(p.batchesPerWeek * 26, 0), num(p.batchLiters), `${p.mixerLotsPerBatch} × ${num(p.mixerLotL)} L${Math.abs(p.mixerLotsAvg - p.mixerLotsPerBatch) > 0.05 ? ` (TB ${num(p.mixerLotsAvg, 1)} mẻ)` : ''}`, pct(p.availability), pct(p.adherence), eur(p.startupLossEur)])} />
           </details>
         </Card>
 

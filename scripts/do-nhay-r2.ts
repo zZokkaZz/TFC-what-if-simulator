@@ -23,9 +23,11 @@ const CUST = r3.sales.contracts.map((k) => k.customer), dong = customerSkuLineWe
 export const LUOI_SS = [1, 1.4, 1.8, 2.1, 2.5, 3, 3.5, 4.2];
 export const LUOI_NGAY: Record<SkuKey, number[]> = { 'Orange 1L': [2, 3, 4, 5, 7, 10], 'C-power 1L': [4, 6, 8, 10, 14], 'Mango 1L': [5, 7, 8, 9, 10, 12, 14, 18], 'Orange PET': [3, 4, 6, 8, 10], 'C-power PET': [7, 8, 9, 10, 12, 15, 20], 'Mango PET': [5, 7, 8, 10, 12, 14, 18] };
 export const LUOI_SHELF = [0.62, 0.65, 0.68, 0.7, 0.74, 0.76, 0.8];
+/** Frozen period (tuần) khác 3. Đo khi mọi khách đã báo khuyến mãi sớm nhất (Long): chỉ còn phần phản ứng với nhu cầu thường, không đếm trùng với bảng horizon. */
+export const LUOI_FROZEN = [1, 2, 4, 5, 6];
 /** Số lần chơi 26 tuần cho mỗi mô hình. */
 export const LAN = 200;
-export interface Doi { ss?: number; ngay?: number; uuTien?: string[]; horizon?: Record<string, string>; shelf?: number }
+export interface Doi { ss?: number; ngay?: number; uuTien?: string[]; horizon?: Record<string, string>; shelf?: number; frozen?: number }
 /** Hụt dòng (0–1) theo khách của một SKU, TB 10 mô hình; mọi ô không nêu = bộ Round 2. */
 export function hut(sku: SkuKey, o: Doi = {}, lan = LAN): Record<string, number> {
   const rows = q.customerProducts.filter((x) => x.sku === sku && x.demandPerWeek > 0), tong = rows.reduce((s, x) => s + x.demandPerWeek, 0), dec = q.decisions.sc.products[sku];
@@ -34,7 +36,7 @@ export function hut(sku: SkuKey, o: Doi = {}, lan = LAN): Record<string, number>
     return { ten: x.customer, mu: x.demandPerWeek / tong, dong: dong[x.customer][sku], promo: k.promotionalPressure, horizon: o.horizon?.[x.customer] ?? k.promotionHorizon, shelf: o.shelf ?? k.shelfLife, uuTien: o.uuTien ? o.uuTien.indexOf(x.customer) : 0 };
   });
   const lit = d.products.find((p) => p.key === sku)!.litersPerUnit, may = d.ops.mixers.find((m) => m.name === q.mixer.name)!;
-  const kb = { khach, ss: o.ss ?? dec.safetyStockWeeks, ngay: o.ngay ?? dec.productionIntervalDays, frozen: q.decisions.sc.frozenPeriodWeeks, datKeHoach: q.products[sku].adherence, meToiThieu: may.minBatchL / (tong * lit), meToiDa: may.maxBatchL / (tong * lit), uuTien: !!o.uuTien };
+  const kb = { khach, ss: o.ss ?? dec.safetyStockWeeks, ngay: o.ngay ?? dec.productionIntervalDays, frozen: o.frozen ?? q.decisions.sc.frozenPeriodWeeks, datKeHoach: q.products[sku].adherence, meToiThieu: may.minBatchL / (tong * lit), meToiDa: may.maxBatchL / (tong * lit), uuTien: !!o.uuTien };
   const out: Record<string, number> = Object.fromEntries(rows.map((x) => [x.customer, 0]));
   for (const m of MO_HINH) { const r = moPhong(kb, m.p, m.don, lan); for (const c of Object.keys(out)) out[c] += r.hutDong[c] / MO_HINH.length; }
   return out;
@@ -48,12 +50,13 @@ const hoanVi = (a: string[]): string[][] => (a.length < 2 ? [a] : a.flatMap((x, 
 export function bangSku(s: SkuKey, lan = LAN) {
   const g0 = hut(s, {}, lan), b = gop(s, g0), tl = (o: Doi) => r4(gop(s, hut(s, o, lan)) / b), mua = Object.keys(g0);
   const theoKhach = (muc: string[], cur: (c: string) => string, doi: (c: string, z: string) => Doi) => Object.fromEntries(mua.map((c) => [c, Object.fromEntries(muc.filter((z) => z !== cur(c)).map((z) => [z, tl(doi(c, z))]))]));
-  const hd = (c: string) => r3.sales.contracts.find((x) => x.customer === c)!;
+  const hd = (c: string) => r3.sales.contracts.find((x) => x.customer === c)!, long = Object.fromEntries(mua.map((c) => [c, 'Long'])), bLong = gop(s, hut(s, { horizon: long }, lan));
   return {
     base: r4(b), interval: LUOI_NGAY[s], grid: LUOI_SS.map((ss) => LUOI_NGAY[s].map((ngay) => tl({ ss, ngay }))),
     priority: Object.fromEntries(hoanVi(CUST).map((v) => { const h = hut(s, { uuTien: v }, lan); return [v.join('>'), Object.fromEntries(mua.map((c) => [c, r4(h[c] / g0[c])]))]; })),
     horizon: theoKhach(['Short', 'Middle', 'Long'], (c) => hd(c).promotionHorizon, (c, z) => ({ horizon: { [c]: z } })),
     shelf: Object.fromEntries(LUOI_SHELF.map((z) => [String(z), tl({ shelf: z })])),
+    frozen: Object.fromEntries(LUOI_FROZEN.map((z) => [String(z), r4(gop(s, hut(s, { horizon: long, frozen: z }, lan)) / bLong)])),
   };
 }
 

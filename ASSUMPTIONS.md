@@ -600,6 +600,8 @@ Chi tiết, số liệu, bảng lệch: `ROUND2_BACKTEST.md`. Test: `tests/backt
 
 ## 32. Shortage rule — đã mô hình, hệ số hiệu chỉnh trial = 0 (03/12/2026)
 
+> **Đã thay (24/12/2026):** kết luận "không có tác dụng" ở mục này SAI cho vòng chính thức. Xem mục 68.3 và 68.6: luật ưu tiên có tác dụng thật, trước đó bị giờ chốt đơn muộn che mất.
+
 - **Cách tính** (`src/model/sales.ts` `shortageAllocation`): Customer priority → phần `COEFFS.shortagePriorityShare` của tổng số thiếu từng SKU dồn sang khách xếp sau (khách cuối gánh trước). Proportional / First come, first served → như R0 (mọi khách cùng tỷ lệ thiếu của SKU).
 - **Hiệu chỉnh bằng game trial R1 + R2** (đội dùng Customer priority F&G > LAND > Dominick's): hệ số **0%** khớp tốt nhất; 10%, 20%, 100% lệch xa dần. Game R1: F&G (ưu tiên 1) SL 95,9 < LAND 96,7 < Dom 97,4 → ưu tiên khách gần như không đổi SL từng khách; SL khách do cơ cấu SKU khách mua quyết định.
 - **Hệ quả cho vòng chính thức:** đổi shortage rule / thứ tự ưu tiên KHÔNG đổi ROI trên web. Cảnh báo hiện thêm "trường hợp xấu nhất" (dồn hết) chỉ để thấy rủi ro: ví dụ ưu tiên Super > Convi > SAVE thì SAVE có thể tụt mạnh (phạt ≈ −2,0M ở 3 ca). Nếu đội vẫn chọn Customer priority, xếp **SAVE đầu** an toàn nhất (khách lớn nhất, phạt/điểm cao nhất).
@@ -783,6 +785,8 @@ Chi tiết: `OFFICIAL_R1_ANALYSIS.md` mục 9.6. Không đổi hệ số model.
 - Đề xuất sửa model P0–P3 (SL theo khách, giá trị tồn TP, cỡ đơn Orange, overflow kho TP, Water/Energy, quality → rejection, mũ obsolete): 2 mục P0 đã làm (mục 45); P1–P3 chờ kết quả official R2.
 
 ## 45. Sửa 2 mục P0 của Antigravity (11/12/2026) — người dùng giao "làm tối ưu"
+
+> **Đã thay một phần (24/12/2026):** hệ số giờ chốt đơn của khách ở vòng chính thức nay lấy theo mục 68.3 (bảng theo từng giờ, có số thật 6 vòng).
 
 Kiểm trên **cả 3 round** (trial R1, trial R2, official R1; số NCC thật), không chỉ official.
 
@@ -1403,6 +1407,8 @@ Model cũ báo SL SAVE cao hơn thật 1,3–2,4 điểm. Hứa SL SAVE theo mod
 
 ## 63. Hiệu chỉnh 22/12/2026: bốn lỗi còn lại sau khi có số Round 2
 
+> **Bổ sung (24/12/2026):** nghi vấn "model nhạy quá ít với đệm thành phẩm" cuối mục này đã xác nhận và sửa ở mục 68.
+
 CEO: "sửa tiếp nốt phần còn lại". Bốn hệ số dưới đây nằm trong `COEFFS`; giá trị cũ giữ ở `BEFORE_2212` (`src/model/assumptions.ts`).
 
 | Hệ số | Cũ → mới | Lỗi | Bằng chứng |
@@ -1446,6 +1452,8 @@ CEO: "sửa tiếp nốt phần còn lại". Bốn hệ số dưới đây nằm
 
 ## 64. Kiểm phản biện của Gemini (22/12/2026): không đổi hệ số
 
+> **Đã thay (24/12/2026):** câu "order deadline giữ 0,15 điểm mỗi giờ" thay bằng bảng theo từng giờ ở mục 68.3. Câu "kiểm hàng và TopSpeed 1 đổi cùng lúc nên chưa tách được" vẫn đúng (mục 69.6).
+
 Chi tiết: `notes/gemini_R2_kiem_lai.md`; chạy lại: `npx tsx scripts/kiem-gemini-r2.ts`.
 
 - **Sửa mục 63:** câu "kiểm hàng làm tỷ lệ bị loại tăng" là quá tay. R2 đổi kiểm hàng và TopSpeed 1 (Narrow) cùng lúc, trên cùng hai nguyên liệu. Chưa tách được.
@@ -1482,6 +1490,8 @@ Phí, hệ số đọc từ `TFC_Official_R3.xlsx` → `data.newOptionsR3`. Mọ
 - **Đồng bộ nhóm:** ô R3 đang tắt không được ghi lên Firebase, nên rules cũ vẫn lưu được. Bật một ô R3 trong nhóm thì phải Publish `firestore.rules` mới (kiểm bằng emulator: 118/118).
 
 ## 67. Lớp số thật cho bộ dò R3 (24/12/2026): KHÔNG đổi model trên web
+
+> **Đã thay (24/12/2026):** lớp số thật này nay đã vào web (mục 68).
 
 Nằm ở `scripts/so-that-r3.ts`, chỉ dùng khi chấm phương án. Kết quả: `notes/R3_doi_dau.md`.
 
@@ -1552,3 +1562,71 @@ Kiểm ngược: neo ở Round 2, đoán Round 1 (Round 1 **không** dùng để
 - Mục 63 "model có thể nhạy quá ít với đệm": **đúng**, nay đã sửa.
 - Mục 64 "giữ 0,15 điểm mỗi giờ": thay bằng bảng theo từng giờ ở 68.3.
 - Mục 67 "không đổi model trên web": đúng lúc viết; nay lớp số thật đã vào web.
+
+## 69. Soát lần hai, từng ô trên web (24/12/2026, chiều): ĐÃ đổi model trên web
+
+CEO phàn nàn "chỉ điền một tí là ROI tụt 1–2%". Đã bấm máy mọi ô, mọi mức sau khi nạp "R3 đang nhập" (131 lần đổi rồi trả về). Tìm ra **sáu chỗ tụt oan hoặc đứng im** và **ba luật tiền chưa có trong web**. Test: `tests/o-cam.test.ts`, `tests/ci-r3-day-du.test.ts`, `tests/quy-luat.test.ts`.
+
+### 69.1 Sáu chỗ đổi một ô mà ROI tụt oan hoặc đứng im (đã sửa)
+
+| Ô | Trước | Sau |
+|---|---|---|
+| Đổi mức khuyến mãi mà giữ promotion horizon | Mất bảng giá, rơi về giá Round 0: tụt oan tới 8 điểm (SAVE Light + Short) | Đủ 12 cặp khuyến mãi × horizon mỗi khách, đúng số game đo ở Round 3 |
+| Hứa giao dưới 85% | Mất luật thưởng phạt, nhảy 5–18 điểm | Nối xuống 75% (mức thấp nhất game nhận) |
+| Reliability cam kết ngoài mức đã đo | Rơi về giá niêm yết: Orange 82 → 83% nhảy 0,83 điểm | Mọi mức đều có giá (mục 69.2) |
+| Đổi reliability, trả chậm, quality, window sau khi "Nạp R3 đang nhập" | **Ô câm:** số Round 2 nạp sẵn đè lên, ROI đứng im | Đổi điều khoản thì bỏ số cũ, tra bảng game |
+| Thử nhà cung cấp khác rồi chọn lại nhà cũ | Rơi về điều khoản niêm yết: 29,67 → 29,32% | Về đúng hợp đồng đang nhập |
+| Forecast: thử mức khác rồi về 0% | Mức 0% của game biến mất | Luôn có |
+
+Phần tụt **thật**, không phải lỗi: nhập riêng ô SAVE hứa 97% thì ROI tụt 1,13 điểm vì SAVE còn chốt 20.00, giao không kịp. Nhập tiếp ô chốt 12.00 thì tăng 2,95 điểm. Hai ô này phải đi cùng nhau.
+
+### 69.2 Giá nhà cung cấp theo reliability là MỘT đường chung [game]
+
+- Hạ cam kết 1, 2, 3, 4, 5 điểm dưới niêm yết thì contract index giảm 0,001 · 0,003 · 0,006 · 0,010 · 0,015; càng sâu càng rẻ nhanh. Sàn ở 10 điểm dưới niêm yết (−0,050), hạ nữa không rẻ thêm.
+- Dựng từ 5 nhà đo dày, đoán đúng 17/17 tổ hợp Round 2 chưa dùng để dựng. Mức game chưa đo riêng cho nhà đó thì web gắn nhãn "ước lượng".
+- 99 → 100% nhảy khoảng +2 (gấp ba giá). Giá khách hàng không bao giờ dưới 0,1.
+
+### 69.3 Hàng bị loại vẫn phải trả tiền [game] (`rejectByQuality`)
+
+- Lượng mua = nhu cầu ÷ (1 − tỷ lệ loại), tiền mua = giá × lượng mua: đúng 15/15 dòng chính thức R0–R2 (lệch dưới 0,5%).
+- Tỷ lệ loại theo quality, TB các vòng đã chơi: Orange High 1,0% · Middle 2,6%; Mango High 1,0% · Middle 2,1% · Poor 8,9%; Vitamin C High 0,6% · Middle 6,9%; PET High 3,4% · Middle 3,9% · Poor 5,9%; Pack High 3,6%.
+- Trước đó web giữ nguyên tỷ lệ loại khi đổi quality, nên báo cam Poor **lợi 0,68 điểm**. Đúng ra **lỗ 0,67 điểm**. Mức chưa ai dùng thì suy từ PET (bao bì) và Mango (trái cây, vitamin): **ước lượng**.
+
+### 69.4 Số mẻ trộn: cỡ lô dao động, không chia đều [game] (`mixerLotsVary` 0,15)
+
+- Số mẻ thật rút từ tiền máy trộn của 6 vòng: thử 457 · 456 · 447, chính thức 633 · 602 · 655. Đếm với cỡ lô dao động 15% lệch −0,05 đến +0,23%. Chia đều rồi làm tròn lên lệch tới +2,5%.
+- Tiền trộn Round 2: web 208.869, trước 200.916, game 206.172.
+- ROI kiểm ngược: R1 22,01% (game 22,53), R2 **29,30%** (game 29,38; bản sáng 29,53).
+
+### 69.5 Đổi máy trộn: dùng chu kỳ thật
+
+Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ mẻ. Trước đó MegaChurn (mẻ từ 15.000 L) với C-power PET 5 ngày được hưởng mức giao của 5 ngày dù thật ra 12 ngày mới có một mẻ. Cộng với lợi giả ở mục 69.4, web từng báo MegaChurn **hơn gần 0,6 điểm**. Sửa xong thì **kém 0,25 điểm** so với giữ Fruitmix MQ (cả hai đều dò lại mọi ô).
+
+### 69.6 Đã soi, giữ nguyên
+
+| Việc | Vì sao không đổi |
+|---|---|
+| **Tắt kiểm hàng Tight, Transparant** | Web báo lợi 0,16 điểm, tới 0,47 nếu hàng loại về mức Round 1. Nhưng game ghi về TopSpeed 1: bao bì phải đúng chuẩn tuyệt đối, sai là "break down irrevocably". Chưa vòng nào chạy TopSpeed 1 mà không kiểm. Kiểm hàng và TopSpeed 1 bật cùng một vòng nên **chưa tách được** cái nào làm hàng loại tăng 3,5 → 6,0% và 2,8 → 5,4% |
+| **3 ca** | Bớt €80.000 lương, kỳ vọng ngang 4 ca. Lời hay lỗ tùy một số chưa biết chắc: mất 1 điểm đạt kế hoạch thì mất bao nhiêu điểm giao. Nếu 0,15: bộ 13 ô chạy 3 ca hơn 1,1 điểm ROI. Nếu 0,3 (web đang dùng): kém 0,24. Nếu 0,45: kém 1,8. Nếu 0,6: kém 3,5. Dò lại mọi ô riêng cho 3 ca thì +1,2 / +0,6 / −0,2 / −1,3, còn 4 ca dò lại cũng được +0,6 |
+| MegaChurn, FMM 4000, Swiss Fill, tự thổi chai PET | Đã cho dò lại mọi ô khác đi kèm: đều kém |
+| 22 nhà cung cấp × mọi điều khoản | Không nhà nào hơn quá 0,13 điểm; điều khoản đang dùng là tốt nhất, trừ Orange reliability 85 → 83% |
+| **Frozen period 3 → 2 tuần** | Có tác dụng thật (mục 69.8), nhưng chỉ đo được một chiều. Chiều lợi [ước lượng]: +0,2 điểm trên bộ 13 ô, +0,9 trên bộ đang nhập. Chiều hại: hộp thư game ghi frozen period cũng làm đổi đạt kế hoạch sản xuất; chỉ cần giảm 0,5 điểm là hết lời, và cả 6 vòng đều 3 tuần nên **thiếu dữ liệu**. Web giữ ô này ở "chưa mô hình" để không tạo lợi giả; muốn thử chiều lợi thì `frozenEffectR2` = 1 (bộ chấm: thêm `frozen=1`) |
+| Lô cam 0,5 → 0,1 tuần | Web báo +0,13. Round 2 đã thử y hệt với PET (0,3 → 0,1): số lần giao tăng 27 → 39, mức có hàng không đổi, nên không tính là lợi |
+
+### 69.7 Còn lệch, chưa sửa
+
+- **Mango nguyên liệu có hai chỗ gãy:** đệm 2,6 → 2,8 tuần và reliability 92 → 93% làm ROI nhảy khoảng 1,5 điểm, do cách neo người dùng chọn 26/11. Đang để 4 tuần / 98% nên không ảnh hưởng. **Đừng hạ đệm Mango nguyên liệu dưới 3 tuần theo web.**
+- 2 ca → 3 ca nhảy hơn 30 điểm: **thật**, 2 ca là quá tải.
+- Ô không làm ROI nhúc nhích và đúng là vậy: Super › promotion horizon (Super không khuyến mãi), 5 ô transport. **Frozen period:** web chưa mô hình, ghi rõ trên web kèm lý do (mục 69.6, 69.8).
+
+### 69.8 Xưởng phản ứng chậm: sau một tuần đơn cao, tuần 4–6 mới có hàng bù [game]
+
+- Rút từ tồn từng ngày và nhu cầu từng tuần của 4 vòng, 24 chuỗi mã × vòng (`scripts/quy-luat.ts`, QL12). Cứ 1 phần đơn tăng thêm thì tuần 1–3 bù 0,14 phần, **tuần 4–6 bù 0,62 phần** (hoán vị p = 0,006). Khớp luật frozen period 3 tuần.
+- Hệ quả 1: đệm thành phẩm phải tự gánh 3 tuần đầu. Vì vậy cắt đệm mã nhỏ là hụt ngay (Round 2: cả 4 mã bị cắt đều hụt thêm).
+- Hệ quả 2: khuyến mãi báo trước 4 tuần (Middle) là vừa sát, 7 tuần (Long) mới kịp xếp vào lịch. Đây là lý do cơ chế cho ô Convi Long; độ lớn vẫn là ước lượng.
+
+### 69.9 Rút lại
+
+- "Horizon phải dài hơn frozen, p = 0,009" (bản nháp 24/12): phép thử đó dùng số tuần sai (1/3/5). Bằng chứng thay thế là mục 69.8.
+- "SAVE đổi Long → Middle chỉ mất 0,1–0,25 điểm": tính lại mất khoảng 0,4–0,6. **Giữ Long.**
+- "Round 2 bật kiểm hàng làm hàng loại tăng 2,5 điểm": chưa tách được khỏi TopSpeed 1 (mục 69.6).

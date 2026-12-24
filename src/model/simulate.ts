@@ -1,8 +1,9 @@
 // Điểm vào duy nhất của model: simulate(inputs, data, est?) → results. Hàm thuần.
 import type { Round0Data } from '../data/types';
-import type { Inputs, Results } from './types';
+import type { Inputs, OpsResults, Results } from './types';
 import { calibrate, type Calibration } from './calibration';
-import { coeffsSignature, EST, type Est } from './assumptions';
+import { COEFFS, coeffsSignature, EST, type Est } from './assumptions';
+import { mixerOfSku } from './machines';
 import { simulateOps } from './ops';
 import { simulateFinance } from './finance';
 import { repriceStock, simulateSupplyChain } from './supplyChain';
@@ -80,16 +81,38 @@ export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): R
   return run(decisions, data, est, slNeoOn(data));
 }
 
+/**
+ * Chu kỳ sản xuất THẬT khi SKU chạy trên máy trộn KHÁC máy của Round 2 (24/12, vòng chính thức): mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải
+ * chờ tới khi đủ một mẻ (mentor: "interval thực tế ≥ interval chọn"). Bảng độ nhạy mức giao (neoR2.ts) dựng với máy của Round 2 nên chỉ đúng cho
+ * máy đó. Không có bước này: MegaChurn (mẻ ≥ 15.000 L) với C-power PET 5 ngày (6.000 L) được hưởng mức giao của chu kỳ 5 ngày dù thật ra 12 ngày
+ * mới làm một mẻ → ROI lợi giả ~0,6 điểm. Cùng máy Round 2 → trả đúng `mi`.
+ */
+function realIntervals(mi: Inputs, data: Round0Data, ops: OpsResults): Inputs {
+  const a = data.slAnchorR2;
+  if (!a || COEFFS.mixerSurplusToStock.value < 0.5) return mi;
+  const doi: Partial<Record<SkuKey, number>> = {};
+  for (const p of ops.production) {
+    if (p.batchesPerWeek <= 0 || p.mixer === mixerOfSku(a.inputs.ops, p.sku, data)) continue;
+    const that = Math.ceil(ROUND.daysPerWeek / p.batchesPerWeek - 1e-6);
+    if (that > Math.max(1, Math.round(mi.sc.products[p.sku].productionIntervalDays))) doi[p.sku] = that;
+  }
+  if (!Object.keys(doi).length) return mi;
+  return { ...mi, sc: { ...mi.sc, products: Object.fromEntries(Object.entries(mi.sc.products).map(([k, v]) => [k, { ...v, productionIntervalDays: doi[k as SkuKey] ?? v.productionIntervalDays }])) as Inputs['sc']['products'] } };
+}
+
 function run(decisions: Inputs, data: Round0Data, est: Est, neoOn: boolean): Results {
   // R3 VMI khách: game tự đặt deadline 14.00 + Pallet → mọi phòng dùng điều khoản đó. Không bật → đúng `decisions`.
   const inputs = applyVmi(decisions, data);
   const cal = getCalibration(data);
   const base = baseOps(data, est);
   // R2: ô forecast (Sales) → SS / lot size hiệu dụng cho SC + Ops (SS, lot tính theo tuần FORECAST). Không lệch → mi = inputs.
-  const { modelInputs: mi, ...forecast } = forecastEffect(inputs, data);
+  const { modelInputs, ...forecast } = forecastEffect(inputs, data);
+  let mi = modelInputs;
   // Dual sourcing: mỗi đơn NCC phụ = 1 tuần nhu cầu KẾ HOẠCH [game] → cỡ đơn theo forecast NL (Antigravity R2 #6)
   const fcRatio = Object.fromEntries(forecast.components.map((c) => [c.key, c.ratio])) as Partial<Record<ComponentKey, number>>;
   let opsRaw = simulateOps(mi, data, cal, est, undefined, undefined, fcRatio);
+  mi = realIntervals(mi, data, opsRaw);
+  if (mi !== modelInputs) opsRaw = simulateOps(mi, data, cal, est, undefined, undefined, fcRatio);
   let scQty = simulateSupplyChain(mi, data, opsRaw, base);
   // Sản xuất bù hàng hủy (luật: hàng hết hạn → hủy + sản xuất lại). Obsolete (% nhu cầu) khác R0 → sản lượng × (1 + Δobsolete);
   // R0 đã nằm trong hệ số sản lượng/nhu cầu (prodFactor). Một vòng lặp điểm bất động; baseline: Δ = 0 → không đổi.

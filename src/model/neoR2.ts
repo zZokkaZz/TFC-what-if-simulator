@@ -1,6 +1,6 @@
 // NEO MỨC GIAO VÀO KẾT QUẢ THẬT ROUND 2 (24/12/2026, ASSUMPTIONS mục 68) — chỉ vòng chính thức, tắt bằng COEFFS.slAnchorR2 = 0.
 // Vì sao: chuỗi cũ neo R0 (mức giao 86–89%) nên ở 95–98% coi mức giao gần như cố định: deadline chỉ 0,15 điểm/giờ, luật ưu tiên khách 0 điểm,
-// safety stock TP yếu 3–5 lần. Ở đây:  hụt dòng (khách × mã) = hụt THẬT Round 2 × tỷ lệ mô phỏng (đệm, chu kỳ, thứ tự ưu tiên, horizon, hạn dùng)
+// safety stock TP yếu 3–5 lần. Ở đây:  hụt dòng (khách × mã) = hụt THẬT Round 2 × tỷ lệ mô phỏng (đệm, chu kỳ, thứ tự ưu tiên, horizon, hạn dùng, frozen period)
 //                                     + phần do nguyên liệu và năng lực đổi so với Round 2 (model web tính);
 //                    mức giao khách = 100% − hụt (theo số dòng đơn) − dòng trễ vì order deadline (đo ở vòng thử + 90 ô khách × mã × vòng).
 // Số THẬT Round 2 [game] nằm trong data.slAnchorR2; tỷ lệ mô phỏng [ước lượng] sinh bởi scripts/do-nhay-r2.ts. Đúng bộ Round 2 → ra đúng số game.
@@ -49,8 +49,11 @@ function lnGrid(s: Sens, sku: SkuKey, ss: number, days: number): number {
   const t = s.sku[sku], [i, u] = at(s.ss, ss), [j, v] = at(t.interval, days), g = (a: number, b: number) => Math.log(t.grid[a][b]);
   return (1 - u) * ((1 - v) * g(i, j) + v * g(i, j + 1)) + u * ((1 - v) * g(i + 1, j) + v * g(i + 1, j + 1));
 }
-function shelfRatio(s: Sens, sku: SkuKey, shelf: number, shelf0: number): number {
-  const t = { ...s.sku[sku].shelf, [String(shelf0)]: 1 }, xs = Object.keys(t).map(Number).sort((a, b) => a - b), [i, u] = at(xs, shelf);
+/** Bảng một chiều (hạn dùng, frozen period): tỷ lệ hụt so với mức Round 2 (= 1), nội suy theo log, ngoài bảng lấy mép. */
+function ratio1(table: Record<string, number> | undefined, x: number, x0: number): number {
+  const t = { ...table, [String(x0)]: 1 }, xs = Object.keys(t).map(Number).sort((a, b) => a - b);
+  if (xs.length < 2) return 1;
+  const [i, u] = at(xs, x);
   return Math.exp((1 - u) * Math.log(t[String(xs[i])]) + u * Math.log(t[String(xs[i + 1])]));
 }
 
@@ -89,7 +92,8 @@ export function slNeo(data: Round0Data, inputs: Inputs, mi: Inputs, ops: OpsResu
         const n = inputs.sales.customers[c2]?.promotionHorizon, o = a.inputs.sales.customers[c2]?.promotionHorizon;
         if (n && o && !eq(n, o) && soldTo(inputs, c2, k)) r *= table(h, n) ?? 1;
       }
-      r *= shelfRatio(s, k, t.shelfLife, t0.shelfLife);
+      r *= ratio1(s.sku[k].shelf, t.shelfLife, t0.shelfLife);
+      r *= 1 + COEFFS.frozenEffectR2.value * (ratio1(s.sku[k].frozen, mi.sc.frozenPeriodWeeks, a.inputs.sc.frozenPeriodWeeks) - 1);
       let now = base * (1 + COEFFS.slSimEffect.value * (r - 1));
       // nguyên liệu và năng lực dây chuyền: phần model web tính KHÁC so với chính nó ở bộ Round 2
       const cap = p?.capacityAdherence ?? ops.line.capacityAdherence, cap0 = ref.capacity[k] ?? cap;

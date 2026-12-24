@@ -64,6 +64,7 @@ for (const c of CUSTS) EXTRA[`sales.customers.${c}.promotionalPressure`] = { v: 
 /** Luật chia hàng thiếu: 'Proportional' hoặc thứ tự ưu tiên khách. */
 const UU_TIEN = ['Proportional', ...CUSTS.flatMap((a) => CUSTS.filter((b) => b !== a).map((b) => [a, b, CUSTS.find((c) => c !== a && c !== b)!].join('>')))];
 EXTRA['sales.uuTien'] = { v: UU_TIEN, ord: false };
+EXTRA['sc.frozenPeriodWeeks'] = { v: [1, 2, 3, 4, 5, 6], ord: true }; // cả 6 vòng đều 3 tuần: độ lớn là ước lượng
 for (const c of COMPS) EXTRA[`ops.rmInspection.${c}`] = { v: [true, false], ord: false };
 
 const split = (k: string) => k.split('.');

@@ -1,6 +1,7 @@
 // Chạy model với hệ số của một bản CŨ rồi trả về giá trị trong file. Dùng cho các test ghi lại bản cũ: ngưỡng giữ nguyên, đo đúng bản model mà chúng
 // được viết ra; bản mặc định mới có test riêng.
 //  - before2412: trước 24/12/2026 (ASSUMPTIONS 68: mức giao neo Round 2, lít dư máy trộn, cỡ đơn không tròn) — bản mới: tests/neo-r2.test.ts
+//  - truocDemMe: bản sáng 24/12, trước khi đếm mẻ trộn theo cỡ lô dao động (ASSUMPTIONS 69) — bản mới: tests/quy-luat.test.ts, tests/o-cam.test.ts
 //  - before2212: trước 22/12/2026 (ASSUMPTIONS 63, 4 hệ số), tức cả hai lần sửa đều tắt — bản 22/12: tests/hieu-chinh-2212.test.ts
 import { BEFORE_2212, BEFORE_2412, COEFFS } from '../src/model/assumptions';
 
@@ -10,5 +11,6 @@ function withOld<T>(v: Record<string, number>, f: () => T): T {
   ids.forEach((id) => { cf[id].value = v[id]; });
   try { return f(); } finally { ids.forEach((id, i) => { cf[id].value = keep[i]; }); }
 }
+export const truocDemMe = <T>(f: () => T): T => withOld({ mixerLotsVary: 0 }, f);
 export const before2412 = <T>(f: () => T): T => withOld(BEFORE_2412, f);
 export const before2212 = <T>(f: () => T): T => withOld({ ...BEFORE_2212, ...BEFORE_2412 }, f);

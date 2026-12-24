@@ -424,6 +424,15 @@ export const COEFFS = {
     usedIn: 'src/model/neoR2.ts',
     verifyWith: 'Round 3: hụt dòng từng mã trước / sau khi đổi đệm.',
   },
+  frozenEffectR2: {
+    value: 0,
+    label: 'Công tắc thử (TẮT): frozen period vào mức giao và vào nhu cầu nguyên liệu chưa biết trước (chỉ vòng chính thức)',
+    unit: 'tỷ lệ',
+    source: 'Info Center: lịch bị khóa thì "production cannot be adjusted quickly" khi cầu tăng; đổi lại "component requirements are precisely known". Số từng ngày của 4 vòng (24 chuỗi mã × vòng, scripts/quy-luat.ts QL12): sau một tuần đơn cao, tuần 1–3 xưởng gần như không bù, tuần 4–6 mới bù khoảng 0,6 phần, đúng với frozen 3 tuần. VÌ SAO TẮT: hộp thư game ghi frozen period cũng làm đổi đạt kế hoạch sản xuất, mà cả 6 vòng đều để 3 tuần nên chiều hại này không có số. Bật lên (= 1) chỉ thấy chiều lợi: 3 → 2 tuần được +0,2 đến +0,9 điểm ROI; đạt kế hoạch chỉ cần giảm 0,5 điểm là hết lời. Để bật mặc định là tạo lợi giả.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/neoR2.ts, src/model/supplyChain.ts',
+    verifyWith: 'Vòng nào đặt frozen khác 3 tuần: so hụt dòng từng mã, mức có hàng của nguyên liệu nhập xa, đạt kế hoạch.',
+  },
   slExtraShort: {
     value: 0,
     label: 'Hụt thêm so với Round 2 vì vòng mới xui hơn (chỉ dùng khi thử chịu đòn)',
@@ -444,6 +453,24 @@ export const COEFFS = {
     verifyWith: 'Round 3: số mẻ và giá trị mua nguyên liệu nếu C-power PET hoặc Mango PET đổi chu kỳ.',
   },
 
+  rejectByQuality: {
+    value: 1,
+    label: 'Công tắc (vòng CHÍNH THỨC, BẬT từ 24/12): đổi quality hoặc đổi nhà cung cấp thì tỷ lệ hàng loại dời theo mức thường gặp của quality đó (6 vòng đã chơi)',
+    unit: '0 / 1',
+    source: 'Hàng loại vẫn phải trả tiền [game: lượng mua = nhu cầu ÷ (1 − loại), đúng 15/15 dòng chính thức R0–R2]. TB 6 vòng: Orange High 1,0% · Middle 2,6%; Mango High 1,0% · Middle 2,1% · Poor 8,9%; Vitamin C High 0,6% · Middle 6,9%; PET High 3,4% · Middle 3,9% · Poor 5,9%. Trước đó web giữ nguyên số cũ nên báo cam Poor LỢI 0,68 điểm ROI (giá rẻ hơn 4,4% mà hàng loại đứng yên).',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/purchasing.ts (rejectionAt)',
+    verifyWith: 'Round 3 chính thức: nguyên liệu nào đổi quality thì so tỷ lệ loại thật với bảng này.',
+  },
+  mixerLotsVary: {
+    value: 0.15,
+    label: 'Vòng CHÍNH THỨC: độ dao động cỡ lô sản xuất khi đếm số mẻ trộn (0 = chia đều rồi làm tròn lên, như trước 24/12)',
+    unit: 'tỷ lệ cỡ lô',
+    source: 'Số mẻ thật rút từ tiền máy trộn (Mixer variable costs ÷ €135/giờ, trừ 2 giờ rửa mỗi lô, chia 2 giờ mỗi mẻ) của 6 vòng: thử R0 457, R1 456, R2 447; chính thức R0 633, R1 602, R2 655. Dao động 15% lệch −0,05 đến +0,23%; chia đều lệch −0,5 đến +2,5%. 10–30% đều khớp dưới 0,35%.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (expectedLots)',
+    verifyWith: 'Round 3 chính thức: Mixer variable costs ÷ 135 so số lô (Batches) và số mẻ web đếm; đổi máy trộn thì xem Average lot size.',
+  },
   orderSizeSmooth: {
     value: 1,
     label: 'Công tắc (vòng CHÍNH THỨC, BẬT từ 24/12): cỡ đơn nguyên liệu trung bình không làm tròn lên bội số xe / bồn',
@@ -617,7 +644,7 @@ export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRu
 /** Hiệu chỉnh 22/12/2026 (ASSUMPTIONS 63): giá trị TRƯỚC khi sửa của 4 hệ số — test cũ chạy lại bản cũ, script so trước / sau. */
 export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp: 0.35, rmStockLateShortfall: 0, changeoverDisruptionWeight: 1 } as const satisfies Partial<Record<CoeffId, number>>;
 /** 24/12/2026: neo mức giao vào Round 2, lít dư của máy trộn vào tồn (ASSUMPTIONS 68). Đặt 0 = chạy lại model trước 24/12. */
-export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0 } as const satisfies Partial<Record<CoeffId, number>>;
+export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 

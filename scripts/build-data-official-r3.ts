@@ -408,6 +408,28 @@ const kq = JSON.parse(readFileSync(resolve('src/data/official/round2_results.jso
 const sens = JSON.parse(readFileSync(resolve('src/data/official/do_nhay_r2.json'), 'utf8')) as SlAnchorR2['sens'];
 const cells = kq.customerProducts.filter((x) => x.demandPerWeek > 0).map((x) => ({ customer: x.customer, sku: x.sku, orderLines: x.slOrderLines, pieces: x.slPieces }));
 count(cells.length, 15, 'ô khách × SKU Round 2');
+// Hàng loại theo quality: TB mọi vòng đã chơi (vòng thử + chính thức). Bỏ Pack / PET của chính thức R2: vòng đó bật kiểm hàng và đổi sang TopSpeed 1 (Narrow)
+// cùng lúc nên hàng loại tăng ~2,5 điểm dù quality vẫn High (chưa tách được do cái nào), không phải do quality.
+{
+  const J = (p: string) => JSON.parse(readFileSync(resolve('src/data', p), 'utf8')), obs: { c: ComponentKey; q: string; rej: number; at: string }[] = [];
+  for (const [at, p] of [['chính thức R0', 'official/round0.json'], ['thử R0', 'round0.json']] as const) {
+    const x = J(p); for (const r of x.purchasing.results) obs.push({ c: r.component, q: x.purchasing.contracts.find((k: any) => k.component === r.component).quality, rej: r.rejection, at });
+  }
+  for (const [at, p] of [['chính thức R1', 'official/round1_results.json'], ['chính thức R2', 'official/round2_results.json']] as const) {
+    const x = J(p); for (const [c, r] of Object.entries<any>(x.components)) {
+      if ((c === 'Pack' || c === 'PET') && x.decisions.ops[`Raw materials inspection: ${r.supplier}`] === true) continue;
+      obs.push({ c: c as ComponentKey, q: x.decisions.purchasing[c].Quality, rej: r.rejection, at });
+    }
+  }
+  for (const [at, p] of [['thử R1', 'round1.json'], ['thử R2', 'round2.json']] as const) {
+    const x = J(p); for (const [c, r] of Object.entries<any>(x.suppliers)) obs.push({ c: c as ComponentKey, q: x.decisions.purchasing[c].quality, rej: r.rejection, at });
+  }
+  if (obs.length !== 28 || obs.some((x) => !['High', 'Middle', 'Poor'].includes(x.q) || !(x.rej >= 0 && x.rej < 0.2))) fail(`hàng loại theo quality: đọc ${obs.length} dòng, cần 28`);
+  const t: NonNullable<Round0Data['rejectionByQuality']> = {} as never;
+  for (const x of obs) { const z = ((t[x.c] ??= {})[x.q as 'High'] ??= { avg: 0, n: 0, rounds: [] }); z.avg += x.rej; z.n++; z.rounds.push(x.at); }
+  for (const c of Object.values(t)) for (const z of Object.values(c)) z!.avg = r6(z!.avg / z!.n);
+  model.rejectionByQuality = t;
+}
 model.slAnchorR2 = {
   source: 'data/official/TFC_Official_R2_KQ.xlsx (R2_Sales_customer, _customer_product, _product); bảng sens = ƯỚC LƯỢNG, scripts/do-nhay-r2.ts',
   customers: Object.fromEntries(Object.entries(kq.customers).map(([c, x]) => [c, { orderLines: x.slOrderLines, pieces: x.slPieces, orders: x.slOrders }])),

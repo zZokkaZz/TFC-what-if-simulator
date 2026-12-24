@@ -8,7 +8,7 @@
 //     → số hiển thị = phí R0 × (mô hình mới ÷ mô hình baseline);
 //   - phí đơn hàng nhập (Inbound order lines / orders) = số R0 × (số chuyến giao mới ÷ baseline);
 //   - payment term NCC → phải trả ≈ purchase value/tuần × số tuần (→ Investment: Payment terms);
-//   - NCC mới: reliability thực tế = cam kết − chênh lệch TB R0; rejection = mức R0 của nguyên liệu đó.
+//   - NCC mới: reliability thực tế = cam kết − chênh lệch TB R0; rejection = mức thường gặp của quality đó (rejectionAt; trial: mức R0 của nguyên liệu).
 //   Contract index sau đàm phán: game chỉ hiện sau Calculate → đội nhập ô "CI game hiển thị".
 import { palletsPerFtlR1, purCiNearest, purCiR3, purLeadTimeFromTable } from './ciLookup';
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
@@ -116,6 +116,22 @@ export function termsNegotiated(data: Round0Data, c: ComponentKey, supplier: str
     || Math.abs(t.paymentTermWeeks - d.paymentTermWeeks) > 1e-9 || Math.abs(t.agreedReliability - d.agreedReliability) > 1e-9;
 }
 
+type Quality = 'High' | 'Middle' | 'Poor';
+const QUALITIES: Quality[] = ['High', 'Middle', 'Poor'];
+/**
+ * Tỷ lệ hàng loại thường gặp ở một mức quality (TB 6 vòng đã chơi). Mức chưa ai dùng → suy từ bậc chênh của nguyên liệu có đủ 3 mức:
+ * bao bì theo PET, trái cây và vitamin theo Mango. ƯỚC LƯỢNG. null = bộ dữ liệu không có bảng (trial).
+ * Vì sao cần: hàng loại vẫn phải trả tiền [game: lượng mua = nhu cầu ÷ (1 − loại), đúng 15/15 dòng], nên quality rẻ hơn không phải là lời.
+ */
+export function rejectionAt(data: Round0Data, c: ComponentKey, quality: string): number | null {
+  const T = data.rejectionByQuality, q = QUALITIES.find((x) => x.toLowerCase() === quality.toLowerCase());
+  if (!T || !q || COEFFS.rejectByQuality.value < 0.5) return null;
+  const own = T[c], ref = T[c === 'Pack' ? 'PET' : c === 'PET' ? 'PET' : 'Mango'];
+  if (own[q]) return own[q]!.avg;
+  const i = QUALITIES.indexOf(q), q0 = QUALITIES.filter((x) => own[x]).sort((a, b) => Math.abs(QUALITIES.indexOf(a) - i) - Math.abs(QUALITIES.indexOf(b) - i))[0];
+  return q0 && ref[q] && ref[q0] ? own[q0]!.avg + ref[q]!.avg - ref[q0]!.avg : null;
+}
+
 /** Các ô đàm phán trong form Negotiate của game: đổi một ô là game tính lại contract index. */
 export const NEGO_KEYS = ['transport', 'tradeUnit', 'quality', 'deliveryWindow', 'paymentTermWeeks', 'agreedReliability'] as const;
 const sameTerms = (a: PurchasingTerms, b: PurchasingTerms) => NEGO_KEYS.every((k) => (typeof a[k] === 'number' ? Math.abs((a[k] as number) - (b[k] as number)) < 1e-9 : String(a[k]).toLowerCase() === String(b[k]).toLowerCase()));
@@ -197,10 +213,11 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
 
   let rejection: number, rejectionBasis: PurBasis;
   const rejR0 = r0ResultOf(data, c)?.rejection ?? 0;
-  // Đổi quality: rejection mới chưa đo → giữ số đã đo làm ước lượng (rơi về số R0 thì chất lượng thấp lại trông ÍT hàng lỗi hơn)
-  if (t.rejectionActual !== null) { rejection = t.rejectionActual; rejectionBasis = oldRej ? 'estimate' : 'game'; }
+  // Đổi quality → dời số đã đo theo chênh lệch thường gặp giữa hai mức quality (rejectionAt); NCC chưa từng dùng → mức thường gặp của quality đó
+  const typ = (q: string) => rejectionAt(data, c, q), dich = (from: string) => (typ(t.quality) ?? 0) - (typ(from) ?? 0);
+  if (t.rejectionActual !== null) { rejection = oldRej ? Math.min(0.5, Math.max(0, t.rejectionActual + dich(obs.quality))) : t.rejectionActual; rejectionBasis = oldRej ? 'estimate' : 'game'; }
   else if (r0 && t.quality === k.quality) { rejection = r0.rejection; rejectionBasis = 'sheet'; }
-  else { rejection = rejR0; rejectionBasis = 'estimate'; }
+  else { rejection = r0 ? Math.min(0.5, Math.max(0, rejR0 + dich(k.quality))) : typ(t.quality) ?? rejR0; rejectionBasis = 'estimate'; }
 
   return {
     ...listed,

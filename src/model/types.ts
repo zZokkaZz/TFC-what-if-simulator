@@ -132,6 +132,8 @@ export interface SkuProduction {
   batchLiters: number;
   mixerLotsPerBatch: number;
   mixerLotL: number;
+  /** Số mẻ trộn trung bình mỗi lô khi cỡ lô dao động (ops.ts expectedLots); trial = mixerLotsPerBatch */
+  mixerLotsAvg: number;
   excessLitersPerBatch: number; // do làm tròn lên mẻ tối thiểu
   availability: number; // tích availability NL (R0)
   adherence: number;

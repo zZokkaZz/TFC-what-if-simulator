@@ -12,7 +12,7 @@ import type { CostLine, Inputs, LineResult, LineSetting, MixerResult, OpsResults
 import type { Calibration } from './calibration';
 import type { Est } from './assumptions';
 import { BOTTLING, FG_NORMS, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
-import { expectedAbove, expectedBelow } from './stats';
+import { expectedAbove, expectedBelow, Phi } from './stats';
 import { activeSupplier, COMPONENTS, dualShare, secondarySuppliers, type ActiveSupplier } from './purchasing';
 import { COEFFS, drumsPerPalletOf } from './assumptions';
 import { componentFlows, componentRisk, fgTheoryUnits, type ComponentRisk } from './supplyChain';
@@ -42,6 +42,20 @@ const selfWeighted = (items: { size: number; perWeek: number }[]) => {
   const w = items.reduce((s, x) => s + x.size * x.perWeek, 0);
   return w > 0 ? items.reduce((s, x) => s + x.size * x.size * x.perWeek, 0) / w : 0;
 };
+
+/**
+ * Số mẻ trộn TRUNG BÌNH cho một lô (24/12, vòng chính thức): cỡ lô mỗi lần chạy dao động theo nhu cầu nên số mẻ = TB của "làm tròn lên" theo từng lần,
+ * không phải làm tròn lên một lần ở cỡ lô trung bình. Kiểm bằng tiền máy trộn THẬT của 6 vòng (thử R0–R2, chính thức R0–R2):
+ * lệch −0,05 đến +0,23% (chia đều: −0,5 đến +2,5%). Chia đều còn tạo lợi giả ở mép: 80.000 L ÷ 20.000 = đúng 4 mẻ, thật ra TB 4,5.
+ */
+export function expectedLots(batchL: number, maxL: number, cv: number): number {
+  if (batchL <= 0) return 0;
+  const sd = cv * batchL;
+  if (sd <= 0) return Math.max(1, Math.ceil(batchL / maxL - 1e-9));
+  let n = 1;
+  for (let k = 1; k * maxL < batchL + 5 * sd; k++) n += 1 - Phi((k * maxL - batchL) / sd);
+  return n;
+}
 
 interface Core {
   lines: LineResult[];
@@ -135,6 +149,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const activeOn = (name: string) => SKUS.filter((s) => settingOf(s).name === name && prodUnitsOf(s) > 0).length;
 
   // ---------- Kế hoạch sản xuất & máy trộn ----------
+  const lotsVary = !!data.slAnchorR2 && COEFFS.mixerLotsVary.value > 0;
   const production: SkuProduction[] = SKUS.map((sku) => {
     const p = prodOf(sku);
     const ls = settingOf(sku), line = lineSpec(ls.name), speed = speedOf(ls);
@@ -158,6 +173,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     return {
       sku, demandUnits: demand[sku], prodUnits, prodLiters, intervalDays: P, batchesPerWeek, batchLiters,
       mixerLotsPerBatch: lots, mixerLotL: lotL, excessLitersPerBatch: excess,
+      mixerLotsAvg: active && lotsVary ? expectedLots(batchLiters, mixer.maxBatchL, COEFFS.mixerLotsVary.value) : lots,
       availability: cal.skuAvailability[sku], adherence: 0,
       startupLossEur: active ? (stretched ? batchesPerWeek * ROUND.weeks : ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
       line: ls.name, mixer: mixer.name, capacityAdherence: 0,
@@ -246,7 +262,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const mixers: MixerResult[] = mixerNames(o, data).map((name) => {
     const mixer = mixerSpec(name);
     const act = production.filter((p) => p.mixer === name && p.batchesPerWeek > 0);
-    const lotsPerWeek = act.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek, 0);
+    const lotsPerWeek = act.reduce((s, p) => s + p.mixerLotsAvg * p.batchesPerWeek, 0);
     const avgLotL = lotsPerWeek > 0 ? act.reduce((s, p) => s + p.mixerLotsPerBatch * p.batchesPerWeek * p.mixerLotL, 0) / lotsPerWeek : 0;
     const mixHours = lotsPerWeek * mixer.mixHoursPerBatch;
     // Rửa máy mỗi lần đổi SKU trên máy trộn (1 SKU một mình → không rửa) [ước lượng như dây chuyền]

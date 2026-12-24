@@ -15,6 +15,8 @@ import { editCustomer } from '../src/model/sales';
 import { forecastLevels, gameForecastPctR3 } from '../src/model/officialR2';
 import { purCiFromTable, purCiR3 } from '../src/model/ciLookup';
 import { defaultTerms } from '../src/model/purchasing';
+import { expectedLots } from '../src/model/ops';
+import { COEFFS } from '../src/model/assumptions';
 import { SALES_FORECAST } from '../src/sync/limits';
 import { START } from '../scripts/do-phuong-an-r3';
 import { build } from '../scripts/bo-cong-cu-r3';
@@ -92,9 +94,15 @@ describe('không còn ô câm sau khi nạp R3', () => {
     expect(x.reliability).toBeCloseTo(o.reliabilityActual! + reliabilityShift(0.83 - o.agreedReliability), 9);
     expect([x.reliabilityBasis, x.gameStale?.ci, x.gameStale?.reliability]).toEqual(['estimate', o.ciGame, o.reliabilityActual]);
   });
-  it('đổi quality: rejection chưa đo → giữ số đã đo làm ước lượng, không tụt về số Round 0', () => {
-    const x = co(run((i) => pur(i, 'PET', { quality: 'Middle' })), 'PET');
-    expect(x.rejection).toBe(observedTerms(d, 'PET', 'Transparant')!.rejectionActual); expect(x.rejectionBasis).toBe('estimate');
+  it('đổi quality: hàng loại dời theo mức thường gặp của 6 vòng; quality thấp hơn không bao giờ ÍT hàng loại hơn (hàng loại vẫn phải trả tiền)', () => {
+    for (const c of COMPONENTS) {
+      const t0 = START.purchasing.terms[c], q = ['High', 'Middle', 'Poor'], x = q.map((quality) => co(run((i) => pur(i, c, { quality })), c)), j = q.indexOf(t0.quality);
+      expect(x[j].rejection, c).toBe(t0.rejectionActual); expect(x[j].rejectionBasis, c).toBe('game');
+      for (const k of [0, 1]) expect(x[k + 1].rejection, `${c} ${q[k]} → ${q[k + 1]}`).toBeGreaterThan(x[k].rejection);
+      x.forEach((y, k) => { if (k !== j) expect(y.rejectionBasis, `${c} ${q[k]}`).toBe('estimate'); });
+    }
+    // Trước khi có bảng này web báo Orange Poor LỢI 0,68 điểm: giá rẻ 4,4% mà hàng loại đứng yên 0,9%
+    expect(roi(run((i) => pur(i, 'Orange', { quality: 'Poor' }))) - roi(base)).toBeLessThan(-0.3);
   });
   it('nhiều lần sửa: 85 → 80 → 83 = 85 → 83; sửa về đúng hợp đồng cũ → đúng kết quả cũ', () => {
     const a = run((i) => { pur(i, 'Orange', { agreedReliability: 0.8 }); pur(i, 'Orange', { agreedReliability: 0.83 }); }), b = run((i) => pur(i, 'Orange', { agreedReliability: 0.83 }));
@@ -147,4 +155,37 @@ it('gõ bộ 13 ô và 9 ô như người dùng trên web = đúng số của b�
     });
     expect(roi(r), f).toBeCloseTo(simulate(build(p), d).finance.roi * 100, 6);
   }
+});
+
+describe('đổi máy trộn: không còn lợi giả', () => {
+  const mix = (m: string, days: number) => run((i) => { i.ops.mixer = m; i.sc.products['C-power PET'].productionIntervalDays = days; });
+  it('số mẻ trung bình: cỡ lô dao động thì đứng đúng mép 4 mẻ vẫn tốn hơn 4 mẻ; không dao động = làm tròn lên; không bao giờ dưới 1 mẻ', () => {
+    expect(expectedLots(80000, 20000, 0)).toBe(4); expect(expectedLots(80000, 20000, 0.15)).toBeGreaterThan(4.4); expect(expectedLots(80000, 20000, 0.15)).toBeLessThan(4.6);
+    expect(expectedLots(5000, 12000, 0.15)).toBeCloseTo(1, 6); expect(expectedLots(0, 12000, 0.15)).toBe(0);
+    let truoc = 0; for (let x = 1000; x <= 120000; x += 500) { const n = expectedLots(x, 12000, 0.15); expect(n).toBeGreaterThanOrEqual(truoc - 1e-9); expect(n).toBeGreaterThanOrEqual(1); expect(n - truoc).toBeLessThan(x > 1000 ? 0.4 : 2); truoc = n; }
+  });
+  it('MegaChurn (mẻ ≥ 15.000 L) với C-power PET 3–10 ngày: chờ đủ một mẻ nên ra cùng một kết quả; giao không hơn chu kỳ thật', () => {
+    const x = [3, 5, 8, 10].map((n) => mix('MegaChurn 20', n)), that = x[0].ops.production.find((p) => p.sku === 'C-power PET')!;
+    expect(that.intervalDays).toBeGreaterThan(10);
+    for (const r of x) { expect(r.ops.production.find((p) => p.sku === 'C-power PET')!.intervalDays).toBe(that.intervalDays); expect(Math.abs(roi(r) - roi(x[0]))).toBeLessThan(0.1); }
+    const cu = mix(START.ops.mixer, that.intervalDays).neo!.products['C-power PET']!.orderLines; expect(Math.abs(x[0].neo!.products['C-power PET']!.orderLines - cu)).toBeLessThan(0.01);
+  });
+  it('máy trộn đang dùng: chu kỳ giữ đúng ô đã nhập (không đụng vào bộ đang nhập)', () => {
+    for (const p of base.ops.production) expect(p.intervalDays).toBe(START.sc.products[p.sku].productionIntervalDays);
+  });
+});
+
+describe('frozen period: công tắc thử, mặc định tắt', () => {
+  const chay = (f: number, bat: number) => { const cu = COEFFS.frozenEffectR2.value; (COEFFS.frozenEffectR2 as { value: number }).value = bat; try { return run((i) => { i.sc.frozenPeriodWeeks = f; }); } finally { (COEFFS.frozenEffectR2 as { value: number }).value = cu; } };
+  it('tắt: đổi ô không đổi số nào (web ghi rõ "chưa mô hình"); bật mà để 3 tuần cũng không đổi số nào', () => {
+    expect(COEFFS.frozenEffectR2.value).toBe(0);
+    for (const f of [1, 2, 4, 6]) expect(roi(chay(f, 0))).toBe(roi(base));
+    expect(roi(chay(3, 1))).toBe(roi(base));
+  });
+  it('bật: ngắn hơn → giao tốt hơn nhưng nguyên liệu nhập xa thiếu nhiều hơn; dài hơn → ngược lại; bao bì (lead time 1 tuần) không đổi', () => {
+    const r2 = chay(2, 1), r4 = chay(4, 1), ng = (r: typeof base, c: string) => r.sc.components.find((x) => x.key === c)!.availability;
+    for (const c of CUST) { expect(cu(r2, c).slOrderLines, c).toBeGreaterThan(cu(base, c).slOrderLines); expect(cu(r4, c).slOrderLines, c).toBeLessThan(cu(base, c).slOrderLines); }
+    for (const c of ['Orange', 'Mango', 'Vitamin C']) { expect(ng(r2, c), c).toBeLessThan(ng(base, c)); expect(ng(r4, c), c).toBeGreaterThan(ng(base, c)); }
+    for (const c of ['Pack', 'PET']) expect(Math.abs(ng(r2, c) - ng(base, c)), c).toBeLessThan(1e-5);
+  });
 });

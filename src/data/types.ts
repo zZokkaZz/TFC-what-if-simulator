@@ -304,6 +304,8 @@ export interface Round0Data {
   forecasting?: { sku: SkuKey; weeklyDemand: number }[];
   /** Official R3: lựa chọn mới + phí [game], do scripts/build-data-official-r3.ts ghép từ TFC_Official_R3.xlsx. Không có = bộ dữ liệu chưa mở. */
   newOptionsR3?: Round3Options;
+  /** Hàng bị loại (rejection) trung bình theo quality, đọc từ 6 vòng đã chơi (vòng thử + chính thức). Chỉ có ở bộ chính thức. */
+  rejectionByQuality?: Record<ComponentKey, Partial<Record<'High' | 'Middle' | 'Poor', { avg: number; n: number; rounds: string[] }>>>;
   /** Vòng chính thức: mức giao THẬT Round 2 + bộ đã nộp + bảng độ nhạy [ước lượng] → src/model/neoR2.ts */
   slAnchorR2?: SlAnchorR2;
   /** Dashboard Sales / Ops / SC (official, Highcharts) */
@@ -375,7 +377,7 @@ export interface SlAnchorR2 {
   /** Bộ đã nộp Round 2, viết bằng ô của web */
   inputs: Inputs;
   /** [ước lượng] tỷ lệ hụt dòng so với bộ Round 2: mô phỏng từng ngày (scripts/do-nhay-r2.ts) */
-  sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number> }> };
+  sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number>; /** frozen period (tuần) khác mức Round 2 */ frozen?: Record<string, number> }> };
 }
 
 /** Biểu phí thuê ngoài kho thành phẩm (€): lưu / pallet / ngày, nhận / pallet, xuất / order line, hủy / lô (chỉ Conventional). */
