@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { build, CASES, cham, chamNhanh, choiLai, datBien } from '../scripts/bo-cong-cu-r3';
 import { d, gains, SKUS, START } from '../scripts/do-phuong-an-r3';
 import { khoTP, lost, nguoiKhoTP, overflowScale, tronTP } from '../scripts/so-that-r3';
+import { simulate } from '../src/model/simulate';
 import r1 from '../src/data/official/round1_results.json';
 import r2 from '../src/data/official/round2_results.json';
 import { validateDept } from '../src/sync/limits';
@@ -37,6 +38,13 @@ describe('bộ công cụ R3', () => {
     datBien(0.7);
     try { cham({}).g.forEach((g) => expect(g).toBeCloseTo(0, 9)); expect(cham(chot).chac).toBeGreaterThan(cham(mep).chac + 1); } finally { datBien(0.3); }
   });
+  it('bản cuối 9 ô = bộ hai bên chốt trừ VMI; web 32,15%', () => {
+    const cuoi = JSON.parse(readFileSync('notes/R3_chot_cuoi.json', 'utf8')), chung = JSON.parse(readFileSync('notes/R3_pa5_chot.json', 'utf8'));
+    expect({ ...cuoi, 'purchasing.vmi.Orange': true }).toEqual(chung);
+    const inp = build(cuoi), r = simulate(inp, d);
+    expect(inp.purchasing.vmi?.Orange ?? false).toBe(false);
+    expect(r.finance.roi * 100).toBeCloseTo(32.15, 2);
+  });
   it('3 phương án: không vi phạm giới hạn ô nhập, tăng ở cả hai vòng khi chơi lại', () => {
     for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong', '4_thong_nhat', '5_chot']) {
       const p = JSON.parse(readFileSync(`notes/R3_pa${n}.json`, 'utf8')), i = build(p);
@@ -54,8 +62,8 @@ describe('lớp số thật dựng lại đúng game R1, R2', () => {
       expect(lost(n, s, ss)).toBe(0); expect(lost(n, s, ss - 1.2)).toBeGreaterThanOrEqual(lost(n, s, ss - 0.6));
     }
   });
-  it('cắt đệm sâu hơn không bao giờ hụt ít hơn (mọi mã, mọi bước 0,1 tuần)', () => {
-    for (const n of [1, 2] as const) for (const s of SKUS) for (let v = 3.2, truoc = 0; v > 0.2; v = Math.round((v - 0.1) * 10) / 10) { const x = lost(n, s, v); expect(x, `R${n} ${s} ${v}`).toBeGreaterThanOrEqual(truoc - 1e-12); truoc = x; }
+  it('cắt đệm sâu hơn không bao giờ hụt ít hơn (mọi mã, mọi bước 0,01 tuần)', () => {
+    for (const n of [1, 2] as const) for (const s of SKUS) for (let k = 320, truoc = 0; k >= 20; k--) { const v = k / 100; const x = lost(n, s, v); expect(x, `R${n} ${s} ${v}`).toBeGreaterThanOrEqual(truoc - 1e-12); truoc = x; }
   });
   it('tiền kho thành phẩm = game; hệ số chỉnh tràn gần 1; tiền máy trộn lệch dưới 2%', () => {
     const mq = d.ops.mixers.find((m) => m.name === 'Fruitmix MQ')!;

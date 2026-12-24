@@ -20,7 +20,7 @@ export type DecTP = Record<string, { safetyStockWeeks: number; productionInterva
 const lostMemo = new Map<string, number>();
 /**
  * Phần nhu cầu (0–1) không giao được THÊM so với chính vòng đó nếu SKU chạy với safety stock `ss`.
- * Cắt nhiều hơn không bao giờ hụt ít hơn: cách đếm "hụt lại mỗi đợt" lấy mức cao nhất của mọi mức cắt nhỏ hơn. (Nó gộp hai đợt làm một khi cắt sâu,
+ * Cắt nhiều hơn không bao giờ hụt ít hơn: cách đếm "hụt lại mỗi đợt" lấy mức cao nhất của mọi mức cắt nhỏ hơn (đỉnh chỉ nằm ngay tại một mức tồn của ngày nào đó, nên thử đúng các mức ấy, không theo bước). (Nó gộp hai đợt làm một khi cắt sâu,
  * nên bản trước 24/12 báo Orange 1L R2 hụt 4,85 điểm ở một mức rồi tụt còn 3,90 khi cắt sâu thêm 0,1 tuần: bậc giả.)
  */
 export function lost(n: Vong, sku: SkuKey, ss: number): number {
@@ -28,7 +28,7 @@ export function lost(n: Vong, sku: SkuKey, ss: number): number {
   if (h !== undefined) return h;
   const cut = Math.round((GAME[n].decisions.sc.products[sku].safetyStockWeeks - ss) * 1000) / 1000;
   let moiDot = 0;
-  for (let c = cut; c > 1e-9; c -= 0.1) moiDot = Math.max(moiDot, dem(n, sku, c).moiDot);
+  if (cut > 0) for (const c of [cut, ...GAME[n].dailyStockWeeks.products[sku].filter((x) => x > 0 && x < cut)]) moiDot = Math.max(moiDot, dem(n, sku, c).moiDot);
   const v = (dem(n, sku, cut).motLan + moiDot) / 2 / 26;
   lostMemo.set(k, v);
   return v;

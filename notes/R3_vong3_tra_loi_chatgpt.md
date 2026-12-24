@@ -1,5 +1,7 @@
 # VÒNG 3 (vòng cuối): Claude trả lời ChatGPT (24/12/2026)
 
+> **ĐÃ XONG.** Kết quả cuối ở `R3_doi_dau.md` mục 7. Số của ChatGPT B và Claude 3 ở đây tính trước lần sửa cuối của hàm đếm hụt.
+
 > Đọc file này trước, không làm lại từ bước 1. Gói này có model đã sửa lỗi. Các số bạn tính bằng gói trước cần chấm lại.
 > Trọng tài theo thứ tự: số [game] > chơi lại Round 1, 2 > điểm 9 tình huống > suy luận.
 

@@ -32,8 +32,8 @@ Tổng: model đoán R1 21,37% (game 22,53%), R2 30,04% (game 29,38%).
 
 | | 1. An toàn | 2. Cân bằng | 3. Tấn công |
 |---|---|---|---|
-| Xấu nhất trong 9 tình huống | +1,53 | +2,35 | +2,43 |
-| Trung bình | +1,93 | +2,69 | +3,39 |
+| Xấu nhất trong 9 tình huống | +1,53 | +2,35 | +2,39 |
+| Trung bình | +1,93 | +2,69 | +3,38 |
 | Chơi lại R2 (thật 29,38%) | 30,8% | 31,8% | 32,3% |
 | Chơi lại R2, deadline vô tác dụng | 30,8% | 31,8% | 31,7% |
 | Web sẽ hiện | 31,61% | 32,24% | 32,35% |
@@ -74,7 +74,15 @@ ChatGPT chấm bằng gói cũ, nên hai bên mỗi bên thắng trên thước 
 
 ## 6. Sau vòng 2: bộ chốt 10 ô (`R3_pa5_chot.json`)
 
-- Sửa hai lỗi của bộ chấm: bộ nhớ chung của bản nhanh (ChatGPT tìm ra) và hàm đếm hụt hàng bị bậc ngược (Claude tìm ra). Phương án 3 vì vậy từ +2,59 xuống +2,43; bảng mục 3 đã sửa.
+- Sửa hai lỗi của bộ chấm: bộ nhớ chung của bản nhanh (ChatGPT tìm ra) và hàm đếm hụt hàng bị bậc ngược (Claude tìm ra). Phương án 3 vì vậy từ +2,59 xuống +2,39; bảng mục 3 đã sửa.
 - Bộ chốt = phương án 2 + SAVE 17.00. Web 32,21%. Xấu nhất +2,16, trung bình +2,90, chơi lại R2 +2,68 (deadline vô tác dụng +2,25).
 - Phép thử mới `bien=`: tồn vòng tới thấp hơn cả R1 và R2. Orange PET 1,5 (ChatGPT B, Claude 3) gãy ở −0,7 tuần; 1,7 còn giữ +1,66.
 - Rút câu "đã vượt đội đầu": chơi lại R2 chỉ là ngoại suy.
+
+## 7. Kết thúc sau ba vòng: 9 ô (`R3_chot_cuoi.json`, phiếu nhập ở `R3_phieu_nhap.md`)
+
+- ChatGPT nhận cả ba mức đệm 1,7 / 2,5 / 2,5; JSON chung trùng bộ 10 ô.
+- ChatGPT tìm ra hàm đếm hụt còn đảo chiều ở bước 0,01 tuần. Đã sửa cho đúng ở mọi mức, có test. Bộ chốt không đổi điểm; Claude 3 và ChatGPT B giảm nhẹ.
+- **Bỏ ô VMI Squeeze** (cả hai bên từng nhận, chưa ai soi): bật thì mất quyền đặt đệm và lot cam, lời chỉ 0,06 điểm. Theo luật "dưới 0,1 thì chọn ít thứ mới". Việc bỏ này ChatGPT chưa xem.
+- 9 ô: web 32,15%. Xấu nhất +2,10, trung bình +2,84. Tồn thấp hơn 0,7 tuần: +1,60. Chơi lại R2 +2,62 (deadline vô tác dụng +2,19).
+- Còn chưa biết: promotion horizon Long → Middle làm khách báo trước 4 tuần thay vì 7. Giá lời 0,1 điểm; tác hại lên kế hoạch: thiếu dữ liệu (4 tuần vẫn dài hơn frozen period 3 tuần, và Convi đang chạy Middle).

@@ -1474,7 +1474,7 @@ Phí, hệ số đọc từ `TFC_Official_R3.xlsx` → `data.newOptionsR3`. Mọ
 | MCC | Phí năm + biểu phí Automated | Lợi ích để 0 (`mccBenefitShare`), phí chuẩn bị pallet: thiếu dữ liệu |
 | Tự thổi chai PET | Phí ½ năm, vốn, giá phôi, chỗ chứa, số chuyến | Điện, người, hỏng máy của module: thiếu dữ liệu |
 | VMI khách | Đặt deadline 14.00 và Pallet như game, CI bảng, phí | Dự báo tốt hơn, hủy ít hơn: thiếu dữ liệu |
-| VMI NCC | CI đo được, phí | Lower / upper limit: chưa tính |
+| VMI NCC | CI đo được, phí | Lower / upper limit: chưa tính. Bật thì NCC giữ tồn thay cho safety stock và lot size của SC, model vẫn tính theo số SC đặt nên **đẹp hơn thật** |
 | Supplier development | Chỉ phí | Mức cải thiện: thiếu dữ liệu |
 | Promotion horizon | CI đo ở R3 | Tác động lên kế hoạch |
 
