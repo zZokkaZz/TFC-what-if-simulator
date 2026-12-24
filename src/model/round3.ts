@@ -82,17 +82,16 @@ export function applyVmi(inputs: Inputs, data: Round0Data): Inputs {
 }
 
 /**
- * ΔCI khi đổi promotion horizon (đo ở R3). Mức khuyến mãi khác lúc đo → null (chưa đo), trừ None: horizon không có tác dụng khi không khuyến mãi
- * [game: Super None, 3 mức bằng nhau]. 0 nếu không đổi.
+ * ΔCI khi đổi promotion horizon (R3 đo đủ 12 cặp khuyến mãi × horizon mỗi khách): lấy đúng dòng khuyến mãi ĐANG CHỌN, vì hai ô phụ thuộc nhau.
+ * Phần đổi khuyến mãi (ở horizon gốc) nằm ở promotionCiDelta. 0 nếu không đổi; null nếu bộ dữ liệu chưa đo.
+ * 24/12: trước đó chỉ có một dòng khuyến mãi / khách → đổi khuyến mãi CÙNG horizon thì mất cả bảng giá, web rơi về CI Round 0 (ROI tụt oan tới 8 điểm).
  */
 export function horizonCiDelta(data: Round0Data | undefined, customer: string, t: SalesCustomerTerms, t0: SalesCustomerTerms): number | null {
   const eq = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
   if (eq(t.promotionHorizon, t0.promotionHorizon)) return 0;
-  const h = data?.newOptionsR3?.promotionHorizon[customer];
-  if (!h) return null;
-  if (eq(t.promotionalPressure, 'None')) return 0;
-  if (!eq(t.promotionalPressure, h.pressure)) return null;
-  const at = (v: string) => Object.entries(h.ci).find(([k]) => eq(k, v))?.[1];
+  const g = data?.newOptionsR3?.promotionCi[customer];
+  const row = g && Object.entries(g).find(([k]) => eq(k, t.promotionalPressure))?.[1];
+  const at = (v: string) => row && Object.entries(row).find(([k]) => eq(k, v))?.[1];
   const a = at(t.promotionHorizon), b = at(t0.promotionHorizon);
   return a === undefined || b === undefined ? null : a - b;
 }

@@ -11,7 +11,7 @@ import { khoThue, khoTP, lost, nguoiKhoTP, tronTP, type Vong } from './so-that-r
 import type { ComponentKey, SkuKey } from '../src/data/types';
 import type { Inputs, Results } from '../src/model/types';
 import { BEFORE_2212, BEFORE_2412 } from '../src/model/assumptions';
-import { purCiFromTable } from '../src/model/ciLookup';
+import { purCiR3 } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
 import { defaultTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { simulate } from '../src/model/simulate';
@@ -40,10 +40,10 @@ for (const c of COMPS) {
   const ss = START.sc.components[c].safetyStockWeeks;
   ord(`sc.components.${c}.safetyStockWeeks`, range(r2(c === 'Orange' ? ss - 1 : ss), r2(ss + 2), 0.1));
   ord(`sc.components.${c}.lotSizeWeeks`, range(0.1, 4, 0.1));
-  const a = START.purchasing.terms[c].agreedReliability;
-  // chỉ mức đã đo giá trong game (bảng Negotiate); ngoài bảng thì model rơi về giá niêm yết → lợi/lỗ giả
-  const t0 = START.purchasing.terms[c], sup = START.purchasing.suppliers[c];
-  ord(`purchasing.agreedReliability.${c}`, range(r2(a - 0.05), Math.min(0.99, r2(a + 0.05)), 0.01).filter((v) => purCiFromTable(c, sup, { ...t0, agreedReliability: v }, defaultTerms(d, c, sup), d) !== null));
+  // Reliability cam kết: từ SÀN giá (niêm yết − 10 điểm, dưới đó giá đứng yên mà hàng vẫn trễ thêm [game]) tới 99%.
+  // Trước 24/12 chỉ dò ±5 điểm quanh mức đang nhập nên chưa bao giờ thử Mango dưới 93%.
+  const t0 = START.purchasing.terms[c], sup = START.purchasing.suppliers[c], san = r2(d.purchasing.market.find((m) => m.component === c && m.supplier === sup)!.agreedReliability - 0.1);
+  ord(`purchasing.agreedReliability.${c}`, range(san, 0.99, 0.01).filter((v) => purCiR3(c, sup, { ...t0, agreedReliability: v }, defaultTerms(d, c, sup), d) !== null));
   cat(`purchasing.suppliers.${c}`, [...new Set(d.purchasing.market.filter((m) => m.component === c).map((m) => m.supplier))]);
   cat(`purchasing.vmi.${c}`, [false, true]);
 }

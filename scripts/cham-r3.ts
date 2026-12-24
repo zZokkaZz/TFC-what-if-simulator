@@ -53,6 +53,8 @@ export function cham(p: Plan, sd = SD): Diem {
   }));
   return { roi, tb: SCEN.reduce((a, s, k) => a + s.w * roi[k], 0), xau: Math.min(...roi), giao, r };
 }
+/** Điểm gọn cho tài liệu. */
+export const bangDiem = (p: Plan) => { const c = cham(p); return { tb: c.tb, xau: c.xau, coSo: c.roi[0], roi: c.roi, giao: c.giao[0] }; };
 const n2 = (x: number) => x.toFixed(2), sg = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
 export function bang(ten: string[], ps: Plan[]) {
   const c = ps.map((p) => cham(p));

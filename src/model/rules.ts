@@ -58,3 +58,6 @@ export const BOTTLING = {
   trainingRepairReduction: 0.4,
   startupLossHours: 1, // "giờ đầu tiên" sau mỗi changeover
 } as const;
+
+/** CI khách không bao giờ dưới 0,1 [game: R2, R3_Sales_negotiate — hứa giao 75–79% ra đúng 0,1000 ở cả 3 khách, đổi thêm cũng đứng yên]. */
+export const CUSTOMER_CI_FLOOR = 0.1;

@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-24T19:29:14.005Z",
+  "generatedAt": "2026-12-24T20:33:58.227Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -12928,7 +12928,7 @@
     "customer": "Super",
     "field": "serviceLevelLow",
     "value": 0.75,
-    "ci": 0.1724
+    "ci": 0.1271
    },
    {
     "customer": "Super",
@@ -12994,7 +12994,7 @@
     "customer": "Convi",
     "field": "serviceLevelLow",
     "value": 0.75,
-    "ci": 0.1246
+    "ci": 0.1173
    },
    {
     "customer": "Convi",
@@ -13060,7 +13060,7 @@
     "customer": "SAVE",
     "field": "serviceLevelLow",
     "value": 0.75,
-    "ci": 0.123
+    "ci": 0.1155
    },
    {
     "customer": "SAVE",
@@ -13121,6 +13121,174 @@
     "field": "promotionalPressure",
     "value": "Heavy",
     "ci": 0.8833
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.76,
+    "ci": 0.1271,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.77,
+    "ci": 0.1643,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.78,
+    "ci": 0.2483,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.79,
+    "ci": 0.3283,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.81,
+    "ci": 0.4763,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.82,
+    "ci": 0.5443,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.83,
+    "ci": 0.6083,
+    "round": 3
+   },
+   {
+    "customer": "Super",
+    "field": "serviceLevelLow",
+    "value": 0.84,
+    "ci": 0.6683,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.76,
+    "ci": 0.1173,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.77,
+    "ci": 0.1173,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.78,
+    "ci": 0.1173,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.79,
+    "ci": 0.1173,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.81,
+    "ci": 0.307,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.82,
+    "ci": 0.395,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.83,
+    "ci": 0.4775,
+    "round": 3
+   },
+   {
+    "customer": "Convi",
+    "field": "serviceLevelLow",
+    "value": 0.84,
+    "ci": 0.5545,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.76,
+    "ci": 0.1155,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.77,
+    "ci": 0.1155,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.78,
+    "ci": 0.1155,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.79,
+    "ci": 0.1618,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.81,
+    "ci": 0.3433,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.82,
+    "ci": 0.4258,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.83,
+    "ci": 0.5028,
+    "round": 3
+   },
+   {
+    "customer": "SAVE",
+    "field": "serviceLevelLow",
+    "value": 0.84,
+    "ci": 0.5743,
+    "round": 3
    }
   ],
   "purchasing": [
@@ -16700,6 +16868,1492 @@
     "ci": 1.2711,
     "note": "so sánh cùng điều khoản với NCC hiện tại"
    }
+  ],
+  "purchasingR3": [
+   {
+    "supplier": "Tight",
+    "value": 0.01,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.1,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.3,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.4,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.5,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.6,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.7,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.71,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.72,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.73,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.74,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.75,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.76,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.77,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.78,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.79,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.8,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.81,
+    "ci": 0.9304
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.825,
+    "ci": 0.9305
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.83,
+    "ci": 0.9354
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.86,
+    "ci": 0.9594
+   },
+   {
+    "supplier": "Tight",
+    "value": 0.88,
+    "ci": 0.9704
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.01,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.5,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.6,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.7,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.75,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.8,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.81,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.82,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.83,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.84,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.85,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.86,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.87,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.89,
+    "ci": 0.965
+   },
+   {
+    "supplier": "Transparant",
+    "value": 0.92,
+    "ci": 0.989
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.01,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.5,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.6,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.7,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.75,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.76,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.77,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.78,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.79,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.8,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.81,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.82,
+    "ci": 0.916
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.84,
+    "ci": 0.921
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.87,
+    "ci": 0.945
+   },
+   {
+    "supplier": "Squeeze",
+    "value": 0.89,
+    "ci": 0.956
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.01,
+    "ci": 0.891
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.5,
+    "ci": 0.891
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.7,
+    "ci": 0.891
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.8,
+    "ci": 0.891
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.85,
+    "ci": 0.891
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.87,
+    "ci": 0.896
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.88,
+    "ci": 0.905
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.89,
+    "ci": 0.913
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.9,
+    "ci": 0.92
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.92,
+    "ci": 0.931
+   },
+   {
+    "supplier": "Bio Mango",
+    "value": 0.97,
+    "ci": 0.942
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.01,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.5,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.7,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.75,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.8,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.81,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.82,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.83,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.84,
+    "ci": 0.682
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.86,
+    "ci": 0.687
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.89,
+    "ci": 0.711
+   },
+   {
+    "supplier": "C Plus Plus",
+    "value": 0.91,
+    "ci": 0.722
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.01,
+    "ci": 0.954
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 1,
+    "ci": 3.019
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.86,
+    "ci": 0.959,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.87,
+    "ci": 0.968,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.88,
+    "ci": 0.976,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.89,
+    "ci": 0.983,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.91,
+    "ci": 0.994,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.92,
+    "ci": 0.998,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.94,
+    "ci": 1.003,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.96,
+    "ci": 1.005,
+    "curve": true
+   },
+   {
+    "supplier": "Boxed In",
+    "value": 0.98,
+    "ci": 1.01,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.01,
+    "ci": 0.96
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.89,
+    "ci": 0.965,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.9,
+    "ci": 0.974,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.91,
+    "ci": 0.982,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.92,
+    "ci": 0.989,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.94,
+    "ci": 1,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.95,
+    "ci": 1.004,
+    "curve": true
+   },
+   {
+    "supplier": "Merk Pak",
+    "value": 0.97,
+    "ci": 1.009,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.01,
+    "ci": 0.928
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 1,
+    "ci": 3.033
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.81,
+    "ci": 0.933,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.82,
+    "ci": 0.942,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.83,
+    "ci": 0.95,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.84,
+    "ci": 0.957,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.86,
+    "ci": 0.968,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.87,
+    "ci": 0.972,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.89,
+    "ci": 0.977,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.91,
+    "ci": 0.979,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.93,
+    "ci": 0.984,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.95,
+    "ci": 0.993,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.96,
+    "ci": 0.999,
+    "curve": true
+   },
+   {
+    "supplier": "AA Packs",
+    "value": 0.97,
+    "ci": 1.006,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.01,
+    "ci": 0.97
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.99,
+    "ci": 1.021
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.88,
+    "ci": 0.97,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.89,
+    "ci": 0.975,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.9,
+    "ci": 0.984,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.91,
+    "ci": 0.992,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.92,
+    "ci": 0.999,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.94,
+    "ci": 1.01,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.95,
+    "ci": 1.014,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.96,
+    "ci": 1.017,
+    "curve": true
+   },
+   {
+    "supplier": "Rapid Pack",
+    "value": 0.97,
+    "ci": 1.019,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.01,
+    "ci": 0.924
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.87,
+    "ci": 0.929,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.88,
+    "ci": 0.938,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.89,
+    "ci": 0.946,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.9,
+    "ci": 0.953,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.92,
+    "ci": 0.964,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.93,
+    "ci": 0.968,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.95,
+    "ci": 0.973,
+    "curve": true
+   },
+   {
+    "supplier": "Pété",
+    "value": 0.97,
+    "ci": 0.975,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.01,
+    "ci": 0.902
+   },
+   {
+    "supplier": "L'astique",
+    "value": 1,
+    "ci": 2.973
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.85,
+    "ci": 0.907,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.86,
+    "ci": 0.916,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.87,
+    "ci": 0.924,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.88,
+    "ci": 0.931,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.9,
+    "ci": 0.942,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.91,
+    "ci": 0.946,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.93,
+    "ci": 0.951,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.95,
+    "ci": 0.953,
+    "curve": true
+   },
+   {
+    "supplier": "L'astique",
+    "value": 0.97,
+    "ci": 0.958,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.01,
+    "ci": 0.976
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.89,
+    "ci": 0.981,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.9,
+    "ci": 0.99,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.91,
+    "ci": 0.998,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.92,
+    "ci": 1.005,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.94,
+    "ci": 1.016,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.95,
+    "ci": 1.02,
+    "curve": true
+   },
+   {
+    "supplier": "Laranja Grande",
+    "value": 0.97,
+    "ci": 1.025,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.01,
+    "ci": 1.22
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 1,
+    "ci": 3.276
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.88,
+    "ci": 1.225,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.89,
+    "ci": 1.234,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.9,
+    "ci": 1.242,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.91,
+    "ci": 1.249,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.93,
+    "ci": 1.26,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.94,
+    "ci": 1.264,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.96,
+    "ci": 1.269,
+    "curve": true
+   },
+   {
+    "supplier": "Sabrosa Fresca",
+    "value": 0.98,
+    "ci": 1.271,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.01,
+    "ci": 0.9087
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.99,
+    "ci": 0.9797
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 1,
+    "ci": 2.9867
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.83,
+    "ci": 0.9087,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.84,
+    "ci": 0.9137,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.85,
+    "ci": 0.9227,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.86,
+    "ci": 0.9307,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.87,
+    "ci": 0.9377,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.89,
+    "ci": 0.9487,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.9,
+    "ci": 0.9527,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.91,
+    "ci": 0.9557,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.92,
+    "ci": 0.9577,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.94,
+    "ci": 0.9597,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.96,
+    "ci": 0.9647,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.97,
+    "ci": 0.9687,
+    "curve": true
+   },
+   {
+    "supplier": "Mr. Mango",
+    "value": 0.98,
+    "ci": 0.9737,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.01,
+    "ci": 0.9005
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 1,
+    "ci": 2.9655
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.86,
+    "ci": 0.9055,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.87,
+    "ci": 0.9145,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.88,
+    "ci": 0.9225,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.89,
+    "ci": 0.9295,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.91,
+    "ci": 0.9405,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.92,
+    "ci": 0.9445,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.94,
+    "ci": 0.9495,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.96,
+    "ci": 0.9515,
+    "curve": true
+   },
+   {
+    "supplier": "Home Grown",
+    "value": 0.98,
+    "ci": 0.9565,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.01,
+    "ci": 1.2205
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.89,
+    "ci": 1.2255,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.9,
+    "ci": 1.2345,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.91,
+    "ci": 1.2425,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.92,
+    "ci": 1.2495,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.94,
+    "ci": 1.2605,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.95,
+    "ci": 1.2645,
+    "curve": true
+   },
+   {
+    "supplier": "Fruta del Sol",
+    "value": 0.97,
+    "ci": 1.2695,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.01,
+    "ci": 0.928
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.99,
+    "ci": 1.023
+   },
+   {
+    "supplier": "Domanga",
+    "value": 1,
+    "ci": 3.033
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.8,
+    "ci": 0.928,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.81,
+    "ci": 0.933,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.82,
+    "ci": 0.942,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.83,
+    "ci": 0.95,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.84,
+    "ci": 0.957,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.86,
+    "ci": 0.968,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.87,
+    "ci": 0.972,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.88,
+    "ci": 0.975,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.89,
+    "ci": 0.977,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.91,
+    "ci": 0.979,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.93,
+    "ci": 0.984,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.94,
+    "ci": 0.988,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.95,
+    "ci": 0.993,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.96,
+    "ci": 0.999,
+    "curve": true
+   },
+   {
+    "supplier": "Domanga",
+    "value": 0.97,
+    "ci": 1.006,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.01,
+    "ci": 1.153
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.99,
+    "ci": 1.209
+   },
+   {
+    "supplier": "L'asco",
+    "value": 1,
+    "ci": 3.213
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.86,
+    "ci": 1.153,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.87,
+    "ci": 1.158,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.88,
+    "ci": 1.167,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.89,
+    "ci": 1.175,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.9,
+    "ci": 1.182,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.92,
+    "ci": 1.193,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.93,
+    "ci": 1.197,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.94,
+    "ci": 1.2,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.95,
+    "ci": 1.202,
+    "curve": true
+   },
+   {
+    "supplier": "L'asco",
+    "value": 0.97,
+    "ci": 1.204,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.01,
+    "ci": 0.7078
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.99,
+    "ci": 0.8028
+   },
+   {
+    "supplier": "Pop C",
+    "value": 1,
+    "ci": 2.8128
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.8,
+    "ci": 0.7078,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.81,
+    "ci": 0.7128,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.82,
+    "ci": 0.7218,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.83,
+    "ci": 0.7298,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.84,
+    "ci": 0.7368,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.86,
+    "ci": 0.7478,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.87,
+    "ci": 0.7518,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.88,
+    "ci": 0.7548,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.89,
+    "ci": 0.7568,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.91,
+    "ci": 0.7588,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.93,
+    "ci": 0.7638,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.94,
+    "ci": 0.7678,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.95,
+    "ci": 0.7728,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.96,
+    "ci": 0.7788,
+    "curve": true
+   },
+   {
+    "supplier": "Pop C",
+    "value": 0.97,
+    "ci": 0.7858,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.01,
+    "ci": 0.7238
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.89,
+    "ci": 0.7288,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.9,
+    "ci": 0.7378,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.91,
+    "ci": 0.7458,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.92,
+    "ci": 0.7528,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.94,
+    "ci": 0.7638,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.95,
+    "ci": 0.7678,
+    "curve": true
+   },
+   {
+    "supplier": "Novarcis",
+    "value": 0.97,
+    "ci": 0.7728,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.01,
+    "ci": 1.1692
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.89,
+    "ci": 1.1742,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.9,
+    "ci": 1.1832,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.91,
+    "ci": 1.1912,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.92,
+    "ci": 1.1982,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.94,
+    "ci": 1.2092,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.95,
+    "ci": 1.2132,
+    "curve": true
+   },
+   {
+    "supplier": "Dose",
+    "value": 0.97,
+    "ci": 1.2182,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.01,
+    "ci": 1.1738
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.89,
+    "ci": 1.1788,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.9,
+    "ci": 1.1878,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.91,
+    "ci": 1.1958,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.92,
+    "ci": 1.2028,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.94,
+    "ci": 1.2138,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.95,
+    "ci": 1.2178,
+    "curve": true
+   },
+   {
+    "supplier": "Caro",
+    "value": 0.97,
+    "ci": 1.2228,
+    "curve": true
+   }
   ]
  },
  "forecasting": [
@@ -16918,6 +18572,74 @@
    "SAVE": {
     "pressure": "Heavy",
     "ci": {
+     "Short": 0.9948,
+     "Middle": 0.9948,
+     "Long": 0.9933
+    }
+   }
+  },
+  "promotionCi": {
+   "Super": {
+    "None": {
+     "Short": 1.0492,
+     "Middle": 1.0492,
+     "Long": 1.0492
+    },
+    "Light": {
+     "Short": 1.0422,
+     "Middle": 1.0387,
+     "Long": 1.0352
+    },
+    "Middle": {
+     "Short": 1.0352,
+     "Middle": 1.0317,
+     "Long": 1.0282
+    },
+    "Heavy": {
+     "Short": 1.0282,
+     "Middle": 1.0282,
+     "Long": 1.0247
+    }
+   },
+   "Convi": {
+    "None": {
+     "Short": 1.0522,
+     "Middle": 1.0522,
+     "Long": 1.0522
+    },
+    "Light": {
+     "Short": 1.0492,
+     "Middle": 1.0477,
+     "Long": 1.0462
+    },
+    "Middle": {
+     "Short": 1.0462,
+     "Middle": 1.0447,
+     "Long": 1.0432
+    },
+    "Heavy": {
+     "Short": 1.0432,
+     "Middle": 1.0432,
+     "Long": 1.0417
+    }
+   },
+   "SAVE": {
+    "None": {
+     "Short": 1.0038,
+     "Middle": 1.0038,
+     "Long": 1.0038
+    },
+    "Light": {
+     "Short": 1.0008,
+     "Middle": 0.9993,
+     "Long": 0.9978
+    },
+    "Middle": {
+     "Short": 0.9978,
+     "Middle": 0.9963,
+     "Long": 0.9948
+    },
+    "Heavy": {
      "Short": 0.9948,
      "Middle": 0.9948,
      "Long": 0.9933

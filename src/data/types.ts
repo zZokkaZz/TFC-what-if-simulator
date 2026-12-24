@@ -275,9 +275,12 @@ export interface DailyRow {
 
 /** Bảng CI game của VÒNG CHÍNH THỨC (Negotiate → Calculate, mỗi lần đổi 1 ô; tab R1_Sales_negotiate / R1_Pur_negotiate). */
 export interface OfficialCiTables {
-  /** serviceLevelLow: SL hứa dưới mức thấp nhất của bảng R1 (R2_Sales_negotiate 75%, 80%) — chỉ dùng tra CI hợp đồng, KHÔNG dùng cho đường phạt / thưởng */
-  sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'serviceLevelLow' | 'shelfLife' | 'orderDeadline' | 'tradeUnit' | 'promotionalPressure'; value: number | string; ci: number }[];
+  /** serviceLevelLow: SL hứa 75–84% (đo ở R2, R3). Từ 24/12 dùng cho cả CI hợp đồng lẫn đường thưởng / phạt, để không gãy ở 85% */
+  sales: { customer: string; field: 'paymentTermWeeks' | 'serviceLevel' | 'serviceLevelLow' | 'shelfLife' | 'orderDeadline' | 'tradeUnit' | 'promotionalPressure'; value: number | string; ci: number; round?: 3 }[];
   purchasing: { component: ComponentKey; supplier: string; field: 'base' | 'tradeUnit' | 'quality' | 'deliveryWindow' | 'paymentTermWeeks' | 'agreedReliability' | 'transport'; value: number | string; ci: number; leadTimeDays: number | null }[];
+  /** Mức reliability cam kết bổ sung từ R3_Pur_negotiate (cùng gốc với `purchasing`). `curve: true` = NCC chưa đo mức này, suy từ ĐƯỜNG GIÁ CHUNG
+   *  của game (dựng từ 5 NCC đo dày, khớp mọi mức đã đo của 22 NCC) → web gắn nhãn ước lượng. Tra bằng purCiR3, không lẫn vào purCiFromTable. */
+  purchasingR3?: { supplier: string; value: number; ci: number; curve?: true }[];
   /** CI khi Calculate lại hợp đồng gốc (không đổi gì), theo khách — điểm gốc của bảng (có thể lệch 0,0001 với số màn hình) */
   salesBase: Record<string, number>;
   /** Các tổ hợp kiểm tra cộng dồn (nhiều ô cùng lúc) — chỉ để test */
@@ -393,6 +396,8 @@ export interface Round3Options {
   vmiCustomer: { feePerYear: number; orderDeadline: string; tradeUnit: string };
   /** CI đo ở từng mức horizon, với promotion đang nhập lúc đo */
   promotionHorizon: Record<string, { pressure: string; ci: Record<string, number> }>;
+  /** CI đo ở ĐỦ 12 cặp Promotional pressure × Promotion horizon (hai ô phụ thuộc nhau, không cộng dồn): khách → pressure → horizon → CI */
+  promotionCi: Record<string, Record<string, Record<string, number>>>;
   /** Weekly demand R3 (nền của ô forecast khi nộp R3) */
   weeklyDemand: Record<SkuKey, number>;
 }

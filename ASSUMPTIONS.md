@@ -1493,3 +1493,62 @@ Nằm ở `scripts/so-that-r3.ts`, chỉ dùng khi chấm phương án. Kết qu
 | Kho thuê | Biểu phí R3 × pallet thật, 130 ngày. Phí tràn game thu ÷ (€3 × % tràn × pallet đang dùng) = 130 (R0 NL), 131, 129 (R1), 129, 129 (R2) ngày; bãi bồn cũng khớp 5 ngày/tuần | phí tràn: từ số game; áp cho kho thuê: suy luận |
 | Đệm Squeeze | Trả lại một nửa mức phạt của model | suy luận |
 | `orderTradeUnitRounding` | Công tắc mới, mặc định 1 = như cũ; bộ dò dùng 0 | chưa xác minh |
+
+## 68. Soát model từ A đến Z, neo mức giao vào Round 2 (24/12/2026): ĐÃ đổi model trên web
+
+CEO yêu cầu soát lại toàn bộ. Tìm ra **ba chỗ web tính sai**, đã sửa, mỗi chỗ có công tắc và test. Bản cũ còn nguyên ở `BEFORE_2412`.
+
+### 68.1 Ba chỗ sai
+
+| Chỗ sai | Hậu quả | Sửa | Công tắc |
+|---|---|---|---|
+| **Mức giao gần như đứng yên.** Giờ chốt đơn yếu (0,15 điểm/giờ), luật ưu tiên khách = 0, promotion horizon chưa tính, đệm yếu hơn thật 3–5 lần | Đội sửa đúng ô mà web không thưởng, nên bộ dò chỉ thấy các khoản tiết kiệm nhỏ. Đây là lý do "mở thêm nhiều thứ mà ROI không lên" | Neo mức giao từng khách × từng mã vào **số thật Round 2**; phần đổi lấy theo mô phỏng từng ngày + dòng trễ vì giờ chốt đơn (`src/model/neoR2.ts`) | `slAnchorR2` |
+| Lít dư do mẻ tối thiểu của máy trộn bị tính thành tiền mua thêm mỗi mẻ | Mã nhỏ chạy dày bị tính oan: C-power PET 10 ngày khoảng €13.500 mỗi round | Lít dư nằm lại trong tồn, chỉ tính một lần | `mixerSurplusToStock` |
+| Cỡ đơn nguyên liệu làm tròn lên nguyên xe, bồn | ROI nhảy bậc giả khoảng 0,2 điểm khi đổi lot size rất nhỏ | Dùng cỡ đơn trung bình | `orderSizeSmooth` |
+
+Phần còn lại đã đọc lại từng dòng (P&L, mua hàng, kho, dây chuyền, máy trộn, bảng contract index, KPI): không thấy sai thêm.
+
+### 68.2 Lớp neo Round 2 làm gì
+
+- Hụt của một ô khách × mã = hụt thật Round 2 [game] × (hụt mô phỏng ở kịch bản ÷ hụt mô phỏng ở Round 2), cộng phần nguyên liệu và năng lực thay đổi, cộng dòng trễ vì giờ chốt đơn.
+- Chỉ dùng khi đạt kế hoạch (web) từ 80–86% trở lên. Round 0 đạt 74% nên vẫn chạy chuỗi cũ: **không đổi ô nào vẫn ra đúng số sheet** (test giữ nguyên).
+- Vòng chơi thử không có số neo nên không đổi gì.
+
+| ROI % (số NCC thật) | Game | Bản 22/12 | Bản 24/12 |
+|---|---:|---:|---:|
+| Chính thức R1 | 22,53 | 21,37 | **22,01** |
+| Chính thức R2 | 29,38 | 30,04 | **29,53** |
+| Thử R1 | 5,04 | 5,31 | 5,31 |
+| Thử R2 | 9,17 | 9,89 | 9,89 |
+
+Kiểm ngược: neo ở Round 2, đoán Round 1 (Round 1 **không** dùng để chỉnh) ra Super 97,85 / Convi 99,50 / SAVE 96,35; game 97,8 / 99,1 / 96,4.
+
+### 68.3 Bằng chứng (chạy lại: `npx tsx scripts/quy-luat.ts`, test `tests/quy-luat.test.ts`)
+
+| Hệ số | Bằng chứng [game] | Chắc tới đâu |
+|---|---|---|
+| Giờ chốt đơn `lateLines17` 0,0065, `lateLines20` 0,0195 | Năm vòng có đúng một khách chốt 20.00: khách đó kém nhất cả năm (1,1–2,6 điểm). Vòng thử R1 → R2 dời Dominick's 12 → 20 thì tụt 2,19 điểm so với khách không đổi giờ. Hồi quy 90 ô: 20.00 so 12.00 là −1,75 ± 0,32 điểm; riêng chính thức −2,42 ± 0,37 | Hướng: chắc. Độ lớn: 1,5–2,4 điểm |
+| `lateLines14` 0,003 | Chưa vòng nào ai chốt 14.00 | Nội suy |
+| Luật ưu tiên `shortagePriorityEffectR2` 1 | Vòng thử bật ưu tiên, chính thức chia đều. Tỷ lệ hụt dòng ÷ hụt thùng của khách số 1 giảm còn × 0,87 (mô phỏng đoán 0,86–0,90). Hai khách lớn ưu tiên so chia đều: t = −3,16 | Khá. Có thể lẫn yếu tố khác giữa hai công ty |
+| Đệm, chu kỳ `slSimEffect` 1 | Round 1 → 2 cắt đệm 4 mã nhỏ, cả 4 hụt thêm: tổng thật 6,2 điểm, mô phỏng 8,0. Khớp nhất ở 0,6–0,9 | Khá. Giữ 1, thử thêm 0,75 và 0,5 khi chấm |
+| Phí pallet tính theo ngày `outsourceFgDays` 130 | 12 số tràn kho của 6 vòng × 2 kho: 11 số cho 129–132 ngày, số còn lại làm tròn quá rộng để biết. Bãi bồn thuê: 5 ngày/tuần | Chắc cho phí tràn. Hóa đơn kho thuê thật: chưa thấy |
+
+### 68.4 Chưa xác minh, đừng coi là chắc
+
+- Thuê ngoài kho thành phẩm thì dòng trễ vì giờ chốt đơn còn hay hết (`lateLinesOutsourced` = 1 là phía thận trọng).
+- Promotion horizon: chỉ mô phỏng nói có lợi. **Rút lại** câu "horizon phải dài hơn frozen" (từng ghi p = 0,009): số liệu thật chưa chứng minh. Số tuần đúng là Short 1, Middle 4, Long 7 [game]; bản 1/3/5 của mentor sai.
+- `slPerAdherence` 0,3: mỗi điểm đạt kế hoạch đổi 0,3 điểm mức giao. Vì vậy phương án bớt ca (3 ca) chỉ lời trên giấy.
+- Mô phỏng từng ngày không biết khuyến mãi dồn vào tuần nào.
+
+### 68.5 Còn lệch, chưa sửa
+
+- Thời vụ kho nguyên liệu: web €7,7 nghìn so game €14,0 nghìn (R1); €12,3 nghìn so €20,3 nghìn (R2).
+- Đạt kế hoạch: web 92,0 / 90,6%, game 94,0 / 94,3%.
+- Hai chỗ này lệch như nhau ở mọi phương án nên không đổi thứ hạng.
+
+### 68.6 Kết luận cũ bị thay
+
+- Mục 32 và ghi chú 03/12 "luật ưu tiên không có tác dụng": **sai**. Tác dụng thật bị giờ chốt đơn muộn che mất.
+- Mục 63 "model có thể nhạy quá ít với đệm": **đúng**, nay đã sửa.
+- Mục 64 "giữ 0,15 điểm mỗi giờ": thay bằng bảng theo từng giờ ở 68.3.
+- Mục 67 "không đổi model trên web": đúng lúc viết; nay lớp số thật đã vào web.

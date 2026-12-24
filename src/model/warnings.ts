@@ -144,7 +144,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     if (!purChanged(p.key)) continue;
     // Giá / purchase value
     const missing: string[] = [];
-    if (p.ciBasis !== 'game' && p.ciBasis !== 'table' && (p.ciStale || !p.isR0Supplier)) missing.push(`contract index (đang dùng ${p.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} ${p.isR0Supplier ? 'của hợp đồng R0' : 'niêm yết thị trường'}, trước đàm phán)`);
+    if (p.ciBasis !== 'game' && p.ciBasis !== 'table' && !p.ciCurve && (p.ciStale || !p.isR0Supplier)) missing.push(`contract index (đang dùng ${p.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} ${p.isR0Supplier ? 'của hợp đồng R0' : 'niêm yết thị trường'}, trước đàm phán)`);
     if (p.ciGameVsTable !== null) missing.push(`CI game đang nhập ${p.contractIndex.toLocaleString('vi-VN', { maximumFractionDigits: 4 })} khác bảng CI game cho điều khoản hiện tại (${p.ciGameVsTable.toLocaleString('vi-VN', { maximumFractionDigits: 4 })}) — nếu vừa đổi điều khoản thì ô CI game là của điều khoản cũ: xóa ô (model dùng bảng) hoặc nhập số game mới; nếu đúng là số game vừa Calculate thì bỏ qua`);
     if (!p.isR0Supplier && t.reliabilityActual === null) missing.push(`reliability thực tế (ước lượng ${pct(p.reliability)} = cam kết − chênh lệch TB R0)`);
     if (!p.isR0Supplier && t.rejectionActual === null) missing.push(`rejection (ước lượng ${pct(p.rejection)} = mức R0 của ${p.key})`);

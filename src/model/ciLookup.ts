@@ -6,7 +6,7 @@ import r1j from '../data/round1.json';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Round1Data } from '../data/round1Types';
 import type { PurchasingTerms, SalesCustomerTerms } from './types';
-import { TRANSPORT } from './rules';
+import { CUSTOMER_CI_FLOOR, TRANSPORT } from './rules';
 import { horizonCiDelta } from './round3';
 
 const r1 = r1j as unknown as Round1Data;
@@ -77,7 +77,7 @@ export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: Sa
     if (dd === null) return null;
     delta += dd;
   }
-  return baseCi + delta;
+  return Math.max(CUSTOMER_CI_FLOOR, baseCi + delta);
 }
 
 /**
@@ -86,8 +86,11 @@ export function salesCiFromTable(customer: string, t: SalesCustomerTerms, t0: Sa
  * Dùng cho luật attained CI theo bảng (sales.ts): thiếu SL → phạt theo độ tụt CI, vượt → thưởng theo độ tăng CI.
  */
 export function salesSlCurve(customer: string, slBase: number, baseCi: number, data?: Round0Data): ((sl: number) => number | null) | null {
-  const pts = tables(data).sales.filter((x) => x.customer === customer && x.field === 'serviceLevel');
-  if (!pts.length) return null;
+  const all = tables(data).sales.filter((x) => x.customer === customer);
+  if (!all.some((x) => x.field === 'serviceLevel')) return null;
+  // 24/12: nối thêm hai điểm game đo ở 80% và 75% (serviceLevelLow). Trước đó đường dừng ở 85% → hứa hoặc giao dưới 85% thì mất cả luật
+  // thưởng / phạt, ROI nhảy 5–18 điểm giữa 84% và 85%.
+  const pts = all.filter((x) => x.field === 'serviceLevel' || x.field === 'serviceLevelLow');
   // Gốc của bảng: official = CI "Calculate lại hợp đồng gốc" (salesBase); trial = CI hợp đồng (= R1, cùng SL 95% như R0)
   const tableBase = (enabled ? data?.ciTables?.salesBase?.[customer] : undefined) ?? baseCi;
   return (sl: number) => numDelta(pts, slBase, tableBase, sl);
@@ -109,8 +112,7 @@ export function purTableBase(component: ComponentKey, supplier: string, listed: 
   return { terms, ci: base.ci };
 }
 
-/** CI NCC từ bảng game; null nếu NCC chưa đo hoặc có ô đổi chưa đo. */
-export function purCiFromTable(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data?: Round0Data): number | null {
+function purCiFrom(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data: Round0Data | undefined, r3: Pt[]): number | null {
   const b = purTableBase(component, supplier, listed, data);
   if (!b) return null;
   const rows = tables(data).purchasing.filter((x) => x.supplier === supplier);
@@ -120,7 +122,8 @@ export function purCiFromTable(component: ComponentKey, supplier: string, t: Pur
     if (Math.abs(v - v0) < 1e-9) continue;
     // Reliability 100%: CI nhảy lên ≈ 3 [game, R1 + R2 Negotiate; mentor "100% thì nhảy"] → điểm 100% chỉ dùng khi nhập đúng 100%,
     // không nội suy qua khoảng 99–100% (nội suy sẽ ra 98% ≈ 1,4 — sai)
-    const pts = f === 'agreedReliability' && Math.max(v, v0) < 0.9999 ? of(f).filter((x) => Number(x.value) < 0.9999) : of(f);
+    const all: Pt[] = f === 'agreedReliability' ? [...of(f), ...r3] : of(f);
+    const pts = f === 'agreedReliability' && Math.max(v, v0) < 0.9999 ? all.filter((x) => Number(x.value) < 0.9999) : all;
     const dd = numDelta(pts, v0, b.ci, v);
     if (dd === null) return null;
     delta += dd;
@@ -132,6 +135,39 @@ export function purCiFromTable(component: ComponentKey, supplier: string, t: Pur
     delta += dd;
   }
   return b.ci + delta;
+}
+
+/** CI NCC từ bảng game đo ở R1 + R2; null nếu NCC chưa đo hoặc có ô đổi chưa đo. */
+export function purCiFromTable(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data?: Round0Data): number | null {
+  return purCiFrom(component, supplier, t, listed, data, []);
+}
+
+/**
+ * CI NCC có thêm các mức reliability đo ở Round 3 và ĐƯỜNG GIÁ CHUNG của game (24/12) → mọi mức từ 1% tới 99% và 100% đều có giá, không nhảy bậc.
+ * `curve: true` = mức này game chưa đo riêng cho NCC đó (suy từ đường chung) → gắn nhãn ước lượng. Round chưa có số R3 → y hệt purCiFromTable.
+ */
+export function purCiR3(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data?: Round0Data): { ci: number; curve: boolean } | null {
+  const b = purTableBase(component, supplier, listed, data);
+  if (!b) return null;
+  const r3 = (tables(data) as { purchasingR3?: { supplier: string; value: number; ci: number; curve?: true }[] }).purchasingR3?.filter((x) => x.supplier === supplier) ?? [];
+  const ci = purCiFrom(component, supplier, t, listed, data, r3);
+  if (ci === null) return null;
+  const v = t.agreedReliability, is = (x: number) => Math.abs(x - v) < 1e-9;
+  const measured = is(b.terms.agreedReliability) || !r3.length || tables(data).purchasing.some((x) => x.supplier === supplier && x.field === 'agreedReliability' && is(Number(x.value))) || r3.some((x) => is(x.value) && !x.curve);
+  return { ci, curve: !measured };
+}
+
+/**
+ * CI NCC khi reliability cam kết nằm NGOÀI khoảng đã đo (round chưa đo ở R3): giữ CI ở mức đo gần nhất (không ngoại suy) — ƯỚC LƯỢNG.
+ * Chỉ dùng khi purCiR3 trả null. Trước 24/12 rơi thẳng về CI niêm yết (Squeeze 82% đắt hơn 83% → ROI nhảy 0,8 điểm).
+ */
+export function purCiNearest(component: ComponentKey, supplier: string, t: PurchasingTerms, listed: PurchasingTerms, data?: Round0Data): { ci: number; agreedReliability: number } | null {
+  const b = purTableBase(component, supplier, listed, data);
+  if (!b) return null;
+  const xs = [b.terms.agreedReliability, ...tables(data).purchasing.filter((x) => x.supplier === supplier && x.field === 'agreedReliability').map((x) => Number(x.value)).filter((x) => x < 0.9999)];
+  const agreedReliability = Math.min(Math.max(t.agreedReliability, Math.min(...xs)), Math.max(...xs));
+  const ci = purCiFromTable(component, supplier, { ...t, agreedReliability }, listed, data);
+  return ci === null ? null : { ci, agreedReliability };
 }
 
 /** Lead time game hiển thị khi đổi transport (bảng CI có cột lead time). */

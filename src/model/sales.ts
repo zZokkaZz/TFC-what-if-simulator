@@ -379,6 +379,13 @@ export function setSalesTableRule(on: boolean) { tableRule = on; }
 let bonusTableRule = true;
 export function setSalesBonusTableRule(on: boolean) { bonusTableRule = on; }
 
+/** Sửa ô hợp đồng khách trên web: CI game đội tự gõ là số của điều khoản cũ → bỏ, để tra bảng Negotiate theo điều khoản mới. */
+export function editCustomer(t: SalesCustomerTerms, patch: Partial<SalesCustomerTerms>): SalesCustomerTerms {
+  const n = { ...t, ...patch };
+  const moved = (Object.keys(patch) as (keyof SalesCustomerTerms)[]).some((k) => k !== 'ciGame' && patch[k] !== t[k]);
+  return moved && t.ciGame !== null && !('ciGame' in patch) ? { ...n, ciGame: null } : n;
+}
+
 /**
  * Luật attained CI theo BẢNG CI SL của game (03/12, tài liệu mentor VSCC + kiểm bằng trial R1/R2, official R0):
  *  thiếu SL → attained = CI − m × (CI − CI_bảng(SL đạt)), m = COEFFS.salesPenaltyCiMultiplier (2);

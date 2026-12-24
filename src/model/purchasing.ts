@@ -10,7 +10,7 @@
 //   - payment term NCC → phải trả ≈ purchase value/tuần × số tuần (→ Investment: Payment terms);
 //   - NCC mới: reliability thực tế = cam kết − chênh lệch TB R0; rejection = mức R0 của nguyên liệu đó.
 //   Contract index sau đàm phán: game chỉ hiện sau Calculate → đội nhập ô "CI game hiển thị".
-import { palletsPerFtlR1, purCiFromTable, purLeadTimeFromTable } from './ciLookup';
+import { palletsPerFtlR1, purCiNearest, purCiR3, purLeadTimeFromTable } from './ciLookup';
 import type { ComponentKey, Round0Data, SupplierSpec, SupplierTerms } from '../data/types';
 import type { ComponentFlow, Inputs, PurBasis, PurchasingComponentResult, PurchasingResults, PurchasingTerms } from './types';
 import { ROUND, TRANSPORT } from './rules';
@@ -29,6 +29,12 @@ export interface ActiveSupplier extends SupplierTerms {
   /** CI bảng game cho ĐIỀU KHOẢN HIỆN TẠI khi đội đã nhập CI game mà hai số lệch nhau (> 0,005) — dấu hiệu
    *  ô CI game được nhập cho điều khoản cũ (vd bộ R2 ghim CI hợp đồng, rồi đổi reliability). null = khớp / không có bảng. */
   ciGameVsTable: number | null;
+  /** Số game đang giữ (CI / reliability / rejection) đọc ở điều khoản CŨ; đã đổi điều khoản nên model không dùng thẳng. null = còn đúng */
+  gameStale: PurchasingComponentResult['gameStale'];
+  /** Reliability cam kết nằm ngoài khoảng đã đo → CI giữ ở mức đo gần nhất này (ước lượng). null = trong khoảng / không áp dụng */
+  ciNearestReliability: number | null;
+  /** CI ở mức reliability này suy từ đường giá chung của game (NCC chưa đo riêng mức này) → ước lượng */
+  ciCurve: boolean;
   /** Reliability thực tế dùng cho rủi ro thiếu hàng */
   reliability: number;
   reliabilityBasis: PurBasis;
@@ -110,6 +116,31 @@ export function termsNegotiated(data: Round0Data, c: ComponentKey, supplier: str
     || Math.abs(t.paymentTermWeeks - d.paymentTermWeeks) > 1e-9 || Math.abs(t.agreedReliability - d.agreedReliability) > 1e-9;
 }
 
+/** Các ô đàm phán trong form Negotiate của game: đổi một ô là game tính lại contract index. */
+export const NEGO_KEYS = ['transport', 'tradeUnit', 'quality', 'deliveryWindow', 'paymentTermWeeks', 'agreedReliability'] as const;
+const sameTerms = (a: PurchasingTerms, b: PurchasingTerms) => NEGO_KEYS.every((k) => (typeof a[k] === 'number' ? Math.abs((a[k] as number) - (b[k] as number)) < 1e-9 : String(a[k]).toLowerCase() === String(b[k]).toLowerCase()));
+
+/** Lần quan sát gần nhất của NCC này trong game: hợp đồng đã nộp Round 2 + CI, reliability, rejection thật. null = chưa có. */
+export function observedTerms(data: Round0Data, c: ComponentKey, supplier: string): PurchasingTerms | null {
+  const p = data.slAnchorR2?.inputs.purchasing;
+  return p && p.suppliers[c] === supplier ? p.terms[c] ?? null : null;
+}
+
+/** Điều khoản khi chọn NCC trên web: NCC đang có hợp đồng → đúng hợp đồng đang nhập (như game); NCC khác → niêm yết, chưa đàm phán.
+ *  Trước 24/12 thử NCC khác rồi chọn lại NCC cũ thì rơi về niêm yết (Tight: ROI 29,67% → 29,32%), muốn về phải nạp lại cả bộ. */
+export const termsForSupplier = (data: Round0Data, c: ComponentKey, supplier: string): PurchasingTerms =>
+  structuredClone(observedTerms(data, c, supplier) ?? listingTerms(data, c, supplier));
+
+/**
+ * Sửa ô điều khoản trên web: CI game đội TỰ GÕ là số của điều khoản cũ → bỏ, để tra bảng Negotiate. (Số nạp sẵn từ Round 2 thì giữ lại,
+ * activeSupplier tự biết nó là số cũ; đổi về đúng điều khoản cũ thì lại dùng số game.)
+ */
+export function editTerms(data: Round0Data, c: ComponentKey, supplier: string, t: PurchasingTerms, patch: Partial<PurchasingTerms>): PurchasingTerms {
+  const n = { ...t, ...patch };
+  if (!('ciGame' in patch) && t.ciGame !== null && !sameTerms(n, t) && t.ciGame !== observedTerms(data, c, supplier)?.ciGame) n.ciGame = null;
+  return n;
+}
+
 export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey): ActiveSupplier {
   const k = contractOf(data, c);
   const name = inputs.purchasing.suppliers[c] ?? k.supplier;
@@ -125,19 +156,32 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
   const basePrice = (spec?.basePrice ?? data.components.find((x) => x.key === c)!.basePrice) * (c === 'PET' ? inflateOn(inputs, data)?.priceFactor ?? 1 : 1);
 
   const negotiated = termsNegotiated(data, c, supplier, { ...t, transport });
-  const ciGame = t.ciGame;
+  // Số nạp sẵn từ Round 2 (nút "Nạp R3 đang nhập") là số của hợp đồng Round 2. Đổi điều khoản mà ô số game còn nguyên → KHÔNG dùng thẳng:
+  // CI tra bảng Negotiate, reliability dời theo cam kết. Trước 24/12 số cũ đè lên → đổi reliability / payment term / quality mà ROI đứng im.
+  const obs = observedTerms(data, c, supplier);
+  const moved = obs !== null && !sameTerms({ ...t, transport }, obs);
+  const oldCi = moved && t.ciGame !== null && t.ciGame === obs.ciGame;
+  const oldRel = moved && t.reliabilityActual !== null && t.reliabilityActual === obs.reliabilityActual && Math.abs(t.agreedReliability - obs.agreedReliability) > 1e-9;
+  const oldRej = moved && t.rejectionActual !== null && t.rejectionActual === obs.rejectionActual && t.quality !== obs.quality;
+  const ciGame = oldCi ? null : t.ciGame;
   // CI: số game đội nhập > bảng CI game R2 (Negotiate từng ô, cộng dồn) > CI hợp đồng/niêm yết
   // R3 VMI NCC: CI giảm theo số đo Negotiate; NCC chưa đo → 0. CI game nhập tay được coi là số TRƯỚC VMI (bộ đang nhập), vẫn cộng phần VMI
   const vmi = inputs.purchasing.vmi?.[c] ? data.newOptionsR3?.vmiSupplier.ciDelta[supplier] ?? 0 : 0;
-  const ciTableNow = purCiFromTable(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier), data);
+  const now = purCiR3(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier), data), ciTableNow = now?.ci ?? null;
   const ciTable = ciGame === null ? ciTableNow : null;
   const ciGameVsTable = ciGame !== null && ciTableNow !== null && Math.abs(ciGame - ciTableNow) > 0.005 ? ciTableNow : null;
-  const contractIndex = (ciGame ?? ciTable ?? listed.contractIndex) + vmi;
-  const ciBasis: PurBasis = ciGame !== null ? 'game' : ciTable !== null && (negotiated || !isR0) ? 'table' : isR0 && !negotiated ? 'sheet' : 'estimate';
+  // Bảng không có mức reliability đó → CI ở mức đo gần nhất (ước lượng); NCC chưa đo gì → số game cũ, rồi tới niêm yết
+  const near = ciGame === null && ciTable === null ? purCiNearest(c, supplier, { ...t, transport }, defaultTerms(data, c, supplier), data) : null;
+  const contractIndex = (ciGame ?? ciTable ?? near?.ci ?? (oldCi ? t.ciGame : null) ?? listed.contractIndex) + vmi;
+  const ciCurve = ciTable !== null && now!.curve;
+  const ciBasis: PurBasis = ciGame !== null ? 'game' : ciCurve ? 'estimate' : ciTable !== null && (negotiated || !isR0) ? 'table' : isR0 && !negotiated ? 'sheet' : 'estimate';
 
   const r0 = isR0 ? r0ResultOf(data, c) : null;
   let reliability: number, reliabilityBasis: PurBasis;
-  if (t.reliabilityActual !== null) { reliability = t.reliabilityActual; reliabilityBasis = 'game'; }
+  if (oldRel) {
+    reliability = Math.min(1, Math.max(0, obs.reliabilityActual! + reliabilityShift(t.agreedReliability - obs.agreedReliability)));
+    reliabilityBasis = 'estimate';
+  } else if (t.reliabilityActual !== null) { reliability = t.reliabilityActual; reliabilityBasis = 'game'; }
   else if (r0) {
     // NCC R0: thực tế R0 + Δ cam kết; HẠ cam kết thì thực tế giảm × COEFFS.reliabilityCutFactor (R2: Philyp, SYI, Mono ≈ 2×);
     // không đổi cam kết → đúng số sheet
@@ -153,7 +197,8 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
 
   let rejection: number, rejectionBasis: PurBasis;
   const rejR0 = r0ResultOf(data, c)?.rejection ?? 0;
-  if (t.rejectionActual !== null) { rejection = t.rejectionActual; rejectionBasis = 'game'; }
+  // Đổi quality: rejection mới chưa đo → giữ số đã đo làm ước lượng (rơi về số R0 thì chất lượng thấp lại trông ÍT hàng lỗi hơn)
+  if (t.rejectionActual !== null) { rejection = t.rejectionActual; rejectionBasis = oldRej ? 'estimate' : 'game'; }
   else if (r0 && t.quality === k.quality) { rejection = r0.rejection; rejectionBasis = 'sheet'; }
   else { rejection = rejR0; rejectionBasis = 'estimate'; }
 
@@ -164,6 +209,8 @@ export function activeSupplier(inputs: Inputs, data: Round0Data, c: ComponentKey
     deliveryWindow: t.deliveryWindow, paymentTermWeeks: t.paymentTermWeeks, agreedReliability: t.agreedReliability,
     supplierR0: k.supplier, isR0Supplier: isR0, spec, basePrice,
     ciBasis, ciStale: negotiated && ciGame === null && ciTable === null, ciGameVsTable,
+    gameStale: oldCi || oldRel || oldRej ? { ci: oldCi ? t.ciGame : null, reliability: oldRel ? t.reliabilityActual : null, rejection: oldRej ? t.rejectionActual : null, agreedReliability: obs.agreedReliability } : null,
+    ciNearestReliability: near && Math.abs(near.agreedReliability - t.agreedReliability) > 1e-9 ? near.agreedReliability : null, ciCurve,
     reliability, reliabilityBasis, rejection, rejectionBasis,
   };
 }
@@ -292,7 +339,7 @@ export function simulatePurchasing(
       key: c, supplier: s.supplier, supplierR0: s.supplierR0, isR0Supplier: s.isR0Supplier,
       transport: s.transport, tradeUnit: s.tradeUnit, quality: s.quality, deliveryWindow: s.deliveryWindow,
       paymentTermWeeks: s.paymentTermWeeks, leadTimeDays: s.leadTimeDays, basePrice: s.basePrice,
-      contractIndex: s.contractIndex, ciBasis: s.ciBasis, ciStale: s.ciStale, ciGameVsTable: s.ciGameVsTable,
+      contractIndex: s.contractIndex, ciBasis: s.ciBasis, ciStale: s.ciStale, ciGameVsTable: s.ciGameVsTable, gameStale: s.gameStale, ciNearestReliability: s.ciNearestReliability, ciCurve: s.ciCurve,
       reliability: s.reliability, reliabilityBasis: s.reliabilityBasis, rejection: s.rejection, rejectionBasis: s.rejectionBasis,
       amountPurchased, goodsValue, transportCost, purchaseValue,
       purchaseValueR0: r0.purchaseValue, transportCostR0: r0.transportCost,

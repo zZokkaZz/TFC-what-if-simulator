@@ -47,7 +47,7 @@
 | 7 | `OFFICIAL_R2_ANALYSIS.md` | 42 KB | R2: từng dòng game so với model, mục 11 là cơ hội R3 |
 | 7b | `notes/R3_official_doc_file.md` | 10 KB | **Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì** |
 | 8 | `MODEL_GUIDE.md` | 13 KB | Các phòng nối nhau ở đâu trong code |
-| 9 | `ASSUMPTIONS.md` mục 42–63 | 183 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
+| 9 | `ASSUMPTIONS.md` mục 42–63 | 184 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
 
 **Vòng 2: đọc code trước khi sửa model.** `src/model/`: `simulate.ts` → `ops.ts` → `supplyChain.ts` → `sales.ts` → `ciLookup.ts` → `purchasing.ts` → `finance.ts` → `forecast.ts` → `assumptions.ts`.
 
@@ -389,7 +389,7 @@ Phép tính trên số [game]: thay đổi của mỗi dòng ÷ Investment R2; d
 - C-power PET là bằng chứng rõ nhất: nhu cầu gần như không giật thêm, chỉ bị cắt đệm 2,7 → 2 tuần, mà tụt 2,5 điểm. Vitamin C, nguyên liệu riêng của nó, cũng không thiếu hơn R1 (đủ 98,1% → 98,4%). [game]
 - Orange PET thì ngược lại: Heavy, nhu cầu giật mạnh, nhưng rút chu kỳ còn 6 ngày và không cắt đệm, nên gần như không tụt. [game]
 
-> Chưa chứng minh được hoàn toàn. Khi thử trả cả sáu safety stock về R1, model chỉ thấy SAVE tăng 0,14 điểm. Hoặc model nhạy quá ít với đệm, hoặc phần lớn cú tụt là do đơn dồn cục. Đây là câu hỏi quan trọng nhất còn để ngỏ.
+> Chưa chứng minh được hoàn toàn. Khi thử trả cả sáu safety stock về R1, model chỉ thấy SAVE tăng 0,71 điểm. Hoặc model nhạy quá ít với đệm, hoặc phần lớn cú tụt là do đơn dồn cục. Đây là câu hỏi quan trọng nhất còn để ngỏ.
 
 ## 7. Model: chạy thế nào, hệ số gì
 
@@ -428,6 +428,7 @@ Phép tính trên số [game]: thay đổi của mỗi dòng ÷ Investment R2; d
 | `scrapObsoleteElasticity` | 0,7 | C2 — Costs of scrap theo giá trị obsolete (mũ co giãn) | đã xác minh |
 | `obsoleteAgeSpreadScale` | 4 | C2 — độ phân tán tuổi tồn kịch bản so với σ hiệu chỉnh R0 | đã xác minh |
 | `fgProtectionSigmaScale` | 1,1 | SL thành phẩm — hệ số σ bảo vệ của safety stock TP (σ tuần × √(interval + frozen) × hệ số) | chưa xác minh |
+| `orderTradeUnitRounding` | 1 | Cỡ đơn nguyên liệu khi trade unit khác Round 0: 1 = làm tròn lên bội số xe/bồn, 0 = giữ đúng lot size (tối thiểu 1 xe/bồn) | chưa xác minh |
 | `outsourceFgDays` | 130 | Thuê ngoài kho thành phẩm (R3): số ngày tính phí lưu / pallet / ngày trong 1 round | chưa xác minh |
 | `mccBenefitShare` | 0 | MCC (R3): phần lợi ích tối đa đạt được (0 = không tính, 1 = đủ −5% phân phối và +0,5% giá bán) | chưa xác minh |
 | `forecastBiasWindow` | 1 | Forecast lệch nhu cầu (R2) — phần thiếu / thừa tích lũy trong (interval + frozen) × hệ số tuần trước khi kế hoạch kịp bù | chưa xác minh |
@@ -446,7 +447,20 @@ Phép tính trên số [game]: thay đổi của mỗi dòng ÷ Investment R2; d
 | `deadlineShortagePerHour` | 0,0015 | Order deadline muộn → khách thiếu thêm (điểm SL tuyệt đối) mỗi giờ sau 12.00, không co theo mức thiếu SKU | chưa xác minh |
 | `deadlineShortagePerHourOfficial` | 0,0028 | Như deadlineShortagePerHour (khách thiếu thêm mỗi giờ deadline sau 12.00, cộng thẳng, không co), riêng dữ liệu vòng CHÍNH THỨC | chưa xác minh |
 | `promoMidpointRuleOfficial` | 1 | Công tắc (vòng CHÍNH THỨC, BẬT từ 19/12): đổi promotional pressure → % bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo luật sheet (1 = bật) hay neo % R0 × tỷ số điểm giữa (0) | đã xác minh |
-| `shortagePriorityShare` | 0 | Shortage rule = Customer priority: phần thiếu hàng dồn sang khách xếp sau (0 = như Proportional, 1 = dồn hết) | đã xác minh |
+| `shortagePriorityShare` | 0 | Shortage rule = Customer priority: phần thiếu hàng dồn sang khách xếp sau (0 = như Proportional, 1 = dồn hết) | chưa xác minh |
+| `slAnchorR2` | 1 | Công tắc (vòng CHÍNH THỨC, BẬT từ 24/12): mức giao từng khách neo vào số thật Round 2, thay cho chuỗi neo R0 | chưa xác minh |
+| `slAnchorAdherenceFrom` | 0,8 | Đạt kế hoạch (web) dưới mức này: dùng chuỗi cũ neo R0; trên mức này bắt đầu trộn số neo Round 2 | chưa xác minh |
+| `slAnchorAdherenceFull` | 0,86 | Đạt kế hoạch (web) từ mức này: dùng hoàn toàn số neo Round 2 | chưa xác minh |
+| `lateLines14` | 0,003 | Order deadline 14.00: phần dòng đơn kho TP soạn không kịp (12.00 = 0) | chưa xác minh |
+| `lateLines17` | 0,0065 | Order deadline 17.00: phần dòng đơn kho TP soạn không kịp | chưa xác minh |
+| `lateLines20` | 0,0195 | Order deadline 20.00: phần dòng đơn kho TP soạn không kịp | chưa xác minh |
+| `lateLinesOutsourced` | 1 | Thuê ngoài kho TP: còn bao nhiêu phần dòng trễ vì deadline (1 = như kho tự làm, 0 = hết trễ) | chưa xác minh |
+| `slPerAdherence` | 0,3 | Mỗi điểm đạt kế hoạch sản xuất (phần năng lực dây chuyền) đổi bao nhiêu điểm mức giao, quanh bộ Round 2 | chưa xác minh |
+| `shortagePriorityEffectR2` | 1 | Shortage rule = Customer priority: phần tác dụng mô phỏng được tính vào mức giao (0 = như Proportional) | chưa xác minh |
+| `slSimEffect` | 1 | Phần tác dụng mô phỏng (đệm, chu kỳ, ưu tiên, horizon, hạn dùng) được tính vào mức giao | chưa xác minh |
+| `slExtraShort` | 0 | Hụt thêm so với Round 2 vì vòng mới xui hơn (chỉ dùng khi thử chịu đòn) | chưa xác minh |
+| `mixerSurplusToStock` | 1 | Công tắc (vòng CHÍNH THỨC, BẬT từ 24/12): lít dư do mẻ tối thiểu của máy trộn nằm lại trong tồn, không tính là tiêu thụ thêm | chưa xác minh |
+| `orderSizeSmooth` | 1 | Công tắc (vòng CHÍNH THỨC, BẬT từ 24/12): cỡ đơn nguyên liệu trung bình không làm tròn lên bội số xe / bồn | chưa xác minh |
 | `dualSourcingCoverage` | 1 | Dual sourcing: phần thiếu hàng NL mà NCC phụ bù được (× reliability NCC phụ), so với mức tính lại với lead time ngắn hơn | chưa xác minh |
 | `reliabilityCutFactor` | 2 | Hạ agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC giảm bao nhiêu điểm | đã xác minh |
 | `reliabilityRaiseFactor` | 1 | Nâng agreed delivery reliability 1 điểm → reliability THỰC TẾ của NCC tăng bao nhiêu điểm | chưa xác minh |

@@ -88,7 +88,7 @@ export const ciMax = { sales: 0, pur: 0, salesN: 0, purN: 0 };
   const F: Record<string, string> = { 'Service level (%)': 'serviceLevel', 'Shelf life (%)': 'shelfLife', 'Payment term (weeks)': 'paymentTermWeeks', 'Order deadline': 'orderDeadline', 'Trade unit': 'tradeUnit', 'Promotional pressure': 'promotionalPressure' };
   const key = (f: string, v: unknown) => (f === 'orderDeadline' ? str(v).slice(0, 2) : typeof v === 'number' ? v.toFixed(3) : str(v).toLowerCase());
   for (const c of ['Super', 'Convi', 'SAVE']) for (const [item, f] of Object.entries(F)) {
-    const old = new Map<string, number>(r0.ciTables.sales.filter((x: any) => x.customer === c && (x.field === f || x.field === `${f}Low`)).map((x: any) => [key(f, x.value), x.ci]));
+    const old = new Map<string, number>(r0.ciTables.sales.filter((x: any) => x.round !== 3 && x.customer === c && (x.field === f || x.field === `${f}Low`)).map((x: any) => [key(f, x.value), x.ci]));
     // mức gốc của bảng R1 không có dòng riêng → thêm từ salesBase + điều khoản hợp đồng R0
     const base = r0.sales.contracts.find((k: any) => k.customer === c);
     const bv: Record<string, unknown> = { serviceLevel: base.serviceLevel, shelfLife: base.shelfLife, paymentTermWeeks: base.paymentTermWeeks, orderDeadline: base.orderDeadline, tradeUnit: base.tradeUnit, promotionalPressure: base.promotionalPressure };

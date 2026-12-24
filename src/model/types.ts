@@ -476,6 +476,12 @@ export interface PurchasingComponentResult {
   ciStale: boolean;
   /** CI bảng game cho điều khoản hiện tại khi CI game đã nhập lệch bảng > 0,005 (nghi nhập cho điều khoản cũ); null = khớp */
   ciGameVsTable: number | null;
+  /** Số game đang giữ là số của hợp đồng Round 2, điều khoản đã đổi → model tra bảng / dời theo cam kết thay vì dùng thẳng; null = còn đúng */
+  gameStale: { ci: number | null; reliability: number | null; rejection: number | null; agreedReliability: number } | null;
+  /** Reliability cam kết ngoài khoảng đã đo → CI giữ ở mức đo gần nhất này (ước lượng) */
+  ciNearestReliability: number | null;
+  /** CI ở mức reliability này suy từ đường giá chung của game (NCC chưa đo riêng mức này) → ước lượng */
+  ciCurve: boolean;
   reliability: number;
   reliabilityBasis: PurBasis;
   rejection: number;

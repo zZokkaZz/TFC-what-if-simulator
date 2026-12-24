@@ -316,12 +316,33 @@ for (const c of salesContracts) {
   count(hs.length, 3, `Promotion horizon ${c.customer}`);
   horizon[c.customer] = { pressure: c.promotionalPressure, ci: Object.fromEntries(hs.map((x) => [str(x.tried), x.ci ?? fail(`horizon ${c.customer} thiếu CI`)])) };
 }
+// Khuyến mãi × horizon phụ thuộc nhau → ghép đủ 12 cặp / khách từ dòng gốc, dòng đổi một ô và dòng "Tổ hợp" (chỉ tổ hợp đúng hai ô này)
+const promotionCi: Round3Options['promotionCi'] = {};
+for (const c of salesContracts) {
+  const g: Record<string, Record<string, number>> = {};
+  const put = (pr: string, hz: string, ci: number | null) => {
+    if (ci === null) fail(`${c.customer} ${pr} + ${hz}: thiếu CI`);
+    const cu = (g[pr] ??= {})[hz];
+    if (cu !== undefined && Math.abs(cu - ci) > 1e-9) fail(`${c.customer} ${pr} + ${hz}: hai số CI ${cu} và ${ci}`);
+    g[pr][hz] = ci;
+  };
+  put(c.promotionalPressure, c.promotionHorizon, c.contractIndex);
+  for (const x of salesNegotiate.filter((y) => y.customer === c.customer)) {
+    if (x.item === 'Promotional pressure') put(str(x.tried), c.promotionHorizon, x.ci);
+    if (x.item === 'Promotion horizon') put(c.promotionalPressure, str(x.tried), x.ci);
+    const m = x.item === 'Tổ hợp' ? str(x.tried).match(/^Promotional pressure (\w+) \+ Promotion horizon (\w+)$/) : null;
+    if (m) put(m[1], m[2], x.ci);
+  }
+  count(Object.values(g).flatMap((h) => Object.values(h)).length, 12, `cặp khuyến mãi × horizon ${c.customer}`);
+  promotionCi[c.customer] = Object.fromEntries(['None', 'Light', 'Middle', 'Heavy'].map((k) => [k, Object.fromEntries(['Short', 'Middle', 'Long'].map((h) => [h, g[k]?.[h] ?? fail(`${c.customer} ${k} + ${h}: chưa đo`)]))]));
+}
 model.newOptionsR3 = {
   inflatePet, outsourceFg: { Conventional: newOptions.outsourceFg.Conventional, Automated: newOptions.outsourceFg.Automated, MCC: mccOpt },
   supplierDevelopment: { feePerYear: newOptions.supplierDevelopment.feePerYear },
   vmiSupplier: { feePerYear: newOptions.vmiSupplier.feePerYear, ciDelta: Object.fromEntries(purNegotiate.filter((x) => x.field === 'vmi' && x.delta !== null).map((x) => [x.supplier, x.delta!])) },
   vmiCustomer: { feePerYear: newOptions.vmiCustomer.feePerYear, orderDeadline: newOptions.vmiCustomer.orderDeadline, tradeUnit: newOptions.vmiCustomer.tradeUnit },
   promotionHorizon: horizon,
+  promotionCi,
   weeklyDemand: Object.fromEntries(sales.forecasting.map((f) => [f.sku, f.weeklyDemand])) as Record<SkuKey, number>,
 };
 // Dây chuyền R3 chưa có trong dữ liệu R0 (TopSpeed 2) → thêm để chọn được; dây chuyền cũ giữ nguyên số R0 (đã so: trùng)
@@ -330,6 +351,58 @@ for (const l of newLines) model.ops.lines.push({
   name: l.name, inUse: false, speedLph: l.capacityLph, workersPerShift: l.operators, annualFee: l.costsPerYear, investment: l.investment,
   formulaChangeoverH: l.formulaChangeoverH, sizeChangeoverH: l.sizeChangeoverH, tolerance: l.tolerances as Round0Data['ops']['lines'][number]['tolerance'], startupLoss: l.startupLoss,
 });
+// Bảng CI của web đo ở R1 / R2 (thưa) → bổ sung mọi mức đội đo dày ở Round 3. CI = CI của bảng tại mức gốc R3 + Δ đo ở R3 (CI cộng dồn [game]).
+// Mức đã có thì chỉ so (lệch > 0,0002 → dừng). Chạy lại nhiều lần vẫn ra đúng một bảng.
+const T = model.ciTables ?? fail('dữ liệu model thiếu ciTables'), r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+const near = (a: number | string, b: number) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
+let addedPur = 0, addedCurve = 0, addedSales = 0;
+const R3P: NonNullable<typeof T.purchasingR3> = T.purchasingR3 = [];
+// ĐƯỜNG GIÁ CHUNG [game]: CI theo reliability cam kết là MỘT đường cho mọi NCC, tính từ sàn = niêm yết − 10 điểm (dưới sàn CI đứng yên; sàn → niêm yết = +0,05).
+// Dựng từ NCC đo đủ dày, đòi các NCC đó trùng nhau; rồi dùng cho NCC chỉ đo 1% / 99% / 100%, và đòi khớp MỌI mức đã đo của chúng.
+const relRows = (s: string) => purNegotiate.filter((x) => x.supplier === s && x.field === 'agreedReliability' && x.ci !== null).map((x) => ({ v: x.value as number, ci: x.ci! }));
+const gocOf = (s: string) => purNegotiate.find((x) => x.supplier === s && /^gốc/.test(x.change))?.ci ?? fail(`R3_Pur_negotiate ${s}: thiếu dòng gốc`);
+const rel0Of = (s: string) => contracts.find((x) => x.supplier === s)?.agreedReliability ?? market.find((x) => x.supplier === s)?.agreedReliability ?? fail(`${s}: thiếu reliability gốc R3`);
+const listed0 = (s: string) => model.purchasing.market.find((x) => x.supplier === s) ?? fail(`${s}: không có trong thị trường`);
+const suppliersR3 = [...new Set(purNegotiate.map((x) => x.supplier))], dense = suppliersR3.filter((s) => relRows(s).length > 8);
+const curve = new Map<number, number>();
+for (const s of dense) {
+  const rs = [...relRows(s), { v: rel0Of(s), ci: gocOf(s) }], floor = rs.find((x) => near(x.v, 0.01))?.ci ?? fail(`${s}: thiếu mức 1%`);
+  for (const x of rs) {
+    const k = Math.round((x.v - listed0(s).agreedReliability + 0.1) * 1000) / 10, up = r6(x.ci - floor);
+    if (x.v > 0.9999 || Math.abs(k - Math.round(k)) > 1e-6) continue;
+    if (k <= 0) { if (Math.abs(up) > 1e-9) fail(`${s} ${x.v}: dưới sàn mà CI còn đổi`); continue; }
+    const cu = curve.get(k); if (cu !== undefined && Math.abs(cu - up) > 1.5e-4) fail(`${s} ${x.v}: đường giá chung ${cu}, đo ${up}`);
+    if (cu === undefined) curve.set(k, up);
+  }
+}
+if (Math.abs((curve.get(10) ?? fail('đường giá chung thiếu mức niêm yết')) - 0.05) > 1e-9) fail('sàn → niêm yết khác 0,05');
+for (const s of suppliersR3) {
+  const b = T.purchasing.find((x) => x.supplier === s && x.field === 'base') ?? fail(`bảng CI thiếu gốc ${s}`), mk = listed0(s), k0 = model.purchasing.contracts.find((x) => x.supplier === s) ?? mk;
+  const at = (v: number) => (near(k0.agreedReliability, v) ? b.ci : (T.purchasing.find((x) => x.supplier === s && x.field === 'agreedReliability' && near(x.value, v)) ?? R3P.find((x) => x.supplier === s && near(x.value, v)))?.ci);
+  const at0 = at(rel0Of(s)) ?? fail(`${s}: bảng CI không có mức gốc R3 ${rel0Of(s)}`), rs = relRows(s), floor = r6(at0 + rs.find((x) => near(x.v, 0.01))!.ci - gocOf(s)), vF = r6(mk.agreedReliability - 0.1);
+  const put = (v: number, ci: number, law: boolean) => {
+    const cu = at(v);
+    if (cu !== undefined) { if (Math.abs(cu - ci) > 2e-4) fail(`${s} reliability ${v}: bảng ${cu}, Round 3${law ? ' (đường chung)' : ''} ${ci}`); return; }
+    R3P.push({ supplier: s, value: v, ci, ...(law ? { curve: true as const } : {}) });
+    if (law) addedCurve++; else addedPur++;
+  };
+  for (const x of rs) put(x.v, r6(at0 + x.ci - gocOf(s)), false);
+  put(vF, floor, true);
+  for (const [k, up] of curve) { const v = r6(vF + k / 100); if (v <= 0.99 + 1e-9) put(v, r6(floor + up), true); }
+}
+for (const c of salesContracts) {
+  const k0 = model.sales.contracts.find((x) => x.customer === c.customer)!, sl = (x: { field: string }) => x.field === 'serviceLevel' || x.field === 'serviceLevelLow';
+  const at = (v: number) => (near(k0.serviceLevel, v) ? T.salesBase[c.customer] : T.sales.find((x) => x.customer === c.customer && sl(x) && near(x.value, v))?.ci);
+  const at0 = at(c.serviceLevel) ?? fail(`${c.customer}: bảng CI không có mức hứa gốc R3 ${c.serviceLevel}`);
+  for (const x of salesNegotiate.filter((y) => y.customer === c.customer && y.item === 'Service level (%)' && y.ci !== null)) {
+    const v = Number(x.tried), ci = r6(at0 + x.ci! - c.contractIndex), cu = at(v);
+    // Dưới 85%: CI chạm sàn 0,1 [game] nên hai lần đo ở hai hợp đồng khác nhau có thể lệch → lấy số thấp hơn (ít bị sàn che hơn)
+    if (cu !== undefined && v >= 0.85 - 1e-9) { if (Math.abs(cu - ci) > 2e-4) fail(`${c.customer} hứa ${v}: bảng ${cu}, Round 3 ${ci}`); continue; }
+    const low = T.sales.find((y) => y.customer === c.customer && y.field === 'serviceLevelLow' && near(y.value, v));
+    if (low) low.ci = Math.min(low.ci, ci);
+    else { T.sales.push({ customer: c.customer, field: v >= 0.85 - 1e-9 ? 'serviceLevel' : 'serviceLevelLow', value: v, ci, round: 3 }); addedSales++; }
+  }
+}
 // Mốc mức giao Round 2 thật + bộ đã nộp + bảng độ nhạy mô phỏng (src/model/neoR2.ts)
 const kq = JSON.parse(readFileSync(resolve('src/data/official/round2_results.json'), 'utf8')) as OfficialR1Results;
 const sens = JSON.parse(readFileSync(resolve('src/data/official/do_nhay_r2.json'), 'utf8')) as SlAnchorR2['sens'];
@@ -342,4 +415,4 @@ model.slAnchorR2 = {
   inputs: officialR3StartInputs(model, out, kq), sens,
 };
 writeFileSync(MODEL, JSON.stringify(model, null, 1) + '\n');
-console.log(`  Ghép vào model: lựa chọn R3 + dây chuyền mới ${newLines.map((l) => l.name).join(', ') || 'không'}`);
+console.log(`  Ghép vào model: lựa chọn R3 + dây chuyền mới ${newLines.map((l) => l.name).join(', ') || 'không'}; bảng CI thêm ${addedPur} mức NCC đo + ${addedCurve} theo đường giá chung, ${addedSales} mức khách`);

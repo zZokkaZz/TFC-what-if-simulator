@@ -1,14 +1,14 @@
 // Tab Sales (M3): ô hợp đồng từng khách (mục 1: trade unit, order deadline, CI game hiển thị — lựa chọn đọc từ tab 6
 // "LỰA CHỌN HỢP ĐỒNG SALES"), SL dự kiến → penalty service level → realized revenue, neo vào số R0 (tab 2, 6).
 // Đủ ô hợp đồng game (SL hứa / type, shelf life, payment term, promotion) + R2: forecasting, category management, ord.mgmt.
-import { gameForecastPctR3 } from '../model/officialR2';
+import { forecastLevels, gameForecastPctR3 } from '../model/officialR2';
 import type { ComponentChildren } from 'preact';
 import { IssuesPanel } from './IssuesPanel';
 import { skuLabel } from './dataset';
 import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
-import { CI_STEP_KEYS, catKey, catMgmtCells, deadlineOfficialOn, deadlinePerHour, SKUS, salesOption, salesOptionChecks } from '../model/sales';
+import { CI_STEP_KEYS, catKey, catMgmtCells, deadlineOfficialOn, deadlinePerHour, editCustomer, SKUS, salesOption, salesOptionChecks } from '../model/sales';
 import { lateLines } from '../model/neoR2';
 import { SALES_FORECAST, SALES_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table, YesNo } from './components';
@@ -54,7 +54,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
   const gR3 = (sku: SkuKey, v: number) => { const g = gameForecastPctR3(data, sku, v); return g === null ? '' : `Gõ trong game Round 3: ${g >= 0 ? '+' : '−'}${num(Math.abs(g) * 100, 1)}% (game nhận bước 5%). `; };
   const isPrio = /priority/i.test(sa.shortageRule);
   const movePrio = (k: number, dir: -1 | 1) => { const p = [...sa.customerPriority]; const j = k + dir; if (j < 0 || j >= p.length) return; [p[k], p[j]] = [p[j], p[k]]; setSales({ ...sa, customerPriority: p }); };
-  const setCust = (name: string, patch: Partial<SalesCustomerTerms>) => setSales({ ...sa, customers: { ...sa.customers, [name]: { ...sa.customers[name], ...patch } } });
+  const setCust = (name: string, patch: Partial<SalesCustomerTerms>) => setSales({ ...sa, customers: { ...sa.customers, [name]: editCustomer(sa.customers[name], patch) } });
   const optTU = salesOption(data, 'tradeUnit'), optDL = salesOption(data, 'orderDeadline');
   const optSLT = salesOption(data, 'serviceLevelType'), optPromo = salesOption(data, 'promotionalPressure'), optHz = salesOption(data, 'promotionHorizon');
   // Ô game khóa ở round đang chơi (vòng chính thức: file R0_Sales_options ghi "disabled") → khóa trên web, giữ R0
@@ -98,19 +98,23 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           {(sa.shortageRule !== sb.shortageRule) && !res.neo && <p class="warn-text small-text">⚠ Chưa mô hình: số trên trang KHÔNG đổi theo ô này — xem cảnh báo "Shortage rule" bên phải để cân nhắc.</p>}
         </fieldset>
         {res.forecast.enabled && <fieldset>
-          <legend>Forecasting (Round 2) — % so với Weekly demand</legend>
+          <legend>{data.newOptionsR3 ? 'Forecasting — % gõ trong game Round 3 (trên Weekly demand Round 3)' : 'Forecasting (Round 2) — % so với Weekly demand'}</legend>
           <p class="f-hint">Game: Forecast = Weekly demand × (1 + %), bước 5%. Safety stock và lot size (SC) tính theo <b>tuần forecast</b>. Game <b>KHÔNG</b> tự chỉnh forecast khi đổi promotion. Forecast thấp hơn nhu cầu → đệm mỏng, thiếu hàng; cao hơn → tồn, hủy. Độ lớn: <Badge basis="estimate" /></p>
           <div class="pur-grid">
             {res.forecast.products.map((p) => {
-              const v = Math.round(p.pct * 1000) / 10, vb = Math.round((sb.forecastPct?.[p.sku] ?? 0) * 1000) / 10;
-              // Khoảng theo SALES_FORECAST (−100% … +305%, bước 5%) — trước 12/12 cắt ở +100% (Antigravity R2 #10)
-              const lo = Math.round(SALES_FORECAST.min * 100), hi = Math.round(SALES_FORECAST.max * 100);
-              const steps = [...new Set([...Array.from({ length: Math.floor((hi - lo) / 5) + 1 }, (_, k) => lo + k * 5), v])].sort((a, b) => a - b);
+              // Mức chọn = đúng bước 5% gõ trong game; thêm mức gốc và mức đang dùng nếu không nằm trên bước để luôn quay lại được
+              const vb = sb.forecastPct?.[p.sku] ?? 0, near = (a: number, b2: number) => Math.abs(a - b2) < 1e-9;
+              const levels = forecastLevels(data, p.sku, SALES_FORECAST);
+              for (const x of [vb, p.pct]) if (!levels.some((l) => near(l.web, x))) levels.push({ game: gameForecastPctR3(data, p.sku, x) ?? x, web: x });
+              levels.sort((a, b2) => a.web - b2.web);
+              const cur = levels.find((l) => near(l.web, p.pct))!, need = p.demand / p.demandBase - 1;
+              const best = levels.reduce((a, l) => (Math.abs(l.web - need) < Math.abs(a.web - need) ? l : a), cur);
+              const pc = (x: number) => `${x > 1e-9 ? '+' : ''}${num(x * 100, Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 0 : 1)}%`;
               const off = Math.abs(p.ratio - 1) > 0.005;
-              return <SelectField label={skuLabel(p.sku, data)} value={String(v)} disabled={dis} changed={v !== vb}
-                options={steps.map((x) => ({ value: String(x), label: `${x > 0 ? '+' : ''}${x}%${x === vb ? ' (gốc)' : ''}${x === Math.round(p.suggestPct * 100) && x !== v ? ' ← gợi ý' : ''}` }))}
-                onChange={(x) => setSales({ ...sa, forecastPct: { ...sa.forecastPct, [p.sku]: Number(x) / 100 } })}
-                hint={`${gR3(p.sku, p.pct)}${p.weeklyDemand !== null ? `Weekly demand ${num(p.weeklyDemand, 0)} [game] → forecast ${num(p.forecast ?? 0, 0)}. ` : ''}Nhu cầu model ${p.demand >= p.demandBase ? '+' : '−'}${num(Math.abs(p.demand / p.demandBase - 1) * 100, 1)}% (promotion)${off ? ` → lệch ${p.ratio >= 1 ? '+' : '−'}${num(Math.abs(p.ratio - 1) * 100, 1)}%, SS ${num(p.ssDecision, 1)} tuần ≈ ${num(p.ssEffective, 2)} tuần thật` : ' → khớp'}. Gợi ý ${p.suggestPct >= 0 ? '+' : ''}${Math.round(p.suggestPct * 100)}%.`} />;
+              return <SelectField label={skuLabel(p.sku, data)} value={String(cur.web)} disabled={dis} changed={!near(p.pct, vb)}
+                options={levels.map((l) => ({ value: String(l.web), label: `${pc(l.game)}${near(l.web, vb) ? ' (gốc)' : ''}${l === best && l !== cur ? ' ← gợi ý' : ''}` }))}
+                onChange={(x) => setSales({ ...sa, forecastPct: { ...sa.forecastPct, [p.sku]: Number(x) } })}
+                hint={`${gR3(p.sku, p.pct)}${p.weeklyDemand !== null ? `Weekly demand ${num(p.weeklyDemand, 0)} [game] → forecast ${num(p.forecast ?? 0, 0)}. ` : ''}Nhu cầu model ${p.demand >= p.demandBase ? '+' : '−'}${num(Math.abs(p.demand / p.demandBase - 1) * 100, 1)}% (promotion)${off ? ` → lệch ${p.ratio >= 1 ? '+' : '−'}${num(Math.abs(p.ratio - 1) * 100, 1)}%, SS ${num(p.ssDecision, 1)} tuần ≈ ${num(p.ssEffective, 2)} tuần thật` : ' → khớp'}. Gợi ý ${pc(best.game)}.`} />;
             })}
           </div>
           {res.forecast.products.some((p) => Math.abs(p.ratio - 1) > 0.005) && <p class="warn-text small-text">⚠ Forecast lệch nhu cầu model: xem cảnh báo "Forecast lệch nhu cầu" bên phải. Hạ forecast dưới nhu cầu ≈ giảm safety stock; muốn bớt tồn thì giảm SS ở tab SC cho rõ ràng.</p>}

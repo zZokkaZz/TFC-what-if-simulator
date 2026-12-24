@@ -5,7 +5,7 @@ import { IssuesPanel } from './IssuesPanel';
 import type { ComponentKey, Round0Data } from '../data/types';
 import type { Inputs, PurBasis, PurchasingInputs, PurchasingTerms, Results } from '../model/types';
 import type { Warning } from '../model/warnings';
-import { activeSupplier, listingTerms, specOf } from '../model/purchasing';
+import { activeSupplier, editTerms, specOf, termsForSupplier } from '../model/purchasing';
 import { PUR_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, YesNo } from './components';
 import { eur, num, pct } from './format';
@@ -49,12 +49,12 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
   const P = res.purchasing, PB = baseRes.purchasing;
   const anyChanged = changed.some((p) => p.startsWith('purchasing.'));
   const comps = Object.keys(pu.suppliers) as ComponentKey[];
-  const setTerms = (k: ComponentKey, patch: Partial<PurchasingTerms>) => setPur({ ...pu, terms: { ...pu.terms, [k]: { ...pu.terms[k], ...patch } } });
+  const setTerms = (k: ComponentKey, patch: Partial<PurchasingTerms>) => setPur({ ...pu, terms: { ...pu.terms, [k]: editTerms(data, k, pu.suppliers[k], pu.terms[k], patch) } });
   const setSupplier = (k: ComponentKey, name: string) => {
     // NCC chính mới trùng NCC phụ → bỏ NCC phụ của NL đó (game: NCC phụ phải là NCC khác)
     const secondary = { ...(pu.secondary ?? {}) };
     if (secondary[k] === name) delete secondary[k];
-    setPur({ ...pu, suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: listingTerms(data, k, name) }, secondary });
+    setPur({ ...pu, suppliers: { ...pu.suppliers, [k]: name }, terms: { ...pu.terms, [k]: termsForSupplier(data, k, name) }, secondary });
   };
   const setSecondary = (k: ComponentKey, name: string) => {
     const secondary = { ...(pu.secondary ?? {}) };
@@ -75,7 +75,7 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
           <button class="btn" disabled={!anyChanged || dis} onClick={() => setPur(structuredClone(b))}>Reset Purchasing về R0</button>
         </div>
         {lockReason && <p class="lock">🔒 {lockReason}</p>}
-        <p class="f-hint">Lựa chọn đúng như game (tab 4 "Lựa chọn khi đàm phán"). Đổi NCC → các ô đặt lại về điều kiện niêm yết của NCC mới. Đổi điều kiện thì game đổi contract index — bấm Calculate trong game rồi nhập <b>CI game hiển thị</b>.</p>
+        <p class="f-hint">Lựa chọn đúng như game (tab 4 "Lựa chọn khi đàm phán"). Đổi NCC → các ô đặt lại về điều kiện niêm yết của NCC mới; chọn lại NCC đang có hợp đồng → về đúng hợp đồng đang nhập. Đổi điều kiện thì web tự tra bảng CI game; muốn chắc thì bấm Calculate trong form của game rồi nhập <b>CI game hiển thị</b>.</p>
         {comps.map((k) => {
           const t = pu.terms[k], tb = b.terms[k];
           const pc = P.components.find((x) => x.key === k)!;
@@ -134,8 +134,14 @@ export function PurchasingTab({ data, inputs, base, res, baseRes, changed, setPu
                     {pc.secondary.leadTimeDays >= pc.leadTimeDays && <span class="warn-text"> — chậm hơn hoặc bằng NCC chính ({num(pc.leadTimeDays)} ngày): gần như không bù được thiếu hàng, vẫn trả phí</span>}</p>}
                 </div>
               )}
+              {pc.gameStale && <p class="small-text">Đã đổi điều khoản so với hợp đồng Round 2, nên web <b>không dùng thẳng</b> số đo cũ:
+                {pc.gameStale.ci !== null && <> CI {num(pc.gameStale.ci, 4)} → <b>{num(pc.contractIndex, 4)}</b> {pc.ciBasis === 'table' ? '(bảng CI game)' : ''}{pc.ciBasis !== 'table' && <Badge basis="estimate" />}.</>}
+                {pc.gameStale.reliability !== null && <> Reliability {pct(pc.gameStale.reliability)} (đo ở cam kết {pct(pc.gameStale.agreedReliability, 0)}) → <b>{pct(pc.reliability)}</b> <Badge basis="estimate" />.</>}
+                {pc.gameStale.rejection !== null && <> Rejection ở quality mới: chưa đo, tạm giữ {pct(pc.gameStale.rejection)} <Badge basis="estimate" />.</>}</p>}
+              {pc.ciNearestReliability !== null && <p class="warn-text small-text">⚠ Reliability cam kết {pct(t.agreedReliability, 0)} nằm ngoài khoảng game đã đo: giữ CI của mức {pct(pc.ciNearestReliability, 0)} <Badge basis="estimate" /></p>}
+              {pc.ciCurve && <p class="small-text">CI {num(pc.contractIndex, 4)}: game chưa đo riêng mức reliability {pct(t.agreedReliability, 0)} cho {pc.supplier}, web suy từ đường giá chung (khớp mọi mức đội đã đo ở 22 NCC) <Badge basis="estimate" /></p>}
               {pc.ciGameVsTable !== null && <p class="warn-text small-text">⚠ CI game đang nhập {num(pc.contractIndex, 4)} khác bảng CI game cho điều khoản hiện tại ({num(pc.ciGameVsTable, 4)}). Vừa đổi điều khoản? Xóa ô CI game để dùng bảng, hoặc nhập số game mới.</p>}
-              {(pc.ciStale || (!pc.isR0Supplier && pc.ciBasis !== 'game' && pc.ciBasis !== 'table')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
+              {((pc.ciStale && pc.ciNearestReliability === null) || (!pc.isR0Supplier && !pc.ciCurve && pc.ciBasis !== 'game' && pc.ciBasis !== 'table')) && <p class="warn-text small-text">⚠ Chưa nhập CI game: giá đang dùng CI {num(pc.contractIndex, 4)} trước đàm phán <Badge basis="estimate" /></p>}
             </fieldset>
           );
         })}

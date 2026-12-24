@@ -100,3 +100,15 @@ export function gameForecastPctR3(data: Round0Data, sku: SkuKey, webPct: number)
   const w = wd(data, sku);
   return w.r2 && w.r3 ? (w.r2 * (1 + webPct)) / w.r3 - 1 : null;
 }
+/**
+ * Các mức của ô Forecast: đúng bước 5% game nhận. `game` = % gõ trong game, `web` = % model dùng (Round 3: quy từ Weekly demand R3 về R2).
+ * Trước 24/12 web liệt kê bước 5% trên Weekly demand CŨ → mức 0% của Round 3 (web +6,6%) biến mất ngay khi thử mức khác, không quay lại được.
+ */
+export function forecastLevels(data: Round0Data, sku: SkuKey, lim: { min: number; max: number }): { game: number; web: number }[] {
+  const out: { game: number; web: number }[] = [];
+  for (let g = Math.round(lim.min * 100); g <= Math.round(lim.max * 100); g += 5) {
+    const web = webForecastPct(data, sku, g / 100);
+    if (web >= lim.min - 1e-12 && web <= lim.max + 1e-12) out.push({ game: g / 100, web });
+  }
+  return out;
+}
