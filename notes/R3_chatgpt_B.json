@@ -1,0 +1,12 @@
+{
+ "sc.products.Orange 1L.safetyStockWeeks": 2.4,
+ "sc.products.Orange PET.safetyStockWeeks": 1.5,
+ "sales.customers.SAVE.promotionHorizon": "Middle",
+ "sc.products.C-power PET.safetyStockWeeks": 2.3,
+ "purchasing.agreedReliability.Orange": 0.83,
+ "purchasing.vmi.Orange": true,
+ "sales.customers.SAVE.serviceLevel": 0.95,
+ "ops.outsourceFg": "Conventional",
+ "sales.customers.SAVE.orderDeadline": "17.00",
+ "sc.products.Mango 1L.safetyStockWeeks": 2.1
+}

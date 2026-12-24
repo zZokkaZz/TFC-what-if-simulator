@@ -1,7 +1,7 @@
 // Bộ công cụ đưa cho AI khác (scripts/bo-cong-cu-r3.ts) phải chấm giống bộ dò trong repo và chặn ô ngoài mức.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { build, CASES, cham, chamNhanh, choiLai } from '../scripts/bo-cong-cu-r3';
+import { build, CASES, cham, chamNhanh, choiLai, datBien } from '../scripts/bo-cong-cu-r3';
 import { d, gains, SKUS, START } from '../scripts/do-phuong-an-r3';
 import { khoTP, lost, nguoiKhoTP, overflowScale, tronTP } from '../scripts/so-that-r3';
 import r1 from '../src/data/official/round1_results.json';
@@ -27,8 +27,18 @@ describe('bộ công cụ R3', () => {
   it('chặn ô lạ, ô số thật (CI, reliability) và giá trị ngoài mức', () => {
     for (const p of [{ 'sales.customers.SAVE.ciGame': 1.2 }, { 'purchasing.terms.PET.reliabilityActual': 1 }, { 'ops.shifts': 9 }, { 'ops.mixer': 'x' }, { 'sc.products.C-power PET.safetyStockWeeks': 1 }, { 'purchasing.agreedReliability.Orange': 0.82 }]) expect(() => build(p as never), JSON.stringify(p)).toThrow();
   });
+  it('cắt đệm Squeeze: bản nhanh = bản đủ, chạy trước hay sau cũng cùng số (lỗi bộ nhớ chung ChatGPT tìm ra)', () => {
+    const p = { 'sc.components.Orange.safetyStockWeeks': 4.7, 'sales.customers.SAVE.orderDeadline': '12.00', 'sales.customers.SAVE.serviceLevel': 0.95, 'ops.outsourceFg': 'Conventional' };
+    datBien(0.3); const nhanh = chamNhanh(p).g; datBien(0.3); const du = cham(p).g, nhanhSau = chamNhanh(p).g; // datBien xóa bộ nhớ
+    du.forEach((g, n) => { expect(nhanh[n], CASES[n].name).toBeCloseTo(g, 6); expect(nhanhSau[n], CASES[n].name).toBeCloseTo(g, 6); });
+  });
+  it('thử khắc nghiệt: bộ đang nhập vẫn 0; tồn thấp hơn thì đệm Orange PET 1,5 gãy trước 1,7', () => {
+    const chot = JSON.parse(readFileSync('notes/R3_pa5_chot.json', 'utf8')), mep = { ...chot, 'sc.products.Orange PET.safetyStockWeeks': 1.5 };
+    datBien(0.7);
+    try { cham({}).g.forEach((g) => expect(g).toBeCloseTo(0, 9)); expect(cham(chot).chac).toBeGreaterThan(cham(mep).chac + 1); } finally { datBien(0.3); }
+  });
   it('3 phương án: không vi phạm giới hạn ô nhập, tăng ở cả hai vòng khi chơi lại', () => {
-    for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong', '4_thong_nhat']) {
+    for (const n of ['1_an_toan', '2_can_bang', '3_tan_cong', '4_thong_nhat', '5_chot']) {
       const p = JSON.parse(readFileSync(`notes/R3_pa${n}.json`, 'utf8')), i = build(p);
       expect((['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), n).toEqual([]);
       for (const x of choiLai(p)) expect(x.g, `${n} ${x.name}`).toBeGreaterThan(0);
@@ -43,6 +53,9 @@ describe('lớp số thật dựng lại đúng game R1, R2', () => {
       const ss = (G[n].decisions.sc.products as any)[s].safetyStockWeeks;
       expect(lost(n, s, ss)).toBe(0); expect(lost(n, s, ss - 1.2)).toBeGreaterThanOrEqual(lost(n, s, ss - 0.6));
     }
+  });
+  it('cắt đệm sâu hơn không bao giờ hụt ít hơn (mọi mã, mọi bước 0,1 tuần)', () => {
+    for (const n of [1, 2] as const) for (const s of SKUS) for (let v = 3.2, truoc = 0; v > 0.2; v = Math.round((v - 0.1) * 10) / 10) { const x = lost(n, s, v); expect(x, `R${n} ${s} ${v}`).toBeGreaterThanOrEqual(truoc - 1e-12); truoc = x; }
   });
   it('tiền kho thành phẩm = game; hệ số chỉnh tràn gần 1; tiền máy trộn lệch dưới 2%', () => {
     const mq = d.ops.mixers.find((m) => m.name === 'Fruitmix MQ')!;

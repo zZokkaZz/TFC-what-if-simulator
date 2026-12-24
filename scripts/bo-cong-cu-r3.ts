@@ -1,7 +1,7 @@
 /**
  * BỘ CÔNG CỤ DÒ PHƯƠNG ÁN R3 cho AI khác (ChatGPT, Codex…): model thật + dữ liệu, gói thành MỘT file chạy bằng Node, không cần cài gì.
  * Đóng gói: npx tsx scripts/dong-goi-chatgpt.ts. Không đổi model, không đổi hệ số trong file.
- *   goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>
+ *   goc | cham <pa.json> [bien=0.3] | do [giay=60] [hat=1] [kho=None|Conventional|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>
  * Phương án = CHỈ các ô đổi so với bộ R3 đang nhập, vd {"sc.products.Orange 1L.safetyStockWeeks":2.8,"sales.customers.SAVE.orderDeadline":"12.00"}.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -110,7 +110,9 @@ export const CASES: Case[] = [
 /** Chơi lại đúng một vòng bằng đường tồn của vòng đó. */
 const REPLAY: Case[] = [2, 1].flatMap((n) => [0.0015, 0].map((x) => ({ name: `chơi lại Round ${n}, deadline ${x ? 'thường' : 'vô tác dụng'}`, c: { ...N0, [DL]: x }, that: n as Vong })));
 /** Hai vòng là mẫu nhỏ: tình huống "đệm tệ" cho cả đường tồn thật thấp hơn 0,3 tuần rồi mới cắt, lấy vòng tệ hơn. */
-const BIEN = 0.3;
+let BIEN = 0.3;
+/** Thử khắc nghiệt: tồn vòng tới thấp hơn cả R1 và R2 bao nhiêu tuần (hai tình huống "đệm tệ", "xui kép"). Bộ đang nhập không đổi điểm. */
+export const datBien = (x: number) => { BIEN = x; own.clear(); };
 const own = new Map<string, number>(), slOf = (r: Results, s: string) => r.sc.products.find((p) => p.sku === s)!.slPiecesEst;
 const penalty = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && x.label.startsWith('Penalty service level')).reduce((a, x) => a + x.value, 0);
 /** Phần model tự trừ khi CHỈ đổi một ô đệm trên bộ đang nhập (để thay bằng số thật, không trừ hai lần). Gọi trong withC. */
@@ -152,7 +154,8 @@ function roiCase(s: Case, i: Inputs, r: Results, r0: () => Results): number {
   if (o < START.sc.components.Orange.safetyStockWeeks - 1e-9) {
     // phạt do cắt đệm Squeeze, tính ngay trên phương án này (đúng mức hứa của nó), rồi trả lại một nửa
     const j = structuredClone(i); j.sc.components.Orange.safetyStockWeeks = START.sc.components.Orange.safetyStockWeeks;
-    const id = `${sig}|squeeze|${JSON.stringify(i)}`, v = own.get(id) ?? penalty(simulate(j, d)) - penalty(r);
+    // cả hai vế chạy lại dưới đúng hệ số của tình huống: `r` của bản nhanh dùng chung một độ dốc deadline (lỗi ChatGPT tìm ra 24/12)
+    const id = `${sig}|squeeze|${JSON.stringify(i)}`, v = own.get(id) ?? penalty(simulate(j, d)) - penalty(simulate(i, d));
     if (own.size < 200000) own.set(id, v);
     roi += (0.5 * Math.max(0, v)) / inv;
   }
@@ -253,6 +256,7 @@ function search(sec: number, seed: number, kho: string, thoi: string, tu: Plan[]
 function cli() {
 const [cmd, ...rest] = process.argv.slice(2);
 const files = rest.filter((x) => !x.includes('=')), opt = Object.fromEntries(rest.filter((x) => x.includes('=')).map((x) => x.split('=')));
+if (opt.bien) { datBien(Number(opt.bien)); console.log(`Thử khắc nghiệt: tồn thấp hơn ${opt.bien} tuần (thường 0.3)`); }
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const planOf = (p: string): Plan => { const j = read(p); return j.top ? j.top[0].phuongAn : j.phuongAn ?? j; };
 if (cmd === 'goc') {
@@ -280,6 +284,6 @@ else if (cmd === 'do') {
   console.log(`Cả bộ: chắc ${f(all.chac)} | tb ${f(all.tb)}. Bỏ từng ô thì mất:`);
   const rows = Object.keys(p).map((k) => { const q = { ...p }; delete q[k]; const c = cham(q); return { k, a: all.chac - c.chac, b: all.tb - c.tb }; }).sort((x, y) => y.a + y.b - x.a - x.b);
   for (const x of rows) console.log(`  ${x.k}: ${current(x.k)} → ${p[x.k]} | chắc ${f(x.a)} | tb ${f(x.b)}`);
-} else console.log('Lệnh: goc | cham <pa.json> | do [giay=60] [hat=1] [kho=None|Conventional|Automated|MCC|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>');
+} else console.log('Lệnh: goc | cham <pa.json> [bien=0.5] | do [giay=60] [hat=1] [kho=None|Conventional|Automated|MCC|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>');
 }
 if (/bo-cong-cu-r3|tfc-r3/.test(process.argv[1] ?? '')) cli();

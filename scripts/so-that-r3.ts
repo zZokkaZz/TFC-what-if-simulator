@@ -18,20 +18,30 @@ export type Vong = 1 | 2;
 export type DecTP = Record<string, { safetyStockWeeks: number; productionIntervalDays: number }>;
 
 const lostMemo = new Map<string, number>();
-/** Phần nhu cầu (0–1) không giao được THÊM so với chính vòng đó nếu SKU chạy với safety stock `ss`. */
+/**
+ * Phần nhu cầu (0–1) không giao được THÊM so với chính vòng đó nếu SKU chạy với safety stock `ss`.
+ * Cắt nhiều hơn không bao giờ hụt ít hơn: cách đếm "hụt lại mỗi đợt" lấy mức cao nhất của mọi mức cắt nhỏ hơn. (Nó gộp hai đợt làm một khi cắt sâu,
+ * nên bản trước 24/12 báo Orange 1L R2 hụt 4,85 điểm ở một mức rồi tụt còn 3,90 khi cắt sâu thêm 0,1 tuần: bậc giả.)
+ */
 export function lost(n: Vong, sku: SkuKey, ss: number): number {
   const k = `${n}|${sku}|${ss}`, h = lostMemo.get(k);
   if (h !== undefined) return h;
-  const cut = GAME[n].decisions.sc.products[sku].safetyStockWeeks - ss;
+  const cut = Math.round((GAME[n].decisions.sc.products[sku].safetyStockWeeks - ss) * 1000) / 1000;
+  let moiDot = 0;
+  for (let c = cut; c > 1e-9; c -= 0.1) moiDot = Math.max(moiDot, dem(n, sku, c).moiDot);
+  const v = (dem(n, sku, cut).motLan + moiDot) / 2 / 26;
+  lostMemo.set(k, v);
+  return v;
+}
+/** Hai cách đếm (tuần nhu cầu): hụt một lần rồi thôi / hụt lại mỗi đợt chìm. */
+function dem(n: Vong, sku: SkuKey, cut: number): { motLan: number; moiDot: number } {
   let once = 0, lift = 0, again = 0, depth = 0;
   if (cut > 0) for (const x of GAME[n].dailyStockWeeks.products[sku]) {
     const y = x - cut;
     if (y + lift < 0) { once -= y + lift; lift = -y; }
     if (y < 0) depth = Math.max(depth, -y); else { again += depth; depth = 0; }
   }
-  const v = (once + again + depth) / 2 / 26;
-  lostMemo.set(k, v);
-  return v;
+  return { motLan: once, moiDot: again + depth };
 }
 
 const pal: Record<Vong, number[]> = { 1: [], 2: [] }, overK: Record<Vong, number> = { 1: 1, 2: 1 };

@@ -116,7 +116,7 @@ Operating profit 1189455 | Investment 3689893 | đạt kế hoạch 90.4%
   SAVE: hứa 95%, model giao 95.01%
 ```
 
-Ba phương án của Claude: 1. An toàn CHẮC +1,53, TRUNG BÌNH +1,93, ĐIỂM +1,65. 2. Cân bằng +2,35, +2,69, +2,45. 3. Tấn công +2,59, +3,44, +2,85.
+Ba phương án của Claude: 1. An toàn CHẮC +1,53, TRUNG BÌNH +1,93, ĐIỂM +1,65. 2. Cân bằng +2,35, +2,69, +2,45. 3. Tấn công +2,43, +3,39, +2,72.
 
 ## 9. Trả kết quả đúng mẫu này
 

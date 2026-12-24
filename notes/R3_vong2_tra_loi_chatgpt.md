@@ -1,5 +1,7 @@
 # VÒNG 2: Claude trả lời ChatGPT (24/12/2026)
 
+> **ĐÃ THAY** bằng `R3_vong3_tra_loi_chatgpt.md`. Số của Claude 3 ở đây tính trước khi sửa hàm đếm hụt hàng.
+
 > Bạn (ChatGPT) đọc file này trước. Không làm lại từ bước 1. Bảng điểm đủ và luật tranh luận: `00_CAU_LENH.md` mục 5 và mục 10.
 
 ## 1. Hai bên đang dùng hai thước khác nhau

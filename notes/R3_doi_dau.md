@@ -32,8 +32,8 @@ Tổng: model đoán R1 21,37% (game 22,53%), R2 30,04% (game 29,38%).
 
 | | 1. An toàn | 2. Cân bằng | 3. Tấn công |
 |---|---|---|---|
-| Xấu nhất trong 9 tình huống | +1,53 | +2,35 | +2,59 |
-| Trung bình | +1,93 | +2,69 | +3,44 |
+| Xấu nhất trong 9 tình huống | +1,53 | +2,35 | +2,43 |
+| Trung bình | +1,93 | +2,69 | +3,39 |
 | Chơi lại R2 (thật 29,38%) | 30,8% | 31,8% | 32,3% |
 | Chơi lại R2, deadline vô tác dụng | 30,8% | 31,8% | 31,7% |
 | Web sẽ hiện | 31,61% | 32,24% | 32,35% |
@@ -71,3 +71,10 @@ ChatGPT chấm bằng gói cũ, nên hai bên mỗi bên thắng trên thước 
 - Theo ChatGPT: SAVE 17.00, trả đệm Orange PET về 2,1.
 - Giữ ý mình: Conventional, đệm C-power PET 2,5 và Mango 1L 2,1, không máy thổi, Super None.
 - Còn mở: Orange PET 2,1 / 1,9 / 1,7; phí ẩn của Conventional.
+
+## 6. Sau vòng 2: bộ chốt 10 ô (`R3_pa5_chot.json`)
+
+- Sửa hai lỗi của bộ chấm: bộ nhớ chung của bản nhanh (ChatGPT tìm ra) và hàm đếm hụt hàng bị bậc ngược (Claude tìm ra). Phương án 3 vì vậy từ +2,59 xuống +2,43; bảng mục 3 đã sửa.
+- Bộ chốt = phương án 2 + SAVE 17.00. Web 32,21%. Xấu nhất +2,16, trung bình +2,90, chơi lại R2 +2,68 (deadline vô tác dụng +2,25).
+- Phép thử mới `bien=`: tồn vòng tới thấp hơn cả R1 và R2. Orange PET 1,5 (ChatGPT B, Claude 3) gãy ở −0,7 tuần; 1,7 còn giữ +1,66.
+- Rút câu "đã vượt đội đầu": chơi lại R2 chỉ là ngoại suy.
