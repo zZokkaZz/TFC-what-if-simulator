@@ -1,5 +1,6 @@
 // Hiệu chỉnh 22/12/2026 (ASSUMPTIONS 63): 4 hệ số sửa theo kết quả official R1 + R2, kiểm lại trên trial R1 + R2.
 // Số game đọc từ JSON (test dữ liệu so từng ô với Excel). Ghi cả chỗ khá lên lẫn chỗ tệ đi.
+// `now` = bản 22/12 (chưa có lớp neo Round 2 của 24/12 — bản đó ở tests/neo-r2.test.ts).
 import { describe, expect, it } from 'vitest';
 import t0 from '../src/data/round0.json';
 import t1j from '../src/data/round1.json';
@@ -12,7 +13,7 @@ import { baselineInputs, simulate } from '../src/model/simulate';
 import { round1Inputs } from '../src/model/round1';
 import { round2Inputs } from '../src/model/round2';
 import { BEFORE_2212, COEFFS } from '../src/model/assumptions';
-import { before2212 } from './truoc2212';
+import { before2212, before2412 } from './truoc2212';
 
 process.env.OFFICIAL_R2 = '1';
 const { g: o2g, inputsAct } = await import('../scripts/backtest-official-r2');
@@ -29,7 +30,7 @@ const ROUNDS: { name: string; d: Round0Data; i: Inputs; g: any; roi: number }[] 
   { name: 'official R1', d: off, i: inR1, g: o1, roi: o1.ranking.roi },
   { name: 'official R2', d: off, i: inputsAct as Inputs, g: o2, roi: o2.ranking.roi },
 ];
-const res = ROUNDS.map((x) => ({ ...x, now: simulate(x.i, x.d), old: before2212(() => simulate(x.i, x.d)) }));
+const res = ROUNDS.map((x) => ({ ...x, now: before2412(() => simulate(x.i, x.d)), old: before2212(() => simulate(x.i, x.d)) }));
 const rmse = (xs: number[]) => Math.sqrt(xs.reduce((s, x) => s + x * x, 0) / xs.length);
 const obs = (r: Results, g: any) => rmse(r.sc.products.map((p) => p.obsoleteEst - (g.products[p.sku].obsolete ?? g.products[p.sku].obsoletes)));
 const stock = (r: Results, g: any) => r.sc.components.reduce((s, c) => s + Math.abs(c.stockValue - g.components[c.key].stockValue), 0);

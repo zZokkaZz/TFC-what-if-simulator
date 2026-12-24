@@ -8,6 +8,7 @@ import { simulate } from '../src/model/simulate';
 import r1 from '../src/data/official/round1_results.json';
 import r2 from '../src/data/official/round2_results.json';
 import { validateDept } from '../src/sync/limits';
+import { before2412 } from './truoc2212';
 
 const A = { 'sales.customers.SAVE.orderDeadline': '12.00', 'sc.products.Orange 1L.safetyStockWeeks': 2.8, 'purchasing.vmi.Orange': true, 'ops.outsourceFg': 'Conventional' };
 describe('bộ công cụ R3', () => {
@@ -41,7 +42,7 @@ describe('bộ công cụ R3', () => {
   it('bản cuối 9 ô = bộ hai bên chốt trừ VMI; web 32,15%', () => {
     const cuoi = JSON.parse(readFileSync('notes/R3_chot_cuoi.json', 'utf8')), chung = JSON.parse(readFileSync('notes/R3_pa5_chot.json', 'utf8'));
     expect({ ...cuoi, 'purchasing.vmi.Orange': true }).toEqual(chung);
-    const inp = build(cuoi), r = simulate(inp, d);
+    const inp = build(cuoi), r = before2412(() => simulate(inp, d)); // số web lúc chốt bộ 9 ô; web từ 24/12: tests/neo-r2.test.ts
     expect(inp.purchasing.vmi?.Orange ?? false).toBe(false);
     expect(r.finance.roi * 100).toBeCloseTo(32.15, 2);
   });

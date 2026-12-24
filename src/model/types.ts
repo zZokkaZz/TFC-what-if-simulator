@@ -1,3 +1,4 @@
+import type { SlNeo } from './neoR2';
 import type { ComponentKey, SkuKey } from '../data/types';
 import type { ForecastEffect } from './forecast';
 
@@ -361,6 +362,8 @@ export interface Results {
   conservative: { sales: SalesResults; realizedRevenue: number; operatingProfit: number; roi: number };
   /** R2: ô forecast → SS / lot size hiệu dụng (ước lượng, src/model/forecast.ts) */
   forecast: ForecastEffect;
+  /** Vòng chính thức: mức giao neo Round 2 thật (null = đang dùng chuỗi neo R0) — src/model/neoR2.ts */
+  neo: SlNeo | null;
 }
 
 /** Bậc thay đổi điều khoản (dương = CI tăng theo hướng Info Center). SL & shelf life tính theo điểm %, payment term theo tuần. */

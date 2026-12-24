@@ -5,6 +5,7 @@ import trial from '../src/data/round0.json';
 import type { Round0Data } from '../src/data/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildIssues, gameComments } from '../src/model/issues';
+import { before2412 } from './truoc2212';
 
 const d = off as unknown as Round0Data;
 const base = baselineInputs(d);
@@ -29,7 +30,7 @@ describe('Vấn đề R0 chính thức (không đổi quyết định)', () => {
 describe('Đổi quyết định → vấn đề chuyển trạng thái', () => {
   it('4 ca: dây chuyền hết quá tải; SL 3 khách vượt hứa → đã xử lý', () => {
     const i = structuredClone(base); i.ops.shifts = 4;
-    const r = simulate(i, d);
+    const r = before2412(() => simulate(i, d)); // chuỗi neo R0: SAVE vừa vượt 90%; lớp neo Round 2 cho 89,8% → vẫn là vấn đề
     const is = buildIssues(d, r, b);
     const st = (id: string) => is.find((x) => x.id === id)?.resolved;
     expect(st('sales-sl-SAVE')).toBe(true);

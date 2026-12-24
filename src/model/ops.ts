@@ -145,17 +145,21 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     const prodLiters = prodUnits * p.litersPerUnit;
     // Category management bỏ SKU với mọi khách → nhu cầu 0 → không sản xuất (game: "dòng SKU biến mất")
     const active = prodUnits > 0;
-    const batchesPerWeek = active ? ROUND.daysPerWeek / P : 0;
-    const batchLiters = active ? prodLiters / batchesPerWeek : 0;
+    let batchesPerWeek = active ? ROUND.daysPerWeek / P : 0;
+    let batchLiters = active ? prodLiters / batchesPerWeek : 0;
     const lots = active ? Math.max(1, Math.ceil(batchLiters / mixer.maxBatchL - 1e-9)) : 0;
     const lotL = active ? Math.max(mixer.minBatchL, batchLiters / lots) : 0;
-    const excess = lots * lotL - batchLiters;
+    let excess = lots * lotL - batchLiters;
+    // Vòng chính thức (24/12, ASSUMPTIONS 68): lít dư vì mẻ tối thiểu nằm lại trong tồn và lần sau làm ít đi (mentor: "interval thực tế ≥ chọn"),
+    // không phải tiêu thụ thêm nguyên liệu mỗi mẻ → chu kỳ thật dài ra, sản lượng không đổi
+    const stretched = !!data.slAnchorR2 && COEFFS.mixerSurplusToStock.value >= 0.5 && excess > 1e-6;
+    if (stretched) { batchLiters = lots * lotL; batchesPerWeek = prodLiters / batchLiters; excess = 0; }
     const lostUnitsPerChangeover = activeOn(ls.name) > 1 ? (line.startupLoss * speed * BOTTLING.startupLossHours) / p.litersPerUnit : 0;
     return {
       sku, demandUnits: demand[sku], prodUnits, prodLiters, intervalDays: P, batchesPerWeek, batchLiters,
       mixerLotsPerBatch: lots, mixerLotL: lotL, excessLitersPerBatch: excess,
       availability: cal.skuAvailability[sku], adherence: 0,
-      startupLossEur: active ? (ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
+      startupLossEur: active ? (stretched ? batchesPerWeek * ROUND.weeks : ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
       line: ls.name, mixer: mixer.name, capacityAdherence: 0,
     };
   });

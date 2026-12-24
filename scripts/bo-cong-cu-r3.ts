@@ -1,4 +1,5 @@
 /**
+ * [BẢN CŨ, đã dùng để chốt bộ 9 ô ngày 24/12 — chạy MODEL TRƯỚC 24/12; bộ chấm đang dùng: scripts/cham-r3.ts]
  * BỘ CÔNG CỤ DÒ PHƯƠNG ÁN R3 cho AI khác (ChatGPT, Codex…): model thật + dữ liệu, gói thành MỘT file chạy bằng Node, không cần cài gì.
  * Đóng gói: npx tsx scripts/dong-goi-chatgpt.ts. Không đổi model, không đổi hệ số trong file.
  *   goc | cham <pa.json> [bien=0.3] | do [giay=60] [hat=1] [kho=None|Conventional|tudo] [thoi=khong|co|tudo] [trong=0.7] [out=f.json] | chung <f.json…> | boc <pa.json>
@@ -9,15 +10,15 @@ import { d, roiAdj, SKUS, START as S0, withC } from './do-phuong-an-r3';
 import { khoThue, khoTP, lost, nguoiKhoTP, tronTP, type Vong } from './so-that-r3';
 import type { ComponentKey, SkuKey } from '../src/data/types';
 import type { Inputs, Results } from '../src/model/types';
-import { BEFORE_2212 } from '../src/model/assumptions';
+import { BEFORE_2212, BEFORE_2412 } from '../src/model/assumptions';
 import { purCiFromTable } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
 import { defaultTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { simulate } from '../src/model/simulate';
 import { validateDept } from '../src/sync/limits';
 
-type V = string | number | boolean;
-type Plan = Record<string, V>;
+export type V = string | number | boolean;
+export type Plan = Record<string, V>;
 type Dom = { v: V[]; ord: boolean };
 const START = structuredClone(S0);
 for (const t of Object.values(START.sales.customers)) t.ciGame = null; // CI tra bảng Negotiate
@@ -26,7 +27,7 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 
 // ---------- Ô được đổi và mức được phép ----------
 const range = (a: number, b: number, s: number) => Array.from({ length: Math.round((b - a) / s) + 1 }, (_, k) => r2(a + k * s));
-const DOM: Record<string, Dom> = {};
+export const DOM: Record<string, Dom> = {};
 const ord = (k: string, v: number[]) => { DOM[k] = { v, ord: true }; };
 const cat = (k: string, v: V[]) => { DOM[k] = { v, ord: false }; };
 ord('ops.rmPalletLocations', range(50, 700, 25)); ord('ops.rmFte', range(1, 5, 1)); ord('ops.intakeDays', range(1, 8, 1));
@@ -60,13 +61,17 @@ for (const c of CUSTS) {
 /** Được CHẤM nhưng bộ dò không tự đổi: forecast % ở game (hạ forecast = cắt đệm trá hình); kiểm hàng (model chỉ thấy phí, không thấy lợi). */
 const EXTRA: Record<string, Dom> = Object.fromEntries(SKUS.map((s) => [`sales.forecastGame.${s}`, { v: range(-0.1, 0.15, 0.05), ord: true }]));
 for (const c of CUSTS) EXTRA[`sales.customers.${c}.promotionalPressure`] = { v: ['None', 'Light', 'Middle', 'Heavy'], ord: false }; // model chưa tính biến động thêm do khuyến mãi
+/** Luật chia hàng thiếu: 'Proportional' hoặc thứ tự ưu tiên khách. */
+const UU_TIEN = ['Proportional', ...CUSTS.flatMap((a) => CUSTS.filter((b) => b !== a).map((b) => [a, b, CUSTS.find((c) => c !== a && c !== b)!].join('>')))];
+EXTRA['sales.uuTien'] = { v: UU_TIEN, ord: false };
 for (const c of COMPS) EXTRA[`ops.rmInspection.${c}`] = { v: [true, false], ord: false };
 
 const split = (k: string) => k.split('.');
 const norm = (v: unknown) => (typeof v === 'string' ? v.replace(/ ?(am|pm)$/i, '') : v);
-function current(k: string): V {
+export function current(k: string): V {
   if (k.startsWith('purchasing.agreedReliability.')) return START.purchasing.terms[split(k)[2] as ComponentKey].agreedReliability;
   if (k.startsWith('sales.forecastGame.')) return 0;
+  if (k === 'sales.uuTien') return /priority/i.test(START.sales.shortageRule) ? START.sales.customerPriority.join('>') : 'Proportional';
   let o: any = START; for (const x of split(k)) o = o?.[x];
   return (norm(o ?? false)) as V;
 }
@@ -84,6 +89,10 @@ export function build(p: Plan): Inputs {
       if (t.reliabilityActual !== null) t.reliabilityActual = Math.max(0, Math.min(1, t.reliabilityActual + reliabilityShift(v - t.agreedReliability)));
       t.agreedReliability = v; t.ciGame = null; continue;
     }
+    if (k === 'sales.uuTien') {
+      i.sales.shortageRule = d.sales.options.find((o) => o.key === 'shortageRule')!.choices!.find((x) => /priority/i.test(x))!;
+      i.sales.customerPriority = String(p[k]).split('>'); continue;
+    }
     if (k.startsWith('sales.forecastGame.')) { i.sales.forecastPct[s[2] as SkuKey] = webForecastPct(d, s[2] as SkuKey, Number(p[k])); continue; }
     let o: any = i; for (const x of s.slice(0, -1)) o = o[x] ??= {};
     o[s.at(-1)!] = p[k];
@@ -95,7 +104,7 @@ export function build(p: Plan): Inputs {
 // "số thật": đệm thành phẩm và chỗ kho chấm bằng đường tồn thật từng ngày của R1 + R2 (so-that-r3.ts) thay cho công thức; cỡ đơn không nhảy bậc xe/bồn;
 // đệm Squeeze chỉ bị phạt một nửa mức model (hai vòng thật tồn chưa từng dưới 1,2 tuần). "web" = đúng model đang chạy trên web.
 interface Case { name: string; c: Record<string, number>; slip?: number; that?: 'tb' | 'xau' | Vong }
-const OLD = BEFORE_2212 as unknown as Record<string, number>, N0 = { orderTradeUnitRounding: 0 }, DL = 'deadlineShortagePerHour';
+const OLD = BEFORE_2212 as unknown as Record<string, number>, N0 = { orderTradeUnitRounding: 0, ...BEFORE_2412 }, DL = 'deadlineShortagePerHour';
 export const CASES: Case[] = [
   { name: 'số thật', c: { ...N0, [DL]: 0.0015 }, that: 'tb' },
   { name: 'số thật, deadline nhạy', c: { ...N0, [DL]: 0.005 }, that: 'tb' },
@@ -104,7 +113,7 @@ export const CASES: Case[] = [
   { name: 'số thật, trượt 1 điểm', c: { ...N0, [DL]: 0.0015 }, that: 'tb', slip: 0.01 },
   { name: 'đệm tệ (vòng tệ hơn, tồn −0,3 tuần)', c: { ...N0, [DL]: 0.0015 }, that: 'xau' },
   { name: 'xui kép (trượt, đệm tệ, deadline 0)', c: { ...N0, [DL]: 0 }, that: 'xau', slip: 0.01 },
-  { name: 'web', c: { [DL]: 0.0015 } },
+  { name: 'web', c: { [DL]: 0.0015, ...BEFORE_2412 } },
   { name: 'model cũ, deadline nhạy', c: { ...OLD, ...N0, [DL]: 0.005 } },
 ];
 /** Chơi lại đúng một vòng bằng đường tồn của vòng đó. */
@@ -193,7 +202,7 @@ let BASE_N: number[] | null = null;
 export const chamNhanh = (p: Plan) => { BASE_N ??= roisNhanh(START); return gop(roisNhanh(build(p)).map((x, n) => (x - BASE_N![n]) * 100)); };
 const f = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
 function detail(p: Plan) {
-  const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), c = cham(p), r = simulate(i, d);
+  const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k])), c = cham(p), r = withC(BEFORE_2412, () => simulate(i, d));
   console.log('Tăng ROI (điểm %) so với bộ R3 đang nhập, từng tình huống:');
   CASES.forEach((s, n) => console.log(`  ${s.name.padEnd(42)} ${f(c.g[n])}   (ROI model ${((BASE[n] + c.g[n] / 100) * 100).toFixed(2)}%)`));
   for (const x of choiLai(p)) console.log(`  ${x.name.padEnd(42)} ${f(x.g)}`);

@@ -13,6 +13,7 @@ import { activeSupplier, COMPONENTS, secondarySuppliers, simulatePurchasing, typ
 import { forecastEffect } from './forecast';
 import { applyVmi, storageData } from './round3';
 import { ROUND } from './rules';
+import { scWithNeo, slNeo, slNeoOn, type NeoRef } from './neoR2';
 import type { ComponentKey, SkuKey } from '../data/types';
 
 export { baselineInputs } from './baseline';
@@ -58,7 +59,28 @@ function basePurchasing(data: Round0Data, est: Est) {
   return b;
 }
 
+/** Mốc neo Round 2: chạy chính bộ Round 2 bằng chuỗi cũ một lần, nhớ theo chữ ký hệ số. */
+const neoRefCache = new WeakMap<Round0Data, Map<Est, Map<string, NeoRef>>>();
+export function neoRef(data: Round0Data, est: Est = EST): NeoRef {
+  const sig = coeffsSignature();
+  let m = neoRefCache.get(data);
+  if (!m) { m = new Map(); neoRefCache.set(data, m); }
+  let ms = m.get(est);
+  if (!ms) { ms = new Map(); m.set(est, ms); }
+  let b = ms.get(sig);
+  if (!b) {
+    const p = run(data.slAnchorR2!.inputs, data, est, false).ops.production;
+    b = { capacity: Object.fromEntries(p.map((x) => [x.sku, x.capacityAdherence])), availability: Object.fromEntries(p.map((x) => [x.sku, x.availability])), products: forecastEffect(data.slAnchorR2!.inputs, data).modelInputs.sc.products };
+    ms.set(sig, b);
+  }
+  return b;
+}
+
 export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): Results {
+  return run(decisions, data, est, slNeoOn(data));
+}
+
+function run(decisions: Inputs, data: Round0Data, est: Est, neoOn: boolean): Results {
   // R3 VMI khách: game tự đặt deadline 14.00 + Pallet → mọi phòng dùng điều khoản đó. Không bật → đúng `decisions`.
   const inputs = applyVmi(decisions, data);
   const cal = getCalibration(data);
@@ -87,8 +109,10 @@ export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): R
   };
   // Số hiển thị neo vào số đề bài: R0 + (mô hình − mô hình baseline)
   const ops = anchorOps(opsRaw, base, data, cal.flexProductivity);
-  // M3 Sales: service level TP → penalty → realized revenue
-  const sales = simulateSales(data, scQty, inputs);
+  // M3 Sales: service level TP → penalty → realized revenue. Vòng chính thức: mức giao neo Round 2 (neoR2.ts), bản thận trọng nhận nửa phần cải thiện
+  const ref = neoOn ? neoRef(data, est) : null;
+  const neo = ref ? slNeo(data, inputs, mi, ops, ref) : null, neoCons = ref ? slNeo(data, inputs, mi, ops, ref, true) : null;
+  const sales = simulateSales(data, scQty, inputs, undefined, neo);
   const rev = sales.realizedRevenue;
   const rev0 = data.finance.totals.realizedRevenue;
   const supOf = (i: Inputs) => Object.fromEntries(COMPONENTS.map((c) => [c, activeSupplier(i, data, c)])) as Record<ComponentKey, ActiveSupplier>;
@@ -107,7 +131,7 @@ export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): R
   const prodR0 = data.finance.totals.productionCosts, dBase = demandUnits(base), dNow = demandUnits(opsRaw);
   const pcr = prodR0 > 0 && dNow > 0 && dBase > 0 ? (prodCost / dNow) / (prodR0 / dBase) : 1;
   const prodCostRatio = Math.abs(pcr - 1) < 1e-9 ? 1 : pcr;
-  const { sc, materialRatio } = repriceStock(scQty, data, priceOf(purchasing), priceOf(basePurchasing(data, est)), unitCostBySku(data), prodCostRatio);
+  const { sc: scOld, materialRatio } = repriceStock(scQty, data, priceOf(purchasing), priceOf(basePurchasing(data, est)), unitCostBySku(data), prodCostRatio);
   const skuLoss = (o: typeof ops) => o.production.reduce((s, p) => s + p.startupLossEur * (materialRatio[p.sku] ?? 1), 0);
   if (Object.values(materialRatio).some((r) => Math.abs(r - 1) > 1e-12)) {
     ops.line = { ...ops.line, startupLossEur: ops.line.startupLossEur * (skuLoss(opsRaw) / Math.max(1e-9, opsRaw.line.startupLossEur)) };
@@ -120,10 +144,11 @@ export function simulate(decisions: Inputs, data: Round0Data, est: Est = EST): R
     ops.lines = ops.lines.length === 1 ? [{ ...ops.lines[0], startupLossEur: ops.line.startupLossEur }]
       : ops.lines.map((l) => ({ ...l, startupLossEur: l.startupLossEur * lineRatio(l.skus) }));
   }
+  const sc = scWithNeo(scOld, neo, neoCons);
   const finance = simulateFinance(data, ops, sc, purchasing, sales);
   // V1 "thận trọng": SL = min(phương án B, C) từng SKU → doanh thu thấp hơn hoặc bằng; chỉ doanh thu đổi (Investment giữ nguyên)
-  const salesCons = simulateSales(data, { ...sc, products: sc.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons, sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: p.slOrderLinesEstCons } } })) }, inputs);
+  const salesCons = simulateSales(data, { ...scOld, products: scOld.products.map((p) => ({ ...p, slPiecesEst: p.slPiecesEstCons, sheet: { ...p.sheet, slOrderLines: { ...p.sheet.slOrderLines, value: p.slOrderLinesEstCons } } })) }, inputs, undefined, neoCons);
   const opCons = finance.operatingProfit - (sales.realizedRevenue - salesCons.realizedRevenue);
   const conservative = { sales: salesCons, realizedRevenue: salesCons.realizedRevenue, operatingProfit: opCons, roi: opCons / finance.investment };
-  return { ops, opsRaw, sc, purchasing, sales, finance, conservative, forecast };
+  return { ops, opsRaw, sc, purchasing, sales, finance, conservative, forecast, neo };
 }

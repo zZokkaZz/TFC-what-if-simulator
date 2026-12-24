@@ -17,7 +17,7 @@ import { simulate } from '../src/model/simulate';
 import { crossWarnings } from '../src/model/warnings';
 import { leanR3, validateDept } from '../src/sync/limits';
 import { makeSanitizer } from '../src/sync/sanitize';
-import { before2212 } from './truoc2212';
+import { before2212, before2412 } from './truoc2212';
 
 const d = off as unknown as Round0Data, r3 = r3j as unknown as OfficialR3Data, o = d.newOptionsR3!;
 const start = officialR3StartInputs(d, r3, r2q as unknown as OfficialR1Results);
@@ -77,7 +77,9 @@ describe('tự thổi chai PET', () => {
     // giá hàng (chưa gồm vận chuyển) × hệ số game; "giá thực trả" của game gồm cả vận chuyển nên giảm nhiều hơn
     expect(pet(r).basePrice / pet(base).basePrice).toBeCloseTo(o.inflatePet.priceFactor, 9);
     expect(pet(r).goodsValue / pet(r).amountPurchased / (pet(base).goodsValue / pet(base).amountPurchased)).toBeCloseTo(o.inflatePet.priceFactor, 6);
-    expect(r.purchasing.components.find((c) => c.key === 'Orange')!.pricePaid).toBeCloseTo(base.purchasing.components.find((c) => c.key === 'Orange')!.pricePaid, 9);
+    // Orange không đổi giá: so ở cỡ đơn tròn bồn (bản trước 24/12); cỡ đơn không tròn thì phí xe / lít nhích 0,0001% theo lượng dùng
+    const [a, b] = before2412(() => [run((i) => { i.ops.inflatePet = true; }), run(() => {})]).map((x) => x.purchasing.components.find((c) => c.key === 'Orange')!.pricePaid);
+    expect(a).toBeCloseTo(b, 9);
   });
   it('kho NL và phí vận chuyển giảm; doanh thu gộp hợp đồng không đổi', () => {
     expect(r.ops.rm.avgPallets).toBeLessThan(base.ops.rm.avgPallets);

@@ -66,7 +66,9 @@ export function componentFlows(inputs: Inputs, data: Round0Data, cal: Calibratio
     const tuR0 = data.purchasing.contracts.find((x) => x.component === c)?.tradeUnit ?? sup.tradeUnit;
     // Không còn SKU nào dùng NL này (cat.mgmt bỏ hết) → không đặt hàng (trước 12/12 vẫn kẹp ≥ 1 trade unit → tồn "ma", Antigravity R2 #3)
     let order = unit && usage > 1e-12 ? Math.max(lotOrder, unit) : lotOrder;
-    if (COEFFS.orderTradeUnitRounding.value >= 0.5 && unit && sup.tradeUnit.trim().toLowerCase() !== tuR0.trim().toLowerCase()) order = Math.ceil(order / unit - 1e-9) * unit;
+    // Vòng chính thức (24/12, mục 68): cỡ đơn TB của game không phải bội số xe / bồn → không tròn, hết bậc nhảy khi lượng dùng nhích một chút
+    const smooth = !!data.slAnchorR2 && COEFFS.orderSizeSmooth.value >= 0.5;
+    if (!smooth && COEFFS.orderTradeUnitRounding.value >= 0.5 && unit && sup.tradeUnit.trim().toLowerCase() !== tuR0.trim().toLowerCase()) order = Math.ceil(order / unit - 1e-9) * unit;
     // Tồn TB lý thuyết = safety stock + ½ lô (phần dùng được). ops.ts quy về mức R0 thực tế (tab 11).
     const avgStock = safetyStockWeeks * usage + (order * (1 - sup.rejection)) / 2;
     const st = storageOf(data, c, sup.tradeUnit, avgStock, est);

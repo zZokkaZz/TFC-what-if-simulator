@@ -11,7 +11,7 @@ import o2j from '../src/data/official/round2_results.json';
 import type { Round0Data } from '../src/data/types';
 import type { Results } from '../src/model/types';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
-import { before2212 } from './truoc2212';
+import { before2212, before2412 } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { customerSkuLineWeights, deadlinePerHour } from '../src/model/sales';
 // Bộ B+ đã nộp + số NCC thật (module này tự đặt OFFICIAL_R2=1 trước khi nạp scripts/eval.ts)
@@ -161,7 +161,7 @@ describe('Model khi bật công tắc customerSlLineWeights', () => {
     expect(Math.abs(pen(r) - pbGame())).toBeLessThan(25_000);
   });
   it('GIÁ PHẢI TRẢ (ghi lại, không che): Convi chỉ mua 3 SKU PET mà SL order lines PET model THẤP hơn game ở official R2 (lỗi tầng SKU, trước bị cách gộp cũ che) → bật thì Convi thấp hơn game > 1 điểm', () => {
-    const on = run(1, () => simulate(inputsAct, off));
+    const on = before2412(() => run(1, () => simulate(inputsAct, off))); // giới hạn của bản trước 24/12; lớp neo Round 2 sửa chỗ này
     for (const sku of ['Orange PET', 'C-power PET', 'Mango PET']) {
       const m = on.sc.products.find((p) => p.sku === sku)!.sheet.slOrderLines.value!;
       expect(m, sku).toBeLessThan(o2g.products[sku as 'Orange PET'].slOrderLines);

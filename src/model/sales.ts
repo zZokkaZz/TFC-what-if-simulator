@@ -8,6 +8,7 @@ import { COEFFS } from './assumptions';
 import { horizonCiDelta, mccBenefit } from './round3';
 import { ROUND } from './rules';
 import { promotionCiDelta, salesCiFromTable, salesSlCurve } from './ciLookup';
+import type { SlNeo } from './neoR2';
 
 export const SKUS: SkuKey[] = ['Orange 1L', 'C-power 1L', 'Mango 1L', 'Orange PET', 'C-power PET', 'Mango PET'];
 
@@ -418,7 +419,7 @@ function attainedRatio(ci: number, revenue: number, contracted: number, ci0: num
   return base !== 0 ? now / base : 1;
 }
 
-export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value): SalesResults {
+export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value, neo: SlNeo | null = null): SalesResults {
   const baseTerms = baselineSalesTerms(data);
   const coef = ciCoef();
   const fin = (label: string) => data.finance.lines.find((l) => l.label.normalize('NFC') === label.normalize('NFC'))?.value ?? null;
@@ -500,9 +501,11 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
         : 1 - r.slOrderLines > 1e-9 ? clip(1 - (1 - r.slOrders) * ((1 - ol) / (1 - r.slOrderLines))) : clip(r.slOrders - (r.slOrderLines - ol));
       return { pc, ol, od };
     })();
-    const slPieces = lineSl ? lineSl.pc : scaled(r.slPieces, shortP0, shortP, r.slOrderLines);
-    const slOrderLines = lineSl ? lineSl.ol : scaled(r.slOrderLines, shortL0, shortL, r.slOrderLines);
-    const slOrders = lineSl ? lineSl.od : scaled(r.slOrders, shortL0, shortL, r.slOrderLines);
+    // Vòng chính thức, gần Round 2: thay bằng mức giao neo Round 2 thật (neoR2.ts), trộn theo neo.weight
+    const nx = neo?.customers[k.customer], mix = (old: number, x: number | undefined) => (nx && x !== undefined ? old + neo!.weight * (x - old) : old);
+    const slPieces = mix(lineSl ? lineSl.pc : scaled(r.slPieces, shortP0, shortP, r.slOrderLines), nx?.pieces);
+    const slOrderLines = mix(lineSl ? lineSl.ol : scaled(r.slOrderLines, shortL0, shortL, r.slOrderLines), nx?.orderLines);
+    const slOrders = mix(lineSl ? lineSl.od : scaled(r.slOrders, shortL0, shortL, r.slOrderLines), nx?.orders);
     const typeChanged = slMeasureOf(t.serviceLevelType) !== slMeasureOf(k.serviceLevelType);
     const slMeasuredR0 = slOf(r, k.serviceLevelType);
     const slMeasured = slOf({ slPieces, slOrderLines, slOrders }, t.serviceLevelType);

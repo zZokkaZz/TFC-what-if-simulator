@@ -13,7 +13,7 @@ import type { Results } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
 import { salesSlCurve } from '../src/model/ciLookup';
-import { before2212 } from './truoc2212';
+import { before2212, before2412 } from './truoc2212';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
@@ -41,6 +41,7 @@ const withOld = <T,>(f: () => T): T => {
 };
 const rOld = before2212(() => withOld(() => simulate(apply(actual), d)));
 const rEstOld = before2212(() => withOld(() => simulate(apply(patch), d)));
+const r2212 = before2412(() => simulate(apply(actual), d)), rEst2212 = before2412(() => simulate(apply(patch), d)); // bản 22/12, trước lớp neo Round 2 (24/12)
 const r1912 = before2212(() => simulate(apply(actual), d)); // mặc định 19/12, trước hiệu chỉnh 22/12
 const gf = (l: string) => g.finance.find((x) => x.label === l)!.r1;
 const fin = (res: Results, l: string) => res.finance.rows.find((x) => x.label === l)!.value;
@@ -98,8 +99,8 @@ describe('Backtest official R1 (số NCC thật)', () => {
     expect(sl('SAVE')).toBeGreaterThan((g.customers as any).SAVE.slOrderLines);
     expect(sl('Convi')).toBeLessThan((g.customers as any).Convi.slOrderLines);
   });
-  it('Mặc định (gộp SL theo dòng đơn, 19/12): SAVE lệch game < 1 điểm (95,8 vs 96,4); Convi thấp hơn game > 1 điểm (97,6 vs 99,1: SL SKU PET model thấp — lỗi tầng SKU, ASSUMPTIONS 61)', () => {
-    const sl = (cu: string) => r.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
+  it('Bản 19–22/12 (gộp SL theo dòng đơn): SAVE lệch game < 1 điểm (95,8 vs 96,4); Convi thấp hơn game > 1 điểm (97,6 vs 99,1: SL SKU PET model thấp — lỗi tầng SKU, ASSUMPTIONS 61)', () => {
+    const sl = (cu: string) => r2212.sales.customers.find((c) => c.customer === cu)!.slOrderLines;
     expect(Math.abs(sl('SAVE') - (g.customers as any).SAVE.slOrderLines)).toBeLessThan(0.01);
     expect((g.customers as any).Convi.slOrderLines - sl('Convi')).toBeGreaterThan(0.01);
   });
@@ -109,9 +110,19 @@ describe('Số NCC ước lượng (đúng thứ đội thấy trên web khi n�
   it('Cách tính trước 19/12 (công tắc = 0): ROI ±0,6 điểm (model 22,15% vs game 22,53%; trước hiệu chỉnh 10/12: 18,44%)', () => {
     expect(Math.abs(rEstOld.finance.roi - g.ranking.roi)).toBeLessThan(0.006);
   });
-  it('Mặc định (hiệu chỉnh 19/12): ROI thấp hơn game 1,2–2,5 điểm (cùng nguyên nhân với số NCC thật)', () => {
-    expect(g.ranking.roi - rEst.finance.roi).toBeGreaterThan(0.012);
-    expect(g.ranking.roi - rEst.finance.roi).toBeLessThan(0.025);
+  it('Bản 19–22/12: ROI thấp hơn game 1,2–2,5 điểm (cùng nguyên nhân với số NCC thật)', () => {
+    expect(g.ranking.roi - rEst2212.finance.roi).toBeGreaterThan(0.012);
+    expect(g.ranking.roi - rEst2212.finance.roi).toBeLessThan(0.025);
+  });
+});
+
+describe('Bản 24/12 (mức giao neo Round 2, ASSUMPTIONS 68) — Round 1 là kiểm ngoài mẫu', () => {
+  it('ROI lệch game < 0,9 điểm với cả số NCC thật lẫn ước lượng, sát hơn bản 22/12; SL order lines từng khách lệch < 0,6 điểm', () => {
+    for (const [now, old] of [[r, r2212], [rEst, rEst2212]] as const) {
+      const gap = (x: Results) => Math.abs(x.finance.roi - g.ranking.roi);
+      expect(gap(now)).toBeLessThan(0.009); expect(gap(now)).toBeLessThan(gap(old));
+      for (const c of now.sales.customers) expect(Math.abs(c.slOrderLines - (g.customers as any)[c.customer].slOrderLines), c.customer).toBeLessThan(0.006);
+    }
   });
 });
 

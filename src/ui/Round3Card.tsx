@@ -21,7 +21,7 @@ export function Round3Card({ data, inputs, res, est }: { data: Round0Data; input
     const out = (k: string, law: string, note: string) => t(`Ops · thuê ngoài kho TP: ${k}`, law, note, cur === k, (i) => { i.ops.outsourceFg = cur === k ? 'None' : k; });
     return [
       t('Ops · tự thổi chai PET', `${eur(o.inflatePet.feePerYear)}/năm, vốn ${eur(o.inflatePet.investment)}; phôi × ${num(o.inflatePet.priceFactor, 1)} giá, × ${num(o.inflatePet.spaceFactor, 1)} chỗ`, 'Nhớ giảm chỗ và FTE kho NL đi kèm. Điện, người, hỏng máy của module: thiếu dữ liệu', !!inputs.ops.inflatePet, (i) => { i.ops.inflatePet = !inputs.ops.inflatePet; }),
-      out('Conventional', `€${num(conv.perPalletDay, 2)}/pallet/ngày, nhận €${num(conv.perPalletIn, 2)}, xuất €${num(conv.perOrderLineOut, 2)}/dòng, hủy €${num(conv.perObsoleteLot ?? 0, 2)}/lô`, `Tính ${COEFFS.outsourceFgDays.value} ngày làm việc; nếu game tính 182 ngày thì đắt hơn kho tự làm`),
+      out('Conventional', `€${num(conv.perPalletDay, 2)}/pallet/ngày, nhận €${num(conv.perPalletIn, 2)}, xuất €${num(conv.perOrderLineOut, 2)}/dòng, hủy €${num(conv.perObsoleteLot ?? 0, 2)}/lô`, `Tính ${COEFFS.outsourceFgDays.value} ngày làm việc như phí tràn kho của cả 6 vòng; 182 ngày lịch thì đắt hơn kho tự làm`),
       out('Automated', `€${num(auto.perPalletDay, 2)}/pallet/ngày, nhận €${num(auto.perPalletIn, 2)}, xuất €${num(auto.perOrderLineOut, 2)}/dòng`, 'Như trên'),
       out('MCC', `${eur(mcc.feePerYear)}/năm + biểu phí Automated`, `Chưa tính lợi ích (tối đa −${pct(mcc.maxDistributionSaving, 0)} phân phối, +${pct(mcc.maxCiIncrease, 1)} giá) và phí chuẩn bị pallet: thiếu dữ liệu`),
       ...data.sales.contracts.map((k) => t(`Sales · VMI ${k.customer}`, `${eur(o.vmiCustomer.feePerYear)}/năm; khóa deadline ${o.vmiCustomer.orderDeadline} và ${o.vmiCustomer.tradeUnit}`, 'Dự báo tốt hơn, hủy ít hơn: thiếu dữ liệu, chưa tính', !!inputs.sales.customers[k.customer].vmi, (i) => { i.sales.customers[k.customer].vmi = !inputs.sales.customers[k.customer].vmi; })),
@@ -36,7 +36,7 @@ export function Round3Card({ data, inputs, res, est }: { data: Round0Data; input
       <p class="muted small-text">Luật và phí [game] chép từ data/official/TFC_Official_R3.xlsx. ΔROI là số model, mỗi dòng đổi đúng một ô, các ô khác giữ nguyên; không cộng dồn các dòng với nhau.</p>
       <Table head={['Ô', 'Luật, phí [game]', 'Đang', 'ΔROI nếu đổi', 'ΔOP', 'ΔInvestment', 'Lưu ý']}
         rows={rows.map((r) => [<b>{r.label}</b>, r.law, r.on ? 'BẬT' : 'tắt', <span class={r.d > 0 ? 'ok' : 'ko'}>{signed(r.d, 'pt', 2)}</span>, signed(r.op, 'eur'), Math.abs(r.inv) > 0.5 ? signed(r.inv, 'eur') : '—', r.note])} />
-      <p class="muted small-text">Supplier development: {eur(o.supplierDevelopment.feePerYear)}/năm mỗi NCC, model chỉ trừ phí vì game không cho mức cải thiện. Promotion horizon: CI đo ở Round 3, chỉ đổi giá.</p>
+      <p class="muted small-text">Supplier development: {eur(o.supplierDevelopment.feePerYear)}/năm mỗi NCC, model chỉ trừ phí vì game không cho mức cải thiện. Promotion horizon: CI đo ở Round 3; mức giao đổi theo mô phỏng (ước lượng).</p>
     </Card>
   );
 }

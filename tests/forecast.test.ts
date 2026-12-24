@@ -19,6 +19,7 @@ import { SKUS } from '../src/model/sales';
 import { COEFFS } from '../src/model/assumptions';
 import { ROUND } from '../src/model/rules';
 import { SALES_FORECAST, SALES_FORECAST_SKUS, validateDept } from '../src/sync/limits';
+import { before2412 } from './truoc2212';
 import { makeSanitizer } from '../src/sync/sanitize';
 
 const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
@@ -138,10 +139,13 @@ describe('Promotion + forecast (game không tự chỉnh forecast)', () => {
   });
   it('forecast = nhu cầu đúng tuyệt đối → kết quả = cách cũ (forecast theo nhu cầu)', () => {
     const i = withFc(heavy(start), (s) => { const p = h0.forecast.products.find((x) => x.sku === s)!; return p.demand / p.demandBase - 1; });
-    const r = simulate(i, d);
-    expect(r.forecast.active).toBe(false);
-    const old = simulate(heavy(start), { ...d, forecasting: undefined });
-    expect(r.finance.roi).toBeCloseTo(old.finance.roi, 9);
+    // Đo trên chuỗi cũ: bỏ `forecasting` khỏi dữ liệu cũng làm mốc neo Round 2 (24/12) mất phần forecast của chính nó; phần neo kiểm ở tests/neo-r2.test.ts
+    before2412(() => {
+      const r = simulate(i, d);
+      expect(r.forecast.active).toBe(false);
+      const old = simulate(heavy(start), { ...d, forecasting: undefined });
+      expect(r.finance.roi).toBeCloseTo(old.finance.roi, 9);
+    });
   });
 });
 

@@ -9,6 +9,7 @@ import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results, SalesCustomerTerms, SalesInputs } from '../model/types';
 import type { Warning } from '../model/warnings';
 import { CI_STEP_KEYS, catKey, catMgmtCells, deadlineOfficialOn, deadlinePerHour, SKUS, salesOption, salesOptionChecks } from '../model/sales';
+import { lateLines } from '../model/neoR2';
 import { SALES_FORECAST, SALES_LIMITS } from '../sync/limits';
 import { Badge, Card, Grid, Metric, NumberField, OptNumberField, SelectField, Table, YesNo } from './components';
 import { eur, num, pct } from './format';
@@ -84,7 +85,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           <legend>Order management (ord.mgmt) — chung 3 khách</legend>
           <SelectField label="Shortage rule" value={sa.shortageRule} disabled={dis || lockedOpt(optSR)} changed={sa.shortageRule !== sb.shortageRule}
             options={[...new Set([...(optSR?.choices ?? []), sa.shortageRule])].map((x) => ({ value: x, label: `${x}${x === sb.shortageRule ? ' (R0)' : ''}` }))}
-            onChange={(v) => setSales({ ...sa, shortageRule: v })} hint={lockedOpt(optSR) ? LOCK_HINT : 'Chưa mô hình vào số — chỉ cảnh báo (ghi nhận để cả đội thống nhất)'} />
+            onChange={(v) => setSales({ ...sa, shortageRule: v })} hint={lockedOpt(optSR) ? LOCK_HINT : res.neo ? '→ mức giao từng khách (ước lượng, neo Round 2): thiếu hàng thì khách xếp trước được giao đủ' : 'Chưa mô hình vào số — chỉ cảnh báo (ghi nhận để cả đội thống nhất)'} />
           {isPrio && <div class="prio">
             <div class="f-hint">Thứ tự ưu tiên (1 = được giao trước khi thiếu hàng):</div>
             <ol>{sa.customerPriority.map((c, k) => (
@@ -94,7 +95,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
               </li>))}
             </ol>
           </div>}
-          {(sa.shortageRule !== sb.shortageRule) && <p class="warn-text small-text">⚠ Chưa mô hình: số trên trang KHÔNG đổi theo ô này — xem cảnh báo "Shortage rule" bên phải để cân nhắc.</p>}
+          {(sa.shortageRule !== sb.shortageRule) && !res.neo && <p class="warn-text small-text">⚠ Chưa mô hình: số trên trang KHÔNG đổi theo ô này — xem cảnh báo "Shortage rule" bên phải để cân nhắc.</p>}
         </fieldset>
         {res.forecast.enabled && <fieldset>
           <legend>Forecasting (Round 2) — % so với Weekly demand</legend>
@@ -147,13 +148,13 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
                 hint={`[game] ${eur(data.newOptionsR3.vmiCustomer.feePerYear)}/năm. Bật thì game tự đặt Order deadline ${data.newOptionsR3.vmiCustomer.orderDeadline} và ${data.newOptionsR3.vmiCustomer.tradeUnit}; model dùng đúng hai mức đó`} />}
               <div class="pur-grid">
                 <SelectField label="Trade unit" value={cu.terms.tradeUnit} disabled={dis || !!t.vmi} changed={t.tradeUnit !== tb.tradeUnit} options={opts(optTU?.choices, t.tradeUnit, tb.tradeUnit)} onChange={(v) => setCust(k.customer, { tradeUnit: v })} hint="→ giờ soạn hàng kho TP (Ops)" />
-                <SelectField label="Order deadline" value={cu.terms.orderDeadline} disabled={dis || !!t.vmi} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={`→ SL khách: trừ ${num(deadlinePerHour(data) * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, ${deadlineOfficialOn(data) ? 'vòng chính thức: fit official R1, kiểm R2' : 'hiệu chỉnh 3 round'}); giờ kho TP chưa mô hình`} />
+                <SelectField label="Order deadline" value={cu.terms.orderDeadline} disabled={dis || !!t.vmi} changed={t.orderDeadline !== tb.orderDeadline} options={opts(optDL?.choices, t.orderDeadline, tb.orderDeadline)} onChange={(v) => setCust(k.customer, { orderDeadline: v })} hint={res.neo ? `→ mức giao: phần dòng đơn soạn không kịp 12.00 = 0 · 14.00 = ${num(lateLines('14.00') * 100, 1)}% · 17.00 = ${num(lateLines('17.00') * 100, 2)}% · 20.00 = ${num(lateLines('20.00') * 100, 2)}% (ước lượng, đo 6 vòng)` : `→ SL khách: trừ ${num(deadlinePerHour(data) * 100, 1)} điểm SL mỗi giờ sau 12.00 (ước lượng, ${deadlineOfficialOn(data) ? 'vòng chính thức: fit official R1, kiểm R2' : 'hiệu chỉnh 3 round'}); giờ kho TP chưa mô hình`} />
                 <SelectField label="Service level type" value={t.serviceLevelType} disabled={dis || lockedOpt(optSLT)} changed={t.serviceLevelType !== tb.serviceLevelType} options={opts(optSLT?.choices, t.serviceLevelType, tb.serviceLevelType)} onChange={(v) => setCust(k.customer, { serviceLevelType: v })} hint="→ loại đo của mốc penalty" />
                 <NumberField label="Service level" unit="%" value={Math.round(t.serviceLevel * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.serviceLevel)} step={1} disabled={dis} changed={Math.abs(t.serviceLevel - tb.serviceLevel) > 1e-9} onChange={(v) => setCust(k.customer, { serviceLevel: v / 100 })} hint="→ mốc penalty (ước lượng)" />
                 <NumberField label="Shelf life" unit="%" value={Math.round(t.shelfLife * 1e6) / 1e4} limit={pctLimit(SALES_LIMITS.shelfLife)} step={1} disabled={dis} changed={Math.abs(t.shelfLife - tb.shelfLife) > 1e-9} onChange={(v) => setCust(k.customer, { shelfLife: v / 100 })} hint={`→ tuổi tồn cho phép ${data.productShelfLifeWeeks ?? '?'} tuần × (1 − shelf life) → obsolete`} />
                 <NumberField label="Payment term" unit="tuần" value={t.paymentTermWeeks} limit={SALES_LIMITS.paymentTermWeeks} step={1} disabled={dis} changed={t.paymentTermWeeks !== tb.paymentTermWeeks} onChange={(v) => setCust(k.customer, { paymentTermWeeks: v })} hint="→ phải thu (AR) → Investment" />
                 <SelectField label="Promotional pressure" value={t.promotionalPressure} disabled={dis || lockedOpt(optPromo)} changed={t.promotionalPressure !== tb.promotionalPressure} options={opts(optPromo?.choices, t.promotionalPressure, tb.promotionalPressure).map((o) => ({ ...o, label: o.label.replace(o.value, promoLabel(o.value)) }))} onChange={(v) => setCust(k.customer, { promotionalPressure: v })} hint={promoHint} />
-                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || (lockedOpt(optHz) && !data.newOptionsR3)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint={data.newOptionsR3 ? 'Round 3 mở: → CI theo số đo game (khi promotion đúng mức lúc đo). Tác động lên kế hoạch: chưa mô hình' : 'Chưa mô hình vào số — chỉ cảnh báo'} />
+                <SelectField label="Promotion horizon" value={t.promotionHorizon} disabled={dis || (lockedOpt(optHz) && !data.newOptionsR3)} changed={t.promotionHorizon !== tb.promotionHorizon} options={opts(optHz?.choices, t.promotionHorizon, tb.promotionHorizon)} onChange={(v) => setCust(k.customer, { promotionHorizon: v })} hint={res.neo ? 'Báo trước: Short 1, Middle 4, Long 7 tuần. → CI theo số đo game + mức giao (ước lượng mô phỏng)' : data.newOptionsR3 ? 'Round 3 mở: → CI theo số đo game (khi promotion đúng mức lúc đo). Tác động lên kế hoạch: chưa mô hình' : 'Chưa mô hình vào số — chỉ cảnh báo'} />
               </div>
               {(() => {
                 const up = CI_STEP_KEYS.some((x) => cu.ciSteps[x] > 0), down = CI_STEP_KEYS.some((x) => cu.ciSteps[x] < 0);
@@ -176,7 +177,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
       </aside>
 
       <section class="results">
-      <p class="pending">Đã nối (ước lượng, neo R0): <b>SL hứa / SL type → mốc penalty</b>, <b>shelf life → tuổi tồn → obsolete/scrap</b>, <b>promotion → nhu cầu → sản xuất, tồn kho, SL</b>, <b>payment term → phải thu → Investment</b>, <b>trade unit → giờ soạn hàng</b>, <b>CI game → contracted sales</b>. Order deadline → SL khách (ước lượng); promotion horizon: chỉ cảnh báo. CI khi đổi điều khoản: lấy từ <b>bảng CI game</b> (đội đo bằng Negotiate → Calculate); mức chưa đo → nhập CI game.</p>
+      <p class="pending">Đã nối (ước lượng, neo R0): <b>SL hứa / SL type → mốc penalty</b>, <b>shelf life → tuổi tồn → obsolete/scrap</b>, <b>promotion → nhu cầu → sản xuất, tồn kho, SL</b>, <b>payment term → phải thu → Investment</b>, <b>trade unit → giờ soạn hàng</b>, <b>CI game → contracted sales</b>. Order deadline, shortage rule, promotion horizon → SL khách {res.neo ? '(ước lượng, neo số thật Round 2)' : '(deadline: ước lượng; hai ô kia: chỉ cảnh báo)'}. CI khi đổi điều khoản: lấy từ <b>bảng CI game</b> (đội đo bằng Negotiate → Calculate); mức chưa đo → nhập CI game.</p>
       {S.customers.some((x) => x.outOfRange) && <p class="lock">⚠ <b>Ngoài vùng dữ liệu R0:</b> {S.customers.filter((x) => x.outOfRange).map((x) => x.customer).join(', ')} — service level rơi xa R0 (mức thiếu &gt; {COEFFS.outOfRangeFactor.value.toLocaleString('vi-VN')} × R0, hệ số chưa xác minh), penalty là ngoại suy tuyến tính từ 1 điểm R0{S.customers.some((x) => x.capped) ? '; có khách bị chặn ở doanh thu 0' : ''}. Chỉ nên đọc chiều hướng, không đọc độ lớn.</p>}
       <IssuesPanel data={data} res={res} baseRes={baseRes} dept="Sales" />
       <WarningsPanel warnings={warnings} filterTo="Sales" title="Cảnh báo liên quan Sales" />
@@ -217,6 +218,7 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
           </table>
         </div>
         <p class="muted small-text">
+          {res.neo && <><b>Đang dùng mức giao neo Round 2 thật ({num(res.neo.weight * 100, 0)}%)</b>: hụt dòng thật Round 2 của từng khách × mã × tỷ lệ mô phỏng (đệm, chu kỳ, luật chia hàng, horizon, hạn dùng) + phần do nguyên liệu, năng lực dây chuyền đổi + dòng trễ vì order deadline <Badge basis="estimate" />. Công thức dưới đây là chuỗi cũ, chỉ dùng khi bộ quyết định ở xa Round 2. </>}
           Service level dự kiến (ước lượng) = SL R0 + thay đổi SL TP các SKU khách mua (gia quyền nhu cầu khách × SKU, tab 6). SL TP từng SKU = SL R0 − thay đổi tỷ lệ thiếu hàng (safety stock TP, production interval) + {num(S.adherenceSlope.slope, 2)} × thay đổi plan adherence
           (độ dốc hồi quy 6 SKU R0, R² = {num(S.adherenceSlope.r2, 2)}; plan adherence đã gồm availability NL và capacity dây chuyền). Frozen period: chưa mô hình.
           Penalty: SL đạt trong khoảng bảng CI game → attained CI = CI − 2 × (CI − CI bảng tại SL đạt), neo từng khách; ngoài khoảng bảng → penalty R0 × (contracted ÷ contracted R0) × (mức thiếu mới ÷ R0)^mũ. Cả hai chặn ở <b>trần game: attained CI tụt tối đa 0,30 điểm</b> (đã xác minh official R0). Đạt / vượt SL hứa → hết phạt, thưởng nhỏ <Badge basis="estimate" />. Attained CI = CI × (revenue ÷ contracted), neo R0.

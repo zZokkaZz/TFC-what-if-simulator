@@ -10,6 +10,7 @@ import r2j from '../src/data/round2.json';
 import type { Round0Data } from '../src/data/types';
 import type { Round1Data } from '../src/data/round1Types';
 import type { Round2Data } from '../src/data/round2Types';
+import { before2412 } from './truoc2212';
 import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { round1Inputs } from '../src/model/round1';
@@ -101,10 +102,12 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
     });
   }
   const runOff = (f: (i: Inputs) => void) => { const i = structuredClone(baselineInputs(off)); f(i); return simulate(i, off); };
+  /** Ba test thưởng cần SL vượt mức hứa: chạy chuỗi neo R0 (bản trước 24/12 cho 3 khách > 90% khi 4 ca). Luật thưởng / phạt là một, không đổi. */
+  const runOff4 = () => before2412(() => runOff((i) => { i.ops.shifts = 4; }));
   it('official 4 ca, TẮT thưởng ½: thưởng phẳng contracted × COEFFS.salesBonusRate (cách cũ)', () => {
     setSalesBonusTableRule(false);
     try {
-      const r = runOff((i) => { i.ops.shifts = 4; });
+      const r = runOff4();
       for (const c of r.sales.customers) {
         expect(c.slMeasured).toBeGreaterThan(c.promised);
         expect(c.penaltyRule, c.customer).toBe('r0scale');
@@ -115,7 +118,7 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
   it('official 4 ca, MẶC ĐỊNH (bật thưởng ½ từ 03/12): thưởng = contracted × ½ × (CI bảng(SL) − CI) ÷ CI; vượt SL hứa ≥ 1 điểm thì lớn hơn thưởng phẳng', () => {
     // 19/12 (gộp SL khách theo dòng đơn): SAVE 4 ca chỉ còn 90,09% vs hứa 90% → thưởng ½ bảng nhỏ hơn thưởng phẳng 0,675% (đúng luật: vượt ít thì thưởng ít)
     {
-      const r = runOff((i) => { i.ops.shifts = 4; });
+      const r = runOff4();
       let checkedAbove = 0;
       for (const c of r.sales.customers) {
         expect(c.penaltyRule, c.customer).toBe('table');
@@ -141,7 +144,7 @@ describe('Model dùng luật bảng, baseline vẫn đúng sheet', () => {
   it('tắt luật bảng → về cách cũ (penaltyRule r0scale, thưởng phẳng)', () => {
     setSalesTableRule(false);
     try {
-      const r = runOff((i) => { i.ops.shifts = 4; });
+      const r = runOff4();
       for (const c of r.sales.customers) {
         expect(c.penaltyRule).toBe('r0scale');
         expect(c.penalty).toBeCloseTo(c.contracted * COEFFS.salesBonusRate.value, 6);

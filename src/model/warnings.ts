@@ -5,6 +5,7 @@ import type { Inputs, Results } from './types';
 import { COEFFS } from './assumptions';
 import { deadlineOfficialOn, deadlinePerHour, deadlineShortage, simulateSales } from './sales';
 import { COMPONENTS } from './purchasing';
+import { lateLines } from './neoR2';
 
 export type WDept = 'Ops' | 'SC' | 'Purchasing' | 'Sales' | 'Finance';
 
@@ -79,7 +80,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: 'r3-outsource', severity: 'warn', from: 'Ops', to: ['SC', 'Finance'],
         title: `Thuê ngoài kho thành phẩm (${x.type}): €${n0(x.total)} một round`,
-        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Rủi ro: nếu game tính 182 ngày lịch thay vì ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc, phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ''}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
+        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Tính ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc như phí tràn kho của cả 6 vòng; nếu riêng dịch vụ này tính 182 ngày lịch thì phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ''}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
         roi: [imp('Thuê ngoài kho TP', /^Outsourcing finished goods/), imp('Kho TP tự làm', /^(Pallet locations finished|Overflow finished|Outbound permanent|Outbound flexible)/)],
       });
     }
@@ -372,7 +373,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-dl-${name}`, severity: cu.ciSteps.orderDeadline > 0 || cu.ciStale ? 'warn' : 'info', from: 'Sales', to: ['Ops', 'Finance'],
         title: `Order deadline ${name}: ${cu.orderDeadlineR0} → ${cu.orderDeadline}`,
-        detail: `Info Center: ${optImpact('orderDeadline')} Service level: model trừ ${n1(Math.abs(deadlineShortage(cu.orderDeadline, data) - deadlineShortage(cu.orderDeadlineR0, data)) * 100)} điểm SL ${deadlineShortage(cu.orderDeadline, data) > deadlineShortage(cu.orderDeadlineR0, data) ? 'thiếu thêm' : 'thiếu bớt'} (ước lượng ${n1(deadlinePerHour(data) * 100)} điểm/giờ sau 12.00${deadlineOfficialOn(data) ? ', vòng chính thức: fit official R1, kiểm R2' : ', hiệu chỉnh 3 round'}). Giờ công kho TP CHƯA MÔ HÌNH: KHÔNG đổi theo deadline (luật không cho độ lớn, không cho mốc "quá muộn"). Ops xem giờ kho TP hiện tại: đỉnh ${n1(o.fg.peakDayHours)} giờ/ngày, ${o.fg.daysAboveFixed} ngày vượt giờ cố định. ${ciNote(cu)}`,
+        detail: res.neo ? `Info Center: ${optImpact('orderDeadline')} Mức giao (ước lượng, neo Round 2): kho TP soạn không kịp ${n1(lateLines(cu.orderDeadlineR0) * 100)}% → ${n1(lateLines(cu.orderDeadline) * 100)}% số dòng đơn. Số này đo ở vòng thử (12.00 → 20.00 mất 2,1 điểm) và 90 ô khách × mã × vòng. Giờ công kho TP CHƯA MÔ HÌNH: không đổi theo deadline. ${ciNote(cu)}`
+          : `Info Center: ${optImpact('orderDeadline')} Service level: model trừ ${n1(Math.abs(deadlineShortage(cu.orderDeadline, data) - deadlineShortage(cu.orderDeadlineR0, data)) * 100)} điểm SL ${deadlineShortage(cu.orderDeadline, data) > deadlineShortage(cu.orderDeadlineR0, data) ? 'thiếu thêm' : 'thiếu bớt'} (ước lượng ${n1(deadlinePerHour(data) * 100)} điểm/giờ sau 12.00${deadlineOfficialOn(data) ? ', vòng chính thức: fit official R1, kiểm R2' : ', hiệu chỉnh 3 round'}). Giờ công kho TP CHƯA MÔ HÌNH: KHÔNG đổi theo deadline (luật không cho độ lớn, không cho mốc "quá muộn"). Ops xem giờ kho TP hiện tại: đỉnh ${n1(o.fg.peakDayHours)} giờ/ngày, ${o.fg.daysAboveFixed} ngày vượt giờ cố định. ${ciNote(cu)}`,
         roi: [imp(`Contracted sales – ${name}`, new RegExp(`^Contracted sales – ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)), notModeled('Outbound flexible manpower', 'order deadline chưa mô hình vào giờ kho TP')],
       });
     }
@@ -411,8 +413,8 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-horizon-${name}`, severity: 'info', from: 'Sales', to: ['SC', 'Ops'],
         title: `Promotion horizon ${name}: ${t0.promotionHorizon} → ${t.promotionHorizon}`,
-        detail: `${data.newOptionsR3 ? 'Round 3: CI theo số đo game đã vào model; tác động lên kế hoạch CHƯA MÔ HÌNH' : 'CHƯA MÔ HÌNH vào số'} (ước lượng chiều hướng): horizon dài hơn → biết trước đợt khuyến mãi, dễ lên kế hoạch (có thể cần ít safety stock TP hơn); ngắn hơn → ngược lại. ${ciNote(cu)} Info Center: ${impact('promotionHorizon')}`,
-        roi: [notModeled('Service level / safety stock TP', 'promotion horizon chưa mô hình')],
+        detail: `${res.neo ? 'Round 3: CI theo số đo game; mức giao đổi theo mô phỏng từng ngày (Short 1, Middle 4, Long 7 tuần báo trước)' : data.newOptionsR3 ? 'Round 3: CI theo số đo game đã vào model; tác động lên kế hoạch CHƯA MÔ HÌNH' : 'CHƯA MÔ HÌNH vào số'} (ước lượng chiều hướng): horizon dài hơn → biết trước đợt khuyến mãi, dễ lên kế hoạch (có thể cần ít safety stock TP hơn); ngắn hơn → ngược lại. ${ciNote(cu)} Info Center: ${impact('promotionHorizon')}`,
+        roi: [res.neo ? imp('Penalty service level (3 khách)', PEN) : notModeled('Service level / safety stock TP', 'promotion horizon chưa mô hình')],
       });
     }
     if (t.paymentTermWeeks !== t0.paymentTermWeeks) {
@@ -449,8 +451,9 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     out.push({
       id: 'sales-shortage', severity: 'warn', from: 'Sales', to: ['SC', 'Finance'],
       title: `Shortage rule: ${base.sales.shortageRule} → ${cur.sales.shortageRule}${/priority/i.test(cur.sales.shortageRule) ? ` (ưu tiên: ${cur.sales.customerPriority.join(' > ')})` : ''}`,
-      detail: `Đã mô hình (ước lượng): phần thiếu dồn sang khách xếp sau = ${(COEFFS.shortagePriorityShare.value * 100).toFixed(0)}% — hiệu chỉnh trial R1 + R2 (đội dùng Customer priority mà khách ưu tiên 1 không được giao tốt hơn) → số trên trang ${COEFFS.shortagePriorityShare.value > 0 ? 'có đổi' : 'KHÔNG đổi'}. ${worst} Kịch bản hiện tại (neo R0): ${perPt}. Ưu tiên khách có penalty/điểm cao nhất có lợi nếu khách xếp sau vẫn giữ được SL hứa; khách nào chỉ dư ít điểm có thể bị kéo xuống dưới mức hứa. Info Center: ${impact}`,
-      roi: [notModeled('Penalty service level (3 khách)', 'hệ số trial = 0% → không đổi; xem trường hợp xấu nhất')],
+      detail: res.neo && /priority/i.test(cur.sales.shortageRule) ? `Đã mô hình từ 24/12 (ước lượng, neo Round 2): khi thiếu hàng, khách xếp trước được giao đủ dòng, khách xếp sau nhận phần còn lại. Mức giao dự kiến: ${res.sales.customers.map((c) => `${c.customer} ${pct(c.slOrderLines)}`).join(', ')}. Vòng thử R1 đúng thứ tự này sau khi bỏ phần trễ do order deadline; độ lớn chưa đủ số liệu xác nhận. ${perPt}. Info Center: ${impact}`
+        : `Đã mô hình (ước lượng): phần thiếu dồn sang khách xếp sau = ${(COEFFS.shortagePriorityShare.value * 100).toFixed(0)}% — hiệu chỉnh trial R1 + R2 (đội dùng Customer priority mà khách ưu tiên 1 không được giao tốt hơn) → số trên trang ${COEFFS.shortagePriorityShare.value > 0 ? 'có đổi' : 'KHÔNG đổi'}. ${worst} Kịch bản hiện tại (neo R0): ${perPt}. Ưu tiên khách có penalty/điểm cao nhất có lợi nếu khách xếp sau vẫn giữ được SL hứa; khách nào chỉ dư ít điểm có thể bị kéo xuống dưới mức hứa. Info Center: ${impact}`,
+      roi: [res.neo ? imp('Penalty service level (3 khách)', PEN) : notModeled('Penalty service level (3 khách)', 'hệ số trial = 0% → không đổi; xem trường hợp xấu nhất')],
     });
   }
   // --- ROUND 2 chính thức: đổi dây chuyền / máy trộn (mở từ R2, không phí đổi) ---

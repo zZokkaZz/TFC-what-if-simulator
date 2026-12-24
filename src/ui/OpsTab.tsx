@@ -230,7 +230,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
               ...(R.fgOutsource.fixedFee > 0 ? [['Phí năm MCC', '½ năm', eur(R.fgOutsource.fixedFee)]] : []),
               [<b>Tổng</b>, '', <b>{eur(R.fgOutsource.total)}</b>],
             ]} />
-            <p class="muted">Biểu phí [game] Round 3. Không còn phí chỗ, tràn, người cố định, thời vụ kho TP. "Mỗi ngày" là 130 ngày làm việc hay 182 ngày lịch: chưa xác nhận; phí lưu tính 182 ngày = {eur(R.fgOutsource.storage * 182 / COEFFS.outsourceFgDays.value)}.</p>
+            <p class="muted">Biểu phí [game] Round 3. Không còn phí chỗ, tràn, người cố định, thời vụ kho TP. "Mỗi ngày" tính 130 ngày làm việc như phí tràn kho của cả 6 vòng (chưa thấy hóa đơn kho thuê thật); nếu là 182 ngày lịch thì phí lưu = {eur(R.fgOutsource.storage * 182 / COEFFS.outsourceFgDays.value)}.</p>
           </Card>
         ) : (<WarehouseCard title="Kho thành phẩm (TP) — DC Netherlands" w={R.fg} wb={B.fg} fte={o.fgFte} r0={{ util: r0.fg.utilization, overflow: r0.fg.overflow, hours: r0.fg.hoursPerWeek, usage: r0.fg.usage, daysAbove: data.dailyStats.fgDaysAboveFixed, peak: Math.max(...data.daily.map((d) => d.fgHours)), flexEur: finR0(data, /^Outbound flexible/), ovfEur: finR0(data, /^Overflow finished/) }} causes={{ stock: c('fgStock'), hours: c('fgHours'), flex: c('fgFlex') }} labels={{ fixed: 'Việc cố định', inbound: 'Nhập từ sản xuất', picking: 'Soạn hàng', scrap: 'Hủy hàng obsolete', overflowMoves: 'Chuyển overflow' }} stockBasis="calibrated">
         </WarehouseCard>)}

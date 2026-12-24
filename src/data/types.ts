@@ -1,5 +1,6 @@
 // Kiểu dữ liệu Round 0 (sinh bởi scripts/build-data.ts từ data/TFC_Round0.xlsx).
 // Mọi số đều lấy từ file Excel, không gõ tay.
+import type { Inputs } from '../model/types';
 
 export type SkuKey = 'Orange 1L' | 'C-power 1L' | 'Mango 1L' | 'Orange PET' | 'C-power PET' | 'Mango PET';
 export type ComponentKey = 'Pack' | 'PET' | 'Orange' | 'Mango' | 'Vitamin C';
@@ -300,6 +301,8 @@ export interface Round0Data {
   forecasting?: { sku: SkuKey; weeklyDemand: number }[];
   /** Official R3: lựa chọn mới + phí [game], do scripts/build-data-official-r3.ts ghép từ TFC_Official_R3.xlsx. Không có = bộ dữ liệu chưa mở. */
   newOptionsR3?: Round3Options;
+  /** Vòng chính thức: mức giao THẬT Round 2 + bộ đã nộp + bảng độ nhạy [ước lượng] → src/model/neoR2.ts */
+  slAnchorR2?: SlAnchorR2;
   /** Dashboard Sales / Ops / SC (official, Highcharts) */
   dashboards?: Record<string, { kpi: string; rMinus2: number | null; rMinus1: number | null; r0: number | null; comment: string | null }[]>;
   issues: { no: number; issue: string; evidence: string; owner: string; opsLink: string | null }[];
@@ -355,6 +358,21 @@ export interface Round0Data {
   weekly: { weeks: { week: number; demand: Record<SkuKey, number> }[]; mean: Record<SkuKey, number>; std: Record<SkuKey, number>; cv: Record<SkuKey, number> };
   rules: { topic: string; rule: string; opsImpact: string | null }[];
   glossary: { term: string; full: string; explain: string }[];
+}
+
+/** Mốc mức giao Round 2 chính thức (scripts/build-data-official-r3.ts ghép từ TFC_Official_R2_KQ.xlsx + do_nhay_r2.json). */
+export interface SlAnchorR2 {
+  source: string;
+  /** [game] R2_Sales_customer */
+  customers: Record<string, { orderLines: number; pieces: number; orders: number }>;
+  /** [game] R2_Sales_customer_product (khách có mua SKU) */
+  cells: { customer: string; sku: SkuKey; orderLines: number; pieces: number }[];
+  /** [game] R2_Sales_product */
+  products: Record<SkuKey, { orderLines: number; pieces: number }>;
+  /** Bộ đã nộp Round 2, viết bằng ô của web */
+  inputs: Inputs;
+  /** [ước lượng] tỷ lệ hụt dòng so với bộ Round 2: mô phỏng từng ngày (scripts/do-nhay-r2.ts) */
+  sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number> }> };
 }
 
 /** Biểu phí thuê ngoài kho thành phẩm (€): lưu / pallet / ngày, nhận / pallet, xuất / order line, hủy / lô (chỉ Conventional). */

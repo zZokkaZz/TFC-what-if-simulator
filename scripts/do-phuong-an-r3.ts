@@ -3,6 +3,7 @@
  * cùng tình huống) tốt lên ở tình huống xấu nhất. Không đổi model, không ghi file; hệ số chỉ đổi tạm trong lúc chạy rồi trả về.
  * Forecast khóa 0% ở game: nhu cầu model đã bằng Weekly demand R3 (lệch ≤ 1%), nên hạ forecast chỉ là cắt đệm trá hình.
  * Tình huống: hai đời model × hai độ dốc deadline; mức giao trượt 1 điểm; cắt safety stock TP nhạy như số game gợi ý (SS_SENS).
+ * 24/12: giữ nguyên để chạy lại đúng lần dò ra bộ 9 ô → mọi tình huống chạy MODEL TRƯỚC 24/12 (slAnchorR2: 0). Bộ chấm mới: scripts/cham-r3.ts.
  * Chạy: npx tsx scripts/do-phuong-an-r3.ts [None|Conventional] [inflate|noinflate] [keepdl]   → in JSON ở dòng cuối.
  */
 import { pathToFileURL } from 'node:url';
@@ -13,7 +14,7 @@ import type { ComponentKey, Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR3Data } from '../src/data/officialR3Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs, Results } from '../src/model/types';
-import { BEFORE_2212, COEFFS } from '../src/model/assumptions';
+import { BEFORE_2212, BEFORE_2412, COEFFS } from '../src/model/assumptions';
 import { officialR3StartInputs } from '../src/model/officialR2';
 import { reliabilityShift } from '../src/model/purchasing';
 import { applyVmi } from '../src/model/round3';
@@ -32,14 +33,14 @@ export const withC = <T>(v: Record<string, number>, f: () => T): T => {
   k.forEach((x) => { cf[x].value = v[x]; });
   try { return f(); } finally { k.forEach((x, n) => { cf[x].value = keep[n]; }); }
 };
-const OLD = BEFORE_2212 as unknown as Record<string, number>;
+const OLD = BEFORE_2212 as unknown as Record<string, number>, N = BEFORE_2412;
 export const SCEN: { name: string; c: Record<string, number>; slip?: number; ss?: boolean }[] = [
-  { name: 'mới', c: { deadlineShortagePerHour: 0.0015 } },
-  { name: 'mới, deadline nhạy', c: { deadlineShortagePerHour: 0.005 } },
-  { name: 'cũ', c: { ...OLD, deadlineShortagePerHour: 0.0015 } },
-  { name: 'cũ, deadline nhạy', c: { ...OLD, deadlineShortagePerHour: 0.005 } },
-  { name: 'mới, trượt 1 điểm', c: { deadlineShortagePerHour: 0.0015 }, slip: 0.01 },
-  { name: 'mới, đệm nhạy', c: { deadlineShortagePerHour: 0.0015 }, ss: true },
+  { name: 'mới', c: { ...N, deadlineShortagePerHour: 0.0015 } },
+  { name: 'mới, deadline nhạy', c: { ...N, deadlineShortagePerHour: 0.005 } },
+  { name: 'cũ', c: { ...N, ...OLD, deadlineShortagePerHour: 0.0015 } },
+  { name: 'cũ, deadline nhạy', c: { ...N, ...OLD, deadlineShortagePerHour: 0.005 } },
+  { name: 'mới, trượt 1 điểm', c: { ...N, deadlineShortagePerHour: 0.0015 }, slip: 0.01 },
+  { name: 'mới, đệm nhạy', c: { ...N, deadlineShortagePerHour: 0.0015 }, ss: true },
 ];
 const clip = (x: number) => Math.max(0, Math.min(1, x));
 export function roiAdj(i: Inputs, r: Results, drop: (s: SkuKey) => number): number {

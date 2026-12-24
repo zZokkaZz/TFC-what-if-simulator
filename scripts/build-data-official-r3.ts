@@ -11,9 +11,11 @@
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ComponentKey, Round0Data, Round3Options, SkuKey } from '../src/data/types';
+import type { ComponentKey, Round0Data, Round3Options, SkuKey, SlAnchorR2 } from '../src/data/types';
+import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { OfficialR2ToolResult } from '../src/data/officialR2Types';
 import type { OfficialR3Data, OfficialR3NewItem, OfficialR3OpsCell } from '../src/data/officialR3Types';
+import { officialR3StartInputs } from '../src/model/officialR2';
 
 const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
 const SRC = resolve('data/official/TFC_Official_R3.xlsx');
@@ -328,5 +330,16 @@ for (const l of newLines) model.ops.lines.push({
   name: l.name, inUse: false, speedLph: l.capacityLph, workersPerShift: l.operators, annualFee: l.costsPerYear, investment: l.investment,
   formulaChangeoverH: l.formulaChangeoverH, sizeChangeoverH: l.sizeChangeoverH, tolerance: l.tolerances as Round0Data['ops']['lines'][number]['tolerance'], startupLoss: l.startupLoss,
 });
+// Mốc mức giao Round 2 thật + bộ đã nộp + bảng độ nhạy mô phỏng (src/model/neoR2.ts)
+const kq = JSON.parse(readFileSync(resolve('src/data/official/round2_results.json'), 'utf8')) as OfficialR1Results;
+const sens = JSON.parse(readFileSync(resolve('src/data/official/do_nhay_r2.json'), 'utf8')) as SlAnchorR2['sens'];
+const cells = kq.customerProducts.filter((x) => x.demandPerWeek > 0).map((x) => ({ customer: x.customer, sku: x.sku, orderLines: x.slOrderLines, pieces: x.slPieces }));
+count(cells.length, 15, 'ô khách × SKU Round 2');
+model.slAnchorR2 = {
+  source: 'data/official/TFC_Official_R2_KQ.xlsx (R2_Sales_customer, _customer_product, _product); bảng sens = ƯỚC LƯỢNG, scripts/do-nhay-r2.ts',
+  customers: Object.fromEntries(Object.entries(kq.customers).map(([c, x]) => [c, { orderLines: x.slOrderLines, pieces: x.slPieces, orders: x.slOrders }])),
+  cells, products: Object.fromEntries(Object.entries(kq.products).map(([k, x]) => [k, { orderLines: x.slOrderLines, pieces: x.slPieces }])) as SlAnchorR2['products'],
+  inputs: officialR3StartInputs(model, out, kq), sens,
+};
 writeFileSync(MODEL, JSON.stringify(model, null, 1) + '\n');
 console.log(`  Ghép vào model: lựa chọn R3 + dây chuyền mới ${newLines.map((l) => l.name).join(', ') || 'không'}`);
