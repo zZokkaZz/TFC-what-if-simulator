@@ -79,7 +79,7 @@ ChatGPT chấm bằng gói cũ, nên hai bên mỗi bên thắng trên thước 
 - Phép thử mới `bien=`: tồn vòng tới thấp hơn cả R1 và R2. Orange PET 1,5 (ChatGPT B, Claude 3) gãy ở −0,7 tuần; 1,7 còn giữ +1,66.
 - Rút câu "đã vượt đội đầu": chơi lại R2 chỉ là ngoại suy.
 
-## 7. Kết thúc sau ba vòng: 9 ô (`R3_chot_cuoi.json`, phiếu nhập ở `R3_phieu_nhap.md`)
+## 7. Kết thúc sau ba vòng: 9 ô, CEO đã chốt 24/12/2026 (`R3_chot_cuoi.json`, phiếu nhập ở `R3_phieu_nhap.md`)
 
 - ChatGPT nhận cả ba mức đệm 1,7 / 2,5 / 2,5; JSON chung trùng bộ 10 ô.
 - ChatGPT tìm ra hàm đếm hụt còn đảo chiều ở bước 0,01 tuần. Đã sửa cho đúng ở mọi mức, có test. Bộ chốt không đổi điểm; Claude 3 và ChatGPT B giảm nhẹ.

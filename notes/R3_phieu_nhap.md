@@ -1,4 +1,4 @@
-# PHIẾU NHẬP ROUND 3 (bản nháp, chờ CEO chốt)
+# PHIẾU NHẬP ROUND 3 (CEO đã chốt 24/12/2026)
 
 > 9 ô. Hai mô hình đã phản biện nhau ba vòng, sau đó bỏ thêm ô VMI (lý do ở cuối).
 > Cột "Đang là" và chỉ số giá từng ô là số [game] đọc ngày 19–22/12. ROI là [model].
