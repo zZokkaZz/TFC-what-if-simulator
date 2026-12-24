@@ -12,7 +12,7 @@ import type { Warning } from '../model/warnings';
 import { WarningsPanel } from './WarningsPanel';
 import { RawMissing, RawTable, HistoryTable } from './RawTable';
 import { opsChecks } from '../model/acceptance';
-import { BOTTLING } from '../model/rules';
+import { BOTTLING, OUTSOURCED_ALERT_H } from '../model/rules';
 import { COMPONENTS } from '../model/purchasing';
 import { OUTSOURCE_TYPES } from '../model/round3';
 import { COEFFS } from '../model/assumptions';
@@ -183,7 +183,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
             <Metric label="Production plan adherence" value={pct(R.line.planAdherence)} raw={R.line.planAdherence} base={B.line.planAdherence} deltaKind="pt" good="up" r0={pct(r0.line.planAdherence)} basis="calibrated" alert={R.line.planAdherence < 0.85} causes={c('adherence')} hint="Ảnh hưởng service level: +0,97 điểm SL / điểm adherence (hồi quy 6 SKU R0, ước lượng) → penalty → doanh thu (tab Sales)" />
             <Metric label="Start-up productivity loss" value={eur(R.line.startupLossEur)} raw={R.line.startupLossEur} base={B.line.startupLossEur} deltaKind="eur" good="down" r0={eur(r0.line.startupLossEur)} causes={c('startup')} hint="Số mẻ × (tỷ lệ start-up loss × tốc độ × 1 giờ) × giá vốn/đv" />
             <Metric label={`Giờ tải TB / còn trống tới ${R.lines.length > 1 ? `${R.lines.length} × ` : ''}168 giờ`} value={`${num(R.line.needHours, 1)} / ${num(R.line.freeHours, 1)} giờ`} raw={R.line.needHours} base={B.line.needHours} deltaKind="num" good="down" causes={c('lineLoad')} hint={`Còn trống = ${R.lines.length > 1 ? `168 × ${R.lines.length} dây chuyền` : '168'} − giờ tải trung bình (kể cả overtime)`} />
-            {R.line.outsourced > 0.05 && <Metric label="Thuê ngoài (> 168 giờ)" value={`${num(R.line.outsourced, 1)} giờ/tuần`} basis="estimate" alert />}
+            {R.line.outsourced > 0.05 && <Metric label="Thuê ngoài (> 168 giờ)" value={`${num(R.line.outsourced, 1)} giờ/tuần`} basis="estimate" alert={R.line.outsourced > OUTSOURCED_ALERT_H} />}
           </Grid>
           <details>
             <summary>Chi tiết theo SKU</summary>

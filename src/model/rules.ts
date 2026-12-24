@@ -61,3 +61,6 @@ export const BOTTLING = {
 
 /** CI khách không bao giờ dưới 0,1 [game: R2, R3_Sales_negotiate — hứa giao 75–79% ra đúng 0,1000 ở cả 3 khách, đổi thêm cũng đứng yên]. */
 export const CUSTOMER_CI_FLOOR = 0.1;
+
+/** Ngưỡng CỦA APP (không phải luật game): thuê ngoài đóng chai từ nửa giờ mỗi tuần mới coi là quá tải. Dưới mức đó chỉ là đuôi của phân phối tải tuần (3 ca, tải 89%: 0,1 giờ), không phải dây chuyền thiếu giờ. */
+export const OUTSOURCED_ALERT_H = 0.5;

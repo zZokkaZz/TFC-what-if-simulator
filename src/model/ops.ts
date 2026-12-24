@@ -11,7 +11,7 @@ import { inflateOn, outsourceFgCost, outsourceTariff, storageData } from './roun
 import type { CostLine, Inputs, LineResult, LineSetting, MixerResult, OpsResults, SkuProduction, WarehouseResult, ComponentFlow } from './types';
 import type { Calibration } from './calibration';
 import type { Est } from './assumptions';
-import { BOTTLING, FG_NORMS, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
+import { BOTTLING, FG_NORMS, OUTSOURCED_ALERT_H, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
 import { expectedAbove, expectedBelow, Phi } from './stats';
 import { activeSupplier, COMPONENTS, dualShare, secondarySuppliers, type ActiveSupplier } from './purchasing';
 import { COEFFS, drumsPerPalletOf } from './assumptions';
@@ -210,13 +210,15 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     // Giờ PM đã nằm trong needHours (→ overtime). Có tính PM như "gián đoạn" giống hỏng đột xuất không: COEFFS (mặc định 0)
     const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
     const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
-    const capacityAdherence = Math.min(1, Math.max(0, 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
+    // Vòng chính thức (24/12, ASSUMPTIONS 69.12): chỉ overtime + thuê ngoài làm lỡ kế hoạch, đúng lời Info Center; hỏng máy và đổi mã chỉ hại khi làm thiếu giờ
+    const law = !!data.slAnchorR2 && COEFFS.adherenceOvertimeLaw.value >= 0.5;
+    const capacityAdherence = Math.min(1, Math.max(0, law ? cal.adherenceCap * (1 - (overtime + outsourced) / C) : 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
     lineExtra.push({ sigmaHours, avgChangeoverH });
     return {
       name: ls.name, skus: prods.map((p) => p.sku), shifts: ls.shifts, smed: ls.smed, increaseSpeed: ls.increaseSpeed, workersPerShift: line.workersPerShift,
       speedLph: speed, regularHours: C, run, changeover, breakdown, maintenance, unused, overtime, outsourced, needHours, changeoversPerWeek,
       capacityAdherence, planAdherence: capacityAdherence, startupLossEur: prods.reduce((s, p) => s + p.startupLossEur, 0),
-      bottleneck: outsourced > 0.05 || overtime > 0.1 * C,
+      bottleneck: outsourced > OUTSOURCED_ALERT_H || overtime > 0.1 * C,
     };
   });
   // Availability NL theo quyết định SC (safety stock, lot size), NCC (lead time, reliability), intake time. Baseline = đúng số game (Vitamin C 84,3%…).

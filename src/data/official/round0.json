@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "data/official/TFC_Official_R0.xlsx (+ data/official/TFC_Official_R1.xlsx: bảng CI Round 1; TFC_Official_R2.xlsx: CI promotion / shelf life thấp + ô khóa Round 2)",
-  "generatedAt": "2026-12-24T20:33:58.227Z",
+  "generatedAt": "2026-12-24T21:49:21.033Z",
   "sheets": [
    "README",
    "TIEN_DO",
@@ -18655,6 +18655,112 @@
    "Mango PET": 54900
   }
  },
+ "rejectionByQuality": {
+  "Pack": {
+   "High": {
+    "avg": 0.036,
+    "n": 5,
+    "rounds": [
+     "chính thức R0",
+     "thử R0",
+     "chính thức R1",
+     "thử R1",
+     "thử R2"
+    ]
+   }
+  },
+  "PET": {
+   "High": {
+    "avg": 0.0335,
+    "n": 2,
+    "rounds": [
+     "chính thức R0",
+     "chính thức R1"
+    ]
+   },
+   "Poor": {
+    "avg": 0.059,
+    "n": 1,
+    "rounds": [
+     "thử R0"
+    ]
+   },
+   "Middle": {
+    "avg": 0.039,
+    "n": 2,
+    "rounds": [
+     "thử R1",
+     "thử R2"
+    ]
+   }
+  },
+  "Orange": {
+   "High": {
+    "avg": 0.0098,
+    "n": 5,
+    "rounds": [
+     "chính thức R0",
+     "thử R0",
+     "chính thức R1",
+     "chính thức R2",
+     "thử R1"
+    ]
+   },
+   "Middle": {
+    "avg": 0.026,
+    "n": 1,
+    "rounds": [
+     "thử R2"
+    ]
+   }
+  },
+  "Mango": {
+   "Poor": {
+    "avg": 0.089,
+    "n": 1,
+    "rounds": [
+     "chính thức R0"
+    ]
+   },
+   "High": {
+    "avg": 0.01,
+    "n": 4,
+    "rounds": [
+     "thử R0",
+     "chính thức R1",
+     "chính thức R2",
+     "thử R1"
+    ]
+   },
+   "Middle": {
+    "avg": 0.021,
+    "n": 1,
+    "rounds": [
+     "thử R2"
+    ]
+   }
+  },
+  "Vitamin C": {
+   "Middle": {
+    "avg": 0.069333,
+    "n": 3,
+    "rounds": [
+     "chính thức R0",
+     "chính thức R1",
+     "chính thức R2"
+    ]
+   },
+   "High": {
+    "avg": 0.006,
+    "n": 3,
+    "rounds": [
+     "thử R0",
+     "thử R1",
+     "thử R2"
+    ]
+   }
+  }
+ },
  "slAnchorR2": {
   "source": "data/official/TFC_Official_R2_KQ.xlsx (R2_Sales_customer, _customer_product, _product); bảng sens = ƯỚC LƯỢNG, scripts/do-nhay-r2.ts",
   "customers": {
@@ -18987,12 +19093,12 @@
      "SAVE"
     ],
     "forecastPct": {
-     "Orange 1L": 0.0659253375694997,
-     "C-power 1L": 0.06921241050119331,
-     "Mango 1L": 0.07272727272727275,
-     "Orange PET": 0.0662251655629138,
-     "C-power PET": 0.07222222222222219,
-     "Mango PET": 0.07017543859649122
+     "Orange 1L": 0.05,
+     "C-power 1L": 0.05,
+     "Mango 1L": 0.05,
+     "Orange PET": 0.05,
+     "C-power PET": 0.05,
+     "Mango PET": 0.05
     },
     "catMgmtOff": []
    }
@@ -19833,112 +19939,6 @@
       "6": 2.3616
      }
     }
-   }
-  }
- },
- "rejectionByQuality": {
-  "Pack": {
-   "High": {
-    "avg": 0.036,
-    "n": 5,
-    "rounds": [
-     "chính thức R0",
-     "thử R0",
-     "chính thức R1",
-     "thử R1",
-     "thử R2"
-    ]
-   }
-  },
-  "PET": {
-   "High": {
-    "avg": 0.0335,
-    "n": 2,
-    "rounds": [
-     "chính thức R0",
-     "chính thức R1"
-    ]
-   },
-   "Poor": {
-    "avg": 0.059,
-    "n": 1,
-    "rounds": [
-     "thử R0"
-    ]
-   },
-   "Middle": {
-    "avg": 0.039,
-    "n": 2,
-    "rounds": [
-     "thử R1",
-     "thử R2"
-    ]
-   }
-  },
-  "Orange": {
-   "High": {
-    "avg": 0.0098,
-    "n": 5,
-    "rounds": [
-     "chính thức R0",
-     "thử R0",
-     "chính thức R1",
-     "chính thức R2",
-     "thử R1"
-    ]
-   },
-   "Middle": {
-    "avg": 0.026,
-    "n": 1,
-    "rounds": [
-     "thử R2"
-    ]
-   }
-  },
-  "Mango": {
-   "Poor": {
-    "avg": 0.089,
-    "n": 1,
-    "rounds": [
-     "chính thức R0"
-    ]
-   },
-   "High": {
-    "avg": 0.01,
-    "n": 4,
-    "rounds": [
-     "thử R0",
-     "chính thức R1",
-     "chính thức R2",
-     "thử R1"
-    ]
-   },
-   "Middle": {
-    "avg": 0.021,
-    "n": 1,
-    "rounds": [
-     "thử R2"
-    ]
-   }
-  },
-  "Vitamin C": {
-   "Middle": {
-    "avg": 0.069333,
-    "n": 3,
-    "rounds": [
-     "chính thức R0",
-     "chính thức R1",
-     "chính thức R2"
-    ]
-   },
-   "High": {
-    "avg": 0.006,
-    "n": 3,
-    "rounds": [
-     "thử R0",
-     "thử R1",
-     "thử R2"
-    ]
    }
   }
  }

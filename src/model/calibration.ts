@@ -30,6 +30,8 @@ export interface Calibration {
   loadCv: number;
   /** Độ nhạy plan adherence với (breakdown + overtime) / giờ dây chuyền */
   adherenceK: number;
+  /** Trần đạt kế hoạch khi không phải làm thêm giờ: phần dây chuyền R0 ÷ (1 − (overtime + thuê ngoài) ÷ giờ ca) (COEFFS.adherenceOvertimeLaw) */
+  adherenceCap: number;
   /** Hệ số năng suất thời vụ: giờ thời vụ trả tiền / giờ thiếu (từ dây chuyền R0; kho TP xác nhận độc lập) */
   flexProductivity: number;
   /** Availability sản phẩm (tích availability NL) — số R0 */
@@ -116,6 +118,7 @@ export function calibrate(data: Round0Data): Calibration {
   // vòng chính thức R0 có 4,7 giờ/tuần (Analysis > Bottling line).
   const disruption = (r.line.breakdown + COEFFS.changeoverDisruptionWeight.value * r.line.changeover + COEFFS.overtimeDisruptionWeight.value * (r.line.overtime + (r.line.outsourcedH ?? 0))) / (C + r.line.overtime);
   const adherenceK = (1 - capAdh) / disruption;
+  const adherenceCap = capAdh / (1 - (r.line.overtime + (r.line.outsourcedH ?? 0)) / C);
 
   // 8. Thời vụ dây chuyền
   const flexLine = data.finance.lines.find((l) => /Flexible manpower \(bottling\)/i.test(l.label))?.value ?? 0;
@@ -139,5 +142,12 @@ export function calibrate(data: Round0Data): Calibration {
     { id: 'flexProductivity', label: 'Hệ số năng suất thời vụ', value: fmt(flexProductivity, 3), derivation: `Dây chuyền: Flexible manpower (bottling) R0 €${fmt(flexLine, 0)} ÷ (overtime ${r.line.overtime} giờ/tuần × 26 × ${line.workersPerShift} người × €42). Áp cho cả 2 kho. Kiểm chứng độc lập: kho TP R0 có ${fmt(fgExcess, 1)} giờ vượt (tab 11) × €42 × hệ số = €${fmt(fgExcess * 42 * flexProductivity, 0)} vs P&L €${fmt(fgFlexR0, 0)}; kho NL ${fmt(rmExcess, 1)} giờ → €${fmt(rmExcess * 42 * flexProductivity, 0)} vs €${fmt(rmFlexR0, 0)}. Khớp với ghi chú Info Center "thời vụ năng suất thấp hơn".`, matchesByConstruction: ['Flexible manpower (bottling) €'] },
   ];
 
-  return { prodFactor, orderRatio, orderOffsetWeeks, replay, sizeShare, breakdownPerRunHour, loadCv, adherenceK, flexProductivity, skuAvailability, notes };
+  // Vòng chính thức: công thức đang chạy là trần × (1 − giờ làm thêm ÷ giờ ca) (ops.ts, ASSUMPTIONS 69.12) → ghi chú trên màn hình phải nói đúng công thức đó
+  if (data.slAnchorR2 && COEFFS.adherenceOvertimeLaw.value >= 0.5) notes[notes.findIndex((n) => n.id === 'adherenceK')] = {
+    id: 'adherenceCap', label: 'Trần đạt kế hoạch khi không làm thêm giờ', value: `${fmt(adherenceCap * 100, 1)}%`,
+    derivation: `Đạt kế hoạch = trần × (1 − (overtime + thuê ngoài) ÷ giờ ca) × availability NL của SKU. R0: ${fmt(r.line.planAdherence * 100, 1)}% ÷ availability TB ${fmt(meanAvail, 3)} ÷ (1 − ${fmt(r.line.overtime + (r.line.outsourcedH ?? 0), 1)}/${C}). Info Center: chỉ overtime và nguyên liệu làm lỡ kế hoạch. 42 ô mã × vòng của cả hai game lệch TB 0,58 điểm.`,
+    matchesByConstruction: ['Production plan adherence'],
+  };
+
+  return { prodFactor, orderRatio, orderOffsetWeeks, replay, sizeShare, breakdownPerRunHour, loadCv, adherenceK, adherenceCap, flexProductivity, skuAvailability, notes };
 }

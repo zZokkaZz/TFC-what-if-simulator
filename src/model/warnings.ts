@@ -22,6 +22,7 @@ export interface Warning {
 
 const pct = (x: number, d = 1) => `${(x * 100).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d })}%`;
 const n0 = (x: number) => Math.round(x).toLocaleString('vi-VN');
+const thuongPhat = (x: number) => (x >= 0 ? `thưởng €${n0(x)}` : `phạt €${n0(-x)}`);
 const n1 = (x: number) => x.toLocaleString('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const n2 = (x: number) => x.toLocaleString('vi-VN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 /** Chênh lệch điểm % có dấu, dấu theo số đã làm tròn (không ra "−0,00"). */
@@ -227,6 +228,16 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       });
     }
   }
+  // --- Ops → SC, Sales, Finance: đổi số ca (24/12) ---
+  if (cur.ops.shifts !== base.ops.shifts && o.lines.length === 1 && ob.lines.length === 1) {
+    const tai = (l: typeof o.line) => l.needHours / l.regularHours, luong = row(/^Permanent employees \(bottling\)/), them = row(/^Flexible manpower \(bottling\)/) + row(/^Outsourcing \(bottling\)/), dau = (x: number) => `${x < 0 ? '−' : '+'}€${n0(Math.abs(x))}`;
+    out.push({
+      id: 'ops-shifts', severity: o.line.bottleneck ? 'critical' : 'info', from: 'Ops', to: ['SC', 'Sales', 'Finance'],
+      title: `Số ca ${base.ops.shifts} → ${cur.ops.shifts}: tải dây chuyền ${pct(tai(ob.line), 0)} → ${pct(tai(o.line), 0)} giờ ca, lương ca ${dau(luong)}, làm thêm giờ ${dau(them)}`,
+      detail: `Overtime ${n1(ob.line.overtime)} → ${n1(o.line.overtime)} giờ/tuần, plan adherence ${pct(ob.line.planAdherence)} → ${pct(o.line.planAdherence)}.${data.slAnchorR2 ? ' Info Center: chỉ overtime và thiếu nguyên liệu làm lỡ kế hoạch; 42 ô mã × vòng của hai game cho plan adherence ≈ 95% × (1 − giờ làm thêm ÷ giờ ca) × sẵn hàng nguyên liệu. Tải dưới 75% giờ ca là trả lương cho máy đứng; từ khoảng 100% trở lên là vỡ kế hoạch (R0: 113% → 74%). Nhu cầu cao hơn dự tính thì tải lên theo, nên xem lại số ca (ước lượng).' : ''}`,
+      roi: [imp('Permanent employees (bottling)', /^Permanent employees \(bottling\)/), imp('Flexible manpower + outsourcing (bottling)', /^(Flexible manpower|Outsourcing) \(bottling\)/), imp('Penalty service level (3 khách)', PEN)],
+    });
+  }
   // --- SC → Ops: dây chuyền ---
   if (scInterval && Math.abs(o.line.changeover - ob.line.changeover) > 0.1) {
     out.push({
@@ -283,15 +294,15 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
   const slLine = (list: typeof res.sc.products) => list.map((p) => `${p.sku} ${pct(baseRes.sc.products.find((x) => x.sku === p.sku)!.slPiecesEst)} → ${pct(p.slPiecesEst)}`).join('; ');
   const custLine = res.sales.customers.map((c) => {
     const cb = baseRes.sales.customers.find((x) => x.customer === c.customer)!;
-    return `${c.customer} ${pct(cb.slOrderLines)} → ${pct(c.slOrderLines)} (hứa ${pct(c.promised, 0)}), penalty −€${n0(-cb.penalty)} → −€${n0(-c.penalty)}`;
+    return `${c.customer} ${pct(cb.slOrderLines)} → ${pct(c.slOrderLines)} (hứa ${pct(c.promised, 0)}), ${thuongPhat(cb.penalty)} → ${thuongPhat(c.penalty)}`;
   }).join('; ');
   const slNote = `SL dự kiến = SL R0 − thay đổi thiếu hàng (safety stock TP, interval) + ${n2(res.sales.adherenceSlope.slope)} × thay đổi plan adherence (hồi quy 6 SKU R0). `
     + 'Penalty: SL đạt trong khoảng bảng CI game → attained CI = CI − 2 × (CI − CI bảng tại SL đạt), tụt tối đa 0,30 điểm CI (đã xác minh); ngoài khoảng bảng → penalty R0 × (mức thiếu mới ÷ R0)^mũ, cũng chặn ở trần 0,30. Đạt / vượt SL hứa → hết phạt, có thưởng nhỏ — ước lượng, neo từng khách.';
   const slDrop = res.sc.products.filter((p) => { const b = baseRes.sc.products.find((x) => x.sku === p.sku)!; return p.slPiecesEst < b.slPiecesEst - 0.005; });
   if (slDrop.length) {
     out.push({
-      id: 'sc-sl', severity: 'critical', from: slFrom, to: ['Sales', 'Finance'],
-      title: `Service level TP dự kiến giảm ở ${slDrop.length} SKU → penalty ${row(PEN) <= 0 ? 'tăng' : 'giảm'} €${n0(Math.abs(row(PEN)))}`, // không in "€-" (Antigravity R2 #17d)
+      id: 'sc-sl', severity: row(PEN) <= 0 ? 'critical' : 'info', from: slFrom, to: ['Sales', 'Finance'], // cắt đệm mã lớn, dồn sang mã nhỏ: có mã tụt mà cả ba khách vẫn lời → không báo đỏ
+      title: row(PEN) <= 0 ? `Service level TP dự kiến giảm ở ${slDrop.length} SKU → penalty tăng €${n0(-row(PEN))}` : `Service level TP dự kiến giảm ở ${slDrop.length} SKU, nhưng thưởng phạt của 3 khách tốt lên €${n0(row(PEN))}`,
       detail: `${slLine(slDrop)}. Theo khách (order lines): ${custLine}. ${slNote}${res.sales.customers.some((c) => c.outOfRange) ? ` ⚠ NGOÀI VÙNG DỮ LIỆU R0 (${res.sales.customers.filter((c) => c.outOfRange).map((c) => c.customer + (c.capped ? ' — penalty đã chặn, doanh thu 0' : '')).join('; ')}): chỉ đọc chiều hướng.` : ''}`,
       roi: [imp('Penalty service level (3 khách)', PEN), notModeled('Contracted sales', 'giữ R0 — nhu cầu, giá chưa mô hình')],
     });

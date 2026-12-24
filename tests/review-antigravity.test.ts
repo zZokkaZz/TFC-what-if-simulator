@@ -37,12 +37,18 @@ function withCoeff<T>(key: keyof typeof COEFFS, v: number, f: () => T): T {
 describe('B1 — cache hiệu chỉnh / baseline theo giá trị COEFFS', () => {
   it('đổi tạm overtimeDisruptionWeight trên CÙNG bộ dữ liệu = kết quả trên bản sao dữ liệu; trả lại thì về số cũ', () => {
     const i = planInputs();
-    const before = simulate(i, o).finance.roi;
-    const same = withCoeff('overtimeDisruptionWeight', 0, () => simulate(i, o).finance.roi);
-    const fresh = withCoeff('overtimeDisruptionWeight', 0, () => simulate(i, structuredClone(o)).finance.roi);
-    expect(same).toBeCloseTo(fresh, 12);
-    expect(Math.abs(same - before)).toBeGreaterThan(0.001); // hệ số này có tác động thật → cache cũ sẽ cho kết quả sai
-    expect(simulate(i, o).finance.roi).toBeCloseTo(before, 12);
+    // Từ 24/12 vòng chính thức tính đạt kế hoạch theo giờ làm thêm (adherenceOvertimeLaw): overtimeDisruptionWeight chỉ còn trong công thức cũ → thử ở công thức cũ
+    withCoeff('adherenceOvertimeLaw', 0, () => {
+      const before = simulate(i, o).finance.roi;
+      const same = withCoeff('overtimeDisruptionWeight', 0, () => simulate(i, o).finance.roi);
+      const fresh = withCoeff('overtimeDisruptionWeight', 0, () => simulate(i, structuredClone(o)).finance.roi);
+      expect(same).toBeCloseTo(fresh, 12);
+      expect(Math.abs(same - before)).toBeGreaterThan(0.001); // hệ số này có tác động thật → cache cũ sẽ cho kết quả sai
+      expect(simulate(i, o).finance.roi).toBeCloseTo(before, 12);
+    });
+    const now = simulate(i, o).finance.roi, cu = withCoeff('adherenceOvertimeLaw', 0, () => simulate(i, o).finance.roi); // chính công tắc luật cũng không dính cache
+    expect(cu).toBeCloseTo(withCoeff('adherenceOvertimeLaw', 0, () => simulate(i, structuredClone(o)).finance.roi), 12);
+    expect(Math.abs(cu - now)).toBeGreaterThan(0.0005); expect(simulate(i, o).finance.roi).toBeCloseTo(now, 12);
     expect((simulate(baselineInputs(o), o).finance.roi * 100).toFixed(2)).toBe('-24.14');
   });
 });

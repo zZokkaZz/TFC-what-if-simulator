@@ -7,7 +7,6 @@
  */
 import { execFile } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import off from '../src/data/official/round0.json';
 import r2q from '../src/data/official/round2_results.json';
@@ -16,7 +15,7 @@ import type { Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { OfficialR3Data } from '../src/data/officialR3Types';
 import { customerSkuLineWeights, SKUS } from '../src/model/sales';
-import { MO_HINH, moPhong, type Khach } from './mo-phong-ngay';
+import { MO_HINH, moPhong, type Khach, type KichBan } from './mo-phong-ngay';
 
 const d = off as unknown as Round0Data, q = r2q as unknown as OfficialR1Results, r3 = r3j as unknown as OfficialR3Data;
 const CUST = r3.sales.contracts.map((k) => k.customer), dong = customerSkuLineWeights(d);
@@ -28,16 +27,19 @@ export const LUOI_FROZEN = [1, 2, 4, 5, 6];
 /** Số lần chơi 26 tuần cho mỗi mô hình. */
 export const LAN = 200;
 export interface Doi { ss?: number; ngay?: number; uuTien?: string[]; horizon?: Record<string, string>; shelf?: number; frozen?: number }
-/** Hụt dòng (0–1) theo khách của một SKU, TB 10 mô hình; mọi ô không nêu = bộ Round 2. */
-export function hut(sku: SkuKey, o: Doi = {}, lan = LAN): Record<string, number> {
+/** Kịch bản mô phỏng của một SKU; mọi ô không nêu = bộ Round 2. */
+export function kichBan(sku: SkuKey, o: Doi = {}): KichBan {
   const rows = q.customerProducts.filter((x) => x.sku === sku && x.demandPerWeek > 0), tong = rows.reduce((s, x) => s + x.demandPerWeek, 0), dec = q.decisions.sc.products[sku];
   const khach: Khach[] = rows.map((x) => {
     const k = r3.sales.contracts.find((c) => c.customer === x.customer)!;
     return { ten: x.customer, mu: x.demandPerWeek / tong, dong: dong[x.customer][sku], promo: k.promotionalPressure, horizon: o.horizon?.[x.customer] ?? k.promotionHorizon, shelf: o.shelf ?? k.shelfLife, uuTien: o.uuTien ? o.uuTien.indexOf(x.customer) : 0 };
   });
   const lit = d.products.find((p) => p.key === sku)!.litersPerUnit, may = d.ops.mixers.find((m) => m.name === q.mixer.name)!;
-  const kb = { khach, ss: o.ss ?? dec.safetyStockWeeks, ngay: o.ngay ?? dec.productionIntervalDays, frozen: o.frozen ?? q.decisions.sc.frozenPeriodWeeks, datKeHoach: q.products[sku].adherence, meToiThieu: may.minBatchL / (tong * lit), meToiDa: may.maxBatchL / (tong * lit), uuTien: !!o.uuTien };
-  const out: Record<string, number> = Object.fromEntries(rows.map((x) => [x.customer, 0]));
+  return { khach, ss: o.ss ?? dec.safetyStockWeeks, ngay: o.ngay ?? dec.productionIntervalDays, frozen: o.frozen ?? q.decisions.sc.frozenPeriodWeeks, datKeHoach: q.products[sku].adherence, meToiThieu: may.minBatchL / (tong * lit), meToiDa: may.maxBatchL / (tong * lit), uuTien: !!o.uuTien };
+}
+/** Hụt dòng (0–1) theo khách của một SKU, TB 10 mô hình. */
+export function hut(sku: SkuKey, o: Doi = {}, lan = LAN): Record<string, number> {
+  const kb = kichBan(sku, o), out: Record<string, number> = Object.fromEntries(kb.khach.map((x) => [x.ten, 0]));
   for (const m of MO_HINH) { const r = moPhong(kb, m.p, m.don, lan); for (const c of Object.keys(out)) out[c] += r.hutDong[c] / MO_HINH.length; }
   return out;
 }
@@ -60,7 +62,7 @@ export function bangSku(s: SkuKey, lan = LAN) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (/do-nhay-r2/.test(process.argv[1] ?? '')) {
   const mot = process.argv[2] as SkuKey | undefined;
   if (mot) process.stdout.write(JSON.stringify(bangSku(mot)));
   else {

@@ -347,7 +347,7 @@ export const COEFFS = {
     value: 0.8,
     label: 'Đạt kế hoạch (web) dưới mức này: dùng chuỗi cũ neo R0; trên mức này bắt đầu trộn số neo Round 2',
     unit: 'tỷ lệ',
-    source: 'Web tính đạt kế hoạch bộ R0 74%, bộ R1 92%, bộ R2 90,5%, 3 ca 87%, 2 ca 69%. Chọn 80–86% để R0 giữ đúng sheet và mọi bộ gần R1 / R2 dùng số neo — ước lượng, không có số game ở giữa.',
+    source: 'Web tính đạt kế hoạch bộ R0 74%, bộ R1 93,2%, bộ R2 93,7%, bộ Round 3 đang nhập mà bớt còn 3 ca 90,4%, 2 ca 63,5%. Chọn 80–86% để R0 giữ đúng sheet và mọi bộ gần R1 / R2 dùng số neo — ước lượng, không có số game vòng chính thức ở giữa (vòng thử có 82,7% và 89,6%).',
     status: 'chưa xác minh',
     usedIn: 'src/model/neoR2.ts',
     verifyWith: 'Một round có đạt kế hoạch 80–88%.',
@@ -397,11 +397,29 @@ export const COEFFS = {
     usedIn: 'src/model/neoR2.ts (lateLines)',
     verifyWith: 'Round 3 nếu chọn Conventional: mức giao Super (17.00) so với Round 2.',
   },
+  adherenceOvertimeLaw: {
+    value: 1,
+    label: 'Đạt kế hoạch (phần dây chuyền) = trần × (1 − (overtime + thuê ngoài) ÷ giờ ca), chỉ vòng chính thức; 0 = công thức cũ (hỏng + đổi mã + bảo trì + overtime)',
+    unit: 'công tắc',
+    source: 'Info Center: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components", không nhắc hỏng máy hay đổi mã. 42 ô mã × vòng của cả hai game: 95% × (1 − (overtime + thuê ngoài) ÷ giờ ca) × sẵn hàng nguyên liệu lệch TB 0,58 điểm (scripts/quy-luat.ts QL14). Trần tính từ riêng R0 chính thức là 95,7%; sáu vòng kia ra 94,3–95,3%. Đạt kế hoạch cả dây, web so game: R1 93,2 | 94,0; R2 93,7 | 94,3 (công thức cũ 92,0 và 90,6).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts, src/model/calibration.ts (adherenceCap)',
+    verifyWith: 'Đạt kế hoạch Round 3 theo giờ overtime thật.',
+  },
+  slAdherenceLog: {
+    value: 0.08,
+    label: 'Mỗi điểm đạt kế hoạch (phần dây chuyền) mất đi làm phần hụt dòng tăng bao nhiêu (0,08 = +8%), so với bộ Round 2',
+    unit: '/ điểm',
+    source: 'Hồi quy 28–36 ô mã × vòng, đã trừ tác dụng đệm, chu kỳ (mô phỏng) và phần thiếu nguyên liệu: +10% ± 2 (vòng thử), +6% ± 2 (chính thức), +7% ± 1 (mọi ô). Dạng nhân sát hơn dạng cộng (sai số log 0,24 so 0,29). Lấy 8%. Thay số 0,3 điểm / điểm trước đó: số đó không lặp lại được, cùng mô phỏng chỉ ra 0,07 (lô trễ 5 ngày) đến 0,20 (trễ 10 ngày).',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/neoR2.ts',
+    verifyWith: 'Round đổi số ca hoặc dây chuyền.',
+  },
   slPerAdherence: {
-    value: 0.3,
-    label: 'Mỗi điểm đạt kế hoạch sản xuất (phần năng lực dây chuyền) đổi bao nhiêu điểm mức giao, quanh bộ Round 2',
+    value: 0,
+    label: 'Cộng thêm: mỗi điểm đạt kế hoạch (phần dây chuyền) mất đi làm mất thêm bao nhiêu điểm mức giao, không theo tỷ lệ phần hụt',
     unit: 'điểm / điểm',
-    source: 'Mô phỏng từng ngày: lô trượt một tuần tăng 1 điểm thì hụt dòng tăng 0,2–0,4 điểm tùy mã, TB 0,3. Từ R0 → R1 game là 0,40–0,55 ở vùng đạt kế hoạch thấp hơn.',
+    source: 'Chỉ dùng khi thử chịu đòn (scripts/cham-r3.ts). Trước 24/12 chiều là 0,3 và là số chính; đã thay bằng slAdherenceLog.',
     status: 'chưa xác minh',
     usedIn: 'src/model/neoR2.ts',
     verifyWith: 'Round đổi số ca hoặc dây chuyền.',
@@ -644,7 +662,7 @@ export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRu
 /** Hiệu chỉnh 22/12/2026 (ASSUMPTIONS 63): giá trị TRƯỚC khi sửa của 4 hệ số — test cũ chạy lại bản cũ, script so trước / sau. */
 export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp: 0.35, rmStockLateShortfall: 0, changeoverDisruptionWeight: 1 } as const satisfies Partial<Record<CoeffId, number>>;
 /** 24/12/2026: neo mức giao vào Round 2, lít dư của máy trộn vào tồn (ASSUMPTIONS 68). Đặt 0 = chạy lại model trước 24/12. */
-export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0 } as const satisfies Partial<Record<CoeffId, number>>;
+export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0, adherenceOvertimeLaw: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 

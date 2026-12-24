@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ComponentKey, Round0Data, Round3Options, SkuKey, SlAnchorR2 } from '../src/data/types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
+import type { OfficialR2Results } from '../src/data/officialR2ResultsTypes';
 import type { OfficialR2ToolResult } from '../src/data/officialR2Types';
 import type { OfficialR3Data, OfficialR3NewItem, OfficialR3OpsCell } from '../src/data/officialR3Types';
 import { officialR3StartInputs } from '../src/model/officialR2';
@@ -430,11 +431,15 @@ count(cells.length, 15, 'ô khách × SKU Round 2');
   for (const c of Object.values(t)) for (const z of Object.values(c)) z!.avg = r6(z!.avg / z!.n);
   model.rejectionByQuality = t;
 }
+// Bộ mốc = quyết định Round 2 ĐÚNG NHƯ ĐÃ NỘP: forecast +5% (nhu cầu thật +6,6 đến +7,2%, bias −1,5 đến −2,1% [game]), không phải 0% của bộ đang nhập Round 3 (ASSUMPTIONS 69.12)
+const mocR2 = officialR3StartInputs(model, out, kq), fcR2 = (kq as unknown as OfficialR2Results).forecast;
+count(Object.keys(fcR2).length, 6, 'ô forecast Round 2 đã nộp');
+for (const [k, f] of Object.entries(fcR2)) mocR2.sales.forecastPct[k as SkuKey] = f.pct;
 model.slAnchorR2 = {
   source: 'data/official/TFC_Official_R2_KQ.xlsx (R2_Sales_customer, _customer_product, _product); bảng sens = ƯỚC LƯỢNG, scripts/do-nhay-r2.ts',
   customers: Object.fromEntries(Object.entries(kq.customers).map(([c, x]) => [c, { orderLines: x.slOrderLines, pieces: x.slPieces, orders: x.slOrders }])),
   cells, products: Object.fromEntries(Object.entries(kq.products).map(([k, x]) => [k, { orderLines: x.slOrderLines, pieces: x.slPieces }])) as SlAnchorR2['products'],
-  inputs: officialR3StartInputs(model, out, kq), sens,
+  inputs: mocR2, sens,
 };
 writeFileSync(MODEL, JSON.stringify(model, null, 1) + '\n');
 console.log(`  Ghép vào model: lựa chọn R3 + dây chuyền mới ${newLines.map((l) => l.name).join(', ') || 'không'}; bảng CI thêm ${addedPur} mức NCC đo + ${addedCurve} theo đường giá chung, ${addedSales} mức khách`);

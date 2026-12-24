@@ -15,9 +15,11 @@ import { lateLines, slNeoOn } from '../src/model/neoR2';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { SKUS } from '../src/model/sales';
 import { baselineInputs, simulate } from '../src/model/simulate';
+import { buildIssues } from '../src/model/issues';
+import { crossWarnings } from '../src/model/warnings';
 import { validateDept } from '../src/sync/limits';
 import { build } from '../scripts/bo-cong-cu-r3';
-import { cham, SCEN } from '../scripts/cham-r3';
+import { cham, datHeSo, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
 import { d, START, withC } from '../scripts/do-phuong-an-r3';
 import { hut } from '../scripts/do-nhay-r2';
 import { before2412 } from './truoc2212';
@@ -36,15 +38,37 @@ describe('mốc Round 2 = số game', () => {
     expect(a.sens).toEqual(sensJ);
   });
   it('chạy đúng bộ Round 2: ba khách ra đúng số game ở cả ba loại đo, sáu mã cũng vậy; tab Supply Chain khớp tab Sales', () => {
-    expect(base.neo!.weight).toBe(1);
-    for (const c of CUST) { const x = base.sales.customers.find((y) => y.customer === c)!, g = o2.customers[c]; expect(x.slOrderLines).toBeCloseTo(g.slOrderLines, 9); expect(x.slPieces).toBeCloseTo(g.slPieces, 9); expect(x.slOrders).toBeCloseTo(g.slOrders, 9); }
-    for (const p of base.sc.products) { expect(p.sheet.slOrderLines.value).toBeCloseTo(o2.products[p.sku].slOrderLines, 9); expect(p.slPiecesEst).toBeCloseTo(o2.products[p.sku].slPieces, 9); }
-    expect(Math.abs(base.finance.roi - o2.ranking.roi)).toBeLessThan(0.004);
+    const r = simulate(off.slAnchorR2!.inputs, off); // 24/12 tối: bộ Round 2 ĐÚNG NHƯ ĐÃ NỘP (forecast +5%), không phải bộ đang nhập Round 3 (forecast 0%)
+    expect(r.neo!.weight).toBe(1);
+    for (const c of CUST) { const x = r.sales.customers.find((y) => y.customer === c)!, g = o2.customers[c]; expect(x.slOrderLines).toBeCloseTo(g.slOrderLines, 9); expect(x.slPieces).toBeCloseTo(g.slPieces, 9); expect(x.slOrders).toBeCloseTo(g.slOrders, 9); }
+    for (const p of r.sc.products) { expect(p.sheet.slOrderLines.value).toBeCloseTo(o2.products[p.sku].slOrderLines, 9); expect(p.slPiecesEst).toBeCloseTo(o2.products[p.sku].slPieces, 9); }
+    expect(Math.abs(r.finance.roi - o2.ranking.roi)).toBeLessThan(0.004);
+  });
+  it('mốc giữ đúng forecast đã nộp ở Round 2 (+5%); bộ đang nhập Round 3 hết thiếu forecast nên giao nhỉnh hơn mọi khách, dưới 0,5 điểm', () => {
+    for (const k of SKUS) expect(off.slAnchorR2!.inputs.sales.forecastPct[k]).toBe(o2.forecast[k].pct);
+    for (const c of CUST) { const x = sl(base, c) - o2.customers[c].slOrderLines; expect(x, c).toBeGreaterThan(0); expect(x, c).toBeLessThan(0.005); }
   });
   it('kiểm ngoài mẫu: đoán ngược Round 1, từng khách lệch < 0,6 điểm; ROI sát game hơn bản cũ', () => {
     const i = officialR2StartInputs(off, r2j as any, o1), r = simulate(i, off), old = before2412(() => simulate(i, off));
     for (const c of CUST) expect(Math.abs(sl(r, c) - o1.customers[c].slOrderLines), c).toBeLessThan(0.006);
+    expect(CUST.reduce((s, c) => s + Math.abs(sl(r, c) - o1.customers[c].slOrderLines), 0) / 3).toBeLessThan(0.003); // TB 3 khách 0,23 điểm; mốc forecast 0%: 0,43
     expect(Math.abs(r.finance.roi - o1.ranking.roi)).toBeLessThan(Math.abs(old.finance.roi - o1.ranking.roi));
+  });
+});
+
+describe('đạt kế hoạch sản xuất chỉ mất vì làm thêm giờ và thiếu nguyên liệu (ASSUMPTIONS 69.12)', () => {
+  const dat = (i: Inputs) => simulate(i, off).ops.line.planAdherence, i1 = officialR2StartInputs(off, r2j as any, o1), i2 = off.slAnchorR2!.inputs;
+  it('web ra đạt kế hoạch Round 1, Round 2 lệch game dưới 1 điểm; công thức cũ lệch hơn 2 điểm', () => {
+    for (const [i, g] of [[i1, o1], [i2, o2]] as const) { expect(Math.abs(dat(i) - g.line.adherence)).toBeLessThan(0.01); expect(withC({ adherenceOvertimeLaw: 0 }, () => Math.abs(dat(i) - g.line.adherence))).toBeGreaterThan(0.018); }
+  });
+  it('bớt SMED, training, bảo trì chỉ hại qua giờ làm thêm: còn dư giờ ca thì đạt kế hoạch gần như đứng yên', () => {
+    const v = (s: number, f: (i: Inputs) => void) => { const i = structuredClone(i2); i.ops.shifts = s; f(i); return dat(i); }, bo = (i: Inputs) => { i.ops.smed = false; i.ops.breakdownTraining = false; };
+    expect(v(5, () => {}) - v(5, bo)).toBeLessThan(0.01); expect(v(3, () => {}) - v(3, bo)).toBeGreaterThan(0.02);
+  });
+  it('3 ca hơn 4 ca ở cả 10 tình huống quanh bộ mới (ít nhất 0,5 điểm); với bộ 9 ô đệm mỏng thì tình huống xấu lại lỗ', () => {
+    const p = doc('notes/R3_chot_moi.json'), a = cham(p), b = cham({ ...p, 'ops.shifts': 4 }); expect(p['ops.shifts']).toBe(3);
+    a.roi.forEach((x, k) => expect(x - b.roi[k], SCEN[k].name).toBeGreaterThan(0.5));
+    const c = doc('notes/R3_chot_cuoi.json'); expect(cham({ ...c, 'ops.shifts': 3 }).xau).toBeLessThan(cham(c).xau - 1);
   });
 });
 
@@ -94,6 +118,22 @@ describe('chiều tác động', () => {
   });
 });
 
+describe('cảnh báo trên web nói đúng với bộ 3 ca', () => {
+  const p = doc('notes/R3_chot_moi.json'), i = build(p), r = simulate(i, d), w = crossWarnings(d, START, i, r, simulate(START, d)), tim = (id: string) => w.find((x) => x.id === id)!;
+  it('làm thêm dưới 5% giờ ca, thuê ngoài 0,1 giờ: không báo đỏ "quá tải"; bộ R0 (thuê ngoài 4,7 giờ) vẫn báo đỏ', () => {
+    expect(r.ops.line.outsourced).toBeLessThan(0.5); expect(r.ops.line.bottleneck).toBe(false);
+    const b = simulate(baselineInputs(off), off); expect(buildIssues(off, r, b).find((x) => x.id === 'ops-line')!.resolved).toBe(true); expect(b.ops.line.bottleneck).toBe(true); expect(buildIssues(off, b, b).find((x) => x.id === 'ops-line')!.resolved).toBe(false);
+  });
+  it('đổi 4 → 3 ca: một dòng giải thích, tiền đúng bằng chênh lệch P&L', () => {
+    const f = (re: RegExp) => r.finance.rows.filter((x) => re.test(x.label)).reduce((s, x) => s + x.value, 0) - base.finance.rows.filter((x) => re.test(x.label)).reduce((s, x) => s + x.value, 0), x = tim('ops-shifts');
+    expect(x.severity).toBe('info'); expect(f(/^Permanent employees \(bottling\)/)).toBeCloseTo(-80000, 6); expect(x.title).toMatch(/lương ca −€80\.000/); expect(x.title).toContain(`làm thêm giờ +€${Math.round(f(/^(Flexible manpower|Outsourcing) \(bottling\)/)).toLocaleString('vi-VN')}`);
+  });
+  it('có mã giao kém đi nhưng ba khách vẫn lời thì không báo đỏ; phạt thật thì vẫn đỏ', () => {
+    expect(r.sales.penaltyTotal).toBeGreaterThan(base.sales.penaltyTotal); expect(tim('sc-sl').severity).toBe('info'); expect(tim('sc-sl').title).toMatch(/tốt lên €/); expect(tim('sc-sl').detail).not.toMatch(/€-|−€-/);
+    const j = structuredClone(START); for (const s of SKUS) j.sc.products[s].safetyStockWeeks = 1.3; const x = crossWarnings(d, START, j, simulate(j, d), simulate(START, d)).find((y) => y.id === 'sc-sl')!; expect(x.severity).toBe('critical'); expect(x.title).toMatch(/penalty tăng €/);
+  });
+});
+
 describe('hai lỗi tính oan của web cũ', () => {
   const mua = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /mua NL/i.test(x.group)).reduce((s, x) => s + x.value, 0);
   const cp = (ngay: number, ss = 3) => run((i) => { i.sc.products['C-power PET'] = { ...i.sc.products['C-power PET'], productionIntervalDays: ngay, safetyStockWeeks: ss }; });
@@ -102,9 +142,9 @@ describe('hai lỗi tính oan của web cũ', () => {
     withC({ mixerSurplusToStock: 0 }, () => expect(mua(cp(10)) - mua(cp(8))).toBeGreaterThan(8000));
     expect(cp(10).opsRaw.mixer.excessLitersPerWeek).toBe(0);
   });
-  it('nhích đệm Mango PET từng 0,1 tuần: ROI đổi đều, bước lớn nhất dưới một nửa bậc nhảy của cách cũ (tròn cỡ đơn nguyên xe)', () => {
+  it('nhích đệm Mango PET từng 0,1 tuần (1,5–2,4): ROI đổi đều, bước lớn nhất dưới một nửa bậc nhảy của cách cũ (tròn cỡ đơn nguyên xe)', () => {
     const p = doc('notes/R3_chot_moi.json'), roi = (v: number) => simulate(build({ ...p, 'sc.products.Mango PET.safetyStockWeeks': v }), d).finance.roi * 100;
-    const buoc = () => { const x = [1.8, 1.9, 2, 2.1, 2.2, 2.3, 2.4].map(roi); return Math.max(...x.slice(1).map((y, k) => Math.abs(y - x[k]))); };
+    const buoc = () => { const x = [1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3, 2.4].map(roi); return Math.max(...x.slice(1).map((y, k) => Math.abs(y - x[k]))); };
     const moi = buoc(); let cu = 0; withC({ orderSizeSmooth: 0 }, () => { cu = buoc(); });
     expect(moi).toBeLessThan(0.05); expect(cu).toBeGreaterThan(2 * moi);
   });
@@ -122,9 +162,25 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
     expect(SCEN.reduce((a, s) => a + s.w, 0)).toBeCloseTo(1, 9);
     const p = doc('notes/R3_chot_moi.json'); expect(cham(p, 0).roi[0]).toBeCloseTo(simulate(build(p), d).finance.roi * 100, 9);
   });
-  it('bộ mới hơn bộ 9 ô ở cả 9 tình huống, hơn bộ đang nhập ít nhất 2 điểm; không ô nào ngoài mức', () => {
+  it('bộ mới hơn bộ 9 ô ở cả 10 tình huống, hơn bộ đang nhập ít nhất 2 điểm; không ô nào ngoài mức', () => {
+    expect(SCEN.length).toBe(10);
     const p = doc('notes/R3_chot_moi.json'), m = cham(p), c = cham(doc('notes/R3_chot_cuoi.json')), g = cham({}), i = build(p);
     m.roi.forEach((x, k) => { expect(x, SCEN[k].name).toBeGreaterThan(c.roi[k]); expect(x, SCEN[k].name).toBeGreaterThan(g.roi[k] + 2); });
     expect((['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((k) => validateDept(k, i[k]))).toEqual([]);
+  });
+  it('bốc ngẫu nhiên mọi giả định cùng lúc: chạy lại ra đúng số cũ, trả hết hệ số và tốc độ máy; bộ mới hơn bộ 9 ô và hơn chính nó ở 4 ca trên 85% số lần', () => {
+    const p = doc('notes/R3_chot_moi.json'), ps = [doc('notes/R3_chot_cuoi.json'), { ...p, 'ops.shifts': 4 }, p], truoc = cham(p).roi, v = d.ops.lines.map((l) => l.speedLph), x = xacSuat(ps, 40, 3);
+    expect(xacSuat(ps, 40, 3)).toEqual(x); expect(cham(p).roi).toEqual(truoc); expect(d.ops.lines.map((l) => l.speedLph)).toEqual(v); expect(COEFFS.outsourceFgDays.value).toBe(130);
+    for (const k of [0, 1]) expect(x.filter((r) => r[2] > r[k]).length / x.length).toBeGreaterThan(0.85);
+    const s = tomTat(x.map((r) => r[2])); expect(s.min).toBeLessThanOrEqual(s.p5); expect(s.p5).toBeLessThan(s.p50); expect(s.p50).toBeLessThan(s.p95); expect(s.tren(-99)).toBe(1);
+  });
+  it('thử hệ số riêng (hs=…): đổi cả tình huống theo cùng tỷ lệ, hoàn lại thì đúng số cũ; tên lạ thì báo lỗi', () => {
+    const p = doc('notes/R3_chot_moi.json'), truoc = cham(p).roi, s0 = SCEN.map((s) => ({ ...s.c })), v0 = COEFFS.lateLines20.value, tra = datHeSo('lateLines20:0.039,slAdherenceLog:0.12');
+    try {
+      expect(COEFFS.lateLines20.value).toBe(0.039); SCEN.forEach((s, k) => { if ('lateLines20' in s0[k]) expect(s.c.lateLines20).toBeCloseTo(s0[k].lateLines20 * 0.039 / v0, 12); if ('slAdherenceLog' in s0[k]) expect(s.c.slAdherenceLog).toBeCloseTo(0.24, 12); });
+      expect(cham({}).roi[0]).toBeLessThan(30); expect(cham(p).roi[0]).not.toBe(truoc[0]);
+    } finally { tra(); }
+    expect(SCEN.map((s) => s.c)).toEqual(s0); expect(cham(p).roi).toEqual(truoc);
+    expect(() => datHeSo('khongCo:1')).toThrow(); expect(() => datHeSo('lateLines20:abc')).toThrow();
   });
 });

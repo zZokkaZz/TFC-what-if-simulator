@@ -1,6 +1,7 @@
 // "VẤN ĐỀ" TỪNG PHÒNG — đọc số R0 (sheet) và số kịch bản (model), so với NGƯỠNG CỦA APP (không phải luật game).
 // Mục đích: mở app là thấy ngay mỗi phòng đang có vấn đề gì; đổi quyết định thì dòng nào hết vấn đề chuyển xanh.
 // Không thêm giả định mới vào model: chỉ đọc Results. Ngưỡng ghi ở ISSUE_THRESHOLDS (hiện trên giao diện).
+import { OUTSOURCED_ALERT_H } from './rules';
 import type { Round0Data } from '../data/types';
 import type { Results } from './types';
 
@@ -23,7 +24,7 @@ export interface Issue {
 /** Ngưỡng của app (chọn để lọc vấn đề đáng chú ý — KHÔNG phải luật game). */
 export const ISSUE_THRESHOLDS = {
   overtimeShare: 0.1, // overtime > 10% giờ ca
-  outsourcedH: 0.05, // có thuê ngoài đóng chai
+  outsourcedH: OUTSOURCED_ALERT_H, // giờ thuê ngoài đóng chai / tuần
   planAdherence: 0.85,
   overflowShare: 0.02, // overflow kho > 2%
   daysAboveFixed: 10, // > 10 ngày vượt giờ công cố định
@@ -55,7 +56,7 @@ export function buildIssues(data: Round0Data, res: Results, base: Results): Issu
     id: 'ops-line', dept: 'Ops', severity: 'critical', title: 'Dây chuyền quá tải: tăng ca / thuê ngoài',
     bad: (r) => r.ops.line.overtime > T.overtimeShare * r.ops.line.regularHours || r.ops.line.outsourced > T.outsourcedH,
     show: (r) => `OT ${n1(r.ops.line.overtime)} giờ/tuần · thuê ngoài ${n1(r.ops.line.outsourced)} giờ · ${r.ops.line.regularHours} giờ ca`,
-    why: `Overtime > ${pct(T.overtimeShare, 0)} giờ ca hoặc phải thuê ngoài (> 168 giờ, chi phí ×2) → plan adherence thấp → SL khách thấp → phạt.`,
+    why: `Overtime > ${pct(T.overtimeShare, 0)} giờ ca hoặc thuê ngoài từ ${n1(T.outsourcedH)} giờ/tuần (> 168 giờ, chi phí ×2) → plan adherence thấp → SL khách thấp → phạt.`,
   });
   add({
     id: 'ops-util', dept: 'Ops', severity: 'warn', title: 'Dây chuyền dùng quá nhiều giờ ca (utilization)',

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import o1j from '../src/data/official/round1_results.json';
 import o2j from '../src/data/official/round2_results.json';
 import { COEFFS } from '../src/model/assumptions';
-import { catDem, dauVetUuTien, doiGioChot, duongGia, hoiQuyGioChot, khachChotMuon, lapLai, loaiTheoQuality, meTron, ngayTinhPhi, taiVaKeHoach, traTienHangLoai, VONG, treLich } from '../scripts/quy-luat';
+import { catDem, chenhGioChot, dauVetUuTien, doiGioChot, hoiQuyCoPhanMua, duongGia, hoiQuyGioChot, khachChotMuon, lapLai, lechForecast, loaiTheoQuality, luatDatKeHoach, meTron, neuBaCa, ngayTinhPhi, pet3Khach, taiVaKeHoach, traTienHangLoai, VONG, treLich } from '../scripts/quy-luat';
 
 describe('sáu vòng đọc đúng số game', () => {
   it('đủ 6 vòng, mỗi vòng 3 khách và 15 ô khách × mã; ROI và mức giao đúng file kết quả', () => {
@@ -49,6 +49,15 @@ describe('các quy luật còn lại', () => {
   it('tải dây chuyền càng cao, kế hoạch càng vỡ (đúng thứ tự cả 6 vòng)', () => {
     const x = taiVaKeHoach(); for (let i = 1; i < x.length; i++) expect(x[i].dat, x[i].vong).toBeGreaterThan(x[i - 1].dat);
   });
+  it('đạt kế hoạch = 95% × (1 − giờ làm thêm ÷ giờ ca) × sẵn hàng nguyên liệu: 42 ô mã × vòng của hai game lệch dưới 0,7 điểm, trần mọi vòng 94–96%', () => {
+    const x = luatDatKeHoach(); expect(x.o.length).toBe(42); expect(x.saiSo).toBeLessThan(0.007);
+    for (const y of x.tran) { expect(y.tran, y.vong).toBeGreaterThan(0.94); expect(y.tran, y.vong).toBeLessThan(0.96); }
+    expect(Math.max(...x.tran.map((y) => y.lamThem))).toBeGreaterThan(0.19); expect(Math.min(...x.tran.map((y) => y.lamThem))).toBeLessThan(0.005); // luật giữ được từ 0,3% tới 20% giờ làm thêm
+  });
+  it('tiền làm thêm giờ thật của Round 1, Round 2: chỉ chạy 3 ca thì làm thêm 3–5 giờ/tuần, bớt lương gấp hơn 3 lần tiền làm thêm, đạt kế hoạch mất dưới 3,5 điểm', () => {
+    const x = neuBaCa(); expect(x.map((y) => y.vong)).toEqual(['R1', 'R2']);
+    for (const y of x) { expect(y.them3, y.vong).toBeGreaterThan(3); expect(y.them3, y.vong).toBeLessThan(5); expect(y.luong / y.tienThem, y.vong).toBeGreaterThan(3); expect(y.dat4 - y.dat3, y.vong).toBeLessThan(0.035); }
+  });
   it('Round 2 cắt đệm 4 mã nhỏ thì cả 4 mã đều hụt thêm', () => {
     const x = catDem().filter((y) => y.den[0] < y.tu[0]); expect(x.map((y) => y.ma).sort()).toEqual(['C-power 1L', 'C-power PET', 'Mango 1L', 'Mango PET']);
     for (const y of x) expect(y.hutR2, y.ma).toBeGreaterThan(y.hutR1);
@@ -85,5 +94,30 @@ describe('ba luật tiền tìm thêm 24/12', () => {
     const x = duongGia(), g = (l: number) => x.find((y) => Math.abs(y.lech - l) < 1e-9)!.doi; expect(x.every((y) => Number.isFinite(y.doi))).toBe(true);
     for (let i = 1; i < x.length; i++) expect(x[i].doi).toBeGreaterThanOrEqual(x[i - 1].doi - 1e-9);
     expect(g(-0.12)).toBeCloseTo(g(-0.1), 9); expect(g(-0.1)).toBeCloseTo(-0.05, 4); expect(g(0.05)).toBeCloseTo(0.015, 4);
+  });
+});
+
+describe('forecast lệch một chiều = thiếu đệm ngầm', () => {
+  it('chính thức R2 thiếu 1,5–2,1% ở cả 6 mã, R1 gần 0; cột Bias của game = forecast ÷ nhu cầu thật − 1', () => {
+    const x = lechForecast(); expect(x.length).toBe(6);
+    for (const y of x) { expect(Math.abs(y.r1), y.ma).toBeLessThanOrEqual(0.002); expect(y.r2, y.ma).toBeLessThan(-0.01); expect(y.r2, y.ma).toBeGreaterThan(-0.025); expect(Math.abs(y.r2 - y.tinhLai), y.ma).toBeLessThan(0.0006); }
+  });
+});
+
+describe('giờ chốt muộn = hàng trễ, không phải thiếu tồn, không phải vì khách to', () => {
+  it('khách chốt 20.00 kém khách chốt 17.00 từ 0,8 đến 1,9 điểm ở cả 5 vòng, dù mức hụt đổi từ dưới 4% tới trên 14%', () => {
+    const x = chenhGioChot(); expect(x.length).toBe(5); expect(Math.min(...x.map((y) => y.hutTB))).toBeLessThan(4); expect(Math.max(...x.map((y) => y.hutTB))).toBeGreaterThan(14);
+    for (const y of x) { expect(y.chenhTB, y.vong).toBeGreaterThan(0.8); expect(y.chenhTB, y.vong).toBeLessThan(1.9); }
+  });
+  it('hồi quy có thêm phần mua của khách: chốt 20.00 vẫn mất trên 1,8 điểm, chắc hơn 5 lần sai số', () => {
+    const [, [b, s]] = hoiQuyCoPhanMua(); expect(b).toBeLessThan(-1.8); expect(b).toBeGreaterThan(-2.6); expect(Math.abs(b) / s).toBeGreaterThan(5);
+  });
+  it('Orange 1L gần như không bị: dưới mức trung bình của vòng ở cả 5 vòng', () => {
+    for (const y of chenhGioChot()) { expect(y.chenh['Orange 1L'], y.vong).toBeLessThan(y.chenhTB); expect(y.chenh['Orange 1L'], y.vong).toBeLessThan(0.8); }
+  });
+  it('mã PET chính thức: Convi mua khoảng 60% mà được giao tốt hơn SAVE (20%) ở cả 9 ô; SAVE kém nhất ở 8/9 ô', () => {
+    const x = pet3Khach(), h = (y: (typeof x)[number], k: string) => y.khach.find((z) => z.ten === k)!; expect(x.length).toBe(9);
+    for (const y of x) { expect(h(y, 'Convi').phan).toBeGreaterThan(0.55); expect(h(y, 'SAVE').phan).toBeLessThan(0.25); expect(h(y, 'SAVE').hut, `${y.vong} ${y.ma}`).toBeGreaterThan(h(y, 'Convi').hut); }
+    expect(x.filter((y) => h(y, 'SAVE').hut > Math.max(h(y, 'Super').hut, h(y, 'Convi').hut)).length).toBeGreaterThanOrEqual(8);
   });
 });

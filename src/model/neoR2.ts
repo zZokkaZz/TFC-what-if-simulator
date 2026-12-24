@@ -3,7 +3,9 @@
 // safety stock TP yếu 3–5 lần. Ở đây:  hụt dòng (khách × mã) = hụt THẬT Round 2 × tỷ lệ mô phỏng (đệm, chu kỳ, thứ tự ưu tiên, horizon, hạn dùng, frozen period)
 //                                     + phần do nguyên liệu và năng lực đổi so với Round 2 (model web tính);
 //                    mức giao khách = 100% − hụt (theo số dòng đơn) − dòng trễ vì order deadline (đo ở vòng thử + 90 ô khách × mã × vòng).
-// Số THẬT Round 2 [game] nằm trong data.slAnchorR2; tỷ lệ mô phỏng [ước lượng] sinh bởi scripts/do-nhay-r2.ts. Đúng bộ Round 2 → ra đúng số game.
+// Số THẬT Round 2 [game] nằm trong data.slAnchorR2; tỷ lệ mô phỏng [ước lượng] sinh bởi scripts/do-nhay-r2.ts. Chạy đúng quyết định Round 2 ĐÃ NỘP
+// (forecast +5%, thiếu 1,5–2,1% so với nhu cầu thật [game]) → ra đúng số game. Bộ đang nhập Round 3 để forecast 0% nên giao nhỉnh hơn một chút (ASSUMPTIONS 69.12).
+// Năng lực dây chuyền: mỗi điểm đạt kế hoạch mất đi làm phần đang hụt tăng 8% (slAdherenceLog), không trừ thẳng một số điểm cố định.
 // Xa Round 2 (đạt kế hoạch thấp, vd bộ R0 74%) thì trả dần về chuỗi cũ → baseline R0 vẫn đúng từng số của sheet.
 import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, OpsResults, ScResults } from './types';
@@ -97,6 +99,7 @@ export function slNeo(data: Round0Data, inputs: Inputs, mi: Inputs, ops: OpsResu
       let now = base * (1 + COEFFS.slSimEffect.value * (r - 1));
       // nguyên liệu và năng lực dây chuyền: phần model web tính KHÁC so với chính nó ở bộ Round 2
       const cap = p?.capacityAdherence ?? ops.line.capacityAdherence, cap0 = ref.capacity[k] ?? cap;
+      now *= Math.exp(COEFFS.slAdherenceLog.value * 100 * (cap0 - cap)); // lô về trễ hại theo tỷ lệ phần đang hụt: đệm dày thì hại ít
       now += matSlope * cap0 * ((ref.availability[k] ?? 1) - (p?.availability ?? 1)) + COEFFS.slPerAdherence.value * (cap0 - cap) + COEFFS.slExtraShort.value;
       now = Math.min(0.6, Math.max(0, now));
       if (half && now < base) now = (now + base) / 2;

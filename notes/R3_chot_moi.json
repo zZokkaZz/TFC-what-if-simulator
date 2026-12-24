@@ -1,5 +1,6 @@
 {
- "sales.customers.SAVE.serviceLevel": 0.97,
+ "ops.shifts": 3,
+ "ops.outsourceFg": "Conventional",
  "sales.customers.SAVE.orderDeadline": "12.00",
  "sales.customers.Convi.serviceLevel": 0.98,
  "sales.customers.Convi.promotionHorizon": "Long",
@@ -10,6 +11,5 @@
  "sc.products.Mango 1L.safetyStockWeeks": 3,
  "sc.products.Mango 1L.productionIntervalDays": 10,
  "sc.products.C-power PET.safetyStockWeeks": 3,
- "sc.products.C-power PET.productionIntervalDays": 10,
- "ops.outsourceFg": "Conventional"
+ "sc.products.C-power PET.productionIntervalDays": 10
 }
