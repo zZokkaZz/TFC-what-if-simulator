@@ -1,5 +1,7 @@
 # HANDOFF — Nhật ký trạng thái (phiên mới: đọc `notes/BAT_DAU_CHAT_MOI_R3.md` trước)
 
+> **24/12/2026 (6):** Soát model lần ba theo lệnh CEO ("check lại thật kỹ từ A tới Z, tìm quy luật"). Tổng cộng **15 chỗ web tính sai** đã sửa, có test (ASSUMPTIONS 68, 69; mới nhất là 69.12). Chỗ lớn nhất: đạt kế hoạch chỉ mất vì **làm thêm giờ và thiếu nguyên liệu**, không phải vì hỏng máy hay đổi mã, nên ca thứ 4 đang thừa. Có **bộ đề nghị 13 ô, 3 ca** `notes/R3_chot_moi.json`: web 35,42%, trung bình 10 tình huống 35,00%, xấu nhất 33,75% (bộ 9 ô 32,33 / 32,22 / 30,28). Phiếu: `notes/R3_phieu_nhap_13_o.md`; bằng chứng: `notes/R3_quy_luat.md`; câu lệnh cho ChatGPT: `notes/prompt_chatgpt_R3_vong4.md`. Bộ chấm `scripts/cham-r3.ts` nay quét đủ mọi ô, gồm cả điều khoản hợp đồng với khách và nhà cung cấp; thêm lệnh `chitiet` và tham số `gio=`, `cv=`, `ngay=` để thử chịu đòn. Test 935/935. **CEO CHƯA chốt bộ này; bản đang chốt vẫn là 9 ô.** Web trên `main` vẫn là bản cũ, chờ CEO cho gộp.
+
 > **24/12/2026 (5):** Đối đầu với ChatGPT xong, không còn ô bất đồng. Bản cuối **9 ô** `notes/R3_chot_cuoi.json` (web 32,15%), phiếu nhập `notes/R3_phieu_nhap.md`. Đã bỏ VMI Squeeze. **CEO đã chốt bộ này 24/12.** Việc tiếp theo: 4 phòng nhập, đối chiếu lại 9 ô trên màn hình, CEO tự nộp. Không dò lại trừ khi game hiện số khác phiếu.
 
 > **24/12/2026 (4):** ChatGPT đã phản biện vòng 2. Bộ chốt đề nghị 10 ô: `notes/R3_pa5_chot.json` (web 32,21%); thư vòng cuối: `notes/R3_vong3_tra_loi_chatgpt.md`. Còn cãi 3 mức đệm. Chưa nộp gì, chờ CEO chốt.

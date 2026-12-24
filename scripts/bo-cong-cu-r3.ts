@@ -13,7 +13,7 @@ import type { Inputs, Results } from '../src/model/types';
 import { BEFORE_2212, BEFORE_2412 } from '../src/model/assumptions';
 import { purCiR3 } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
-import { defaultTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
+import { defaultTerms, editTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { simulate } from '../src/model/simulate';
 import { validateDept } from '../src/sync/limits';
 
@@ -58,8 +58,20 @@ for (const c of CUSTS) {
   cat(`sales.customers.${c}.orderDeadline`, ['12.00', '14.00', '17.00', '20.00']);
   cat(`sales.customers.${c}.promotionHorizon`, ['Short', 'Middle', 'Long']); cat(`sales.customers.${c}.vmi`, [false, true]);
 }
+/** Điều khoản hợp đồng (thêm 24/12, chỉ `cham-r3` quét): trade unit và payment term của khách; quality, trade unit, delivery window, payment term, transport của nhà cung cấp. Lựa chọn đọc từ form Negotiate [game]. */
+export const DIEU_KHOAN: Record<string, Dom> = {};
+for (const c of CUSTS) {
+  DIEU_KHOAN[`sales.customers.${c}.tradeUnit`] = { v: d.sales.options.find((o) => o.key === 'tradeUnit')!.choices!, ord: false };
+  DIEU_KHOAN[`sales.customers.${c}.paymentTermWeeks`] = { v: range(1, 8, 1), ord: true };
+}
+for (const c of COMPS) {
+  const n = d.purchasing.negotiation.find((x) => x.component === c)!;
+  for (const [f, v] of [['quality', n.qualities], ['tradeUnit', n.tradeUnits], ['deliveryWindow', n.deliveryWindows]] as const) DIEU_KHOAN[`purchasing.terms.${c}.${f}`] = { v: [...v], ord: false };
+  DIEU_KHOAN[`purchasing.terms.${c}.paymentTermWeeks`] = { v: range(1, 8, 1), ord: true };
+  if (/truck \/ boat/i.test(n.transport)) DIEU_KHOAN[`purchasing.terms.${c}.transport`] = { v: ['Truck', 'Boat'], ord: false };
+}
 /** Được CHẤM nhưng bộ dò không tự đổi: forecast % ở game (hạ forecast = cắt đệm trá hình); kiểm hàng (model chỉ thấy phí, không thấy lợi). */
-const EXTRA: Record<string, Dom> = Object.fromEntries(SKUS.map((s) => [`sales.forecastGame.${s}`, { v: range(-0.1, 0.15, 0.05), ord: true }]));
+export const EXTRA: Record<string, Dom> = Object.fromEntries(SKUS.map((s) => [`sales.forecastGame.${s}`, { v: range(-0.1, 0.15, 0.05), ord: true }]));
 for (const c of CUSTS) EXTRA[`sales.customers.${c}.promotionalPressure`] = { v: ['None', 'Light', 'Middle', 'Heavy'], ord: false }; // model chưa tính biến động thêm do khuyến mãi
 /** Luật chia hàng thiếu: 'Proportional' hoặc thứ tự ưu tiên khách. */
 const UU_TIEN = ['Proportional', ...CUSTS.flatMap((a) => CUSTS.filter((b) => b !== a).map((b) => [a, b, CUSTS.find((c) => c !== a && c !== b)!].join('>')))];
@@ -79,7 +91,7 @@ export function current(k: string): V {
 export function build(p: Plan): Inputs {
   const i = structuredClone(START), order = Object.keys(p).sort((a, b) => Number(b.includes('suppliers')) - Number(a.includes('suppliers')));
   for (const k of order) {
-    const dom = DOM[k] ?? EXTRA[k];
+    const dom = DOM[k] ?? DIEU_KHOAN[k] ?? EXTRA[k];
     if (!dom) throw new Error(`Ô không có hoặc không được đổi: "${k}"`);
     if (!dom.v.some((x) => (typeof x === 'number' ? Math.abs(x - Number(p[k])) < 1e-9 : x === p[k]))) throw new Error(`"${k}" = ${p[k]} ngoài mức cho phép (${dom.ord ? `${dom.v[0]} … ${dom.v.at(-1)}, bước ${r2(Number(dom.v[1]) - Number(dom.v[0]))}` : dom.v.join(' / ')})`);
     if (norm(p[k]) === current(k)) continue;
@@ -90,6 +102,7 @@ export function build(p: Plan): Inputs {
       if (t.reliabilityActual !== null) t.reliabilityActual = Math.max(0, Math.min(1, t.reliabilityActual + reliabilityShift(v - t.agreedReliability)));
       t.agreedReliability = v; t.ciGame = null; continue;
     }
+    if (k.startsWith('purchasing.terms.')) { i.purchasing.terms[c] = editTerms(d, c, i.purchasing.suppliers[c], i.purchasing.terms[c], { [s[3]]: p[k] }); continue; } // đúng hàm web dùng khi người ta bấm đổi ô
     if (k === 'sales.uuTien') {
       i.sales.shortageRule = d.sales.options.find((o) => o.key === 'shortageRule')!.choices!.find((x) => /priority/i.test(x))!;
       i.sales.customerPriority = String(p[k]).split('>'); continue;

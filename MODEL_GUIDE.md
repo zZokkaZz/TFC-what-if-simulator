@@ -1,5 +1,20 @@
 # MODEL_GUIDE — Simulator chạy thế nào (đọc sau PROGRESS.md)
 
+> **Bổ sung 24/12: vòng CHÍNH THỨC nay chạy khác các dòng cũ bên dưới ở 8 chỗ.** Vòng thử không đổi. Mỗi chỗ có công tắc trong `COEFFS`, giá trị cũ ở `BEFORE_2412`. Lý do và số: ASSUMPTIONS 68, 69.
+>
+> | Chỗ | Nay tính thế nào | Công tắc, file |
+> |---|---|---|
+> | Mức giao từng khách × mã | **Neo vào số thật Round 2**, đổi theo mô phỏng từng ngày (đệm, chu kỳ, horizon, luật ưu tiên), dòng trễ vì giờ chốt đơn, nguyên liệu, đạt kế hoạch. Chỉ dùng khi đạt kế hoạch (web) trên 80–86%, nên Round 0 vẫn ra đúng sheet | `slAnchorR2`, `src/model/neoR2.ts` |
+> | Mốc Round 2 | Đúng quyết định đã nộp, gồm forecast +5% | `slAnchorR2.inputs` trong `round0.json` |
+> | Đạt kế hoạch | Trần × (1 − (overtime + thuê ngoài) ÷ giờ ca) × sẵn hàng nguyên liệu. **Không** trừ hỏng máy, đổi mã | `adherenceOvertimeLaw`, `ops.ts`, `calibration.ts` |
+> | Giờ chốt đơn | 14.00 / 17.00 / 20.00 mất 0,30 / 0,65 / 1,95 điểm số dòng (không còn 0,15 điểm mỗi giờ) | `lateLines14/17/20` |
+> | Luật ưu tiên khách | **Đã mô hình** (ô `customerPriority`) | `shortagePriorityEffectR2` |
+> | Hàng bị loại | Mua = nhu cầu ÷ (1 − tỷ lệ loại); tỷ lệ theo quality | `rejectByQuality` |
+> | Máy trộn | Đếm mẻ với cỡ lô dao động 15%; lít dư nằm trong tồn | `mixerLotsVary`, `mixerSurplusToStock` |
+> | Giá nhà cung cấp theo reliability | Một đường chung cho 22 nhà | `src/model/ciLookup.ts` |
+>
+> Chấm một bộ quyết định Round 3: `npx tsx scripts/cham-r3.ts cham <bo.json>`; in bằng chứng các quy luật: `npx tsx scripts/quy-luat.ts`.
+
 > Bổ sung 12/12 (giá trị HIỆN TẠI, thay các con số cũ trong các dòng bổ sung bên dưới): `reliabilityRaiseFactor` = 1 (official R1, không còn 0); mũ thiếu SL khách `customerShortageExp` = 1,7 + phần order deadline cộng thẳng (không còn 1,4); drum mỗi chỗ pallet = 1 cho bộ official (luật Inbox), 4 cho trial; máy trộn quá tải = cảnh báo đỏ (chưa giảm SL). Giá trị đúng luôn ở `src/model/assumptions.ts` (COEFFS / EST). ASSUMPTIONS 51.
 
 > Bổ sung 03/12: phạt SL theo bảng CI (thiếu SL → attained CI tụt 2 × độ tụt trên bảng Negotiate, neo R0 từng khách; `sales.ts` tableRuleRate, `ciLookup.ts` salesSlCurve); thưởng ½ (bật 03/12). Sản xuất bù hàng hủy ĐÃ có (simulate.ts prodMult). Nâng agreed reliability không tăng reliability thực tế (`reliabilityRaiseFactor` = 0); safety stock TP vượt hạn tuổi không chống thiếu hàng (`productRisk`). ROI thận trọng hạ cả SL order lines. ASSUMPTIONS 34–36; tóm tắt ở HANDOFF.md mục 5.
@@ -59,7 +74,7 @@ inputs (4 phòng) + data (round0.json)
 | Sales: SL hứa / SL type | `simulateSales` | penalty; gợi ý SS TP (SC) |
 | Sales: payment term | `simulateSales` (AR) | Investment |
 | Sales: trade unit, deadline | `customerPicking`; cảnh báo | giờ soạn hàng kho TP (deadline: chỉ cảnh báo); deadline → SL khách (`deadlineShortage`, 0,15 điểm/giờ sau 12.00, ước lượng — ASSUMPTIONS 45) |
-| Sales: shortage rule | — | **chưa mô hình** (chỉ ghi nhận + cảnh báo) |
+| Sales: shortage rule | `neoR2.ts` (vòng chính thức) | mức giao từng khách khi thiếu hàng; vòng thử: chưa mô hình, chỉ ghi nhận + cảnh báo |
 | Ops R2: thêm dây chuyền / máy trộn, gán SKU | `lineSettings`, `lineOfSku` (`machines.ts`) → vòng `lines` / `mixers` trong `opsCore` | giờ & ca từng dây chuyền → plan adherence SKU → SL (SC, Sales); phí năm, lương ca, investment (Finance) |
 | Sales R2: category management | `soldTo` → `promoFactor` = 0 | nhu cầu SKU → sản xuất, changeover, NL, tồn, doanh thu; SL hứa / shelf life chỉ khách còn mua |
 | Purchasing R2: dual sourcing | `secondarySupplier` → `componentRisk.dual` | availability NL → plan adherence → SL; mua ở NCC phụ (Purchase value), số chuyến (Inbound), phí NCC phụ (Indirect mới) |

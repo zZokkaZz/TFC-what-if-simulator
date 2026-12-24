@@ -4,17 +4,19 @@
  * Đóng gói một file cho AI khác: npx tsx scripts/dong-goi-chatgpt.ts <thư mục>.
  *   goc                         các ô được đổi và mức cho phép
  *   cham <pa.json> [<pa2.json>] bảng 10 tình huống
+ *   chitiet <pa.json> [<pa2.json>] giờ dây chuyền và các dòng tiền đổi từ €1.000
  *   quanh <pa.json>             bỏ từng ô, và thử mức kế bên của MỌI ô
  *   do [tu=pa.json] [chac=0.3] [khoa=ops.shifts,…]  leo dốc từ bộ đang nhập hoặc từ một phương án; điểm = (1 − chac) × TB + chac × xấu nhất; ô trong khoa giữ nguyên
  *   xacsuat <pa.json> [<pa2.json> …] [lan=200] [hat=1]  bốc ngẫu nhiên MỌI giả định cùng lúc: phân phối ROI, và bộ đầu hơn các bộ sau bao nhiêu phần số lần
  *   hs=lateLines20:0.0219,…     (mọi lệnh) thử với hệ số của mình mà không sửa file; tình huống nào đổi hệ số đó thì đổi theo cùng tỷ lệ
+ *   gio=1.1 cv=0.32 ngay=182    (cham, chitiet, quanh, do) dây chuyền phải chạy thêm 10% giờ · tải tuần dao động 32% · phí Conventional tính 182 ngày
  * Phương án = CHỈ các ô đổi so với bộ R3 đang nhập, vd {"sales.customers.SAVE.orderDeadline":"12.00","sales.uuTien":"SAVE>Convi>Super"}.
  */
 import { COEFFS } from '../src/model/assumptions';
 import { readFileSync } from 'node:fs';
-import { build, current, DOM, type Plan, type V } from './bo-cong-cu-r3';
+import { build, current, DIEU_KHOAN, DOM, EXTRA, type Plan, type V } from './bo-cong-cu-r3';
 import { d, START as S0, withC } from './do-phuong-an-r3';
-import type { Results } from '../src/model/types';
+import type { Inputs, Results } from '../src/model/types';
 import { forecastEffect } from '../src/model/forecast';
 import { slNeo, type SlNeo } from '../src/model/neoR2';
 import { applyVmi } from '../src/model/round3';
@@ -70,6 +72,17 @@ export function cham(p: Plan, sd = SD): Diem {
   }));
   return { roi, tb: SCEN.reduce((a, s, k) => a + s.w * roi[k], 0), xau: Math.min(...roi), giao, r };
 }
+/**
+ * Dây chuyền Round 3 phải chạy nhiều giờ hơn dự tính `gio` lần (nhu cầu cao hơn, máy chậm hơn), tải tuần dao động `cv`. Trả hàm hoàn lại.
+ * Mốc Round 2 phải tính XONG ở tốc độ thật rồi mới làm chậm máy: tính mốc bằng máy đã chậm thì Round 2 cũng xấu theo, 3 ca trông bền hơn thật.
+ */
+export function ganhNang(gio = 1, cv?: number): () => void {
+  const L = d.ops.lines, v0 = L.map((l) => l.speedLph), c = COEFFS.slExtraShort, c0 = c.value;
+  c.value = c0 + (gio + (cv ?? 0) * 7) * 1e-12; // đổi chữ ký hệ số để hiệu chỉnh và mốc được dựng riêng, không đè lên bản chuẩn
+  if (cv !== undefined) getCalibration(d).loadCv = cv;
+  neoRef(d); L.forEach((l, j) => { l.speedLph = v0[j] / gio; });
+  return () => { L.forEach((l, j) => { l.speedLph = v0[j]; }); c.value = c0; };
+}
 /** Độ rộng khi bốc ngẫu nhiên: [giữa, độ lệch, thấp nhất, cao nhất]. Giữa và độ lệch lấy theo số đo (ghi bên phải), nới thêm một chút [suy luận]. */
 export const DO_RONG = {
   tre20: [1.95, 0.5, 0, 4], // điểm; hồi quy 1,75 ± 0,32 và 2,19 ± 0,37, thí nghiệm vòng thử 2,12
@@ -81,17 +94,23 @@ export const DO_RONG = {
   gioChay: [0.02, 0.04, -0.08, 0.15], // nhu cầu Round 3 cao hơn dự tính → giờ chạy tăng; Round 2 thật tăng 1,6–2,1% so với forecast
   taiDaoDong: [0.25, 0.03, 0.17, 0.36], // Round 1, 2 suy ra 0,21–0,23; web hiệu chỉnh từ R0 0,27
 } as const satisfies Record<string, readonly [number, number, number, number]>;
-/** Bốc ngẫu nhiên MỌI giả định cùng lúc (có hạt giống nên chạy lại ra đúng số cũ). Trả ROI (%) [lần bốc][phương án]. Thêm: 35% khả năng thuê kho thì hết trễ, 15% khả năng Conventional tốn thêm tới 15%. */
-export function xacSuat(ps: Plan[], lan = 200, hat = 1): number[][] {
+/** Bốc `lan` bộ giả định ngẫu nhiên cùng lúc (có hạt giống nên chạy lại ra đúng số cũ). Thêm: 35% khả năng thuê kho thì hết trễ (`het` = 0), 15% khả năng Conventional tốn thêm tới 15% (`phi`). */
+export function bocSo(lan = 200, hat = 1) {
   let h = hat * 7919 + 17; const u = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296, g = () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u());
-  const boc = (k: keyof typeof DO_RONG) => { const [m, s, a, b] = DO_RONG[k]; return Math.min(b, Math.max(a, m + s * g())); }, is = ps.map(build), L = d.ops.lines, v0 = L.map((l) => l.speedLph), ngay = COEFFS.outsourceFgDays as { value: number }, ngay0 = ngay.value;
+  const boc = (k: keyof typeof DO_RONG) => { const [m, s, a, b] = DO_RONG[k]; return Math.min(b, Math.max(a, m + s * g())); };
   return Array.from({ length: lan }, (_, k) => {
     const t20 = boc('tre20') / 100, t17 = Math.min(t20, boc('tre17') / 100), uu = boc('uuTien'), dem = boc('dem'), xui = boc('xui') / 100, lt = boc('lamThem'), gio = 1 + boc('gioChay'), cv = boc('taiDaoDong'), het = u() < 0.35 ? 0 : 1, phi = u() < 0.15 ? u() * 0.15 : 0;
-    const tra = datHeSo(`lateLines14:${t17 * 0.46},lateLines17:${t17},lateLines20:${t20},shortagePriorityEffectR2:${uu},slSimEffect:${dem},slExtraShort:${xui + (k + 1) * 1e-12},slAdherenceLog:${lt},lateLinesOutsourced:${het}`); ngay.value = ngay0 * (1 + phi);
-    try { getCalibration(d).loadCv = cv; neoRef(d); L.forEach((l, j) => { l.speedLph = v0[j] / gio; }); return is.map((i) => simulate(i, d).finance.roi * 100); } // mốc Round 2 tính ở tốc độ thật, rồi mới cho Round 3 chạy nhiều giờ hơn
-    finally { L.forEach((l, j) => { l.speedLph = v0[j]; }); ngay.value = ngay0; tra(); }
+    return { k, t20, t17, uu, dem, xui, lt, gio, cv, het, phi };
   });
 }
+/** ROI (%) của từng bộ quyết định nếu thế giới đúng như một lần bốc. Mọi hệ số phải đặt xong TRƯỚC khi làm chậm máy, không thì mốc Round 2 bị tính lại bằng máy chậm. */
+export function roiKhi(is: Inputs[], b: ReturnType<typeof bocSo>[number]): number[] {
+  const ngay = COEFFS.outsourceFgDays as { value: number }, ngay0 = ngay.value, tra = datHeSo(`lateLines14:${b.t17 * 0.46},lateLines17:${b.t17},lateLines20:${b.t20},shortagePriorityEffectR2:${b.uu},slSimEffect:${b.dem},slExtraShort:${b.xui + (b.k + 1) * 1e-12},slAdherenceLog:${b.lt},lateLinesOutsourced:${b.het}`);
+  ngay.value = ngay0 * (1 + b.phi); const boNang = ganhNang(b.gio, b.cv);
+  try { return is.map((i) => simulate(i, d).finance.roi * 100); } finally { boNang(); ngay.value = ngay0; tra(); }
+}
+/** Bốc ngẫu nhiên MỌI giả định cùng lúc. Trả ROI (%) [lần bốc][phương án]. */
+export const xacSuat = (ps: Plan[], lan = 200, hat = 1): number[][] => { const is = ps.map(build); return bocSo(lan, hat).map((b) => roiKhi(is, b)); };
 /** Tóm tắt một lần bốc: trung bình, các mức 5 / 25 / 50 / 75 / 95%, thấp nhất, và phần số lần vượt một mốc ROI. */
 export function tomTat(x: number[]) { const a = [...x].sort((p, q) => p - q), q = (p: number) => a[Math.min(a.length - 1, Math.floor(p * a.length))]; return { tb: x.reduce((s, v) => s + v, 0) / x.length, p5: q(0.05), p25: q(0.25), p50: q(0.5), p75: q(0.75), p95: q(0.95), min: a[0], tren: (m: number) => x.filter((v) => v > m).length / x.length }; }
 /** Điểm gọn cho tài liệu. */
@@ -106,12 +125,24 @@ export function bang(ten: string[], ps: Plan[]) {
   console.log(`${'CI Super / Convi / SAVE'.padEnd(38)}${c.map((x) => x.r.sales.customers.map((k) => k.contractIndex.toFixed(4)).join(' ')).join('   ')}`);
   ps.forEach((p, k) => { const i = build(p), bad = (['ops', 'sc', 'purchasing', 'sales'] as const).flatMap((q) => validateDept(q, i[q])); if (bad.length) console.log(`VI PHẠM GIỚI HẠN Ô NHẬP (${ten[k]}):`, JSON.stringify(bad)); if ('sc.frozenPeriodWeeks' in p && COEFFS.frozenEffectR2.value === 0) console.log(`LƯU Ý (${ten[k]}): sc.frozenPeriodWeeks chưa được tính; thêm frozen=1 để thử chiều lợi.`); });
 }
+/** Vì sao ROI ra như vậy: giờ dây chuyền và các dòng tiền lệch từ €1.000 so với bộ đang nhập. */
+export function chiTiet(ten: string[], ps: Plan[]) {
+  const r = ps.map((p) => simulate(build(p), d)), e = (x: number) => Math.round(x).toLocaleString('vi-VN'), dong = (t: string, f: (x: Results) => string) => console.log(t.slice(0, 44).padEnd(46) + r.map((x) => f(x).padStart(15)).join(''));
+  console.log(`${'[model], tình huống như web, không nhiễu'.padEnd(46)}${ten.map((t) => t.padStart(15)).join('')}`);
+  dong('ROI %', (x) => n2(x.finance.roi * 100)); dong('Operating profit €', (x) => e(x.finance.operatingProfit)); dong('Investment €', (x) => e(x.finance.investment));
+  for (const [t, f] of [['Giờ ca / tuần', (l) => l.regularHours], ['Giờ chạy', (l) => l.run], ['Giờ đổi mã', (l) => l.changeover], ['Giờ hỏng máy', (l) => l.breakdown], ['Tổng giờ cần', (l) => l.needHours], ['Làm thêm giờ', (l) => l.overtime], ['Thuê ngoài', (l) => l.outsourced]] as [string, (l: Results['ops']['line']) => number][]) dong(`Dây chuyền: ${t}`, (x) => f(x.ops.line).toFixed(1));
+  dong('Dây chuyền: đạt kế hoạch %', (x) => n2(x.ops.line.planAdherence * 100));
+  for (const c of r[0].sales.customers) dong(`Giao ${c.customer} %`, (x) => n2(x.sales.customers.find((y) => y.customer === c.customer)!.slOrderLines * 100));
+  const tien = (x: Results, t: string) => x.finance.rows.filter((y) => !y.isTotal && y.label === t).reduce((s, y) => s + y.value, 0); // dò theo tên: bộ thuê kho có thêm dòng
+  for (const t of new Set(r.flatMap((x) => x.finance.rows.filter((y) => !y.isTotal).map((y) => y.label)))) { const v = r.map((x) => tien(x, t)); if (Math.max(...v.map((x) => Math.abs(x - v[0]))) >= 1000) dong(`€ ${t}`, (x) => e(tien(x, t))); }
+}
 const UU = ['Proportional', 'SAVE>Convi>Super', 'SAVE>Super>Convi', 'Convi>SAVE>Super', 'Super>SAVE>Convi'];
 const at = (p: Plan, k: string): V => p[k] ?? current(k);
-/** Các mức kế bên của mọi ô (ô bậc: ±1, ±2, ±4 bậc; ô chọn: mọi lựa chọn). */
+const MOI_O = { ...DOM, ...DIEU_KHOAN };
+/** Các mức kế bên của mọi ô, kể cả điều khoản hợp đồng (ô bậc: ±1, ±2, ±4 bậc; ô chọn: mọi lựa chọn). */
 export function keBen(p: Plan, buoc = [1, 2, 4]): [string, V][] {
   const out: [string, V][] = UU.map((v) => ['sales.uuTien', v]);
-  for (const [k, D] of Object.entries(DOM)) {
+  for (const [k, D] of Object.entries(MOI_O)) {
     const cur = at(p, k);
     if (!D.ord) { for (const v of D.v) out.push([k, v]); continue; }
     const j = D.v.findIndex((x) => Math.abs(Number(x) - Number(cur)) < 1e-9);
@@ -138,8 +169,12 @@ if (/cham-r3|tfc-r3/.test(process.argv[1] ?? '')) {
   const doc = (f: string): Plan => { const j = JSON.parse(readFileSync(f, 'utf8')); return j.phuongAn ?? j; };
   if (opt.frozen) COEFFS.frozenEffectR2.value = Number(opt.frozen); // mặc định tắt: chỉ đo được chiều lợi của frozen ngắn, chưa có số cho chiều hại (đạt kế hoạch)
   if (opt.hs) { datHeSo(opt.hs); console.log(`ĐANG THỬ HỆ SỐ RIÊNG: ${opt.hs}`); }
-  if (cmd === 'goc') { bang(['đang nhập'], [{}]); console.log(`\nHệ số thử được bằng hs=…: ${HE_SO.map((k) => `${k} ${COEFFS[k].value}`).join(' · ')}`); console.log('\nÔ được đổi: đang nhập → mức cho phép'); for (const [k, D] of Object.entries(DOM)) console.log(`${k} = ${current(k)} → ${D.ord ? `${D.v[0]} … ${D.v.at(-1)}, bước ${n2(Number(D.v[1]) - Number(D.v[0]))}` : D.v.join(' / ')}`); console.log(`sales.uuTien = ${current('sales.uuTien')} → ${UU.join(' / ')} …`); }
+  if (opt.ngay) { COEFFS.outsourceFgDays.value = Number(opt.ngay); console.log(`ĐANG THỬ: phí Conventional tính ${opt.ngay} ngày`); }
+  if (cmd !== 'xacsuat' && (opt.gio || opt.cv)) { ganhNang(Number(opt.gio ?? 1), opt.cv === undefined ? undefined : Number(opt.cv)); console.log(`ĐANG THỬ: dây chuyền chạy ${opt.gio ?? 1} lần số giờ, tải tuần dao động ${opt.cv ?? 'như web'}`); }
+  if (cmd === 'goc') { bang(['đang nhập'], [{}]); console.log(`\nHệ số thử được bằng hs=…: ${HE_SO.map((k) => `${k} ${COEFFS[k].value}`).join(' · ')}`); const in_ = (o: typeof DOM) => { for (const [k, D] of Object.entries(o)) console.log(`${k} = ${current(k)} → ${D.ord ? `${D.v[0]} … ${D.v.at(-1)}, bước ${n2(Number(D.v[1]) - Number(D.v[0]))}` : D.v.join(' / ')}`); };
+    console.log('\nÔ được đổi (đang nhập → mức cho phép), `quanh` và `do` tự thử hết:'); in_(MOI_O); console.log('\nChấm được bằng `cham` nhưng `quanh` và `do` không tự đổi (trừ sales.uuTien), vì model chỉ thấy một nửa: khuyến mãi (chưa tính nhu cầu giật mạnh hơn), kiểm hàng (chỉ thấy phí), forecast (hạ xuống là cắt đệm trá hình), frozen (cần thêm frozen=1):'); in_(EXTRA); }
   else if (cmd === 'cham') bang(['đang nhập', ...files.map((f) => f.replace(/^.*\//, '').replace('.json', '').slice(0, 13))], [{}, ...files.map(doc)]);
+  else if (cmd === 'chitiet') chiTiet(['đang nhập', ...files.map((f) => f.replace(/^.*\//, '').replace('.json', '').slice(0, 13))], [{}, ...files.map(doc)]);
   else if (cmd === 'quanh') {
     const p = doc(files[0]), g = cham(p), in_ = (k: string, v: V) => { const c = cham(dat(p, k, v)); return { k, v, tb: c.tb - g.tb, xau: c.xau - g.xau, cs: c.roi[0] - g.roi[0] }; };
     console.log(`Gốc: TB ${n2(g.tb)} · xấu nhất ${n2(g.xau)} · cơ sở ${n2(g.roi[0])}\nTRẢ TỪNG Ô VỀ NHƯ ĐANG NHẬP (âm = ô đó đáng giữ): TB | xấu nhất | cơ sở`);
@@ -152,5 +187,5 @@ if (/cham-r3|tfc-r3/.test(process.argv[1] ?? '')) {
     ten.forEach((t, k) => { const s = tomTat(cot(k)); console.log(t.padEnd(18) + [n2(s.tb), n2(s.p5), n2(s.p25), n2(s.p50), n2(s.p75), n2(s.p95), n2(s.min), pc(s.tren(31.33)), pc(s.tren(34))].map((v) => v.padStart(11)).join('')); });
     for (let a = 1; a < ten.length; a++) for (let b = 0; b < a; b++) { const v = x.map((r) => r[a] - r[b]), s = tomTat(v); console.log(`${ten[a]} hơn ${ten[b]}: ${pc(s.tren(0))} số lần · TB ${sg(s.tb)} · 5% xấu ${sg(s.p5)} · xấu nhất ${sg(s.min)}`); }
   } else if (cmd === 'do') { const q = leo(opt.tu ? doc(opt.tu) : {}, Number(opt.chac ?? 0.3), 0.03, Number(opt.giay ?? 50), (opt.khoa ?? '').split(',')); bang(['tìm được'], [q]); console.log(JSON.stringify(q)); }
-  else console.log('Lệnh: goc | cham <pa.json> [<pa2.json> …] | quanh <pa.json> | xacsuat <pa.json> [<pa2.json> …] [lan=200] [hat=1] | do [tu=pa.json] [chac=0.3] [giay=50] [khoa=ô,ô]   (mọi lệnh: thêm frozen=1 để tính ô sc.frozenPeriodWeeks, chỉ thấy chiều lợi; thêm hs=lateLines20:0.0219,slSimEffect:0.65 để thử hệ số của mình)');
+  else console.log('Lệnh: goc | cham <pa.json> [<pa2.json> …] | chitiet <pa.json> [<pa2.json> …] | quanh <pa.json> | xacsuat <pa.json> [<pa2.json> …] [lan=200] [hat=1] | do [tu=pa.json] [chac=0.3] [giay=50] [khoa=ô,ô]   (mọi lệnh: thêm frozen=1 để tính ô sc.frozenPeriodWeeks, chỉ thấy chiều lợi; thêm hs=lateLines20:0.0219,slSimEffect:0.65 để thử hệ số của mình; gio=1.1 dây chuyền phải chạy thêm 10% giờ; cv=0.32 tải tuần dao động 32%; ngay=182 số ngày tính phí Conventional)');
 }

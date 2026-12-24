@@ -21,9 +21,9 @@ const lech = (w: 'truoc' | 'sau', r: string) => { const x = BT[w].find((y: any) 
 const top = g2.ranking;
 // Model đang chạy (bản 24/12): chấm lại 6 vòng ngay lúc dựng file, không chép số tay
 const nay = JSON.parse(execFileSync(process.execPath, [...process.execArgv, 'scripts/backtest-all.ts', '--json'], { maxBuffer: 1e8 }).toString()) as any[];
-const lechNay = (r: string) => { const x = nay.find((y) => y.round === r); return dd(100 * (x.roiModel - x.roiGame), 2); };
+const lechNay = (r: string) => { const x = nay.find((y) => y.round === r); return dd(100 * (x.roi.model - x.roi.game), 2); };
 const { bangDiem } = await import('./cham-r3');
-const pa = (f: string) => JSON.parse(readFileSync(f, 'utf8')), [d0, d9, d13] = [{}, pa('notes/R3_chot_cuoi.json'), pa('notes/R3_chot_moi.json')].map((x) => bangDiem(x));
+const pa = (f: string) => JSON.parse(readFileSync(f, 'utf8')), [d0, d9, d13, d4] = [{}, pa('notes/R3_chot_cuoi.json'), pa('notes/R3_chot_moi.json'), { ...pa('notes/R3_chot_moi.json'), 'ops.shifts': 4 }].map((x) => bangDiem(x));
 
 const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 102
 
@@ -35,13 +35,13 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
 2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **Quyết định Round 3.** CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, tìm ra ba chỗ web tính sai (ASSUMPTIONS 68) và có **bản đề nghị 13 ô** (\`notes/R3_phieu_nhap_13_o.md\`), **chờ CEO chốt**. ROI trung bình 9 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô ${nf(d13.tb, 2)}%; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d13.xau, 2)}%.
+3. **Quyết định Round 3.** CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, tìm ra 15 chỗ web tính sai và sửa hết (ASSUMPTIONS 68, 69) và có **bản đề nghị 13 ô, gồm chạy 3 ca** (\`notes/R3_phieu_nhap_13_o.md\`), **chờ CEO chốt**. ROI trung bình 10 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô giữ 4 ca ${nf(d4.tb, 2)}% · **13 ô ${nf(d13.tb, 2)}%**; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d4.xau, 2)} / ${nf(d13.xau, 2)}%. **Nói với đội: khoảng 35%, thường nằm 32–37%.** Muốn an toàn hơn thì giữ 4 ca.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Từ 24/12 mức giao từng khách **neo vào số thật Round 2**. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
 7. Chỗ mất tiền lớn nhất R2: SAVE hứa giao 96%, giao ${pc(k2('SAVE').slOrderLines)}, phạt ${eur(Math.abs(f2('SAVE', 'Service level')))} [game].
 8. Gemini đã phản biện R2; từng ý đã được kiểm (mục 9).
-9. **Quy luật qua 6 vòng thật:** \`notes/R3_quy_luat.md\`. Ngắn gọn: khách chốt đơn 20.00 luôn bị giao kém nhất (5 trên 5 vòng); sau một vòng giao tốt, đội cắt đệm và nâng hứa nên vòng sau tụt (cả hai game).
+9. **Quy luật qua 6 vòng thật:** \`notes/R3_quy_luat.md\`. Ngắn gọn: khách chốt đơn 20.00 luôn bị giao kém nhất (5 trên 5 vòng); sau một vòng giao tốt, đội cắt đệm và nâng hứa nên vòng sau tụt (cả hai game); đạt kế hoạch chỉ mất vì làm thêm giờ và thiếu nguyên liệu, nên ca thứ 4 đang thừa.
 10. Người dùng không gõ lệnh, không đọc code. Bạn làm hết và nói bằng tiếng Việt.
 
 ## 1. Người dùng và cách làm việc
@@ -74,7 +74,7 @@ ${tbl(['#', 'File', 'Cỡ', 'Đọc để biết'], [
   ['7b', '`notes/R3_official_doc_file.md`', kb('notes/R3_official_doc_file.md'), '**Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì**'],
   ['7c', '`notes/R3_quy_luat.md`', kb('notes/R3_quy_luat.md'), '**Mỗi vòng mắc gì, điều gì lặp lại, bằng chứng cho từng ô Round 3**'],
   ['8', '`MODEL_GUIDE.md`', kb('MODEL_GUIDE.md'), 'Các phòng nối nhau ở đâu trong code'],
-  ['9', '`ASSUMPTIONS.md` mục 42–68', kb('ASSUMPTIONS.md') + ' cả file', 'Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần'],
+  ['9', '`ASSUMPTIONS.md` mục 42–69', kb('ASSUMPTIONS.md') + ' cả file', 'Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần'],
 ])}
 **Vòng 2: đọc code trước khi sửa model.** \`src/model/\`: \`simulate.ts\` → \`ops.ts\` → \`supplyChain.ts\` → \`sales.ts\` → \`ciLookup.ts\` → \`purchasing.ts\` → \`finance.ts\` → \`forecast.ts\` → \`assumptions.ts\`.
 
@@ -176,14 +176,14 @@ ${tbl(['Đời', 'Cách bật', 'Dùng khi'], [
 
 ${tbl(['Round', 'ROI model − game trước 22/12 (điểm)', '22/12 (điểm)', '24/12, đang chạy (điểm)'], [['trial R1', 'Thử R1'], ['trial R2', 'Thử R2'], ['official R1', 'Chính thức R1'], ['official R2', 'Chính thức R2']].map(([k, t]) => [t, lech('truoc', k), lech('sau', k), lechNay(k)]))}
 - Bảng trên là chấm lại **sau khi biết kết quả**, với số NCC thật. Sai số lúc nộp bài lớn hơn: R1 −4,09, R2 +2,87 điểm.
-- Bước nhảy R1 → R2: game +6,85 điểm; model trước 22/12 +7,25; bản 22/12 +8,67; bản 24/12 ${nf(100 * (nay.find((y) => y.round === 'official R2').roiModel - nay.find((y) => y.round === 'official R1').roiModel), 2)}.
+- Bước nhảy R1 → R2: game +6,85 điểm; model trước 22/12 +7,25; bản 22/12 +8,67; bản 24/12 +${nf(100 * (nay.find((y) => y.round === 'official R2').roi.model - nay.find((y) => y.round === 'official R1').roi.model), 2)}.
 - **Đã trả lời câu "model có nhạy đủ với đệm không" (24/12):** không, bản cũ nhạy yếu 3–5 lần. Bản neo Round 2 đoán ngược Round 1: 4 mã bị cắt đệm hụt thêm tổng 8,0 điểm, game thật 6,2 điểm.
 - **Bảng dưới là của bản 22/12**, giữ để hiểu các tài liệu cũ.
 
 ${slide('model-con')}
 **Model chưa tính, đổi ô mà số đứng yên không có nghĩa là vô hại:**
 
-- Frozen period. Ô này không đổi số nào.
+- Frozen period. Công tắc thử \`frozenEffectR2\` đang tắt nên ô này không đổi số nào (ASSUMPTIONS 69).
 - Heavy làm đơn giật mạnh hơn.
 - Kiểm hàng làm máy bớt hỏng, và kiểm hàng hoặc Narrow làm hàng bị loại nhiều hơn.
 - Giờ công kho thành phẩm theo giờ chốt đơn (mức giao thì đã tính).
@@ -194,7 +194,7 @@ ${slide('model-con')}
 Bảng đầy đủ kèm bằng chứng: \`notes/gemini_R2_kiem_lai.md\`. Ba điều phải nhớ:
 
 1. **So theo cặp, không so từng ô.** Hạ cam kết NCC đi với safety stock nguyên liệu. Heavy đi với forecast, safety stock thành phẩm và mức hứa. Bảng đối chứng từng ô của ta đã thổi phồng Heavy của SAVE: +2,33 còn khoảng +1,6 đến +1,8 khi cho forecast đi cùng, và vẫn chưa trừ phần đơn giật mạnh. Heavy của Convi cũng vậy: +0,91 là số **chưa** cho forecast đi cùng; tính cặp thì khoảng +0,6 đến +0,9 (model mới 0,69–0,74; model trước 22/12 0,58–0,92, forecast khi Light từ 0 đến +3%). [model]
-2. **Hai ô chưa ai thử:** Order deadline của SAVE và Frozen period.
+2. **Hai ô chưa thử ở vòng chính thức:** Order deadline của SAVE và Frozen period. Vòng thử đã có phép thử giờ chốt đơn: dời Dominick's 12.00 → 20.00 thì mức giao tụt 2,19 điểm.
 3. **Hai thay đổi cùng lúc thì không quy công được.** Kiểm hàng và TopSpeed 1 là ví dụ. Ở R3, ghi trước phép thử nào đang đổi chung với cái gì.
 
 ## 10. Việc cho model trước khi quyết R3
@@ -204,13 +204,16 @@ Chỉ sửa khi có bằng chứng từ hai round hoặc hai nguồn. Xếp theo
 ${tbl(['#', 'Việc', 'Bằng chứng đang có', 'Cách làm'], [
   ['1', 'Nối lựa chọn mới R3 vào model', 'Phí và luật đã đọc: `notes/R3_official_doc_file.md` mục 2', 'ĐÃ XONG 23/12 (ASSUMPTIONS mục 66). Còn hở: 130 hay 182 ngày, lợi ích MCC, người và điện của module PET'],
   ['2', 'Heavy làm nhu cầu giật mạnh hơn', 'Một round (R2). CV² mới = CV² gốc + Σ tỷ trọng khách² × 0,6²: sai số 0,146 → 0,066', 'Viết thành công tắc, mặc định TẮT. Bật khi thử kịch bản xấu'],
-  ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'Tìm ở mức giao SKU PET (C-power PET, Orange PET). Không cộng bù ở cấp khách'],
+  ['3', 'Mức giao Convi thấp hơn game 1,2–1,5 điểm', 'Hai round chính thức', 'ĐÃ XONG 24/12: mức giao neo Round 2 thật. Đoán ngược Round 1 ra 99,2 so 99,1%'],
   ['4', 'Số lần giao và cỡ đơn PET', 'R1 27,1 lần, R2 39,1 lần; mỗi lần 0,67–0,96 tuần mua dù lot nhập 0,1–0,3', 'Dò quy tắc cỡ đơn thật bằng cả vòng thử (173.480 chai ở lot 0,3). Sửa luôn chu kỳ dùng trong công thức thiếu nguyên liệu'],
   ['5', 'Mua nguyên liệu R2 thiếu €19.877', 'R2 nhiều; R1 chỉ €1.395', 'Kiểm hàng bị loại, hao khởi động và hàng hủy đã vào lượng mua đủ chưa'],
-  ['6', 'Độ nhạy với safety stock thành phẩm', 'Cắt đệm kéo SAVE xuống bao nhiêu là **chưa biết**. Số game gợi ý tối đa khoảng 1,2 điểm mức giao, lẫn với Heavy [suy luận]. Model chỉ thấy 0,14 (trả cả 6 mã về R1) đến 0,27 (trả 4 mã bị cắt). C-power PET R2 là ca sạch nhất, một điểm', 'Chưa đổi mặc định. So phương án R3 thì chạy **cả hai trường hợp**: nhạy như model và nhạy như số game gợi ý'],
-  ['7', 'Order deadline → mức giao', 'Hướng rõ, độ lớn từ 0,15 đến 0,5 điểm mỗi giờ', 'Chạy cả hai mức. Đừng bật `deadlineOfficialRule`: 0,0028 là phần bù cho lỗi gộp cũ'],
+  ['6', 'Độ nhạy với safety stock thành phẩm', 'Cắt đệm kéo SAVE xuống bao nhiêu là **chưa biết**. Số game gợi ý tối đa khoảng 1,2 điểm mức giao, lẫn với Heavy [suy luận]. Model chỉ thấy 0,14 (trả cả 6 mã về R1) đến 0,27 (trả 4 mã bị cắt). C-power PET R2 là ca sạch nhất, một điểm', 'ĐÃ XONG 24/12: đo bằng mô phỏng từng ngày, nhạy gấp 3–5 lần bản cũ (ASSUMPTIONS 68). Bộ chấm có sẵn tình huống nửa tác dụng'],
+  ['7', 'Order deadline → mức giao', 'Hướng rõ, độ lớn từ 0,15 đến 0,5 điểm mỗi giờ', 'ĐÃ XONG 24/12: theo từng mốc giờ, đo ở vòng thử + 90 ô khách × mã × vòng. Đừng bật `deadlineOfficialRule`'],
   ['8', 'Thời vụ kho thành phẩm sai ngược chiều hai round', 'R1 +€8,3 nghìn, R2 −€10,3 nghìn', 'Có giờ công từng ngày của cả ba round trong JSON để dò. Đừng bỏ hệ số 1,3'],
-  ['9', 'Frozen period', 'Sáu round đều 3 tuần', 'Không sửa được bằng số hiện có. Chỉ thử trong game hoặc giữ 3'],
+  ['9', 'Frozen period', 'Sáu round đều 3 tuần', 'Có công tắc thử, mặc định tắt: chỉ đo được chiều lợi (ASSUMPTIONS 69). Giữ 3'],
+  ['10', 'Tách phần forecast thiếu khỏi mốc Round 2', 'Bias Round 2 −1,5 đến −2,1% [game]', 'ĐÃ XONG 24/12: mốc dùng forecast +5% đã nộp (ASSUMPTIONS 69.12)'],
+  ['11', 'Đạt kế hoạch kém đi thì giao kém đi bao nhiêu', 'Mỗi điểm làm phần đang hụt tăng 8% (hồi quy 6–10%). Chưa vòng chính thức nào chạy 3 ca với TopSpeed 1', 'Nếu Round 3 chạy 3 ca: so đạt kế hoạch (đoán 90–92%), giờ làm thêm (đoán 4–5 giờ/tuần) và mức giao, rồi chỉnh `slAdherenceLog`'],
+  ['12', 'Web tính dư hủy hàng và thời vụ kho thành phẩm ở Round 1', '+€11.093 và +€8.860; Round 2 hủy hàng +€4.660, thời vụ −€9.021', 'Vì vậy ROI Round 1 web thấp hơn game 0,88 điểm. Cần thêm một vòng để biết chỉnh ô nào'],
 ])}
 Sau **mỗi** lần sửa: chạy lại đủ sáu round (\`npx tsx scripts/backtest-all.ts\`), toàn bộ test, ghi một mục \`ASSUMPTIONS.md\`. Round cũ xấu đi thì báo, không giữ lén. Không nới ngưỡng, không xóa test.
 
@@ -245,7 +248,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 **Các bước nhận file Round 3. Bước 1–8 đã xong ngày 22/12; round sau làm y như vậy:**
 
-1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 805/805 test.
+1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 935/935 test.
 2. Đưa file vào \`data/official/TFC_Official_R3.xlsx\`. Không đè file nào.
 3. Liệt kê mọi tab, số dòng, ô "thiếu", tab trống. Đọc hết \`README\`, \`TIEN_DO\`, \`GHI_CHU_i\`, \`_moi\`, \`_inbox\` trước.
 4. **So R3 với R2, từng ô:** lựa chọn mới; ô mở khóa; giá, máy, NCC, nhu cầu, giới hạn nhập; và **bảng CI R3 với R2 theo từng mức**. Đừng coi bảng CI R2 còn đúng.
@@ -259,11 +262,11 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 ## 13. Cách chọn phương án R3
 
-0. **Dùng bộ chấm mới:** \`npx tsx scripts/cham-r3.ts cham <phương án.json>\` (9 tình huống, ROI kỳ vọng), \`quanh <phương án.json>\` (giá trị từng ô). Phương án chỉ ghi các ô đổi.
+0. **Dùng bộ chấm mới:** \`npx tsx scripts/cham-r3.ts cham <phương án.json>\` (10 tình huống, ROI kỳ vọng), \`quanh <phương án.json>\` (giá trị từng ô), \`xacsuat <a.json> <b.json>\` (bốc ngẫu nhiên mọi giả định cùng lúc). Phương án chỉ ghi các ô đổi.
 1. Xuất phát từ bộ R2 đã nộp, không làm lại từ đầu.
 2. Bản cũ (\`BEFORE_2412\`, \`BEFORE_2212\`) chỉ để tra lại, không dùng để chọn: nó coi mức giao gần như đứng yên.
-3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2. Phương án nào đổi safety stock thành phẩm thì chạy cả hai trường hợp độ nhạy ở mục 10, dòng 6.
-4. **Mức hứa:** lấy mức giao model, cộng khoảng 1,3 điểm cho Convi, giữ nguyên cho SAVE và Super, rồi tính lại ngưỡng bằng bảng CI R3. Với bảng R2, chỉ hứa SAVE 96% khi dự báo từ 96,0% trở lên.
+3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2. Bộ chấm ở dòng 0 đã gồm sẵn các trường hợp này.
+4. **Mức hứa:** hứa tới mức mà xác suất giao không tới chỉ khoảng 1/3 (thiếu bị trừ gấp đôi, dư được một nửa). Bộ chấm đã tính dao động. Không cộng bù cho Convi nữa: đó là lỗi của bản cũ.
 5. Nhờ AI khác phản biện, nhưng kiểm từng ý.
 6. Trước khi nộp, ghi **bảng kỳ vọng** từng dòng để round sau so.
 7. Bảng điền cho đội: đúng tên ô như game, đúng thứ tự màn hình, giá trị cũ → mới.
@@ -271,7 +274,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 ## 14. Lệnh hay dùng (bạn chạy, không bảo người dùng chạy)
 
-- Kiểm tất cả: \`npm run verify\`. Nhanh hơn: ba lệnh song song \`npx vitest run --shard=1/3\`, \`2/3\`, \`3/3\`.
+- Kiểm tất cả: \`npm run verify\`. Nhanh hơn: bốn lệnh song song \`npx vitest run --shard=1/4\` … \`4/4\`.
 - Quy luật qua 6 vòng thật: \`npx tsx scripts/quy-luat.ts\`. So sáu round: \`npx tsx scripts/backtest-all.ts\`. Riêng R2: \`npx tsx scripts/backtest-official-r2.ts\`.
 - So R3 với R2: \`npx tsx scripts/so-r3-r2.ts\`. Ước tính ROI lựa chọn mới: \`npx tsx scripts/uoc-tinh-r3.ts\`.
 - Đổi từng quyết định R2: \`npx tsx scripts/doi-chung-r2.ts\`. Đổi theo cặp: \`npx tsx scripts/kiem-gemini-r2.ts\`.

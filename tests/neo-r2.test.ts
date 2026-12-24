@@ -14,12 +14,12 @@ import { COEFFS } from '../src/model/assumptions';
 import { lateLines, slNeoOn } from '../src/model/neoR2';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { SKUS } from '../src/model/sales';
-import { baselineInputs, simulate } from '../src/model/simulate';
+import { baselineInputs, neoRef, simulate } from '../src/model/simulate';
 import { buildIssues } from '../src/model/issues';
 import { crossWarnings } from '../src/model/warnings';
 import { validateDept } from '../src/sync/limits';
-import { build } from '../scripts/bo-cong-cu-r3';
-import { cham, datHeSo, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
+import { build, current, DIEU_KHOAN } from '../scripts/bo-cong-cu-r3';
+import { bocSo, cham, datHeSo, ganhNang, roiKhi, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
 import { d, START, withC } from '../scripts/do-phuong-an-r3';
 import { hut } from '../scripts/do-nhay-r2';
 import { before2412 } from './truoc2212';
@@ -173,6 +173,20 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
     expect(xacSuat(ps, 40, 3)).toEqual(x); expect(cham(p).roi).toEqual(truoc); expect(d.ops.lines.map((l) => l.speedLph)).toEqual(v); expect(COEFFS.outsourceFgDays.value).toBe(130);
     for (const k of [0, 1]) expect(x.filter((r) => r[2] > r[k]).length / x.length).toBeGreaterThan(0.85);
     const s = tomTat(x.map((r) => r[2])); expect(s.min).toBeLessThanOrEqual(s.p5); expect(s.p5).toBeLessThan(s.p50); expect(s.p50).toBeLessThan(s.p95); expect(s.tren(-99)).toBe(1);
+  });
+  it('dây chuyền phải chạy nhiều giờ hơn (gio=…): mốc Round 2 vẫn tính ở tốc độ thật; càng nặng thì 3 ca càng mất lợi thế và thua 4 ca khi nặng thêm 15%; hoàn lại thì đúng số cũ', () => {
+    const p = doc('notes/R3_chot_moi.json'), p4 = { ...p, 'ops.shifts': 4 }, truoc = cham(p).roi, moc = { ...neoRef(d).capacity }, hon: number[] = [];
+    for (const g of [1, 1.05, 1.1, 1.15]) { const tra = ganhNang(g); try { for (const k of SKUS) expect(neoRef(d).capacity[k], `${k} ×${g}`).toBeCloseTo(moc[k]!, 6); hon.push(cham(p).tb - cham(p4).tb); } finally { tra(); } }
+    for (let i = 1; i < hon.length; i++) expect(hon[i]).toBeLessThan(hon[i - 1]);
+    expect(hon[0]).toBeGreaterThan(1); expect(hon[2]).toBeGreaterThan(0); expect(hon[3]).toBeLessThan(0); expect(cham(p).roi).toEqual(truoc);
+  });
+  it('một lần bốc: phí thuê kho không đụng tới bộ không thuê kho, và chỉ làm bộ có thuê xấu đi (khóa thứ tự: hệ số trước, làm chậm máy sau)', () => {
+    const is = [build({}), build(doc('notes/R3_chot_moi.json'))];
+    for (const b of bocSo(3, 5)) { const [a0, b0] = roiKhi(is, { ...b, phi: 0 }), [a1, b1] = roiKhi(is, { ...b, phi: 0.1 }); expect(a1).toBeCloseTo(a0, 6); expect(b1).toBeLessThan(b0 - 0.2); }
+  });
+  it('mọi điều khoản hợp đồng (khách: trade unit, payment term; nhà cung cấp: quality, trade unit, window, payment, transport): quanh bộ mới không ô nào thêm được 0,2 điểm; đặt lại đúng mức cũ thì ROI y nguyên', () => {
+    const p = doc('notes/R3_chot_moi.json'), g = cham(p).tb; expect(Object.keys(DIEU_KHOAN).length).toBe(3 * 2 + 5 * 4 + 1);
+    for (const [k, D] of Object.entries(DIEU_KHOAN)) for (const v of D.v) { const x = cham({ ...p, [k]: v }).tb - g; if (v === current(k)) expect(x, k).toBeCloseTo(0, 9); else expect(x, `${k} → ${v}`).toBeLessThan(0.2); }
   });
   it('thử hệ số riêng (hs=…): đổi cả tình huống theo cùng tỷ lệ, hoàn lại thì đúng số cũ; tên lạ thì báo lỗi', () => {
     const p = doc('notes/R3_chot_moi.json'), truoc = cham(p).roi, s0 = SCEN.map((s) => ({ ...s.c })), v0 = COEFFS.lateLines20.value, tra = datHeSo('lateLines20:0.039,slAdherenceLog:0.12');

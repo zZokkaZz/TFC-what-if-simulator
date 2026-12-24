@@ -189,7 +189,7 @@ export function luatDatKeHoach(tran = 0.95) {
     const D = o.decisions.ops, ca = Number(String(D[Object.keys(D).find((k) => /shifts/i.test(k))!]).match(/\d+/)![0]);
     v.push({ vong: `chính thức ${n}`, ca: SO_GIO[ca], them: o.line.overtime + o.line.outsourcedHours, dat: Object.fromEntries(Object.entries<any>(o.products).map(([k, x]) => [k, x.adherence])), san: Object.fromEntries(Object.entries<any>(o.components).map(([k, x]) => [k, x.availability])) });
   }
-  const o = v.flatMap((x) => (x.vong.startsWith('thử') ? t0 : o0).products.map((p: any) => { const san = Object.entries<number>(p.bom).filter(([, q]) => q > 0).reduce((s, [c]) => s * x.san[c], 1); return { vong: x.vong, ma: p.key as string, that: x.dat[p.key], san, doan: tran * (1 - x.them / x.ca) * san, them: x.them / x.ca }; }));
+  const o = v.flatMap((x) => (x.vong.startsWith('thử') ? t0 : o0).products.map((p: any) => { const san = Object.entries<number>(p.bom).filter(([, q]) => q > 0).reduce((s, [c]) => s * x.san[c], 1); return { vong: x.vong, ma: p.key as string, that: x.dat[p.key], san, doan: tran * (1 - x.them / x.ca) * san, them: x.them / x.ca, ca: x.ca }; }));
   return { o, saiSo: Math.sqrt(tb(o.map((x) => (x.that - x.doan) ** 2))), tran: v.map((x) => ({ vong: x.vong, lamThem: x.them / x.ca, tran: tb(o.filter((y) => y.vong === x.vong).map((y) => y.that / y.san)) / (1 - x.them / x.ca) })) };
 }
 /** QL15. Round 1 và Round 2 chính thức chạy 4 ca; từ TIỀN làm thêm giờ và thuê ngoài thật suy ra tải tuần dao động bao nhiêu, rồi tính nếu chỉ 3 ca thì phải làm thêm mấy giờ. Phân phối chuẩn [suy luận]. */
