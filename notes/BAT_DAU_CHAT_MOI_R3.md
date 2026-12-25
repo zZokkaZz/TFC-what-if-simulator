@@ -8,7 +8,7 @@
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI 29,38%, hạng 7**, đội đầu 31,33% [game].
 2. ROI có trọng số 27,10%, hạng 6, đội đầu 29,13% [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **Quyết định Round 3: ĐÃ CHỐT 25/12, phiếu nộp là `notes/R3_phieu_nop.md`** (15 ô, SAVE dùng VMI; `notes/R3_chot_nop.json`). Phần sau của mục này là đường đi tới đó. CEO chốt bộ 9 ô ngày 24/12 (`notes/R3_phieu_nhap.md`). Cùng ngày soát lại model từ A đến Z, sửa 15 chỗ web tính sai (ASSUMPTIONS 68, 69), ra bản đề nghị 13 ô, gồm chạy 3 ca (`notes/R3_phieu_nhap_13_o.md`). ChatGPT phản biện vòng 4 ngày 25/12: đồng ý 3 ca và 12 trên 13 ô, chỉ muốn Convi giữ 97% (chênh 0,17 điểm, hòa; ASSUMPTIONS 69.13). Cùng ngày quét các ô chưa từng động vào, tìm ra hướng mới: **hứa hạn dùng riêng từng khách**. Có **bản đề nghị 15 ô** (`notes/R3_phieu_nhap_15_o.md`, `notes/R3_chot_15_o.json`) = 13 ô + Super 76%, SAVE 68%, đệm Orange 1 liter 2,3. **Chờ CEO chốt.** ROI trung bình 10 tình huống [model]: đang nhập 29,62% · 9 ô 32,22% · 13 ô giữ 4 ca 33,64% · 13 ô 35,00% · **15 ô 35,93%**; xấu nhất 28,54 / 30,28 / 32,60 / 33,75 / 34,68%. **Rủi ro riêng của bộ 15 ô:** chưa vòng nào hứa ba khách khác nhau; nếu game lấy khách khó nhất cho mọi khách thì còn 31,44% (ASSUMPTIONS 70). **Nói với đội: khoảng 36%, thường nằm 33–38%.** Thứ lật được 3 ca: máy phải chạy thêm từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không theo; về 4 ca thì SAVE hứa 97%.
+3. **Quyết định Round 3: ĐÃ CHỐT 25/12, phiếu nộp là `notes/R3_phieu_nop.md`** (15 ô, SAVE dùng VMI; `notes/R3_chot_nop.json`; KPI của 4 phòng ở cuối phiếu). Web bản chung có nút "Nạp phiếu nộp R3". Phần sau của mục này là đường đi tới đó. CEO chốt bộ 9 ô ngày 24/12 (`notes/R3_phieu_nhap.md`). Cùng ngày soát lại model từ A đến Z, sửa 15 chỗ web tính sai (ASSUMPTIONS 68, 69), ra bản đề nghị 13 ô, gồm chạy 3 ca (`notes/R3_phieu_nhap_13_o.md`). ChatGPT phản biện vòng 4 ngày 25/12: đồng ý 3 ca và 12 trên 13 ô, chỉ muốn Convi giữ 97% (chênh 0,17 điểm, hòa; ASSUMPTIONS 69.13). Cùng ngày quét các ô chưa từng động vào, tìm ra hướng mới: **hứa hạn dùng riêng từng khách**. Có **bản đề nghị 15 ô** (`notes/R3_phieu_nhap_15_o.md`, `notes/R3_chot_15_o.json`) = 13 ô + Super 76%, SAVE 68%, đệm Orange 1 liter 2,3. **Chờ CEO chốt.** ROI trung bình 10 tình huống [model]: đang nhập 29,62% · 9 ô 32,22% · 13 ô giữ 4 ca 33,64% · 13 ô 35,00% · **15 ô 35,93%**; xấu nhất 28,54 / 30,28 / 32,60 / 33,75 / 34,68%. **Rủi ro riêng của bộ 15 ô:** chưa vòng nào hứa ba khách khác nhau; nếu game lấy khách khó nhất cho mọi khách thì còn 31,44% (ASSUMPTIONS 70). **Nói với đội: khoảng 36%, thường nằm 33–38%.** Thứ lật được 3 ca: máy phải chạy thêm từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không theo; về 4 ca thì SAVE hứa 97%.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Từ 24/12 mức giao từng khách **neo vào số thật Round 2**. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
@@ -48,7 +48,7 @@
 | 7b | `notes/R3_official_doc_file.md` | 10 KB | **Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì** |
 | 7c | `notes/R3_quy_luat.md` | 33 KB | **Mỗi vòng mắc gì, điều gì lặp lại, bằng chứng cho từng ô Round 3** |
 | 8 | `MODEL_GUIDE.md` | 16 KB | Các phòng nối nhau ở đâu trong code |
-| 9 | `ASSUMPTIONS.md` mục 42–70 | 220 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
+| 9 | `ASSUMPTIONS.md` mục 42–70 | 227 KB cả file | Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần |
 
 **Vòng 2: đọc code trước khi sửa model.** `src/model/`: `simulate.ts` → `ops.ts` → `supplyChain.ts` → `sales.ts` → `ciLookup.ts` → `purchasing.ts` → `finance.ts` → `forecast.ts` → `assumptions.ts`.
 
@@ -607,7 +607,7 @@ Giữ nguyên Investment R2 (€3.707.169), mỗi 1 điểm ROI = €37.072 Oper
 
 **Các bước nhận file Round 3. Bước 1–8 đã xong ngày 22/12; round sau làm y như vậy:**
 
-1. `git fetch`, về bản `main` mới nhất, nhánh riêng, `npm install`, `npm run verify` xanh. Lần gần nhất: 954/954 test.
+1. `git fetch`, về bản `main` mới nhất, nhánh riêng, `npm install`, `npm run verify` xanh. Lần gần nhất: 964/964 test.
 2. Đưa file vào `data/official/TFC_Official_R3.xlsx`. Không đè file nào.
 3. Liệt kê mọi tab, số dòng, ô "thiếu", tab trống. Đọc hết `README`, `TIEN_DO`, `GHI_CHU_i`, `_moi`, `_inbox` trước.
 4. **So R3 với R2, từng ô:** lựa chọn mới; ô mở khóa; giá, máy, NCC, nhu cầu, giới hạn nhập; và **bảng CI R3 với R2 theo từng mức**. Đừng coi bảng CI R2 còn đúng.

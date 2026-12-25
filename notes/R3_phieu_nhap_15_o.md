@@ -194,7 +194,7 @@ Vậy hàng quá già với Super vẫn giao được cho SAVE.
 
 ChatGPT muốn giữ 97% cho chắc. Tôi đề nghị 98%. Hai mức chỉ chênh 0,17 điểm, dưới ngưỡng hòa 0,2. Convi được giao trên 97,67% là 98% có lời; Round 1, 2 thật giao 99,1% và 98,4% [game].
 
-## 10. Một ô nên đổi thêm, chờ CEO: bật VMI cho SAVE
+## 10. Một ô đổi thêm: bật VMI cho SAVE (đã chốt 25/12, nằm trong phiếu nộp)
 
 **Đây là đổi ô, không phải thêm ô:** bật VMI thì game tự khóa SAVE ở 14.00 pm và Pallet, nên thay cho ô "chốt đơn 12.00".
 
