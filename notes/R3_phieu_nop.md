@@ -4,6 +4,8 @@
 > ROI [model]: web 36,25% · trung bình 10 tình huống 35,87% · xấu nhất 34,53%. Để nguyên như đang nhập: 29,62% | 28,54%. Round 2 web đoán cao hơn thật 2,9 điểm; lặp lại thì còn khoảng 33%.
 > **Không ai bấm Calculate chung của round: đó là nộp bài, chỉ CEO bấm.** Calculate trong form Negotiate chỉ tính giá; đúng số thì bấm Deal để lưu. **Không bấm Terminate.**
 
+**Tình trạng 25/12/2026, chiều: ĐÃ NHẬP ĐỦ 15/15 Ô**, soát theo ảnh màn hình CEO gửi (lần đầu sai hai ô: Convi promotion horizon và safety stock Orange/C-power PET, đã sửa). Các ô khác giữ đúng số Round 2. Production interval tool ra **96,9 giờ, 81%** (chạy 80,7 · đổi vị 11,2 · đổi cỡ 5,1) [game]. **Chưa biết CEO đã bấm nộp chưa.** Chưa ai gửi nguyên văn mục Outsourcing: phí tính theo ngày làm việc thì thuê kho hơn không thuê 0,69 điểm (35,87 so với 35,18), tính cả cuối tuần thì thua 1,35 điểm (33,83) [model]; bằng chứng nghiêng hẳn về ngày làm việc (11 trên 12 số phí tràn kho khớp 130 ngày, bãi tank thuê ngoài 5 ngày mỗi tuần).
+
 **Xem trên web:** bấm nút **"Nạp phiếu nộp R3"** ở thanh trên, ROI phải hiện 36,25%. Trong chế độ nhóm nút này mở kịch bản riêng trên máy người bấm, không đổi bản chung của nhóm.
 
 **"Đang là" = số Round 2.** Game bê nguyên quyết định Round 2 sang Round 3 (đội đã đối chiếu từng ô ngày 19–22/12), chỉ thêm vài ô mới đang tắt. Vì vậy chỉ sửa 15 ô dưới đây. Khác duy nhất là forecast: Round 2 để +5%, Round 3 game đang để 0%, **cứ để 0%**.
@@ -26,7 +28,7 @@
 | Sales | ord.mgmt. > Shortage rule | Proportional | **Customer priority: SAVE 1, Convi 2, Super 3** |
 | Purchasing | Squeeze (Orange) > Agreed delivery reliability | 85% | **83%** |
 
-**Contract index phải ra:** Super 1,0852 · Convi 1,0582 · SAVE 0,9753 · Squeeze 0,9171. Super và Squeeze là số đội đã đo [game]; Convi và SAVE là cộng từng mục đã đo [game], chưa đo cả cụm.
+**Contract index phải ra:** Super 1,0852 · Convi 1,0582 · SAVE 0,9753 · Squeeze 0,9171. Cả bốn đã hiện đúng y như vậy trên game sau khi nhập, chiều 25/12 [game].
 
 **Giữ nguyên:** mọi ô khác. Hay lỡ tay nhất: SMED, Increase speed, training phải còn bật; SAVE 96% và horizon Long; Convi hạn dùng 72%; frozen period 3; forecast 0% cả 6 sản phẩm; đệm nguyên liệu Pack 3.1, PET 1.4, Orange 4.8, Mango 4.0, Vitamin C 5.0.
 
