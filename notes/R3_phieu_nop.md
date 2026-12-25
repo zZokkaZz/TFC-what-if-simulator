@@ -34,7 +34,7 @@
 
 KPI không làm đổi ROI. Nó chỉ quyết định sau Round 3 mình được xem dải điểm của các đội khác ở chỉ số nào.
 
-**Chỉ Operations phải bấm:** bỏ tick Breakdown capacity loss, tick **Utilization rate bottling lines**. Ba phòng kia giữ nguyên.
+**Chỉ Operations phải bấm:** bỏ tick Breakdown capacity loss, tick **Capacity loss production**. Ba phòng kia giữ nguyên.
 
 | KPI cần tick (cùng ROI) | Phòng | Round 2 thật [game] | Mong đợi Round 3 [model] |
 |---|---|---:|---:|
@@ -43,7 +43,7 @@ KPI không làm đổi ROI. Nó chỉ quyết định sau Round 3 mình được
 | Availability components (%) | Purchasing | 99,89% | khoảng 99,8% |
 | Production costs (%) | Operations | 14,33% | khoảng 13% |
 | Production plan adherence | Operations | 94,31% | khoảng 91%; thấp đi là đúng dự tính vì bỏ một ca |
-| Utilization rate bottling lines | Operations | chưa tick nên game chưa hiện; tự tính 69% (chạy 84,6 + đổi sản phẩm 14,9 trên 144 giờ) | khoảng 82% |
+| Capacity loss production | Operations | Round 2 không tick nên game không hiện; tự tính 0,14 (đổi sản phẩm 10,3% + hỏng 3,7%). Round 1 game hiện 0,11, các đội 0,2264–0,1059 | khoảng 0,18; cao lên là đúng dự tính vì bỏ một ca (đổi sản phẩm 16,3 + hỏng 5,3 giờ trên 120 giờ) |
 | Revenue (customer) | Sales | €4.311.516 | khoảng €4,4 triệu |
 | Profit (%) | Sales | 25,26% | khoảng 30%; lệch như Round 2 thì khoảng 28% |
 | Shelf life customer (%) | Sales | 85,84% | model không tính |
@@ -51,7 +51,11 @@ KPI không làm đổi ROI. Nó chỉ quyết định sau Round 3 mình được
 | Stock products (value) | Supply Chain | €230.234 | khoảng €193 nghìn |
 | Stock costs (%) | Supply Chain | 6,96% | không đoán được: chưa biết game ghi phí kho thuê vào dòng nào |
 
-Vì sao chỉ đổi một KPI: Breakdown capacity loss hiện 0 cả 5 vòng, xem không biết thêm gì. Utilization cho biết các đội đầu bảng chạy máy căng tới đâu, đúng câu hỏi 3 ca hay 4 ca của Round 4. Service level và Obsolete products đã có sẵn ở trang My Company nên không tốn ô. Bộ này đủ cả 5 chỉ số người từng vô địch dặn theo dõi: có đủ nguyên liệu, mức dùng máy, hủy hàng, service level, đạt kế hoạch. Các KPI còn lại giữ để so được với Round 2.
+Vì sao đổi ô đó: Breakdown capacity loss hiện 0 cả 5 vòng và không có dải so sánh, dù Round 2 máy hỏng thật 5,3 giờ mỗi tuần. Game để trống ô này.
+
+Vì sao chọn Capacity loss production: CEO nhắc đừng để lại một KPI trống như Round 2. Ô này Round 1 đã hiện đủ số đội mình và dải các đội, và gồm luôn phần hỏng máy. Lúc đầu phiếu ghi Utilization rate bottling lines, nhưng đội chưa tick ô đó lần nào nên không biết nó có hiện số không; mức dùng máy của mình tự tính được từ báo cáo dây chuyền. Lỡ tick Utilization rồi thì để cũng được.
+
+Cả 12 ô trên đều đã từng hiện số trong game chính thức. Service level và Obsolete products có sẵn ở trang My Company nên không tốn ô.
 
 **CEO kiểm trước khi nộp:** đủ 15 ô · bốn contract index · Production interval tool khoảng 97 giờ, 81%.
 

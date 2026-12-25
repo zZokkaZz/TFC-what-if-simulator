@@ -90,10 +90,24 @@ describe('KPI ghi trên phiếu nộp Round 3', () => {
       else expect(v).toBeCloseTo(k!.r2! * 100, 1);
     }
   });
-  it('so với đang tick chỉ đổi một KPI: bỏ Breakdown capacity loss, thêm Utilization rate bottling lines', () => {
+  it('so với đang tick chỉ đổi một KPI: bỏ Breakdown capacity loss, thêm Capacity loss production', () => {
     const cu = (Object.keys(TAB) as Dept[]).flatMap((p) => game(p).filter((k) => k.tick && k.ten !== 'ROI (%)').map((k) => `${p}: ${k.ten}`));
     const moi = bang.map((r) => `${r[1]}: ${r[0]}`);
     expect(cu.filter((x) => !moi.includes(x))).toEqual(['Operations: Breakdown capacity loss']);
-    expect(moi.filter((x) => !cu.includes(x))).toEqual(['Operations: Utilization rate bottling lines']);
+    expect(moi.filter((x) => !cu.includes(x))).toEqual(['Operations: Capacity loss production']);
+  });
+  it('mọi KPI trên phiếu đều đã từng hiện số trong game (Breakdown capacity loss thì không)', () => {
+    const co = new Set<string>();
+    for (const [file, tab] of [['data/official/TFC_Official_R1_KQ.xlsx', 'R1_KPI'], ['data/official/TFC_Official_R2_KQ.xlsx', 'R2_KPI']] as const) {
+      const t = XLSX.utils.sheet_to_json<(string | number | null)[]>(XLSX.readFile(file).Sheets[tab], { header: 1, raw: true, defval: null });
+      const h = t.findIndex((r) => String(r[1]).startsWith('KPI')), n = t[h].filter((x) => x !== null).length;
+      for (const r of t.slice(h + 1)) {
+        if (!(String(r[0]) in TAB)) continue;
+        const so = r.slice(2, n), dai = so.slice(-2);
+        if (so.slice(0, -2).some((x) => typeof x === 'number' && x !== 0) && dai.every((x) => typeof x === 'number')) co.add(`${r[0]}: ${r[1]}`);
+      }
+    }
+    expect(co.has('Operations: Breakdown capacity loss')).toBe(false);
+    for (const r of bang) expect(co.has(`${r[1]}: ${r[0]}`), `${r[1]}: ${r[0]}`).toBe(true);
   });
 });
