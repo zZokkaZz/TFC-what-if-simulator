@@ -1,4 +1,6 @@
-# PHIẾU NHẬP ROUND 3, BẢN 15 Ô (ĐỀ NGHỊ, CHỜ CEO CHỐT)
+# PHIẾU NHẬP ROUND 3, BẢN 15 Ô (bản đề nghị)
+
+> **CEO đã chốt 25/12. Nhập theo `R3_phieu_nop.md`**, không nhập theo file này: SAVE bật VMI thay cho chốt đơn 12.00. File này giữ lại để xem lý do từng ô.
 
 > **Chưa ai nhập theo phiếu này khi CEO chưa nói "chốt".** Phiếu đã chốt trước đó là bản 9 ô (`R3_phieu_nhap.md`).
 > ROI kỳ vọng [model]: bộ 15 ô **khoảng 36%**, tình huống xấu nhất đã tính trước là 34,7%. Bộ 13 ô 35,0% và 33,75%. Bộ 9 ô 32,2% và 30,3%. Để nguyên như đang nhập 29,6%.

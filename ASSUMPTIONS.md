@@ -1850,7 +1850,7 @@ Nguồn: chữ trong sơ đồ của mentor (mục 70.1). Bản năm nay chỉ c
 
 - Hòa vốn của SAVE: bớt giật khoảng 2%. SAVE lấy hơn nửa doanh thu nên được nhiều nhất cho cùng một khoản phí.
 - Phí dòng đơn của kho thuê không đáng kể: SAVE 6,7 dòng mỗi tuần, €519 cả vòng. VMI làm số dòng gấp đôi cũng chỉ mất 0,01 điểm.
-- **Đề nghị: bật cho SAVE.** Chưa nằm trong bộ 15 ô, chờ CEO. Chỉ số giá SAVE khi đó 0,9753.
+- **Đã chốt 25/12: bật cho SAVE** (`notes/R3_phieu_nop.md`). Chỉ số giá SAVE khi đó 0,9753.
 
 **b. MCC: đủ lợi ích tối đa cũng chỉ hòa Conventional.** Các lần quét trước để lợi ích bằng 0. Tính đủ (−5% phân phối, +0,5% giá): 35,97 | 34,72. Được nửa: 35,53 | 34,28. Chưa trừ phí chuẩn bị pallet. Không chọn.
 
@@ -1860,3 +1860,28 @@ Nguồn: chữ trong sơ đồ của mentor (mục 70.1). Bản năm nay chỉ c
 - Một phí riêng ngoài biểu phí. Lời của Conventional so với tự làm là €23.985, chia 10.597 pallet: **phí thêm trên €2,26 mỗi pallet thì hết lời**. Nếu là 6 phút người cho mỗi pallet: tính lương người cố định thì còn hơn 0,10 điểm, tính giá thời vụ €42 thì thua 0,56.
 
 Cần đội chép nguyên văn đoạn Outsourcing trong Info Center năm nay (chỉ xem, không nộp).
+
+### 70.7 Kiểm lượt 1 của Gemini (Antigravity, 25/12/2026): KHÔNG đổi ô nào, không đổi model
+
+Gemini làm việc trên gói khóa, chưa xem kết luận của mình. Chấm từng ý trên bộ chốt (35,87 | 34,53):
+
+| Ý của Gemini | Kiểm | Kết luận |
+|---|---|---|
+| Gỡ SAVE khỏi 20.00 và Proportional | Trả từng ô về cũ: −0,74 và −0,45 | Đúng, đã có trong bộ |
+| Hạ 4 ca xuống 3 ca | Về 4 ca: −1,41 | Đúng, đã có trong bộ |
+| Hứa hạn dùng riêng từng khách | Tự thấy, trước khi xem kết luận của mình | Trùng hướng, đã có trong bộ |
+| Kho Conventional thiếu phí người chuẩn bị pallet | Cùng câu luật ở 70.6c, ngưỡng €2,26 mỗi pallet | Nghi vấn đúng, vẫn phải đọc chữ trong game |
+| Cắt đệm nguyên liệu, lời 0,67–1,30 | Xem dưới | Sai phần lớn |
+| Thêm máy trộn FMM 4000 cho mã bán chậm | −1,43 tới −1,86; đổi hẳn sang FMM 4000: −1,92 | Sai |
+| SMED chia 1,3 chứ không nhân 0,7 | Giờ máy chỉ thêm khoảng 1,5%, 3 ca chịu được tới khoảng 9% (mục 50 đã so tool với kết quả thật) | Không đổi quyết định |
+
+**Đệm nguyên liệu.** Gemini đúng một chỗ: bộ dò của mình khóa sàn, chưa bao giờ thử cắt Pack, PET, Mango, Vitamin C (`scripts/bo-cong-cu-r3.ts`, dòng đặt miền `safetyStockWeeks`). Đã mở ra đo thẳng:
+
+| Cắt 1 tuần | Lời nếu không thiếu hàng | Model (đã trừ thiếu hàng) | Bằng chứng [game] |
+|---|---:|---:|---|
+| Mango 4.0 → 3.0 | +0,06 | −0,61 | Bốn vòng để từ 3 tuần trở xuống thì hai vòng thiếu nặng: thử R2 (2.5) còn 94,2%, chính thức R0 (3.0) còn 95,3% |
+| Pack 3.1 → 2.1 | +0,07 | −0,06 | Chính thức R1 để 2.1, đáy 0,92 tuần, có hàng 100% |
+| Vitamin C 5.0 → 4.0 | +0,02 | −0,05 | Hai vòng chính thức đều có ngày về 0 |
+| Orange 4.8 → 3.8 | +0,32 | −0,33 | Chính thức R1 để 4.0 thì có hàng 99,7%, R2 để 4.8 thì 100% |
+
+Chỉ Orange đáng tiền, mà lời và lỗ ngang nhau. **Giữ nguyên cả năm.** Lập luận "đáy 1,46 tuần nên Mango còn thừa" của Gemini bỏ sót hai vòng thiếu hàng ở trên.
