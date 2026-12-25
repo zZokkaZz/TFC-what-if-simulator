@@ -32,16 +32,17 @@ csv('tuan_ma_vong.csv', ['vong', 'ma', 'tuan', 'nhu_cau', 'ton_cuoi_tuan_tinh_ba
 csv('dat_ke_hoach.csv', ['vong', 'ma', 'gio_ca_moi_tuan', 'gio_lam_them_va_thue_ngoai', 'san_hang_nguyen_lieu', 'dat_ke_hoach'], luatDatKeHoach().o.map((x) => [x.vong, x.ma, x.ca, (x.them * x.ca).toFixed(2), x.san.toFixed(4), x.that.toFixed(4)]));
 // Bộ 13 ô nhưng giữ 4 ca: lựa chọn an toàn, sinh từ bộ 13 ô để không bao giờ lệch nhau
 const { 'ops.shifts': _, ...bonCa } = JSON.parse(readFileSync('notes/R3_chot_moi.json', 'utf8'));
-writeFileSync(`${out}/bo_4_ca.json`, JSON.stringify(bonCa, null, 1) + '\n');
+const { 'sales.customers.Convi.serviceLevel': __, ...muoiHai } = JSON.parse(readFileSync('notes/R3_chot_moi.json', 'utf8')); // bộ 12 ô ChatGPT đề nghị ở vòng 4: Convi giữ 97%
+for (const [ten, bo] of [['bo_4_ca', bonCa], ['bo_4_ca_97', { ...bonCa, 'sales.customers.SAVE.serviceLevel': 0.97 }], ['bo_12_o', muoiHai]] as const) writeFileSync(`${out}/${ten}.json`, JSON.stringify(bo, null, 1) + '\n');
 for (const [from, to] of [
-  ['notes/prompt_chatgpt_R3_vong4.md', '00_CAU_LENH.md'], ['notes/R3_quy_luat.md', '01_QUY_LUAT.md'], ['notes/R3_phieu_nhap_13_o.md', '02_PHIEU_13_O.md'], ['notes/R3_phieu_nhap.md', '03_PHIEU_9_O.md'],
+  ['notes/R3_vong4_tra_loi_chatgpt.md', '00_DOC_TRUOC_TRA_LOI_VONG_4.md'], ['notes/prompt_chatgpt_R3_vong4.md', '00_CAU_LENH.md'], ['notes/R3_quy_luat.md', '01_QUY_LUAT.md'], ['notes/R3_phieu_nhap_13_o.md', '02_PHIEU_13_O.md'], ['notes/R3_phieu_nhap.md', '03_PHIEU_9_O.md'],
   ['notes/BAT_DAU_CHAT_MOI_R3.md', '04_BAT_DAU.md'], ['notes/R3_official_doc_file.md', '05_R3_CAI_MOI.md'], ['ASSUMPTIONS.md', '06_ASSUMPTIONS.md'], ['MODEL_GUIDE.md', '07_MODEL_GUIDE.md'], ['notes/gemini_R2_tu_A_den_Z.md', '08_R2_TU_A_DEN_Z.md'],
   ['notes/R3_chot_cuoi.json', 'bo_9_o.json'], ['notes/R3_chot_moi.json', 'bo_13_o.json'],
 ]) copyFileSync(from, `${out}/${to}`);
 // Mốc kiểm in trong câu lệnh phải đúng y số mà bộ chấm trong gói in ra; model đổi mà quên sửa câu lệnh thì dừng ở đây
-const cauLenh = readFileSync(`${out}/00_CAU_LENH.md`, 'utf8'), bo = ['bo_9_o.json', 'bo_4_ca.json', 'bo_13_o.json'];
-for (const lenh of [['cham', ...bo], ['xacsuat', ...bo, 'lan=400', 'hat=1']]) {
+const bo = ['bo_9_o.json', 'bo_4_ca.json', 'bo_13_o.json'];
+for (const [file, ...lenh] of [['00_CAU_LENH.md', 'cham', ...bo], ['00_CAU_LENH.md', 'xacsuat', ...bo, 'lan=400', 'hat=1'], ['00_DOC_TRUOC_TRA_LOI_VONG_4.md', 'cham', 'bo_9_o.json', 'bo_4_ca.json', 'bo_4_ca_97.json', 'bo_12_o.json', 'bo_13_o.json']]) {
   const ra = execFileSync('node', ['cham-r3.mjs', ...lenh], { cwd: out, encoding: 'utf8' }).trimEnd();
-  if (!cauLenh.includes(ra)) throw new Error(`Mốc kiểm của lệnh "${lenh.join(' ')}" trong câu lệnh đã cũ. Số đúng bây giờ:\n${ra}`);
+  if (!readFileSync(`${out}/${file}`, 'utf8').includes(ra)) throw new Error(`Mốc kiểm của lệnh "${lenh.join(' ')}" trong ${file} đã cũ. Số đúng bây giờ:\n${ra}`);
 }
 console.log('Gói xong, mốc kiểm trong câu lệnh khớp bộ chấm.');

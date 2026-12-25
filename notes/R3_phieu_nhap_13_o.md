@@ -43,7 +43,8 @@ Bốn ô còn lại **giống phiếu 9 ô**: Squeeze 83%, Orange 1 liter 2.5, O
 
 - Ô pallet locations (1.425) và FTE (3) sẽ biến mất: đúng, vì không còn kho thành phẩm riêng.
 - Biểu phí game: €1,30 mỗi pallet mỗi ngày, nhận €1,25 mỗi pallet, xuất €3,00 mỗi dòng đơn, hủy €2,50 mỗi lô.
-- **Thấy thêm loại phí nào khác thì dừng, chụp màn hình, báo lại trước khi Save.** Thuê chỉ lợi khoảng €25.000 mỗi round, nên thêm một loại phí lạ là có thể hết lời.
+- **Thấy thêm loại phí nào khác thì dừng, chụp màn hình, báo lại trước khi Save.** Thuê chỉ lợi khoảng €25.000 mỗi round, nên thêm một loại phí lạ là có thể hết lời. Cũng xem phí tính theo **ngày làm việc (130)** hay ngày lịch: tính từ 147 ngày trở lên là hết lời, khi đó chọn None.
+- Nếu màn hình ghi rõ thuê kho thì đơn chốt muộn **không còn bị trễ**, báo lại: khi đó SAVE giữ 20.00 được thêm khoảng 0,6 điểm. Không thấy ghi thì vẫn đổi SAVE sang 12.00.
 
 ## 2. Sales
 
@@ -130,19 +131,33 @@ Số bấm thật trên web bản mới, từng ô một. Bộ này **không có
 
 1. Mở lại từng trang, đối chiếu đủ 13 ô, cộng hai ô "giữ" của SAVE (96%, Long).
 2. Ba chỉ số giá: SAVE **0,9843** · Convi **1,0582** · Squeeze **0,9171**.
-3. Production interval tool: khoảng **97,0 giờ, 81%**.
-4. SMED, Increase speed, training vẫn bật.
-5. CEO tự quyết giờ nộp.
+3. Production interval tool: khoảng **97,0 giờ, 81%**. **Từ 104 giờ (87%) trở lên thì quay về 4 ca** (mục 7).
+4. Sales mở menu Reports, tìm **Market forces sales** hoặc chữ **volume factor**. Hai vòng trước không có. **Nếu có và ghi thị phần tăng thì dừng, chụp màn hình, báo lại:** phải nâng forecast trước, không thì 3 ca lỗ nặng.
+5. SMED, Increase speed, training vẫn bật.
+6. CEO tự quyết giờ nộp.
 
-## 7. Nếu muốn an toàn hơn: giữ 4 ca
+## 7. Nếu phải quay về 4 ca
 
-Mọi ô khác như trên, chỉ để Number of shifts = 4. Web khi đó hiện 33,90%.
+Đổi **hai** ô so với phiếu này, còn lại y nguyên:
 
-| | 3 ca (đề nghị) | 4 ca |
+| Ô | Phiếu 13 ô | Quay về 4 ca |
+|---|---|---|
+| Number of shifts | 3 | **4** |
+| SAVE: Service level | 96% | **97%** (4 ca giao SAVE khoảng 98,2%, giữ được lời hứa). Contract index phải ra **1,0008** |
+
+Web khi đó hiện 34,39%.
+
+| [model] | 3 ca (đề nghị) | 4 ca, SAVE 97% |
 |---|---:|---:|
-| ROI trung bình 10 tình huống | **35,0%** | 33,6% |
-| Xấu nhất trong 10 tình huống | **33,75%** | 32,60% |
-| Bốc ngẫu nhiên mọi giả định, ba loạt 400 lần: 3 ca hơn 4 ca | **95–97% số lần** | |
-| Mọi giả định cùng sai một lúc | **23,9%** | 30,3% |
+| ROI trung bình 10 tình huống | **35,0%** | 34,1% |
+| Xấu nhất trong 10 tình huống | **33,75%** | 32,68% |
+| Bốc ngẫu nhiên, các cú sốc đi cùng nhau: trung bình | **35,5%** | 34,4% |
+| Bốc ngẫu nhiên, các cú sốc đi cùng nhau: mốc 5% xấu nhất | 32,2% | 32,0% |
+| Bốc ngẫu nhiên, các cú sốc đi cùng nhau: 3 ca hơn | **95% số lần** | |
 
-Dòng cuối là cái giá của 3 ca: rất khó xảy ra, nhưng nếu nhu cầu tăng vọt hoặc máy chạy chậm hơn dự tính cùng lúc với mọi thứ khác đều xấu thì 3 ca mất nhiều hơn.
+- Ba dòng cuối: 2.800 lần bốc, cỡ cú sốc đo từ Round 1 và Round 2. Cho cú sốc to hơn hẳn mức đã thấy (giờ máy cao hơn dự tính 2% ± 4%) thì 3 ca vẫn hơn 85% số lần, nhưng khi thua thì thua trung bình 1,8 điểm.
+- **Cái giá của 3 ca:** máy phải chạy nhiều hơn dự tính từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không tăng theo, thì 4 ca mới đúng. Hai vòng qua model đoán dư giờ máy 0,3% và 1,3%, và nhu cầu nền không đổi qua ba vòng [game].
+
+## 8. Một ô hai bên còn khác nhau: Convi 98% hay 97%
+
+ChatGPT muốn giữ 97% cho chắc. Tôi đề nghị 98%. **Hai mức chỉ chênh 0,10–0,17 điểm, dưới ngưỡng hòa 0,2.** 98% hơn ở 81–94% số lần; khi thua thì thua nhiều nhất 0,44 điểm. Convi được giao trên 97,67% là 98% có lời; Round 1, 2 thật giao 99,1% và 98,4% [game].

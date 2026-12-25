@@ -50,7 +50,7 @@ describe('các quy luật còn lại', () => {
     const x = taiVaKeHoach(); for (let i = 1; i < x.length; i++) expect(x[i].dat, x[i].vong).toBeGreaterThan(x[i - 1].dat);
   });
   it('đạt kế hoạch = 95% × (1 − giờ làm thêm ÷ giờ ca) × sẵn hàng nguyên liệu: 42 ô mã × vòng của hai game lệch dưới 0,7 điểm, trần mọi vòng 94–96%', () => {
-    const x = luatDatKeHoach(); expect(x.o.length).toBe(42); expect(x.saiSo).toBeLessThan(0.007);
+    const x = luatDatKeHoach(); expect(x.o.length).toBe(42); expect(x.saiSo).toBeLessThan(0.007); expect(x.saiTb).toBeCloseTo(0.0037, 4); expect(x.saiMax).toBeLessThan(0.022);
     for (const y of x.tran) { expect(y.tran, y.vong).toBeGreaterThan(0.94); expect(y.tran, y.vong).toBeLessThan(0.96); }
     expect(Math.max(...x.tran.map((y) => y.lamThem))).toBeGreaterThan(0.19); expect(Math.min(...x.tran.map((y) => y.lamThem))).toBeLessThan(0.005); // luật giữ được từ 0,3% tới 20% giờ làm thêm
   });

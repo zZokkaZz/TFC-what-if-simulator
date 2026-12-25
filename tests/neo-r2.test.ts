@@ -18,8 +18,8 @@ import { baselineInputs, neoRef, simulate } from '../src/model/simulate';
 import { buildIssues } from '../src/model/issues';
 import { crossWarnings } from '../src/model/warnings';
 import { validateDept } from '../src/sync/limits';
-import { build, current, DIEU_KHOAN } from '../scripts/bo-cong-cu-r3';
-import { bocSo, cham, datHeSo, ganhNang, roiKhi, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
+import { build, current, DIEU_KHOAN, DOM, giaTri, mien } from '../scripts/bo-cong-cu-r3';
+import { bocSo, cham, datCau, datDoRong, datHeSo, ganhNang, quetNha, roiKhi, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
 import { d, START, withC } from '../scripts/do-phuong-an-r3';
 import { hut } from '../scripts/do-nhay-r2';
 import { before2412 } from './truoc2212';
@@ -51,7 +51,7 @@ describe('mốc Round 2 = số game', () => {
   it('kiểm ngoài mẫu: đoán ngược Round 1, từng khách lệch < 0,6 điểm; ROI sát game hơn bản cũ', () => {
     const i = officialR2StartInputs(off, r2j as any, o1), r = simulate(i, off), old = before2412(() => simulate(i, off));
     for (const c of CUST) expect(Math.abs(sl(r, c) - o1.customers[c].slOrderLines), c).toBeLessThan(0.006);
-    expect(CUST.reduce((s, c) => s + Math.abs(sl(r, c) - o1.customers[c].slOrderLines), 0) / 3).toBeLessThan(0.003); // TB 3 khách 0,23 điểm; mốc forecast 0%: 0,43
+    expect(CUST.reduce((s, c) => s + Math.abs(sl(r, c) - o1.customers[c].slOrderLines), 0) / 3).toBeLessThan(0.003); // TB tuyệt đối 3 khách 0,21 điểm
     expect(Math.abs(r.finance.roi - o1.ranking.roi)).toBeLessThan(Math.abs(old.finance.roi - o1.ranking.roi));
   });
 });
@@ -187,6 +187,39 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
   it('mọi điều khoản hợp đồng (khách: trade unit, payment term; nhà cung cấp: quality, trade unit, window, payment, transport): quanh bộ mới không ô nào thêm được 0,2 điểm; đặt lại đúng mức cũ thì ROI y nguyên', () => {
     const p = doc('notes/R3_chot_moi.json'), g = cham(p).tb; expect(Object.keys(DIEU_KHOAN).length).toBe(3 * 2 + 5 * 4 + 1);
     for (const [k, D] of Object.entries(DIEU_KHOAN)) for (const v of D.v) { const x = cham({ ...p, [k]: v }).tb - g; if (v === current(k)) expect(x, k).toBeCloseTo(0, 9); else expect(x, `${k} → ${v}`).toBeLessThan(0.2); }
+  });
+  it('đổi nhà cung cấp (lỗi ChatGPT tìm ra ở vòng 4): mọi nhà × mọi điều khoản × mọi mức, nhập gì thì model dùng đúng thế, kể cả khi trùng mức của nhà cũ', () => {
+    let trung = 0;
+    for (const c of ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C']) for (const nha of DOM[`purchasing.suppliers.${c}`].v) {
+      const goc = { [`purchasing.suppliers.${c}`]: nha }, ks = [`purchasing.agreedReliability.${c}`, ...Object.keys(DIEU_KHOAN).filter((k) => k.startsWith(`purchasing.terms.${c}.`))];
+      const dung = (p: Record<string, any>, k: string) => (build(p).purchasing.terms as any)[c][k.split('.')[3] ?? 'agreedReliability'];
+      for (const k of ks) { expect(giaTri(goc, k), `${nha} ${k} chưa nhập`).toBe(dung(goc, k)); for (const v of mien(goc, k)!.v) { expect(dung({ ...goc, [k]: v }, k), `${nha} ${k} = ${v}`).toBe(v); if (v === current(k) && giaTri(goc, k) !== v) trung++; } }
+    }
+    expect(trung).toBeGreaterThan(50); // số ca trùng mức nhà cũ: trước đây đều bị bỏ qua
+    const t = (n: number) => cham({ 'purchasing.suppliers.Orange': 'Laranja Grande', 'purchasing.terms.Orange.paymentTermWeeks': n }).tb; expect(t(8)).toBeGreaterThan(t(7)); expect(t(7)).toBeGreaterThan(t(4));
+  });
+  it('quét nhà cung cấp với điều khoản tốt nhất của chính nhà đó: tìm ra mức trả 8 tuần (trùng nhà cũ, trước đây không thử được), hơn hẳn điều khoản niêm yết nhưng vẫn không hơn nhà đang dùng', () => {
+    const p = doc('notes/R3_chot_moi.json'), [q] = quetNha(p, 'PET', 0.3, "L'astique"), niem = cham({ ...p, 'purchasing.suppliers.PET': "L'astique" }).tb;
+    expect(q.q['purchasing.terms.PET.paymentTermWeeks']).toBe(8); expect(q.tb).toBeGreaterThan(niem + 0.1); expect(q.tb).toBeLessThan(cham(p).tb); expect(cham(q.q).tb).toBeCloseTo(q.tb, 9);
+  }, 20000);
+  it('cú sốc xảy ra cùng lúc (cung=…): mặc định ra đúng số đã công bố; 0,5 thì các giả định tương quan 0,5 mà giữa và độ rộng giữ nguyên; 3 ca bớt lợi thế nhưng trung bình vẫn hơn 4 ca', () => {
+    const b0 = bocSo(1, 1)[0]; expect(b0.gio).toBeCloseTo(1.079945248576961, 12); expect(b0.cv).toBeCloseTo(0.18099193653040185, 12);
+    const x = bocSo(3000, 5, 0.5), tb = (v: number[]) => v.reduce((s, z) => s + z, 0) / v.length, tq = (f: (b: any) => number, g: (b: any) => number) => { const u = x.map(f), v = x.map(g), a = tb(u), c = tb(v); return tb(u.map((z, k) => (z - a) * (v[k] - c))) / Math.sqrt(tb(u.map((z) => (z - a) ** 2)) * tb(v.map((z) => (z - c) ** 2))); };
+    expect(tq((b) => b.gio, (b) => b.cv)).toBeCloseTo(0.5, 1); expect(tq((b) => b.gio, (b) => b.dem)).toBeCloseTo(-0.5, 1); expect(tb(x.map((b) => b.gio))).toBeCloseTo(1.02, 2); expect(tb(x.map((b) => b.cv))).toBeCloseTo(0.25, 2);
+    const p = doc('notes/R3_chot_moi.json'), ps = [{ ...p, 'ops.shifts': 4 }, p], hon = (cung: number) => { const r = xacSuat(ps, 150, 11, cung).map((y) => y[1] - y[0]); return { tb: tb(r), thang: r.filter((y) => y > 0).length / r.length }; }, rieng = hon(0), cung = hon(0.5);
+    expect(cung.tb).toBeLessThan(rieng.tb); expect(cung.tb).toBeGreaterThan(0.6); expect(cung.thang).toBeGreaterThan(0.8);
+    const tra = datDoRong('gioChay:-0.008:0.02,taiDaoDong:0.23:0.035'); try { expect(hon(0.5).thang).toBeGreaterThan(cung.thang); } finally { tra(); } expect(bocSo(1, 1)[0]).toEqual(b0); expect(() => datDoRong('la:1:1')).toThrow();
+  });
+  it('nhu cầu thật lệch Weekly demand (cau=…): doanh thu và giờ máy cùng đổi; tới +3% thì 3 ca vẫn hơn, +10% thì 4 ca hơn; hoàn lại thì đúng số cũ', () => {
+    const p = doc('notes/R3_chot_moi.json'), p4 = { ...p, 'ops.shifts': 4 }, g = cham(p), hon = (k: number) => { const tra = datCau(k); try { const a = cham(p), b = cham(p4); return { d: a.tb - b.tb, a }; } finally { tra(); } };
+    const x = hon(1.03), y = hon(1.1), z = hon(0.9), can = (c: typeof g) => c.r.ops.line.run + c.r.ops.line.changeover + c.r.ops.line.breakdown;
+    expect(hon(1).a.tb).toBeCloseTo(g.tb, 9); expect(can(y.a)).toBeGreaterThan(can(g) + 5); expect(z.a.r.finance.realizedRevenue).toBeLessThan(g.r.finance.realizedRevenue * 0.95);
+    expect(x.d).toBeGreaterThan(0); expect(z.d).toBeGreaterThan(1); expect(y.d).toBeLessThan(-2); expect(cham(p).roi).toEqual(g.roi);
+  });
+  it('nhu cầu nền không đổi qua ba vòng chính thức [game]: 15/15 cặp khách × mã, bỏ phần khuyến mãi, lệch dưới 0,3%', () => {
+    const nen = (n: number, k: number) => n / (1 + (k ?? 0)), key = (r: any) => `${r.customer}|${r.sku}`, r1 = new Map(o1.customerProducts.map((r: any) => [key(r), nen(r.demandPerWeek, r.promoExtra)])), r2 = new Map(o2.customerProducts.map((r: any) => [key(r), nen(r.demandPerWeek, r.promoExtra)]));
+    expect(off.sales.customerProduct.length).toBe(15);
+    for (const r of off.sales.customerProduct) { const n0 = nen(r.demandPerWeek, r.promoUplift); for (const m of [r1, r2]) expect(Math.abs((m.get(key(r)) as number) / n0 - 1), key(r)).toBeLessThan(0.003); }
   });
   it('thử hệ số riêng (hs=…): đổi cả tình huống theo cùng tỷ lệ, hoàn lại thì đúng số cũ; tên lạ thì báo lỗi', () => {
     const p = doc('notes/R3_chot_moi.json'), truoc = cham(p).roi, s0 = SCEN.map((s) => ({ ...s.c })), v0 = COEFFS.lateLines20.value, tra = datHeSo('lateLines20:0.039,slAdherenceLog:0.12');

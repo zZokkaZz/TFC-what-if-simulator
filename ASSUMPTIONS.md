@@ -1608,7 +1608,7 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 | **Tắt kiểm hàng Tight, Transparant** | Web báo lợi 0,16 điểm, tới 0,47 nếu hàng loại về mức Round 1. Nhưng game ghi về TopSpeed 1: bao bì phải đúng chuẩn tuyệt đối, sai là "break down irrevocably". Chưa vòng nào chạy TopSpeed 1 mà không kiểm. Kiểm hàng và TopSpeed 1 bật cùng một vòng nên **chưa tách được** cái nào làm hàng loại tăng 3,5 → 6,0% và 2,8 → 5,4% |
 | **3 ca** (kết luận này **đã bị thay ở mục 69.12**) | Bớt €80.000 lương, kỳ vọng ngang 4 ca. Lời hay lỗ tùy một số chưa biết chắc: mất 1 điểm đạt kế hoạch thì mất bao nhiêu điểm giao. Nếu 0,15: bộ 13 ô chạy 3 ca hơn 1,1 điểm ROI. Nếu 0,3 (web đang dùng): kém 0,24. Nếu 0,45: kém 1,8. Nếu 0,6: kém 3,5. Dò lại mọi ô riêng cho 3 ca thì +1,2 / +0,6 / −0,2 / −1,3, còn 4 ca dò lại cũng được +0,6 |
 | MegaChurn, FMM 4000, Swiss Fill, tự thổi chai PET | Đã cho dò lại mọi ô khác đi kèm: đều kém |
-| 22 nhà cung cấp × mọi điều khoản | Không nhà nào hơn quá 0,13 điểm; điều khoản đang dùng là tốt nhất, trừ Orange reliability 85 → 83% |
+| 22 nhà cung cấp × mọi điều khoản | Không nhà nào hơn quá 0,13 điểm; điều khoản đang dùng là tốt nhất, trừ Orange reliability 85 → 83%. Quét lại 25/12 sau khi sửa lỗi đổi nhà của bộ chấm: vẫn vậy (mục 69.13a) |
 | **Frozen period 3 → 2 tuần** | Có tác dụng thật (mục 69.8), nhưng chỉ đo được một chiều. Chiều lợi [ước lượng]: +0,2 điểm trên bộ 13 ô, +0,9 trên bộ đang nhập. Chiều hại: hộp thư game ghi frozen period cũng làm đổi đạt kế hoạch sản xuất; chỉ cần giảm 0,5 điểm là hết lời, và cả 6 vòng đều 3 tuần nên **thiếu dữ liệu**. Web giữ ô này ở "chưa mô hình" để không tạo lợi giả; muốn thử chiều lợi thì `frozenEffectR2` = 1 (bộ chấm: thêm `frozen=1`) |
 | Lô cam 0,5 → 0,1 tuần | Web báo +0,13. Round 2 đã thử y hệt với PET (0,3 → 0,1): số lần giao tăng 27 → 39, mức có hàng không đổi, nên không tính là lợi |
 
@@ -1636,7 +1636,7 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 - **Hệ quả.** Web neo mức giao thật Round 2 vào bộ *đang nhập Round 3* (quyết định Round 2, forecast khớp nhu cầu). Chạy lại Round 2 với forecast +5% đúng như đã nộp thì ra 96,47 / 98,12 / 94,60% thay vì 96,80 / 98,40 / 95,00%, vì web trừ thêm phần forecast thiếu. Đó cũng là lý do `backtest-all.ts` ra ROI Round 2 29,30 chứ không phải 29,49.
 - **Nếu neo lại cho đúng** (mốc = forecast +5%): mọi bộ cao thêm, nhưng đoán ngược Round 1 kém đi. Khớp lại Round 1 thì phải giảm tác dụng mô phỏng (`slSimEffect`) xuống 0,65–0,8. Hai việc bù nhau:
 
-| Mốc | `slSimEffect` | Lệch mức giao Round 1, TB 3 khách | Lệch hụt Round 1, TB 6 mã | Đang nhập | 9 ô | 13 ô |
+| Mốc | `slSimEffect` | Lệch mức giao Round 1, 3 khách (căn trung bình bình phương) | Lệch hụt Round 1, 6 mã (căn trung bình bình phương) | Đang nhập | 9 ô | 13 ô |
 |---|---:|---:|---:|---:|---:|---:|
 | Đang dùng | 1 | 0,24 điểm | 0,89 điểm | 29,48 | 32,22 | **34,40** |
 | Đang dùng | 0,65 | 0,27 | 0,74 | 29,48 | 32,45 | 33,91 |
@@ -1671,7 +1671,7 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 **a. Luật đạt kế hoạch** (`adherenceOvertimeLaw` 1, vòng chính thức; công tắc 0 = công thức cũ)
 
 - Info Center: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components". Không nhắc hỏng máy, đổi mã, bảo trì.
-- Đạt kế hoạch = trần × (1 − (overtime + thuê ngoài) ÷ giờ ca) × tích sẵn hàng nguyên liệu của mã. Trần 95% khớp **42 ô mã × vòng của hai game, lệch TB 0,58 điểm** (`scripts/quy-luat.ts` QL14, test `tests/quy-luat.test.ts`). Trần suy ngược từng vòng: 95,1 · 95,3 · 94,8 · 94,3 (thử R−2 đến R2), 95,7 · 95,2 · 95,1 (chính thức R0 đến R2).
+- Đạt kế hoạch = trần × (1 − (overtime + thuê ngoài) ÷ giờ ca) × tích sẵn hàng nguyên liệu của mã. Trần 95% khớp **42 ô mã × vòng của hai game, sai số trung bình 0,37 điểm, lớn nhất 2,2** (căn trung bình bình phương 0,58; bản trước ghi nhầm số này là trung bình) (`scripts/quy-luat.ts` QL14, test `tests/quy-luat.test.ts`). Trần suy ngược từng vòng: 95,1 · 95,3 · 94,8 · 94,3 (thử R−2 đến R2), 95,7 · 95,2 · 95,1 (chính thức R0 đến R2).
 - Web tính trần từ riêng Round 0 (95,7%), rồi đoán Round 1, 2: 93,2 | 94,0 và 93,7 | 94,3 (web | game). Công thức cũ 92,0 và 90,6.
 
 **b. Đạt kế hoạch kém đi thì giao kém đi bao nhiêu** (`slAdherenceLog` 0,08, chưa xác minh)
@@ -1679,7 +1679,7 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 - Mỗi điểm mất đi làm **phần đang hụt** tăng 8%. Hồi quy 28–36 ô mã × vòng, đã trừ tác dụng đệm và thiếu nguyên liệu: +10% ± 2 (vòng thử), +6% ± 2 (chính thức), +7% ± 1 (mọi ô).
 - Số cũ 0,3 điểm mức giao cho mỗi điểm đạt kế hoạch **không lặp lại được** ở vòng nào, nên `slPerAdherence` về 0 (chỉ còn dùng để thử chịu đòn).
 
-**c. Mốc Round 2 = đúng quyết định đã nộp** (forecast +5%), không phải bộ đang nhập Round 3. Chỗ sai này và chỗ sai ở (a) từng che nhau. Đoán ngược mức giao Round 1: Super 97,80 | 97,57 · Convi 99,10 | 99,19 · SAVE 96,40 | 96,09 (game | web), lệch TB 0,23 điểm.
+**c. Mốc Round 2 = đúng quyết định đã nộp** (forecast +5%), không phải bộ đang nhập Round 3. Chỗ sai này và chỗ sai ở (a) từng che nhau. Đoán ngược mức giao Round 1: Super 97,80 | 97,57 · Convi 99,10 | 99,19 · SAVE 96,40 | 96,09 (game | web), lệch trung bình 0,21 điểm.
 
 **d. Kiểm ngược ROI (game | web):** thử −7,68 | −7,68 · 5,04 | 5,31 · 9,17 | 9,89; chính thức −24,14 | −24,14 · 22,53 | **21,65** · 29,38 | **29,73**. Round 1 lệch thêm so với trước (22,01) vì mức giao đoán đúng hơn, không còn che chỗ web tính dư hủy hàng (+€11.093) và thời vụ kho thành phẩm (+€8.860). Không chỉnh hệ số để che.
 
@@ -1701,3 +1701,34 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 **g. Cảnh báo trên web:** thuê ngoài dưới 0,5 giờ mỗi tuần không còn báo đỏ "quá tải" (`OUTSOURCED_ALERT_H`, ngưỡng của app); có mã giao kém đi mà ba khách vẫn lời thì không báo đỏ; thêm một dòng giải thích khi đổi số ca.
 
 **h. Bộ quét nay gồm mọi điều khoản hợp đồng** (`DIEU_KHOAN` trong `scripts/bo-cong-cu-r3.ts`): khách (trade unit, payment term), nhà cung cấp (quality, trade unit, delivery window, payment term, transport). Trước đó `quanh` và `do` bỏ sót các ô này. Quét lại quanh bộ 13 ô: không ô nào thêm được 0,2 điểm; cao nhất là cam High → Middle +0,10 (tỷ lệ loại 2,6% chỉ có một lần đo, ở vòng thử). Máy tự gộp 11 thay đổi nhỏ được 35,69 | 34,37, không lấy vì từng cái đều dưới 0,25 điểm. Dual sourcing: phí €20.000 mỗi vòng cho một nhà, trong khi mọi nguyên liệu luôn đủ 100% cũng chỉ lời €13.394. Khuyến mãi, forecast, kiểm hàng, frozen: chấm được nhưng máy không tự đổi, vì model chỉ thấy một nửa.
+
+### 69.13 ChatGPT phản biện vòng 4 (25/12): một lỗi bộ chấm, cú sốc cùng lúc, nhu cầu lệch. Model web KHÔNG đổi số
+
+**a. Lỗi bộ chấm khi đổi nhà cung cấp (đã sửa).** `scripts/bo-cong-cu-r3.ts` so điều khoản mới với nhà CŨ để bỏ qua ô không đổi. Đổi nhà rồi nhập đúng mức của nhà cũ (ví dụ Payment term 8 tuần) thì ô đó bị bỏ qua, máy tính bằng mức niêm yết của nhà mới (4 tuần). Laranja Grande 7 → 8 tuần: 25,02 → 24,38 (sai), nay 25,02 → 25,24.
+
+- Giao diện web không dính: nó đặt điều khoản trực tiếp. Mọi bộ đã đề nghị đều giữ nhà cung cấp cũ, nên điểm không đổi.
+- Lệnh mới `cham-r3 … ncc`: mỗi nhà được chấm với điều khoản tốt nhất **của chính nhà đó** (reliability từ niêm yết −10 điểm tới 99%). So với bộ 13 ô: AA Packs +0,13 (hạ cam kết còn 80%) · Domanga +0,07 · Boxed In 0,00 · Merk Pak −0,08 · Novarcis −0,13 · Rapid Pack, Pop C −0,19 · Home Grown −0,20 · Mr. Mango −0,25 · Pété −0,44 · L'astique −0,64 · L'asco −0,72 · Caro −0,77 · Dose −0,78 · Fruta del Sol −0,81 · Sabrosa Fresca −0,82 · Laranja Grande −2,65. **Không nhà nào đáng đổi.** Squeeze đổi 5 ô cùng lúc được +0,29, nhưng từng ô chỉ −0,18 đến +0,10 và dựa vào một lần đo: không lấy.
+
+**b. Cú sốc cùng lúc** (`cung=0.5`: tương quan từng cặp 0,5; `rong=` đổi độ rộng). Số [model], mỗi dòng 2.800 lần bốc, 13 ô (3 ca) so với 13 ô giữ 4 ca:
+
+| Cách bốc | 3 ca hơn | Hơn TB | Khi thua, thua TB | Mốc 5%: 3 ca / 4 ca | Dưới 30%: 3 ca / 4 ca |
+|---|---:|---:|---:|---:|---:|
+| Riêng rẽ, độ rộng gốc | 95,5% | +1,31 | 1,10 | 32,13 / 31,89 | 0,9 / 0,1% |
+| Cùng lúc, độ rộng gốc | 88,2% | +1,04 | 2,17 | 29,71 / 31,26 | 5,7 / 1,1% |
+| Cùng lúc, độ rộng đo từ Round 1, 2 | 96,2% | +1,54 | 1,14 | 32,20 / 31,92 | 1,4 / 0,4% |
+
+- Độ rộng gốc của giờ máy (+2% ± 4%) nới tay hơn số đo: model đoán **dư** giờ máy 0,3% ở Round 1 và 1,3% ở Round 2 (109,1 so 108,8 và 106,2 so 104,8 giờ mỗi tuần). `rong=gioChay:-0.008:0.02,taiDaoDong:0.23:0.035` là độ rộng theo số đo.
+- Ba điều kiện ChatGPT nêu (giờ +5%, tải dao động 30%, hệ số làm thêm 0,10) đúng là làm hai bên hòa và cột xấu của 3 ca thủng 30%. Chúng cùng xảy ra ở 0,3% số lần nếu bốc riêng, 2,2% nếu cùng lúc, dưới 0,1% theo độ rộng đo được.
+
+**c. Nhu cầu thật lệch Weekly demand mà forecast không đổi** (`cau=1.05`; khác `gio`: doanh thu, mua hàng, đệm và giờ máy cùng đổi). 3 ca hơn 4 ca 1,4 điểm ở 0%, 0,7 ở +3%, hòa ở +5%, **kém 5,5 ở +10%**. Nâng forecast theo thì lại hòa.
+
+- Info Center có "volume factor" ±10%. **Chưa thấy nó chạy** [game]: bỏ khuyến mãi ra, nhu cầu 15/15 cặp khách × mã đổi 0,00% từ R0 sang R1 và dưới 0,3% từ R1 sang R2; Weekly demand R3 = nhu cầu thật R2 (lệch dưới 0,3%); thị phần ba khách trên màn hình vẫn 5 / 12 / 8%. Test khóa trong `tests/neo-r2.test.ts`.
+- Bản trước ghi "nhu cầu tăng 10% thì 3 ca vẫn hơn 0,2 điểm": sai, vì chỉ cho máy chạy thêm giờ mà quên phần đệm bị hao.
+
+**d. Nếu về 4 ca thì SAVE hứa 97%** (ChatGPT đúng): +0,42 trung bình, +0,08 lúc xấu, hơn ở 92–95% số lần. Ở 3 ca giữ 96% (mục 69.12e).
+
+**e. Convi 98 hay 97%:** 98% hơn 0,17 | 0,12 trên 10 tình huống, hơn 0,10–0,17 khi bốc ngẫu nhiên và hơn ở 81–94% số lần; khi thua thì thua tối đa 0,44. Hòa theo ngưỡng 0,2.
+
+**f. Bậc nhảy ChatGPT nêu, để nguyên.** Mango reliability 92 → 93% làm ROI nhảy 0,92 điểm: đây là chỗ nối hai cách neo quanh sẵn hàng R0 95% (tốt hơn thì theo tỷ lệ, xấu hơn thì cộng thêm; cách neo người dùng chọn 26/11). Dưới 93% model hơi lạc quan. Hợp đồng đang 98% nên không quyết định nào chạm tới.
+
+**g. Nhãn sai số viết nhầm.** 0,58 điểm của luật đạt kế hoạch là căn trung bình bình phương; trung bình là 0,37, lớn nhất 2,2. Mức giao Round 1 cũng vậy: trung bình 0,21, không phải 0,23. Số tính không đổi, chỉ sửa chữ (cả trên web).

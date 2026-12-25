@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { d, roiAdj, SKUS, START as S0, withC } from './do-phuong-an-r3';
 import { khoThue, khoTP, lost, nguoiKhoTP, tronTP, type Vong } from './so-that-r3';
 import type { ComponentKey, SkuKey } from '../src/data/types';
-import type { Inputs, Results } from '../src/model/types';
+import type { Inputs, PurchasingTerms, Results } from '../src/model/types';
 import { BEFORE_2212, BEFORE_2412 } from '../src/model/assumptions';
 import { purCiR3 } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
@@ -27,6 +27,9 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 
 // ---------- Ô được đổi và mức được phép ----------
 const range = (a: number, b: number, s: number) => Array.from({ length: Math.round((b - a) / s) + 1 }, (_, k) => r2(a + k * s));
+/** Mức reliability cam kết được thử của một nhà: từ niêm yết của CHÍNH nhà đó − 10 điểm tới 99%, chỉ lấy mức có giá. */
+const mucCamKet = (c: ComponentKey, nha: string, t: PurchasingTerms) => range(r2(d.purchasing.market.find((m) => m.component === c && m.supplier === nha)!.agreedReliability - 0.1), 0.99, 0.01)
+  .filter((v) => purCiR3(c, nha, { ...t, agreedReliability: v }, defaultTerms(d, c, nha), d) !== null);
 export const DOM: Record<string, Dom> = {};
 const ord = (k: string, v: number[]) => { DOM[k] = { v, ord: true }; };
 const cat = (k: string, v: V[]) => { DOM[k] = { v, ord: false }; };
@@ -42,8 +45,7 @@ for (const c of COMPS) {
   ord(`sc.components.${c}.lotSizeWeeks`, range(0.1, 4, 0.1));
   // Reliability cam kết: từ SÀN giá (niêm yết − 10 điểm, dưới đó giá đứng yên mà hàng vẫn trễ thêm [game]) tới 99%.
   // Trước 24/12 chỉ dò ±5 điểm quanh mức đang nhập nên chưa bao giờ thử Mango dưới 93%.
-  const t0 = START.purchasing.terms[c], sup = START.purchasing.suppliers[c], san = r2(d.purchasing.market.find((m) => m.component === c && m.supplier === sup)!.agreedReliability - 0.1);
-  ord(`purchasing.agreedReliability.${c}`, range(san, 0.99, 0.01).filter((v) => purCiR3(c, sup, { ...t0, agreedReliability: v }, defaultTerms(d, c, sup), d) !== null));
+  ord(`purchasing.agreedReliability.${c}`, mucCamKet(c, START.purchasing.suppliers[c], START.purchasing.terms[c]));
   cat(`purchasing.suppliers.${c}`, [...new Set(d.purchasing.market.filter((m) => m.component === c).map((m) => m.supplier))]);
   cat(`purchasing.vmi.${c}`, [false, true]);
 }
@@ -88,14 +90,29 @@ export function current(k: string): V {
   let o: any = START; for (const x of split(k)) o = o?.[x];
   return (norm(o ?? false)) as V;
 }
+/**
+ * Ô `k` đang là gì trong phương án `p`. Đổi nhà cung cấp thì điều khoản chưa nhập = niêm yết của nhà MỚI, không phải của nhà đang dùng.
+ * (ChatGPT tìm ra 24/12: bộ chấm so với nhà CŨ nên bỏ qua điều khoản trùng nhà cũ, vd đổi sang Laranja Grande và nhập trả 8 tuần thì vẫn tính 4 tuần.)
+ */
+export function giaTri(p: Plan, k: string): V {
+  if (p[k] !== undefined) return norm(p[k]) as V;
+  const m = /^purchasing\.(?:agreedReliability|terms)\.([^.]+)(?:\.(.+))?$/.exec(k), c = m?.[1] as ComponentKey | undefined, nha = c && nhaMoi(p, c);
+  return nha ? norm((listingTerms(d, c, nha) as unknown as Record<string, V>)[m![2] ?? 'agreedReliability']) as V : current(k);
+}
+const nhaMoi = (p: Plan, c: ComponentKey) => { const n = p[`purchasing.suppliers.${c}`]; return n !== undefined && n !== START.purchasing.suppliers[c] ? String(n) : null; };
+/** Các mức được phép của ô `k` trong phương án `p` (reliability cam kết có mức riêng cho từng nhà cung cấp). */
+export function mien(p: Plan, k: string): Dom | undefined {
+  const c = k.startsWith('purchasing.agreedReliability.') ? k.split('.')[2] as ComponentKey : null, nha = c && nhaMoi(p, c);
+  return nha ? { v: mucCamKet(c, nha, listingTerms(d, c, nha)), ord: true } : DOM[k] ?? DIEU_KHOAN[k] ?? EXTRA[k];
+}
 export function build(p: Plan): Inputs {
   const i = structuredClone(START), order = Object.keys(p).sort((a, b) => Number(b.includes('suppliers')) - Number(a.includes('suppliers')));
   for (const k of order) {
-    const dom = DOM[k] ?? DIEU_KHOAN[k] ?? EXTRA[k];
+    const dom = mien(p, k);
     if (!dom) throw new Error(`Ô không có hoặc không được đổi: "${k}"`);
     if (!dom.v.some((x) => (typeof x === 'number' ? Math.abs(x - Number(p[k])) < 1e-9 : x === p[k]))) throw new Error(`"${k}" = ${p[k]} ngoài mức cho phép (${dom.ord ? `${dom.v[0]} … ${dom.v.at(-1)}, bước ${r2(Number(dom.v[1]) - Number(dom.v[0]))}` : dom.v.join(' / ')})`);
-    if (norm(p[k]) === current(k)) continue;
-    const s = split(k), c = s[2] as ComponentKey;
+    const s = split(k), c = s[2] as ComponentKey, doiNha = /^purchasing\.(agreedReliability|terms)\./.test(k) && i.purchasing.suppliers[c] !== START.purchasing.suppliers[c];
+    if (!doiNha && norm(p[k]) === current(k)) continue; // đã đổi nhà thì điều khoản trùng nhà cũ vẫn phải ghi đè niêm yết của nhà mới
     if (k.startsWith('purchasing.suppliers.')) { i.purchasing.suppliers[c] = String(p[k]); i.purchasing.terms[c] = listingTerms(d, c, String(p[k])); continue; }
     if (k.startsWith('purchasing.agreedReliability.')) {
       const t = i.purchasing.terms[c], v = Number(p[k]);

@@ -1,6 +1,6 @@
 # QUY LUẬT QUA CÁC VÒNG, VÀ BỘ 13 Ô CHO ROUND 3
 
-> 24/12/2026. Rút từ số thật của các vòng: thử R0, R1, R2 và chính thức R0, R1, R2 (riêng quy luật đạt kế hoạch có thêm vòng thử R−2).
+> 24/12/2026, cập nhật 25/12 sau phản biện vòng 4 của ChatGPT. Rút từ số thật của các vòng: thử R0, R1, R2 và chính thức R0, R1, R2 (riêng quy luật đạt kế hoạch có thêm vòng thử R−2).
 > **[game]** số thật · **[model]** web hoặc mô phỏng tính · **[suy luận]** suy ra, chưa đo.
 > In lại toàn bộ bằng chứng: `npx tsx scripts/quy-luat.ts` (trong gói gửi ChatGPT: `node quy-luat.mjs`). Phiếu nhập: `notes/R3_phieu_nhap_13_o.md`.
 
@@ -74,7 +74,7 @@ Thứ tự khách: vòng thử = Food & Groceries / LAND Market / Dominick's; v�
 
 | # | Quy luật | Bằng chứng [game] | Độ chắc | Ô Round 3 |
 |---|---|---|---|---|
-| 1 | **Đạt kế hoạch chỉ mất vì làm thêm giờ và thiếu nguyên liệu** | Info Center ghi: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components". Công thức 95% × (1 − giờ làm thêm ÷ giờ ca) × sẵn hàng nguyên liệu khớp **42 ô mã × vòng của hai game, lệch trung bình 0,58 điểm** | Rất chắc | **4 ca → 3 ca** (mục 5) |
+| 1 | **Đạt kế hoạch chỉ mất vì làm thêm giờ và thiếu nguyên liệu** | Info Center ghi: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components". Công thức 95% × (1 − giờ làm thêm ÷ giờ ca) × sẵn hàng nguyên liệu khớp **42 ô mã × vòng của hai game, sai số trung bình 0,37 điểm, lớn nhất 2,2** | Rất chắc | **4 ca → 3 ca** (mục 5) |
 | 2 | **Khách chốt đơn 20.00 bị giao kém nhất** | Đúng cả 5/5 vòng có khách chốt riêng 20.00, kém trung bình hai khách kia 1,1–2,6 điểm. Hồi quy 90 ô khách × mã × vòng: 20.00 so 12.00 là −1,75 ± 0,32 điểm; tính thêm lượng mua của khách thì −2,19 ± 0,37. Web dùng 1,95. Đã loại hai cách giải thích khác, xem ngay dưới bảng | Rất chắc | SAVE 20.00 → **12.00** |
 | 3 | **Vòng sau vòng tốt là vòng tụt**, vì cắt đệm và nâng hứa cùng lúc | Hai game đều vậy: 92,2 → 96,7 → 95,2% và 87,3 → 97,8 → 96,7% | Rất chắc | Không cắt thêm đệm mã nhỏ, SAVE không hứa thêm |
 | 4 | **Cắt đệm mã nhỏ là hụt ngay** | Chính R2 cắt 4 mã, cả 4 hụt thêm: Mango 1L 6,2 → 6,7% · C-power 1L 3,2 → 4,8 · C-power PET 2,0 → 4,4 · Mango PET 1,1 → 2,8 | Chắc | Mango 1L và C-power PET lên **3 tuần, 10 ngày** |
@@ -122,7 +122,8 @@ Thứ tự khách: vòng thử = Food & Groceries / LAND Market / Dominick's; v�
 | Nếu … | thì 3 ca hết lời khi | Đo được đến nay |
 |---|---|---|
 | Mỗi điểm đạt kế hoạch mất đi làm phần đang hụt tăng … | trên 16,5% | 6–10% |
-| Máy phải chạy nhiều giờ hơn dự tính (nhu cầu cao hơn) … | trên 11%; ở tình huống xấu nhất là trên 7% | Round 2 nhu cầu cao hơn forecast 1,5–2,1% |
+| Máy phải chạy nhiều giờ hơn dự tính … | trên 11% (so với 4 ca có SAVE 97%: trên 9%); ở tình huống xấu nhất là trên 7% | Model đoán **dư** giờ chứ không thiếu: Round 1 dư 0,3%, Round 2 dư 1,3% [game so model] |
+| Nhu cầu thật cao hơn Weekly demand (forecast không đổi) … | trên 5% | Nhu cầu nền **không đổi** qua ba vòng: 15/15 cặp khách × mã lệch dưới 0,3% [game] |
 | Tải từng tuần dao động mạnh hơn … | ở 45% trung bình vẫn còn lời 0,4 điểm | 20–23% ở Round 1, 2; web dùng 27% |
 
 ## 6. Bộ 13 ô: ô nào đáng tiền
@@ -187,7 +188,7 @@ Bỏ riêng một ô khỏi bộ thì mất bao nhiêu:
 
 Trọng số và độ rộng là [suy luận] của tôi, không phải số game.
 
-**Bốc ngẫu nhiên mọi giả định cùng lúc, 800 lần** (kể cả nhu cầu cao hơn, tải dao động, phí kho lạ):
+**Bốc ngẫu nhiên mọi giả định, mỗi thứ bốc riêng, 800 lần** (kể cả máy chạy lâu hơn, tải dao động, phí kho lạ):
 
 | | Trung bình | 90% số lần nằm trong | Trên 31,33% (đội đầu Round 2) |
 |---|---:|---:|---:|
@@ -197,8 +198,37 @@ Trọng số và độ rộng là [suy luận] của tôi, không phải số ga
 | **13 ô** | **34,9%** | **32,1–37,1** | **98–99%** |
 
 - 3 ca hơn 4 ca ở **95–97% số lần** (ba loạt, mỗi loạt 400 lần), trung bình +1,3 đến +1,4 điểm.
-- **Đuôi xấu có thật, và mỏng:** lần tệ nhất trong 800 lần, bộ 13 ô còn 24,4%. Nếu mọi giả định cùng sai một lúc: 13 ô 23,9% · 13 ô giữ 4 ca 30,3% · 9 ô 30,0% · đang nhập 28,7%.
+- Nếu mọi giả định cùng sai một lúc: 13 ô 23,9% · 13 ô giữ 4 ca 30,3% · 9 ô 30,0% · đang nhập 28,7%.
 - **Vòng may:** 13 ô 36,1% · giữ 4 ca 34,7% · 9 ô 33,3%.
+
+### 7b. Cú sốc đến cùng lúc (ChatGPT chỉ ra ở vòng 4, và đúng)
+
+Bảng trên bốc từng giả định riêng rẽ. Ngoài đời vòng xấu thường xấu cùng lúc: máy chạy lâu hơn, tải giật hơn, đệm kém tác dụng hơn. Vì vậy thêm phép thử cho mọi thứ **cùng ngả về phía xấu** (tương quan 0,5). Mỗi dòng 2.800 lần bốc [model]:
+
+| Cách bốc | 3 ca hơn 4 ca | Hơn trung bình | Khi thua, thua trung bình | Mốc 5% xấu: 3 ca / 4 ca | Dưới 30%: 3 ca / 4 ca |
+|---|---:|---:|---:|---:|---:|
+| Riêng rẽ, độ rộng nới tay | 95,5% | +1,31 | 1,10 | 32,1 / 31,9 | 0,9% / 0,1% |
+| **Cùng lúc**, độ rộng nới tay | **88,2%** | +1,04 | 2,17 | 29,7 / 31,3 | 5,7% / 1,1% |
+| **Cùng lúc**, độ rộng đo từ Round 1, 2 | **96,2%** | +1,54 | 1,14 | 32,2 / 31,9 | 1,4% / 0,4% |
+
+- *Nới tay* = giờ máy cao hơn dự tính 2% ± 4%, tải tuần dao động 25% ± 3%. *Đo từ Round 1, 2* = giờ máy thấp hơn 0,8% ± 2%, dao động 23% ± 3,5%.
+- **3 ca vẫn đáng chọn, nhưng đuôi xấu dày hơn mình từng viết.** Bản trước ghi "lần tệ nhất còn 24,4%"; bốc nhiều hơn thì có lần 17,0%, và khi mọi thứ xấu cùng lúc ở mức cực đoan (máy chạy thêm 15%, làm thêm giờ hại hơn gấp đôi, đệm chỉ được một phần ba tác dụng) thì ROI chỉ còn khoảng 2%.
+- Thứ lật được 3 ca nhiều nhất là **giờ máy hoặc nhu cầu cao hơn hẳn dự tính** (những lần thua, giờ máy trung bình cao hơn 7%). Vì vậy đó là thứ phải kiểm trước khi nộp (phiếu, mục 6).
+
+**Nếu nhu cầu thật lệch Weekly demand** (doanh thu, giờ máy, đệm cùng đổi; forecast vẫn 0%) [model, trung bình | xấu nhất]:
+
+| Nhu cầu thật | 13 ô, 3 ca | 13 ô nhưng 4 ca | Ai hơn |
+|---|---:|---:|---|
+| −10% | 28,06 \| 26,57 | 26,04 \| 24,67 | 3 ca +2,0 |
+| −5% | 31,85 \| 30,48 | 30,08 \| 28,82 | 3 ca +1,8 |
+| Đúng như Weekly demand | **35,00 \| 33,75** | 33,64 \| 32,60 | 3 ca +1,4 |
+| +3% | 36,24 \| 33,58 | 35,52 \| 34,20 | 3 ca +0,7 |
+| +5% | 36,44 \| 31,84 | 36,59 \| 34,54 | hòa |
+| +10% | 32,42 \| 16,20 | 37,90 \| 31,64 | **4 ca +5,5** |
+
+Nếu biết trước nhu cầu tăng mà nâng forecast theo thì hai bên lại ngang nhau (+10%: 38,46 so 38,33). Cái hại là **forecast thiếu**, không phải số ca.
+
+Vì sao không sợ nhánh +10%: Info Center có ghi "volume factor" làm thị phần khách đổi tới ±10% ở vòng sau, nhưng **chưa thấy nó chạy** [game]. Round 1 mình hạng 6 mà sang Round 2 nhu cầu nền không tăng; thị phần ba khách trên màn hình Round 3 vẫn 5 / 12 / 8% như Round 0; đội tìm báo cáo Market forces sales ở Round 2 và Round 3, không có trong menu. Phải tin tới 20% là nhu cầu sẽ tăng 10% thì 4 ca mới đáng hơn.
 
 ## 8. Những cửa đã thử và đóng
 
@@ -213,8 +243,10 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | Máy trộn MegaChurn / FMM 4000 | −0,26 / −2,04 | |
 | Tự thổi chai PET | −1,86 | Vốn thêm €730.000 nhưng chỉ sinh khoảng 24%, thấp hơn mức đang có nên kéo ROI xuống |
 | Kho TP Automated / MCC / tự làm | −0,73 / −0,86 / −0,69 | |
-| Đổi nhà cung cấp (22 nhà, trả 8 tuần, cam kết niêm yết / −5 / −10 điểm, High / Middle) | cao nhất +0,05 | AA Packs, chỉ nhờ hạ cam kết 10 điểm |
-| SAVE hứa 97 / 98 / 99% | +0,17 (xấu **−0,82**) / −0,50 / −2,22 | 97% chỉ hơn ở 70% số lần bốc ngẫu nhiên |
+| Đổi nhà cung cấp: cả 17 nhà chưa dùng, mỗi nhà với điều khoản **tốt nhất của chính nhà đó** (quét lại 25/12 sau khi sửa lỗi ChatGPT tìm ra) | cao nhất +0,13 | AA Packs +0,13 (phải hạ cam kết xuống 80%) · Domanga +0,07 · Boxed In 0,00 · 14 nhà còn lại lỗ 0,08 đến 2,65 |
+| Vẫn Squeeze nhưng đổi 5 ô cùng lúc: Middle, VMI, window 1 tuần, lô 0,1, đệm 4,7 | +0,29 | Từng ô riêng −0,18 đến +0,10. Dựa vào một lần đo hàng loại và lô nhỏ hơn một xe bồn: không lấy |
+| SAVE hứa 97 / 98 / 99% | +0,17 (xấu **−0,82**) / −0,50 / −2,22 | 97% chỉ hơn ở 70% số lần bốc ngẫu nhiên. **Riêng khi chạy 4 ca thì nên hứa 97%:** +0,42, xấu +0,08 |
+| Convi giữ 97% thay vì 98% (đề nghị của ChatGPT) | −0,17, xấu −0,12 | Hòa theo ngưỡng 0,2. 98% hơn ở 81–94% số lần, trung bình +0,10 đến +0,17; khi thua thì thua tối đa 0,44. Điểm hòa vốn: Convi được giao 97,67%; Round 1, 2 thật 99,1 và 98,4% |
 | SAVE hứa 95% | −0,30 | |
 | SAVE horizon Middle | −0,30, xấu −0,79 | Phiếu 9 ô có ô này: nên trả lại |
 | SAVE chốt 14.00 / 17.00 | +0,01 / −0,02 | Trung bình ngang nhau, 12.00 đỡ nhất khi xấu (−0,09 / −0,28) |
@@ -265,7 +297,7 @@ Nhập đúng quyết định đã nộp của từng vòng, ROI % (game | web):
 |---:|---:|---:|---:|---:|---:|
 | −7,68 \| −7,68 | 5,04 \| 5,31 | 9,17 \| 9,89 | −24,14 \| −24,14 | 22,53 \| **21,65** | 29,38 \| **29,73** |
 
-- Hai cột R0 khớp vì web hiệu chỉnh từ đó. Mức giao của web **neo thẳng vào số thật Round 2**, nên 29,73 không chứng minh web đoán giỏi. **Round 1 mới là phép thử:** ROI lệch 0,88 điểm, mức giao ba khách lệch trung bình 0,23 điểm, đạt kế hoạch 93,2 so 94,0%.
+- Hai cột R0 khớp vì web hiệu chỉnh từ đó. Mức giao của web **neo thẳng vào số thật Round 2**, nên 29,73 không chứng minh web đoán giỏi. **Round 1 mới là phép thử:** ROI lệch 0,88 điểm, mức giao ba khách lệch trung bình 0,21 điểm, đạt kế hoạch 93,2 so 94,0%.
 - Từ lần sửa trước, ROI Round 1 lệch thêm (22,01 → 21,65) vì mức giao đoán đúng hơn, không còn che chỗ web tính dư chi phí: hủy hàng Round 1 web cao hơn game €11.093, thời vụ kho thành phẩm cao hơn €8.860. Tôi không chỉnh hệ số để che hai chỗ này.
 - **Sai số còn lại khi kiểm ngược cỡ 0,4–0,9 điểm ROI.** Vì vậy hơn kém dưới 0,2 điểm giữa hai phương án là hòa.
 - **Đoán trước khó hơn kiểm ngược.** Lúc nộp Round 1 web đoán 18,44%, thật ra 22,53%. Lúc nộp Round 2 web đoán 32,25%, thật ra 29,38%. Web nay đã sửa 15 chỗ và neo vào Round 2, nhưng chưa có vòng nào chứng minh nó đoán trước giỏi hơn. Nếu lần này lại đoán cao 2,9 điểm thì bộ 13 ô ra khoảng 32%. Thứ tự các bộ đáng tin hơn con số: cả ba bộ dùng chung một thước.
@@ -279,6 +311,10 @@ Nhập đúng quyết định đã nộp của từng vòng, ROI % (game | web):
 5. "Horizon phải dài hơn frozen, p = 0,009": phép thử dùng số tuần sai (1/3/5; game ghi 1/4/7). Lý do đúng là quy luật 7.
 6. "Round 2 bật kiểm hàng làm hàng loại tăng": chưa tách được khỏi việc đổi sang TopSpeed 1 cùng vòng.
 7. "Thuê kho lợi €27.000–39.000" (phiếu 9 ô): ở bộ 13 ô chỉ khoảng €25.000.
+8. "Lần tệ nhất trong 800 lần, bộ 13 ô còn 24,4%": đúng với 800 lần đó, nhưng làm đuôi xấu trông mỏng hơn thật (mục 7b).
+9. "Điều kiện an toàn hơn là 4 ca, mọi ô khác giữ nguyên": thiếu một ô. Đã về 4 ca thì SAVE nên hứa 97%.
+10. Bộ chấm gửi ChatGPT ở vòng 4 có lỗi: đổi nhà cung cấp rồi nhập điều khoản trùng mức của nhà cũ thì bị bỏ qua (nhập trả 8 tuần, máy tính 4 tuần). ChatGPT tìm ra, đã sửa. Web không dính. Các bộ 9 ô, 13 ô không đổi nhà cung cấp nên số không đổi.
+11. "Luật đạt kế hoạch lệch trung bình 0,58 điểm": 0,58 là căn trung bình bình phương. Trung bình là 0,37 điểm. ChatGPT tìm ra.
 
 ## 12. Còn thiếu dữ liệu
 
@@ -287,7 +323,7 @@ Nhập đúng quyết định đã nộp của từng vòng, ROI % (game | web):
 - **Conventional có phí nào ngoài bốn loại phí đã đọc không?** Operations xem màn hình trước khi Save.
 - Bao bì sai chuẩn làm TopSpeed 1 hỏng nặng tới đâu. Vì vậy giữ kiểm hàng.
 - Frozen period khác 3 tuần.
-- Thị phần: Info Center ghi nhu cầu của khách vòng sau đổi tới ±10% theo kết quả so với các đội cùng bảng. Chưa thấy báo cáo nào cho biết mình được cộng hay trừ. Round 1 → 2 không thấy dấu vết. **Phải xem lại trước Round 4** (trọng số 2,0): nếu nhu cầu tăng 10% thì 3 ca chỉ còn hơn 4 ca 0,2 điểm, lúc xấu kém 1,4.
+- Volume factor (thị phần khách đổi tới ±10%): có trong Info Center, chưa vòng nào thấy chạy (mục 7b). **Phải xem lại trước Round 4** (trọng số 2,0). Bản trước ghi "nhu cầu tăng 10% thì 3 ca vẫn hơn 0,2 điểm": số đó chỉ cho máy chạy thêm 10% giờ, quên phần đệm bị hao vì forecast thiếu. Tính đủ thì 4 ca hơn 5,5 điểm.
 
 ## 13. Xem gì khi có kết quả Round 3
 

@@ -401,7 +401,7 @@ export const COEFFS = {
     value: 1,
     label: 'Đạt kế hoạch (phần dây chuyền) = trần × (1 − (overtime + thuê ngoài) ÷ giờ ca), chỉ vòng chính thức; 0 = công thức cũ (hỏng + đổi mã + bảo trì + overtime)',
     unit: 'công tắc',
-    source: 'Info Center: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components", không nhắc hỏng máy hay đổi mã. 42 ô mã × vòng của cả hai game: 95% × (1 − (overtime + thuê ngoài) ÷ giờ ca) × sẵn hàng nguyên liệu lệch TB 0,58 điểm (scripts/quy-luat.ts QL14). Trần tính từ riêng R0 chính thức là 95,7%; sáu vòng kia ra 94,3–95,3%. Đạt kế hoạch cả dây, web so game: R1 93,2 | 94,0; R2 93,7 | 94,3 (công thức cũ 92,0 và 90,6).',
+    source: 'Info Center: "Adherence is impacted by overtime (as it may disrupt planning) and the availability of components", không nhắc hỏng máy hay đổi mã. 42 ô mã × vòng của cả hai game: 95% × (1 − (overtime + thuê ngoài) ÷ giờ ca) × sẵn hàng nguyên liệu, sai số trung bình 0,37 điểm, lớn nhất 2,2 (scripts/quy-luat.ts QL14). Trần tính từ riêng R0 chính thức là 95,7%; sáu vòng kia ra 94,3–95,3%. Đạt kế hoạch cả dây, web so game: R1 93,2 | 94,0; R2 93,7 | 94,3 (công thức cũ 92,0 và 90,6).',
     status: 'đã xác minh',
     usedIn: 'src/model/ops.ts, src/model/calibration.ts (adherenceCap)',
     verifyWith: 'Đạt kế hoạch Round 3 theo giờ overtime thật.',

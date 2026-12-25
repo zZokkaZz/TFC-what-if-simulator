@@ -14,6 +14,7 @@
 > | Giá nhà cung cấp theo reliability | Một đường chung cho 22 nhà | `src/model/ciLookup.ts` |
 >
 > Chấm một bộ quyết định Round 3: `npx tsx scripts/cham-r3.ts cham <bo.json>`; in bằng chứng các quy luật: `npx tsx scripts/quy-luat.ts`.
+> Thử nhà cung cấp khác: `cham-r3.ts ncc <bo.json>`. Thử chịu đòn: `xacsuat … cung=0.5` (mọi cú sốc xấu cùng lúc), `cham … cau=1.05` (nhu cầu thật cao hơn 5%, forecast giữ nguyên), `cham … gio=1.05` (chỉ máy chạy lâu hơn 5%).
 
 > Bổ sung 12/12 (giá trị HIỆN TẠI, thay các con số cũ trong các dòng bổ sung bên dưới): `reliabilityRaiseFactor` = 1 (official R1, không còn 0); mũ thiếu SL khách `customerShortageExp` = 1,7 + phần order deadline cộng thẳng (không còn 1,4); drum mỗi chỗ pallet = 1 cho bộ official (luật Inbox), 4 cho trial; máy trộn quá tải = cảnh báo đỏ (chưa giảm SL). Giá trị đúng luôn ở `src/model/assumptions.ts` (COEFFS / EST). ASSUMPTIONS 51.
 

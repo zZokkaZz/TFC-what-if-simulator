@@ -35,7 +35,7 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
 2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **Quyết định Round 3.** CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, tìm ra 15 chỗ web tính sai và sửa hết (ASSUMPTIONS 68, 69) và có **bản đề nghị 13 ô, gồm chạy 3 ca** (\`notes/R3_phieu_nhap_13_o.md\`), **chờ CEO chốt**. ROI trung bình 10 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô giữ 4 ca ${nf(d4.tb, 2)}% · **13 ô ${nf(d13.tb, 2)}%**; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d4.xau, 2)} / ${nf(d13.xau, 2)}%. **Nói với đội: khoảng 35%, thường nằm 32–37%.** Muốn an toàn hơn thì giữ 4 ca.
+3. **Quyết định Round 3.** CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, tìm ra 15 chỗ web tính sai và sửa hết (ASSUMPTIONS 68, 69) và có **bản đề nghị 13 ô, gồm chạy 3 ca** (\`notes/R3_phieu_nhap_13_o.md\`), **chờ CEO chốt**. ChatGPT phản biện vòng 4 ngày 25/12: đồng ý 3 ca và 12 trên 13 ô, chỉ muốn Convi giữ 97% (chênh 0,17 điểm, hòa); từng ý đã kiểm ở ASSUMPTIONS 69.13. ROI trung bình 10 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô giữ 4 ca ${nf(d4.tb, 2)}% · **13 ô ${nf(d13.tb, 2)}%**; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d4.xau, 2)} / ${nf(d13.xau, 2)}%. **Nói với đội: khoảng 35%, thường nằm 32–37%.** Muốn an toàn hơn thì giữ 4 ca và để SAVE hứa 97%. Thứ lật được 3 ca: máy phải chạy thêm từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không theo.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Từ 24/12 mức giao từng khách **neo vào số thật Round 2**. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
@@ -248,7 +248,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 **Các bước nhận file Round 3. Bước 1–8 đã xong ngày 22/12; round sau làm y như vậy:**
 
-1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 935/935 test.
+1. \`git fetch\`, về bản \`main\` mới nhất, nhánh riêng, \`npm install\`, \`npm run verify\` xanh. Lần gần nhất: 940/940 test.
 2. Đưa file vào \`data/official/TFC_Official_R3.xlsx\`. Không đè file nào.
 3. Liệt kê mọi tab, số dòng, ô "thiếu", tab trống. Đọc hết \`README\`, \`TIEN_DO\`, \`GHI_CHU_i\`, \`_moi\`, \`_inbox\` trước.
 4. **So R3 với R2, từng ô:** lựa chọn mới; ô mở khóa; giá, máy, NCC, nhu cầu, giới hạn nhập; và **bảng CI R3 với R2 theo từng mức**. Đừng coi bảng CI R2 còn đúng.
@@ -262,7 +262,7 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 
 ## 13. Cách chọn phương án R3
 
-0. **Dùng bộ chấm mới:** \`npx tsx scripts/cham-r3.ts cham <phương án.json>\` (10 tình huống, ROI kỳ vọng), \`quanh <phương án.json>\` (giá trị từng ô), \`xacsuat <a.json> <b.json>\` (bốc ngẫu nhiên mọi giả định cùng lúc). Phương án chỉ ghi các ô đổi.
+0. **Dùng bộ chấm mới:** \`npx tsx scripts/cham-r3.ts cham <phương án.json>\` (10 tình huống, ROI kỳ vọng), \`quanh <phương án.json>\` (giá trị từng ô), \`xacsuat <a.json> <b.json>\` (bốc ngẫu nhiên mọi giả định; thêm \`cung=0.5\` để các cú sốc xấu đến cùng lúc), \`ncc <phương án.json>\` (thử mọi nhà cung cấp, mỗi nhà với điều khoản tốt nhất của nó), \`cau=1.05\` (nhu cầu thật cao hơn 5% mà forecast giữ nguyên). Phương án chỉ ghi các ô đổi.
 1. Xuất phát từ bộ R2 đã nộp, không làm lại từ đầu.
 2. Bản cũ (\`BEFORE_2412\`, \`BEFORE_2212\`) chỉ để tra lại, không dùng để chọn: nó coi mức giao gần như đứng yên.
 3. Xếp hạng theo ROI khi mức giao trượt 1–1,5 điểm, không theo ROI đẹp nhất. Chạy thêm một bản đơn giật mạnh như R2. Bộ chấm ở dòng 0 đã gồm sẵn các trường hợp này.
