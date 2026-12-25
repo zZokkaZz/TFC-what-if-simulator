@@ -45,7 +45,7 @@ export const SCEN: { name: string; w: number; c: Record<string, number> }[] = [
   { name: 'deadline không có tác dụng', w: 0.05, c: LATE(0, 0, 0) },
 ];
 /** Hệ số người kiểm chéo được thử đổi từ dòng lệnh (hs=tên:giá trị). */
-export const HE_SO = ['lateLines14', 'lateLines17', 'lateLines20', 'lateLinesOutsourced', 'shortagePriorityEffectR2', 'slSimEffect', 'slAdherenceLog', 'slPerAdherence', 'slExtraShort', 'frozenEffectR2'] as const;
+export const HE_SO = ['lateLines14', 'lateLines17', 'lateLines20', 'lateLinesOutsourced', 'shortagePriorityEffectR2', 'slSimEffect', 'slAdherenceLog', 'slPerAdherence', 'slExtraShort', 'frozenEffectR2', 'shelfLifeByCustomer'] as const;
 /** Đặt hệ số nền; tình huống đang đổi cùng hệ số đó thì giữ nguyên tỷ lệ so với nền cũ (0 vẫn là 0). Trả hàm hoàn lại. */
 export function datHeSo(hs: string): () => void {
   const cu = SCEN.map((s) => ({ ...s.c })), nen: [string, number][] = [];
@@ -65,8 +65,10 @@ const shift = (n: SlNeo, x: number): SlNeo => ({ ...n, customers: Object.fromEnt
 })) });
 export interface Diem { roi: number[]; tb: number; xau: number; giao: Record<string, number>[]; r: Results }
 /** ROI kỳ vọng (%) ở từng tình huống. Tình huống chỉ chạm mức giao nên chạy cả model một lần, tính lại riêng doanh thu. */
-export function cham(p: Plan, sd = SD): Diem {
-  const i = build(p), r = simulate(i, d), ii = applyVmi(i, d), mi = forecastEffect(ii, d).modelInputs, ref = neoRef(d), f = r.finance, giao: Diem['giao'] = [];
+export const cham = (p: Plan, sd = SD): Diem => chamInputs(build(p), sd);
+/** Như `cham` nhưng nhận thẳng bộ quyết định đầy đủ: dùng cho ô mà phương án JSON chưa có (bỏ mã, dual sourcing, thêm dây chuyền / máy trộn…). */
+export function chamInputs(i: Inputs, sd = SD): Diem {
+  const r = simulate(i, d), ii = applyVmi(i, d), mi = forecastEffect(ii, d).modelInputs, ref = neoRef(d), f = r.finance, giao: Diem['giao'] = [];
   const roi = SCEN.map((s) => withC(s.c, () => {
     const n = slNeo(d, ii, mi, r.ops, ref);
     if (!n) { giao.push(Object.fromEntries(r.sales.customers.map((c) => [c.customer, c.slOrderLines]))); return f.roi * 100; } // xa Round 2: chuỗi cũ

@@ -442,6 +442,24 @@ export const COEFFS = {
     usedIn: 'src/model/neoR2.ts',
     verifyWith: 'Round 3: hụt dòng từng mã trước / sau khi đổi đệm.',
   },
+  shelfLifeByCustomer: {
+    value: 1,
+    label: 'Ba khách hứa hạn dùng khác nhau: hàng hủy và hàng thiếu tính theo mức TRUNG BÌNH theo lượng bán (1) hay theo khách đòi CAO NHẤT (0) — chỉ vòng chính thức',
+    unit: 'tỷ lệ',
+    source: 'Info Center, mục Requested shelf life: hàng 20 tuần mà hợp đồng đòi 70% thì "only products with at least 14 weeks of remaining shelf life will be delivered" (mỗi khách một hợp đồng); mục Calculation model: "products nearing expiry are prioritized for delivery. Stock that exceeds shelf life and cannot be sold is written off". Thư ban tổ chức "Shelf life explanation": quá tuổi thì "this customer will not accept it", "once a product can no longer be delivered it must be destroyed". Tức mỗi khách một giới hạn, hàng già hơn vẫn bán cho khách dễ hơn. Hai nguồn ngoài nói cùng ý (chỉ đọc qua trích đoạn tìm kiếm): bài tình huống MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement") và một tài liệu mẹo chơi (giữ ít nhất một khách nhận hàng ít hạn dùng). Mô phỏng từng ngày theo đúng luật đó, 1.000 ô khách × mã × mức: hủy và hụt đi theo trung bình theo lượng bán, không theo mức cao nhất; lệch dưới 0,2 điểm mỗi khách khi hứa tới 80%, ở 85% khách đó lệch 0,7. Mọi vòng tới nay cả ba khách hứa BẰNG NHAU nên chưa có số game; bằng nhau thì hai cách ra cùng một số. ASSUMPTIONS mục 70.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/sales.ts (requiredShelfLife → hủy hàng), src/model/neoR2.ts (mức giao)',
+    verifyWith: 'Vòng đầu tiên hứa khác nhau: hủy từng mã và mức giao từng khách. Đặt 0 = trường hợp xấu (game lấy khách khó nhất cho mọi khách).',
+  },
+  shelfByStockR2: {
+    value: 1,
+    label: 'Hứa hạn dùng khác 72%: phần hụt đo ở đúng độ dày đệm và chu kỳ của kịch bản (1), hay chỉ đo ở đệm Round 2 (0) — chỉ vòng chính thức',
+    unit: 'tỷ lệ',
+    source: 'Mô phỏng từng ngày (scripts/do-nhay-r2.ts, bảng shelfBy: 4 mức đệm × 2 chu kỳ × 6 mức hạn dùng mỗi mã): đệm mỏng thì hàng quay nhanh, hứa hạn dùng cao hay thấp ít ảnh hưởng; đệm dày thì ngược lại. Kiểm ngoài mẫu ở Round 1 (hứa 68%, đệm khác Round 2): mức giao ba khách lệch trung bình 0,17 điểm thay vì 0,21; ROI 21,75% thay vì 21,65% (game 22,53%); theo từng mã thì ngang nhau (0,69 và 0,66). Hứa 72% như Round 2 thì hệ số này không đổi số nào.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/neoR2.ts',
+    verifyWith: 'Sau Round 3: mức giao và hủy của mã 1 lít khi hứa hạn dùng khác 72%.',
+  },
   frozenEffectR2: {
     value: 0,
     label: 'Công tắc thử (TẮT): frozen period vào mức giao và vào nhu cầu nguyên liệu chưa biết trước (chỉ vòng chính thức)',
@@ -662,7 +680,7 @@ export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRu
 /** Hiệu chỉnh 22/12/2026 (ASSUMPTIONS 63): giá trị TRƯỚC khi sửa của 4 hệ số — test cũ chạy lại bản cũ, script so trước / sau. */
 export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp: 0.35, rmStockLateShortfall: 0, changeoverDisruptionWeight: 1 } as const satisfies Partial<Record<CoeffId, number>>;
 /** 24/12/2026: neo mức giao vào Round 2, lít dư của máy trộn vào tồn (ASSUMPTIONS 68). Đặt 0 = chạy lại model trước 24/12. */
-export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0, adherenceOvertimeLaw: 0 } as const satisfies Partial<Record<CoeffId, number>>;
+export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0, adherenceOvertimeLaw: 0, shelfLifeByCustomer: 0, shelfByStockR2: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 
@@ -751,7 +769,7 @@ export const ASSUMPTIONS: Assumption[] = [
   { id: 'availability', label: 'Availability nguyên liệu (cho plan adherence)', value: 'R0 (Vitamin C 84,3%…) theo safety stock/lot size (M2) và NCC: lead time, reliability (M3 Purchasing)', why: 'Neo lai (26/11): thiếu giảm → tỷ lệ trên phần thiếu R0 (không có trần); thiếu tăng → cộng Δ mô hình. Baseline = đúng số game; độ lớn là ước lượng (ASSUMPTIONS.md mục 11, 15, 22).' },
   { id: 'demand', label: 'Nhu cầu, order lines', value: 'Nhu cầu: R0 × promotion (điểm giữa khoảng % tab 6, neo % bán thêm R0 từng cặp khách × SKU); σ co giãn cùng nhu cầu (CV giữ R0); order lines giữ R0. Sản lượng theo nhu cầu thật (kế hoạch tự bù tồn), không theo forecast', why: 'Luật cho khoảng %, không cho cách game chọn trong khoảng; biến động thêm do khuyến mãi chưa có độ lớn. Trial, official R0–R1: game tự forecast theo nhu cầu. Official R2: forecast là ô của Sales (xem mục Forecast).' },
   { id: 'forecast', label: 'Forecast (Sales > forecasting, Round 2)', value: 'r = forecast ÷ nhu cầu model; SS TP hiệu dụng = SS × r − (1 − r) × (interval + frozen R0) × COEFFS.forecastBiasWindow; SS và lot size NL × r_NL (forecast NL = Σ BOM × forecast SKU). 0% = nhu cầu baseline model (Weekly demand game lệch ≤ 0,25% do làm tròn)', why: 'Luật game: Forecast = Weekly demand × (1 + %), SS / lot size tính theo tuần forecast, game không tự chỉnh khi promotion đổi; bias dương → tồn, hủy; âm → thiếu hàng (R2_SC_moi, R2_Sales_ket_luan_thu). Cách game lập kế hoạch và độ lớn: ƯỚC LƯỢNG, chưa có round thật có bias (ASSUMPTIONS.md mục 47).' },
-  { id: 'salesShelf', label: 'Shelf life khách → tuổi tồn cho phép', value: 'Hạn dùng × (1 − shelf life CAO NHẤT của các khách mua SKU) → obsolete (C2)', why: 'Game có thể phân hàng già cho khách đòi thấp hơn — chưa rõ.' },
+  { id: 'salesShelf', label: 'Shelf life khách → tuổi tồn cho phép', value: 'Bộ trial: hạn dùng × (1 − shelf life CAO NHẤT của các khách mua SKU) → obsolete (C2). Vòng chính thức (từ 25/12): shelf life TRUNG BÌNH theo lượng bán của các khách mua SKU; khách đòi cao hơn trung bình chịu thêm phần hụt riêng (COEFFS.shelfLifeByCustomer)', why: 'Luật game: mỗi khách một giới hạn, hàng gần hết hạn đi trước, chỉ hủy khi không giao được cho ai. Ba khách luôn hứa bằng nhau nên chưa có số game khi hứa khác nhau (ASSUMPTIONS mục 70).' },
   { id: 'salesSl', label: 'SL hứa / SL type → penalty', value: 'Mức thiếu theo loại đo đang hứa (Units = SL pieces). Thiếu SL → luật bảng CI: attained CI = CI − 2 × (CI − CI bảng tại SL đạt), neo R0 từng khách. Vượt SL → thưởng ½ độ tăng CI trên bảng (trial R1 khớp 3/3 khách; official chưa kiểm). SL ngoài bảng / đổi loại đo → cách cũ (phạt R0 × tỷ lệ thiếu^mũ)', why: 'Luật ×2 từ tài liệu mentor VSCC, kiểm bằng số của đội: trial R2 ±0,002 CI, official R0 Super / Convi ±0,006 (SAVE lệch → neo R0). R0 chỉ có penalty cho Order lines. Chi tiết notes/mentor_sharing_phan_tich.md, tests/sales-table-rule.test.ts.' },
   { id: 'salesAr', label: 'Payment term khách → phải thu', value: 'AR = revenue khách ÷ 26 × payment term; Payment terms = R0 + Δ AR − Δ AP', why: 'Tab 2 chỉ có số ròng Payment terms (không tách AR / AP); cách game tính chưa công bố.' },
   { id: 'salesTradeUnit', label: 'Trade unit khách → giờ soạn hàng kho TP', value: 'Định mức luật (10 phút/dòng + 6 phút/pallet hoặc layer + 3 phút/thùng); phần lẻ mỗi dòng soạn theo đơn vị mới; neo R0 qua replay tab 11', why: 'Luật cho định mức; cách game chia phần lẻ chưa rõ (giả định "soạn hàng" ở trên). Trade unit là "mức đặt tối thiểu và bội số" — ảnh hưởng cỡ đơn/phí phân phối CHƯA mô hình.' },

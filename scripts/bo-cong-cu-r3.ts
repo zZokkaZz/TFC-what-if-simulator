@@ -56,7 +56,7 @@ for (const s of SKUS) {
 }
 for (const c of CUSTS) {
   // Convi không dưới 97%: game giao 99,1% (R1), 98,4% (R2), model đoán thấp
-  ord(`sales.customers.${c}.serviceLevel`, range(c === 'Convi' ? 0.97 : 0.92, 0.99, 0.01)); ord(`sales.customers.${c}.shelfLife`, range(0.62, 0.8, 0.01));
+  ord(`sales.customers.${c}.serviceLevel`, range(c === 'Convi' ? 0.97 : 0.92, 0.99, 0.01)); ord(`sales.customers.${c}.shelfLife`, range(0.62, 0.85, 0.01));
   cat(`sales.customers.${c}.orderDeadline`, ['12.00', '14.00', '17.00', '20.00']);
   cat(`sales.customers.${c}.promotionHorizon`, ['Short', 'Middle', 'Long']); cat(`sales.customers.${c}.vmi`, [false, true]);
 }

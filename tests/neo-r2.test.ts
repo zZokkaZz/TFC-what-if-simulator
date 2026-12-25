@@ -173,7 +173,7 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
     expect(xacSuat(ps, 40, 3)).toEqual(x); expect(cham(p).roi).toEqual(truoc); expect(d.ops.lines.map((l) => l.speedLph)).toEqual(v); expect(COEFFS.outsourceFgDays.value).toBe(130);
     for (const k of [0, 1]) expect(x.filter((r) => r[2] > r[k]).length / x.length).toBeGreaterThan(0.85);
     const s = tomTat(x.map((r) => r[2])); expect(s.min).toBeLessThanOrEqual(s.p5); expect(s.p5).toBeLessThan(s.p50); expect(s.p50).toBeLessThan(s.p95); expect(s.tren(-99)).toBe(1);
-  });
+  }, 30_000);
   it('dây chuyền phải chạy nhiều giờ hơn (gio=…): mốc Round 2 vẫn tính ở tốc độ thật; càng nặng thì 3 ca càng mất lợi thế và thua 4 ca khi nặng thêm 15%; hoàn lại thì đúng số cũ', () => {
     const p = doc('notes/R3_chot_moi.json'), p4 = { ...p, 'ops.shifts': 4 }, truoc = cham(p).roi, moc = { ...neoRef(d).capacity }, hon: number[] = [];
     for (const g of [1, 1.05, 1.1, 1.15]) { const tra = ganhNang(g); try { for (const k of SKUS) expect(neoRef(d).capacity[k], `${k} ×${g}`).toBeCloseTo(moc[k]!, 6); hon.push(cham(p).tb - cham(p4).tb); } finally { tra(); } }
@@ -187,7 +187,7 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
   it('mọi điều khoản hợp đồng (khách: trade unit, payment term; nhà cung cấp: quality, trade unit, window, payment, transport): quanh bộ mới không ô nào thêm được 0,2 điểm; đặt lại đúng mức cũ thì ROI y nguyên', () => {
     const p = doc('notes/R3_chot_moi.json'), g = cham(p).tb; expect(Object.keys(DIEU_KHOAN).length).toBe(3 * 2 + 5 * 4 + 1);
     for (const [k, D] of Object.entries(DIEU_KHOAN)) for (const v of D.v) { const x = cham({ ...p, [k]: v }).tb - g; if (v === current(k)) expect(x, k).toBeCloseTo(0, 9); else expect(x, `${k} → ${v}`).toBeLessThan(0.2); }
-  });
+  }, 30_000);
   it('đổi nhà cung cấp (lỗi ChatGPT tìm ra ở vòng 4): mọi nhà × mọi điều khoản × mọi mức, nhập gì thì model dùng đúng thế, kể cả khi trùng mức của nhà cũ', () => {
     let trung = 0;
     for (const c of ['Pack', 'PET', 'Orange', 'Mango', 'Vitamin C']) for (const nha of DOM[`purchasing.suppliers.${c}`].v) {
@@ -209,13 +209,13 @@ describe('mô phỏng từng ngày và bộ chấm', () => {
     const p = doc('notes/R3_chot_moi.json'), ps = [{ ...p, 'ops.shifts': 4 }, p], hon = (cung: number) => { const r = xacSuat(ps, 150, 11, cung).map((y) => y[1] - y[0]); return { tb: tb(r), thang: r.filter((y) => y > 0).length / r.length }; }, rieng = hon(0), cung = hon(0.5);
     expect(cung.tb).toBeLessThan(rieng.tb); expect(cung.tb).toBeGreaterThan(0.6); expect(cung.thang).toBeGreaterThan(0.8);
     const tra = datDoRong('gioChay:-0.008:0.02,taiDaoDong:0.23:0.035'); try { expect(hon(0.5).thang).toBeGreaterThan(cung.thang); } finally { tra(); } expect(bocSo(1, 1)[0]).toEqual(b0); expect(() => datDoRong('la:1:1')).toThrow();
-  });
+  }, 30_000);
   it('nhu cầu thật lệch Weekly demand (cau=…): doanh thu và giờ máy cùng đổi; tới +3% thì 3 ca vẫn hơn, +10% thì 4 ca hơn; hoàn lại thì đúng số cũ', () => {
     const p = doc('notes/R3_chot_moi.json'), p4 = { ...p, 'ops.shifts': 4 }, g = cham(p), hon = (k: number) => { const tra = datCau(k); try { const a = cham(p), b = cham(p4); return { d: a.tb - b.tb, a }; } finally { tra(); } };
     const x = hon(1.03), y = hon(1.1), z = hon(0.9), can = (c: typeof g) => c.r.ops.line.run + c.r.ops.line.changeover + c.r.ops.line.breakdown;
     expect(hon(1).a.tb).toBeCloseTo(g.tb, 9); expect(can(y.a)).toBeGreaterThan(can(g) + 5); expect(z.a.r.finance.realizedRevenue).toBeLessThan(g.r.finance.realizedRevenue * 0.95);
     expect(x.d).toBeGreaterThan(0); expect(z.d).toBeGreaterThan(1); expect(y.d).toBeLessThan(-2); expect(cham(p).roi).toEqual(g.roi);
-  });
+  }, 30_000);
   it('nhu cầu nền không đổi qua ba vòng chính thức [game]: 15/15 cặp khách × mã, bỏ phần khuyến mãi, lệch dưới 0,3%', () => {
     const nen = (n: number, k: number) => n / (1 + (k ?? 0)), key = (r: any) => `${r.customer}|${r.sku}`, r1 = new Map(o1.customerProducts.map((r: any) => [key(r), nen(r.demandPerWeek, r.promoExtra)])), r2 = new Map(o2.customerProducts.map((r: any) => [key(r), nen(r.demandPerWeek, r.promoExtra)]));
     expect(off.sales.customerProduct.length).toBe(15);

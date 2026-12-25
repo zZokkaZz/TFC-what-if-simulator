@@ -247,7 +247,9 @@ export function SalesTab({ data, inputs, base, res, baseRes, changed, setSales, 
         </Grid>
         <p class="muted small-text">
           Promotion: nhu cầu thêm = % bán thêm R0 của từng cặp khách × SKU (tab 6, đã gồm ×2 Value for money / slowmover) × (điểm giữa khoảng mức mới ÷ điểm giữa mức R0); khoảng % đọc từ câu Info Center tab 6. Biến động nhu cầu thêm do khuyến mãi: chưa mô hình.
-          Shelf life: tuổi cho phép của SKU dùng shelf life <b>cao nhất</b> của các khách mua SKU đó (hạ một khách không đổi số nếu khách khác vẫn đòi cao hơn).
+          {data.slAnchorR2
+            ? <>Shelf life: mỗi khách một giới hạn, hàng quá già với khách này vẫn giao được cho khách đòi thấp hơn → tuổi cho phép của SKU dùng shelf life <b>trung bình theo lượng bán</b> của các khách mua SKU đó; khách đòi cao hơn trung bình hụt thêm phần riêng (ước lượng: chưa vòng nào hứa khác nhau).</>
+            : <>Shelf life: tuổi cho phép của SKU dùng shelf life <b>cao nhất</b> của các khách mua SKU đó (hạ một khách không đổi số nếu khách khác vẫn đòi cao hơn).</>}
           AR = revenue khách ÷ 26 × payment term (ước lượng; R0 chỉ có số ròng AR − AP = {eur(data.finance.lines.find((l) => /^Payment terms$/.test(l.label))?.value ?? NaN)} trong Finance, AR đứng riêng: thiếu dữ liệu) — nên đổi revenue (penalty, promotion) cũng đổi AR.
         </p>
       </Card>

@@ -50,7 +50,7 @@ inputs (4 phòng) + data (round0.json)
   │    ├─ tồn NL/TP (giá trị, tuần), availability NL hiển thị
   │    ├─ SL TP dự kiến từng SKU: thiếu hàng (SS, interval) + plan adherence (phần thiếu NL: độ dốc hồi quy R0 × 0,65; phần capacity:
   │    │   mức thiếu KHÔNG do NL × ((1 − adherence capacity mới) ÷ (1 − R0))^COEFFS.capacitySlopeB/C — hiệu chỉnh official R1 10/12)
-  │    └─ obsolete theo tuổi tồn (C2): tuổi cho phép = 20 tuần × (1 − shelf life khách cao nhất); σ tuổi × (chu kỳ ÷ R0)^0,35
+  │    └─ obsolete theo tuổi tồn (C2): tuổi cho phép = 20 tuần × (1 − shelf life; vòng thử: khách cao nhất, vòng chính thức: trung bình theo lượng bán, ASSUMPTIONS 70); σ tuổi × (chu kỳ ÷ R0)^0,35
   ├─ simulateSales (sales.ts)          ← dùng SL TP từng SKU + ô hợp đồng Sales
   │    ├─ SL khách (pieces / order lines / orders) → mức thiếu so với SL hứa → penalty (neo từng khách, COEFFS.penaltyShortfallExponent)
   │    ├─ contracted = R0 × lượng promotion × CI ÷ CI R0 (CI = số game nhập, hoặc hệ số COEFFS = 0)
@@ -71,7 +71,7 @@ inputs (4 phòng) + data (round0.json)
 | Ops: ca, SMED, PM, training, speed | `opsCore` | plan adherence → SL → penalty (Sales) |
 | Ops: pallet locations, FTE | replay theo ngày | overflow, thời vụ (Finance) |
 | Sales: promotion | `demandBySku`, `promoFactor` | sản xuất, tồn, mua NL, doanh thu |
-| Sales: shelf life | `requiredShelfLife` | tuổi tồn cho phép → obsolete |
+| Sales: shelf life | `requiredShelfLife`; vòng chính thức thêm `neoR2.ts` (`shelf`, `shelfBy`, `shelfOwn`) | tuổi tồn cho phép → obsolete; mức giao từng khách; ba khách hứa khác nhau → cảnh báo `sales-shelf-split` |
 | Sales: SL hứa / SL type | `simulateSales` | penalty; gợi ý SS TP (SC) |
 | Sales: payment term | `simulateSales` (AR) | Investment |
 | Sales: trade unit, deadline | `customerPicking`; cảnh báo | giờ soạn hàng kho TP (deadline: chỉ cảnh báo); deadline → SL khách (`deadlineShortage`, 0,15 điểm/giờ sau 12.00, ước lượng — ASSUMPTIONS 45) |

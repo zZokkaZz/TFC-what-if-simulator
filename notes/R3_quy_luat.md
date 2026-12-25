@@ -4,6 +4,8 @@
 > **[game]** số thật · **[model]** web hoặc mô phỏng tính · **[suy luận]** suy ra, chưa đo.
 > In lại toàn bộ bằng chứng: `npx tsx scripts/quy-luat.ts` (trong gói gửi ChatGPT: `node quy-luat.mjs`). Phiếu nhập: `notes/R3_phieu_nhap_13_o.md`.
 
+> **Thêm ngày 25/12: bộ 15 ô** = bộ 13 ô trong bài này + Super hứa hạn dùng 76%, SAVE 68%, đệm Orange 1 liter 2,3. Kỳ vọng **35,9%**, xấu nhất 34,7% [model]. Phiếu: `notes/R3_phieu_nhap_15_o.md`, bằng chứng: ASSUMPTIONS mục 70. Các số dưới đây vẫn đo quanh bộ 13 ô.
+
 ## 1. Kết luận nhanh
 
 1. **Đề nghị bộ 13 ô, kỳ vọng khoảng 35%** [model]. Tình huống xấu nhất đã tính trước là 33,75%. Bộ 9 ô đã chốt: 32,2%, xấu 30,3%. Để nguyên: 29,6%.
@@ -253,7 +255,8 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | Khuyến mãi SAVE None / Light / Middle | −2,52 / −2,41 / −1,78 | Heavy đang đúng |
 | Khuyến mãi Convi None / Light / Middle | −1,07 / −1,04 / −0,76 | Heavy đang đúng |
 | Khuyến mãi Super Light / Middle / Heavy | −0,15 / −0,18 / +0,02 | Heavy xấu nhất −0,22, chưa kể nhu cầu giật mạnh hơn |
-| Hạn dùng hứa cho cả ba khách 68 / 70 / 73 / 74 / 76% | −0,08 / +0,12 / −0,20 / −0,51 / −1,91 | 72% đang nằm gần đỉnh. Từ 74% trở lên là dốc đứng (76% xấu nhất −4,44) |
+| Hạn dùng hứa cho cả ba khách 68 / 70 / 73 / 74 / 76% | −0,08 / +0,12 / −0,20 / −0,51 / −1,91 | 72% đang nằm gần đỉnh. Từ 74% trở lên là dốc đứng (76% xấu nhất −4,44). **Chỉ đúng khi đổi CẢ BA khách cùng lúc** |
+| **Hạn dùng hứa riêng từng khách: Super 76%, SAVE 68%, Convi 72%** (25/12) | **+0,93, xấu +0,93** (kèm đệm Orange 1 liter 2,3) | Hướng mới, đưa vào phiếu 15 ô. Luật game viết theo từng khách nhưng chưa vòng nào hứa khác nhau; đoán sai thì còn 31,4% (ASSUMPTIONS 70) |
 | Cả ba khách trả chậm 2 / 3 / 4 tuần | −1,64 / −3,15 / −4,55 | Riêng SAVE thêm 1 tuần: −0,93. 1 tuần là ô đáng tiền nhất đang đặt đúng |
 | Khách nhận theo Box / Pallet layer | +0,06 / +0,03 | Giá chỉ nhích 0,0004–0,0012 [game] |
 | Trả nhà cung cấp 7 tuần thay vì 8 | −0,02 đến −0,24 mỗi nhà | 8 tuần là trần của game |
@@ -262,7 +265,7 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | VMI với khách / nhà cung cấp | −0,12 đến +0,06 | |
 | Bỏ bán một mã, hoặc một cặp khách × mã | −0,5 trở xuống | Nhẹ nhất là bỏ Mango 1 liter ở Super, vẫn lỗ |
 | **Tắt kiểm hàng Transparant** | +0,12 | **Vẫn không tắt.** Game ghi TopSpeed 1 cần bao bì đúng chuẩn tuyệt đối, sai là "break down irrevocably" |
-| **Frozen period 3 → 2** | web để bằng 0 | **Vẫn giữ 3.** Chưa vòng nào thử, và hộp thư game ghi frozen period cũng làm đổi đạt kế hoạch |
+| **Frozen period 1 / 2 / 4 / 5 / 6 tuần** (đo riêng ngoài web 25/12, tính cả lợi lẫn hại) | −0,94 / −0,13 / −0,18 / −0,73 / −2,37 | **Giữ 3.** 2, 3, 4 tuần hòa nhau. Chưa vòng nào thử; phần hại là giả định 2,5 điểm đạt kế hoạch mỗi tuần (ASSUMPTIONS 70.4) |
 | Orange 1 liter 2,5 → 2,3 | +0,21, xấu −0,06 | Còn +0,05 khi tính Orange 1 liter ít bị trễ |
 | Lô cam 0,5 → 0,1 · cam Middle · VMI cam · Mango PET 8 ngày | +0,10 · +0,10 · +0,06 · +0,06 | Dưới sai số, không đưa vào phiếu |
 | **Gộp cả 11 thay đổi nhỏ mà máy tìm được** | +0,69, xấu +0,62 | Bốc ngẫu nhiên: lần tệ nhất còn xấu hơn 2,1 điểm. Đây là toàn bộ phần còn vắt được trên giấy |
@@ -295,11 +298,11 @@ Nhập đúng quyết định đã nộp của từng vòng, ROI % (game | web):
 
 | Thử R0 | Thử R1 | Thử R2 | Chính R0 | Chính R1 | Chính R2 |
 |---:|---:|---:|---:|---:|---:|
-| −7,68 \| −7,68 | 5,04 \| 5,31 | 9,17 \| 9,89 | −24,14 \| −24,14 | 22,53 \| **21,65** | 29,38 \| **29,73** |
+| −7,68 \| −7,68 | 5,04 \| 5,31 | 9,17 \| 9,89 | −24,14 \| −24,14 | 22,53 \| **21,75** | 29,38 \| **29,73** |
 
-- Hai cột R0 khớp vì web hiệu chỉnh từ đó. Mức giao của web **neo thẳng vào số thật Round 2**, nên 29,73 không chứng minh web đoán giỏi. **Round 1 mới là phép thử:** ROI lệch 0,88 điểm, mức giao ba khách lệch trung bình 0,21 điểm, đạt kế hoạch 93,2 so 94,0%.
-- Từ lần sửa trước, ROI Round 1 lệch thêm (22,01 → 21,65) vì mức giao đoán đúng hơn, không còn che chỗ web tính dư chi phí: hủy hàng Round 1 web cao hơn game €11.093, thời vụ kho thành phẩm cao hơn €8.860. Tôi không chỉnh hệ số để che hai chỗ này.
-- **Sai số còn lại khi kiểm ngược cỡ 0,4–0,9 điểm ROI.** Vì vậy hơn kém dưới 0,2 điểm giữa hai phương án là hòa.
+- Hai cột R0 khớp vì web hiệu chỉnh từ đó. Mức giao của web **neo thẳng vào số thật Round 2**, nên 29,73 không chứng minh web đoán giỏi. **Round 1 mới là phép thử:** ROI lệch 0,78 điểm, mức giao ba khách lệch trung bình 0,17 điểm, đạt kế hoạch 93,2 so 94,0% (25/12, sau khi đo hạn dùng theo độ dày đệm; trước đó 0,88 và 0,21).
+- Ngày 24/12, ROI Round 1 lệch thêm (22,01 → 21,65) vì mức giao đoán đúng hơn, không còn che chỗ web tính dư chi phí: hủy hàng Round 1 web cao hơn game €11.093, thời vụ kho thành phẩm cao hơn €8.860. Tôi không chỉnh hệ số để che hai chỗ này.
+- **Sai số còn lại khi kiểm ngược cỡ 0,4–0,8 điểm ROI.** Vì vậy hơn kém dưới 0,2 điểm giữa hai phương án là hòa.
 - **Đoán trước khó hơn kiểm ngược.** Lúc nộp Round 1 web đoán 18,44%, thật ra 22,53%. Lúc nộp Round 2 web đoán 32,25%, thật ra 29,38%. Web nay đã sửa 15 chỗ và neo vào Round 2, nhưng chưa có vòng nào chứng minh nó đoán trước giỏi hơn. Nếu lần này lại đoán cao 2,9 điểm thì bộ 13 ô ra khoảng 32%. Thứ tự các bộ đáng tin hơn con số: cả ba bộ dùng chung một thước.
 
 ## 11. Điều đã nói sai, nay rút lại

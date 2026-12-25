@@ -1732,3 +1732,86 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 **f. Bậc nhảy ChatGPT nêu, để nguyên.** Mango reliability 92 → 93% làm ROI nhảy 0,92 điểm: đây là chỗ nối hai cách neo quanh sẵn hàng R0 95% (tốt hơn thì theo tỷ lệ, xấu hơn thì cộng thêm; cách neo người dùng chọn 26/11). Dưới 93% model hơi lạc quan. Hợp đồng đang 98% nên không quyết định nào chạm tới.
 
 **g. Nhãn sai số viết nhầm.** 0,58 điểm của luật đạt kế hoạch là căn trung bình bình phương; trung bình là 0,37, lớn nhất 2,2. Mức giao Round 1 cũng vậy: trung bình 0,21, không phải 0,23. Số tính không đổi, chỉ sửa chữ (cả trên web).
+
+## 70. Hứa hạn dùng riêng từng khách, và quét các ô chưa từng động vào (25/12/2026): ĐÃ đổi model trên web
+
+### 70.1 Mỗi khách một giới hạn tuổi hàng [game] (`shelfLifeByCustomer` 1, chỉ vòng chính thức)
+
+**Luật, chữ của game:**
+
+- Info Center, Requested shelf life: hàng 20 tuần, hợp đồng đòi 70% thì "only products with at least 14 weeks of remaining shelf life will be delivered". Hợp đồng là của từng khách.
+- Info Center, Calculation model: "products nearing expiry are prioritized for delivery. Stock that exceeds shelf life and cannot be sold is written off as obsolete."
+- Info Center, Attained shelf life: "The customer never receives less than the minimum shelf-life promised".
+- Thư "Shelf life explanation": quá tuổi thì "this customer will not accept it"; "Once a product can no longer be delivered it must be destroyed".
+
+Suy ra: hàng quá già với Super vẫn giao được cho SAVE; chỉ hủy khi già hơn mức hứa **thấp nhất**. Web cũ lấy khách khó nhất cho mọi khách, nên nâng riêng Super bị phạt oan và hạ riêng SAVE không được lợi gì.
+
+**Nguồn ngoài cùng ý** (chỉ đọc qua trích đoạn của công cụ tìm kiếm, chưa mở được bản gốc): bài tình huống khóa MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement"); một tài liệu mẹo chơi của sinh viên ĐH Melbourne (giữ ít nhất một khách nhận hàng ít hạn dùng); một bộ slide Level 2 năm 2018 (hạ hạn dùng của một khách để "dump" hàng sắp hết hạn).
+
+**Chưa có số game.** Cả 6 vòng đã chơi đều hứa ba khách bằng nhau (thử 75%; chính thức 75, 68, 72%). Bằng nhau thì hai cách tính ra cùng từng số (test khóa).
+
+**Cách tính.** Mô phỏng từng ngày theo đúng luật (hàng già đi trước, mỗi khách một giới hạn), 1.000 ô khách × mã × mức: hủy và hụt đi theo **trung bình theo lượng bán** của các khách mua mã đó; khách đòi cao hơn trung bình chịu thêm phần hụt riêng (`shelfOwn`). Lệch mô phỏng dưới 0,2 điểm mỗi khách khi hứa tới 80%; ở 85% khách đó lệch 0,7.
+
+### 70.2 Phần hụt vì hạn dùng phụ thuộc độ dày đệm (`shelfByStockR2` 1)
+
+- Bảng cũ đo ở đệm Round 2. Đệm mỏng thì hàng quay nhanh, hứa cao hay thấp ít ảnh hưởng. Nay đo ở 4 mức đệm × 2 chu kỳ × 6 mức hạn dùng mỗi mã (`shelfBy`, `scripts/do-nhay-r2.ts`).
+- Tác dụng: bớt khen quá tay khi hạ hạn dùng. Bộ 15 ô 35,97 → 35,93.
+- **Kiểm ngoài mẫu ở Round 1** (hứa 68%, đệm khác Round 2):
+
+| | Game | Trước | Nay |
+|---|---:|---:|---:|
+| Super / Convi / SAVE, dòng đơn (%) | 97,80 / 99,10 / 96,40 | 97,57 / 99,19 / 96,09 | 97,66 / 99,27 / 96,21 |
+| Lệch trung bình ba khách (điểm) | | 0,21 | **0,17** |
+| Lệch trung bình sáu mã (điểm) | | 0,66 | 0,69 |
+| ROI (%) | 22,53 | 21,65 | **21,75** |
+
+- **Ba test khóa ROI bộ Round 1** (`dual-sourcing`, `multi-machine`, `official-r2-data`) đổi 21,65 → 21,75. Số cũ vẫn được kiểm trong cùng test khi tắt hai công tắc (`truocHanDung`). Round 0, Round 2 và mọi bộ hứa 72% không đổi số nào.
+
+### 70.3 Đáng bao nhiêu ROI, và mất gì nếu đoán sai [model]
+
+TB 10 tình huống, các ô khác như bộ 15 ô:
+
+| Super / Convi / SAVE | Luật từng khách | Nếu game lấy khách khó nhất |
+|---|---:|---:|
+| 72 / 72 / 72 | 35,21 | 35,21 |
+| 72 / 72 / 68 | 35,51 | 34,44 |
+| **76 / 72 / 68 (bộ 15 ô)** | **35,93** | **31,44** |
+| 78 / 72 / 68 | 36,11 | 27,84 |
+| 80 / 72 / 68 | 36,28 | 21,46 |
+
+- Chọn theo xác suất đoán sai: 3% thì 80/68/66 tốt nhất; 5% thì 77–78/68; 10% thì 75–76/68; 20% thì 74/68–70. **Round 3 chọn 76/72/68.** Đúng luật thì Round 4 (trọng số 2,0) nâng Super lên 80–84%, SAVE 66%, được thêm khoảng 0,4–0,8.
+- Bộ 15 ô hơn bộ 13 ô ở cả 10 tình huống (+0,9) và ở mọi lần bốc ngẫu nhiên (rủi ro đoán sai luật không nằm trong hai phép thử này, xem cột phải).
+- **Kiểm sau Round 3** (tỷ lệ hủy): C-power 1 liter và Mango 1 liter, Round 2 thật 3,9 và 8,8% [game]. Đúng luật khoảng 3 và 8%; đoán sai khoảng 7 và 15% [model].
+- Web có cảnh báo `sales-shelf-split`: hứa khác nhau thì ghi ngay ROI còn bao nhiêu nếu đoán sai.
+
+### 70.4 Frozen period: đo cả lợi lẫn hại, giữ 3 tuần [suy luận], web vẫn KHÔNG tính ô này
+
+Cả 42 ô mã × vòng của hai game đều để 3 tuần, nên không có số thật. Đo bằng mô phỏng, trên bộ 15 ô. Lợi: ngắn hơn thì xưởng bù hàng sớm hơn. Hại: trần đạt kế hoạch giả định đổi 2,5 điểm mỗi tuần (Info Center và thư game chỉ nói có đổi, không nói bao nhiêu).
+
+| Tuần | 1 | 2 | **3** | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Trần đạt kế hoạch giả định (%) | 90 | 92,5 | 95 | 97,5 | 99 | 99 |
+| Giữ nguyên bộ 15 ô, TB | 34,93 | 35,76 | **35,93** | 35,77 | 35,27 | 33,69 |
+| Giữ nguyên bộ 15 ô, xấu nhất | 32,46 | 33,87 | **34,68** | 34,28 | 32,97 | 27,87 |
+| Dò lại đệm và chu kỳ, TB | 35,82 | 36,25 | **36,28** | 36,12 | 35,63 | 34,50 |
+
+2, 3, 4 tuần hòa nhau. 1, 5, 6 tuần thua. Công tắc `frozenEffectR2` vẫn tắt vì chỉ có chiều lợi.
+
+### 70.5 Các ô chưa từng đổi trong 6 vòng, đã quét đủ dải game cho nhập (bộ 15 ô, TB | xấu nhất)
+
+| Ô | Tốt nhất tìm được | Kết luận |
+|---|---|---|
+| Hạn dùng riêng từng khách | +0,72 \| +1,0 so với 72/72/72 | **Lấy.** Hướng mới duy nhất đáng tiền |
+| Frozen period | hòa | Giữ 3 |
+| Payment term khách | 2 tuần: Super −0,34, Convi −0,45, SAVE −0,94 | Giữ 1 tuần |
+| Trade unit khách | Box +0,01 đến +0,03 | Hòa |
+| Intake time | 2 ngày +0,02 | Hòa |
+| Bỏ bán một mã hoặc một cặp khách × mã (21 cách) | đỡ lỗ nhất: bỏ Mango 1 liter ở Super −0,22 | Không |
+| 480 cụm dây chuyền × ca × máy trộn × kho × thổi chai | bộ 15 ô đứng đầu (TopSpeed 2 ngang vì game cho hai máy cùng thông số) | Không đổi |
+| 64 tổ hợp khuyến mãi ba khách, forecast đi theo | Heavy cả ba +0,01, xấu −0,25 | Hòa, giữ None / Heavy / Heavy |
+| Thêm dây chuyền thứ hai (đo trên bộ 13 ô) | còn 19,3% | Không |
+| Đệm × lô nguyên liệu, đủ dải | Orange đệm 4,5 lô 0,1: +0,18 \| +0,21 | Dưới 0,2, để dành |
+| Đệm × chu kỳ thành phẩm, đủ dải | cao nhất +0,09 mà xấu −0,87 | Không |
+| Kiểu đo mức giao (Units / Order lines / Orders) | game khóa ở Round 3 | Không chọn được |
+
+Quét lại 25/12 quanh bộ 15 ô: ngoài việc nâng tiếp hạn dùng của Super (mục 70.3), không ô đơn lẻ nào thêm được 0,2 điểm mà không làm tình huống xấu tệ đi (SAVE hứa 97%: +0,22 nhưng xấu −0,76).

@@ -377,7 +377,7 @@ export interface SlAnchorR2 {
   /** Bộ đã nộp Round 2, viết bằng ô của web */
   inputs: Inputs;
   /** [ước lượng] tỷ lệ hụt dòng so với bộ Round 2: mô phỏng từng ngày (scripts/do-nhay-r2.ts) */
-  sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number>; /** frozen period (tuần) khác mức Round 2 */ frozen?: Record<string, number> }> };
+  sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number>; /** khách → mức hứa → phần hụt RIÊNG khi chỉ khách đó đòi tươi hơn mức trung bình */ shelfOwn?: Record<string, Record<string, number>>; /** bảng hạn dùng đo lại ở từng (đệm, chu kỳ); mức Round 2 = 1 */ shelfBy?: { ss: number[]; interval: number[]; level: number[]; ratio: number[][][] }; /** frozen period (tuần) khác mức Round 2 */ frozen?: Record<string, number> }> };
 }
 
 /** Biểu phí thuê ngoài kho thành phẩm (€): lưu / pallet / ngày, nhận / pallet, xuất / order line, hủy / lô (chỉ Conventional). */

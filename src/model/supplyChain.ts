@@ -223,7 +223,7 @@ export function productRisk(inputs: Inputs, data: Round0Data, production: SkuPro
     // Official R1 (10/12): σ bảo vệ × COEFFS.fgProtectionSigmaScale (1,1) — bản cũ (× 1) làm SS TP đổi SL yếu hơn game: official R1 tăng SS
     // (2 → 2,2–2,8) mà SL game tăng nhiều hơn model; trial R2 giảm SS (3 → 2–2,5) mà SL game giảm nhiều hơn model. ASSUMPTIONS mục 42.
     const sigmaProtection = sigmaWeek * Math.sqrt(protectionWeeks) * COEFFS.fgProtectionSigmaScale.value;
-    // SL hứa & shelf life: cao nhất trong các khách mua SKU, theo ô Sales (R0 = tab 6)
+    // SL hứa: cao nhất trong các khách mua SKU; shelf life: cao nhất (bộ trial) hoặc trung bình theo lượng bán (vòng chính thức) — ô Sales (R0 = tab 6)
     const reqShelf = requiredShelfLife(data, inputs, p.sku);
     const allowedAge = shelf !== null && reqShelf !== null ? shelf * (1 - reqShelf) : null;
     // 03/12 (Inbox game "Shelf life explanation": safety stock quá cao chỉ tốn chi phí, KHÔNG nâng service level — hàng quá
@@ -409,7 +409,7 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     const P = p.intervalDays / ROUND.daysPerWeek, Sss = inputs.sc.products[p.sku].safetyStockWeeks;
     const dec0 = data.supplyChain.products.find((x) => x.sku === p.sku);
     let obsEst: number | null = st.obsolete ?? null;
-    // Tuổi cho phép kịch bản = hạn dùng × (1 − shelf life cao nhất của khách mua SKU, ô Sales)
+    // Tuổi cho phép kịch bản = hạn dùng × (1 − requiredShelfLife của SKU, ô Sales)
     const ageNew = r.allowedAgeWeeks;
     if (obsEst !== null && sg0 !== null && sg0 !== undefined && ageA !== null && ageNew !== null && dec0) {
       const sg = sg0 * COEFFS.obsoleteAgeSpreadScale.value;

@@ -4,6 +4,7 @@ import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, Results } from './types';
 import { COEFFS } from './assumptions';
 import { deadlineOfficialOn, deadlinePerHour, deadlineShortage, simulateSales } from './sales';
+import { simulate } from './simulate';
 import { COMPONENTS } from './purchasing';
 import { lateLines } from './neoR2';
 
@@ -46,6 +47,13 @@ export function investmentRoiNote(operatingProfit: number, investment: number, b
   const opState = operatingProfit < 0 ? `đang âm (−€${n0(-operatingProfit)}, lỗ)` : `đang dương (€${n0(operatingProfit)})`;
   const dir = effect > 0 ? 'làm ROI tốt lên' : 'làm ROI xấu đi';
   return `Investment ${verb} €${n0(Math.abs(dInv))}. Operating profit ${opState} nên riêng phần Investment ${verb} ${dir} (${pt2(effect)}); ROI tổng xem ở thanh trên.`;
+}
+
+/** ROI nếu game KHÔNG tính hạn dùng theo từng khách mà lấy khách đòi cao nhất cho mọi khách (trường hợp xấu của COEFFS.shelfLifeByCustomer). */
+export function roiStrictestShelf(cur: Inputs, data: Round0Data): number {
+  const c = COEFFS.shelfLifeByCustomer as { value: number }, v = c.value;
+  c.value = 0;
+  try { return simulate(cur, data).finance.roi; } finally { c.value = v; }
 }
 
 function changed(base: Inputs, cur: Inputs, pick: (i: Inputs) => unknown) {
@@ -342,7 +350,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     out.push({
       id: 'sc-frozen', severity: 'info', from: 'SC', to: ['Ops', 'Purchasing', 'Sales'],
       title: `Frozen period ${base.sc.frozenPeriodWeeks} → ${cur.sc.frozenPeriodWeeks} tuần`,
-      detail: 'Frozen period CHƯA mô hình: đổi ô này KHÔNG đổi số nào (gợi ý SS, service level, doanh thu, giờ dây chuyền giữ như frozen R0). Luật: dài hơn thì lịch sản xuất ổn định hơn nhưng phản ứng chậm với nhu cầu → thường cần safety stock TP cao hơn.',
+      detail: `Frozen period CHƯA mô hình: đổi ô này KHÔNG đổi số nào (gợi ý SS, service level, doanh thu, giờ dây chuyền giữ như frozen R0). Luật: dài hơn thì lịch sản xuất ổn định hơn nhưng phản ứng chậm với nhu cầu → thường cần safety stock TP cao hơn.${data.slAnchorR2 ? ' Đo riêng ngoài web (25/12, ước lượng, tính cả lợi lẫn hại, trên bộ 15 ô): 2, 3, 4 tuần hòa nhau trong 0,2 điểm ROI; 1 tuần thua khoảng 1 điểm, 5 tuần 0,7, 6 tuần hơn 2 → giữ 3.' : ''}`,
       roi: [notModeled('Service level / penalty', 'frozen period chưa mô hình'), notModeled('Flexible manpower (bottling)', 'frozen period chưa mô hình')],
     });
   }
@@ -369,6 +377,16 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     if (cu.ciBasis === 'sheet') return `Contract index giữ hợp đồng R0: ${f(cu.contractIndex)}.`;
     return `Chưa nhập CI game: contract index ước lượng ${f(cu.contractIndex)} (ngoài khoảng bảng CI game; = R0 × (1 + hệ số × bậc), hệ số trong COEFFS, chưa xác minh) — bấm Calculate trong game rồi nhập "CI game hiển thị".`;
   };
+  // Hạn dùng theo từng khách (25/12, vòng chính thức): hứa khác nhau thì nói luôn ROI nếu game lại lấy khách khó nhất cho mọi khách
+  const byCustomer = !!data.slAnchorR2 && COEFFS.shelfLifeByCustomer.value > 0, shelfs = res.sales.customers.map((c) => c.terms.shelfLife);
+  if (byCustomer && Math.max(...shelfs) - Math.min(...shelfs) > 1e-9) {
+    out.push({
+      id: 'sales-shelf-split', severity: 'warn', from: 'Sales', to: ['SC', 'Finance'],
+      title: `Ba khách hứa hạn dùng khác nhau: ROI ${pct(res.finance.roi, 2)}, nếu đoán sai luật thì còn ${pct(roiStrictestShelf(cur, data), 2)}`,
+      detail: `Luật game nói theo từng khách: hàng quá già với khách này vẫn giao được cho khách đòi thấp hơn, chỉ hủy khi không khách nào nhận. Chưa vòng nào đội hứa khác nhau nên chưa có số thật để kiểm. ROI thứ hai là trường hợp xấu: game lấy mức cao nhất (${pct(Math.max(...shelfs), 0)}) cho mọi khách.`,
+      roi: [imp('Contracted sales (3 khách)', /^Contracted sales/), imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), imp('Penalty service level (3 khách)', PEN)],
+    });
+  }
   for (const cu of res.sales.customers) {
     const name = cu.customer;
     if (cu.tradeUnit !== cu.tradeUnitR0) {
@@ -408,7 +426,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: `sales-shelf-${name}`, severity: t.shelfLife > t0.shelfLife ? 'warn' : 'info', from: 'Sales', to: ['SC', 'Ops', 'Finance'],
         title: `Shelf life yêu cầu ${name}: ${pct(t0.shelfLife, 0)} → ${pct(t.shelfLife, 0)}`,
-        detail: `Tuổi tồn cho phép = ${data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life CAO NHẤT của các khách mua SKU) → ${worst === null ? 'thiếu dữ liệu' : n1(worst) + ' tuần'} cho SKU khách này mua (R0 ${data.productShelfLifeWeeks !== null ? n1(data.productShelfLifeWeeks * (1 - t0.shelfLife)) : 'thiếu dữ liệu'} tuần). Obsolete theo tuổi tồn (C2): ${skus.map((p) => `${p.sku} ${pct(p.obsoleteR0 ?? 0)} → ${pct(p.obsoleteEst)}`).join(', ')}. ${t.shelfLife < t0.shelfLife ? 'Hạ shelf life một khách không đổi số nếu khách khác mua cùng SKU vẫn đòi cao hơn. ' : ''}Hàng hủy được sản xuất bù; chưa mô hình: hàng hủy làm giảm SL. ${ciNote(cu)} Info Center: ${impact('shelfLife')}`,
+        detail: `Tuổi tồn cho phép = ${data.productShelfLifeWeeks ?? 'thiếu dữ liệu'} tuần × (1 − shelf life ${byCustomer ? 'TRUNG BÌNH theo lượng bán' : 'CAO NHẤT'} của các khách mua SKU) → ${worst === null ? 'thiếu dữ liệu' : n1(worst) + ' tuần'} cho SKU khách này mua (R0 ${data.productShelfLifeWeeks !== null ? n1(data.productShelfLifeWeeks * (1 - t0.shelfLife)) : 'thiếu dữ liệu'} tuần). Obsolete theo tuổi tồn (C2): ${skus.map((p) => `${p.sku} ${pct(p.obsoleteR0 ?? 0)} → ${pct(p.obsoleteEst)}`).join(', ')}. ${t.shelfLife < t0.shelfLife && !byCustomer ? 'Hạ shelf life một khách không đổi số nếu khách khác mua cùng SKU vẫn đòi cao hơn. ' : ''}Hàng hủy được sản xuất bù; chưa mô hình: hàng hủy làm giảm SL. ${ciNote(cu)} Info Center: ${impact('shelfLife')}`,
         roi: [imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), imp(`Contracted sales – ${name}`, reContr)],
       });
     }

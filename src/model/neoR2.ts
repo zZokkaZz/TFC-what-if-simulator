@@ -10,7 +10,7 @@
 import type { Round0Data, SkuKey } from '../data/types';
 import type { Inputs, OpsResults, ScResults } from './types';
 import { COEFFS } from './assumptions';
-import { customerSkuLineWeights, soldTo } from './sales';
+import { customerSkuLineWeights, requiredShelfLife, soldTo } from './sales';
 import { adherenceSlSlope } from './supplyChain';
 
 interface Sl { orderLines: number; pieces: number }
@@ -59,6 +59,13 @@ function ratio1(table: Record<string, number> | undefined, x: number, x0: number
   return Math.exp((1 - u) * Math.log(t[String(xs[i])]) + u * Math.log(t[String(xs[i + 1])]));
 }
 
+/** log tỷ lệ hụt khi hứa hạn dùng khác 72%, đo ở (đệm, chu kỳ) bất kỳ: hàng nằm kho càng lâu thì hạn dùng càng quyết định. Mức Round 2 = 0. */
+function lnShelfBy(t: Sens['sku'][SkuKey]['shelfBy'], ss: number, days: number, shelf: number): number {
+  if (!t) return 0;
+  const [i, u] = at(t.ss, ss), [j, v] = at(t.interval, days), [k, w] = at(t.level, shelf), g = (a: number, b: number) => (1 - w) * Math.log(t.ratio[a][b][k]) + w * Math.log(t.ratio[a][b][k + 1]);
+  return (1 - u) * ((1 - v) * g(i, j) + v * g(i, j + 1)) + u * ((1 - v) * g(i + 1, j) + v * g(i + 1, j + 1));
+}
+
 /**
  * Mức giao từng khách / SKU theo mốc Round 2. `mi` = bộ quyết định đã đổi forecast thành safety stock hiệu dụng (forecast.ts).
  * `half` = bản thận trọng: chỉ nhận một nửa phần cải thiện so với Round 2.
@@ -94,7 +101,11 @@ export function slNeo(data: Round0Data, inputs: Inputs, mi: Inputs, ops: OpsResu
         const n = inputs.sales.customers[c2]?.promotionHorizon, o = a.inputs.sales.customers[c2]?.promotionHorizon;
         if (n && o && !eq(n, o) && soldTo(inputs, c2, k)) r *= table(h, n) ?? 1;
       }
-      r *= ratio1(s.sku[k].shelf, t.shelfLife, t0.shelfLife);
+      // hạn dùng: hụt theo mức trung bình theo lượng bán của mã, chỉnh theo đệm và chu kỳ mới (hàng quay nhanh thì hạn dùng ít quyết định hơn); khách đòi cao hơn mức
+      // trung bình chịu thêm phần riêng (đo khi khách khác giữ mức Round 2)
+      const han = requiredShelfLife(data, inputs, k) ?? t.shelfLife, han0 = requiredShelfLife(data, a.inputs, k) ?? t0.shelfLife;
+      r *= ratio1(s.sku[k].shelf, han, han0) * Math.exp(COEFFS.shelfByStockR2.value * (lnShelfBy(s.sku[k].shelfBy, d1.safetyStockWeeks, d1.productionIntervalDays, han) - lnShelfBy(s.sku[k].shelfBy, d0.safetyStockWeeks, d0.productionIntervalDays, han)));
+      if (t.shelfLife > han + 1e-9) r *= Math.max(1, ratio1(table(s.sku[k].shelfOwn, c), t.shelfLife, han0));
       r *= 1 + COEFFS.frozenEffectR2.value * (ratio1(s.sku[k].frozen, mi.sc.frozenPeriodWeeks, a.inputs.sc.frozenPeriodWeeks) - 1);
       let now = base * (1 + COEFFS.slSimEffect.value * (r - 1));
       // nguyên liệu và năng lực dây chuyền: phần model web tính KHÁC so với chính nó ở bộ Round 2

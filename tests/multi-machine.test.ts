@@ -11,7 +11,7 @@ import type { Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
-import { before2212, before2412, mocCu, truocDemMe, truocLuat } from './truoc2212';
+import { before2212, before2412, mocCu, truocDemMe, truocHanDung, truocLuat } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { lineSettings, mixerNames, primaryLinePatch, primaryMixerPatch } from '../src/model/machines';
@@ -52,7 +52,8 @@ describe('Không thêm máy → giữ đúng số cũ', () => {
       expect(r.production.every((p) => p.line === inp.ops.bottlingLine && p.mixer === inp.ops.mixer)).toBe(true);
     }
     // 22,39% → 22,40% (13/12: Energy theo giờ run, Water theo số lô — game R1 22,53%)
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.21649, 4); // 24/12 tối: đạt kế hoạch chỉ theo giờ làm thêm, mốc Round 2 = forecast đã nộp (ASSUMPTIONS 69.12; game R1 22,53%); bản trước vẫn:
+    expect(simulate(start, d).finance.roi).toBeCloseTo(0.21751, 4); // 25/12: hạn dùng đo theo độ dày đệm (ASSUMPTIONS 70; game R1 22,53%); bản trước vẫn:
+    expect(truocHanDung(() => simulate(start, d)).finance.roi).toBeCloseTo(0.21649, 4); // 24/12 tối: đạt kế hoạch chỉ theo giờ làm thêm, mốc Round 2 = forecast đã nộp (ASSUMPTIONS 69.12; game R1 22,53%); bản trước vẫn:
     expect(truocLuat(() => simulate(start, mocCu(d))).finance.roi).toBeCloseTo(0.22012, 4); // 24/12 chiều: đếm mẻ trộn theo cỡ lô dao động (ASSUMPTIONS 69); trước nữa vẫn:
     expect(truocDemMe(() => simulate(start, mocCu(d))).finance.roi).toBeCloseTo(0.22006, 4); // 24/12 sáng (ASSUMPTIONS 68); trước nữa vẫn:
     expect(before2412(() => simulate(start, d)).finance.roi).toBeCloseTo(0.21375, 4); // 22/12 (ASSUMPTIONS 63); trước nữa vẫn 0,2077:

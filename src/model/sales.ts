@@ -331,11 +331,17 @@ export function customerPicking(data: Round0Data, inputs?: Inputs): CustomerPick
   });
 }
 
-/** Shelf life khách đòi cao nhất trong các khách mua SKU (ô Sales; không truyền inputs → R0). null = không có khách. */
+/**
+ * Shelf life dùng để tính tuổi tồn cho phép của SKU (ô Sales; không truyền inputs → R0). null = không có khách.
+ * Bộ trial: mức CAO NHẤT trong các khách mua. Vòng chính thức (25/12, COEFFS.shelfLifeByCustomer): TRUNG BÌNH theo lượng bán, vì hàng quá già
+ * với khách khó vẫn giao được cho khách dễ. Ba khách hứa bằng nhau → hai cách ra đúng cùng một số.
+ */
 export function requiredShelfLife(data: Round0Data, inputs: Inputs | undefined, sku: SkuKey): number | null {
-  const buyers = [...new Set(data.sales.customerProduct.filter((r) => r.sku === sku && soldTo(inputs, r.customer, sku)).map((r) => r.customer))];
-  const vals = buyers.map((c) => termsOf(data, inputs, c)?.shelfLife).filter((x): x is number => typeof x === 'number');
-  return vals.length ? Math.max(...vals) : null;
+  const rows = data.sales.customerProduct.filter((r) => r.sku === sku && soldTo(inputs, r.customer, sku)).map((r) => ({ s: termsOf(data, inputs, r.customer)?.shelfLife, w: r.demandPerWeek * promoFactor(data, inputs, r.customer, sku) })).filter((x): x is { s: number; w: number } => typeof x.s === 'number');
+  if (!rows.length) return null;
+  const max = Math.max(...rows.map((x) => x.s)), k = data.slAnchorR2 ? COEFFS.shelfLifeByCustomer.value : 0, w = rows.reduce((n, x) => n + x.w, 0);
+  if (k <= 0 || w <= 0 || rows.every((x) => x.s === max)) return max;
+  return max + k * (rows.reduce((n, x) => n + x.w * x.s, 0) / w - max);
 }
 /** SL hứa cao nhất trong các khách mua SKU (ô Sales). */
 export function requiredServiceLevel(data: Round0Data, inputs: Inputs | undefined, sku: SkuKey): number | null {
