@@ -30,7 +30,8 @@ import r2offRaw from '../data/official/round2.json';
 import r1resRaw from '../data/official/round1_results.json';
 import type { OfficialR2Data } from '../data/officialR2Types';
 import type { OfficialR1Results } from '../data/officialR1Types';
-import { officialR2StartInputs, officialR3StartInputs } from '../model/officialR2';
+import { officialR2StartInputs, officialR3StartInputs, officialR3SubmitInputs } from '../model/officialR2';
+import r3NopRaw from '../../notes/R3_chot_nop.json';
 import r3offRaw from '../data/official/round3.json';
 import r2resRaw from '../data/official/round2_results.json';
 import type { OfficialR3Data } from '../data/officialR3Types';
@@ -47,6 +48,9 @@ const R1_RES = r1resRaw as unknown as OfficialR1Results;
 const R2_START = DATASET === 'official' ? officialR2StartInputs(data, R2_OFF, R1_RES) : null;
 /** CHÍNH THỨC: bộ ĐANG NHẬP ở Round 3 (= bộ đã nộp Round 2, forecast 0%; TFC_Official_R3.xlsx) + reliability / rejection thật Round 2. */
 const R3_START = DATASET === 'official' ? officialR3StartInputs(data, r3offRaw as unknown as OfficialR3Data, r2resRaw as unknown as OfficialR1Results) : null;
+/** CHÍNH THỨC: PHIẾU NỘP Round 3 CEO chốt 25/12/2026 (notes/R3_chot_nop.json) áp lên bộ đang nhập. */
+const R3_SUBMIT = R3_START ? officialR3SubmitInputs(data, R3_START, r3NopRaw) : null;
+const R3_SUBMIT_BOXES = Object.keys(r3NopRaw).length;
 /** Ô bị khóa ở round đang chơi (dataset.ts LOCKS): model luôn dùng giá trị R0 của ô đó. */
 const applyLocks = (i: Inputs): Inputs => {
   let o = i.ops;
@@ -128,10 +132,10 @@ export function App() {
     if (!team) { if (confirm(`Thay mọi quyết định bằng ${what}?`)) setSolo(structuredClone(src)); return; }
     team.ctl.editLocal(structuredClone(src));
   };
-  const loadR3 = () => {
-    if (!R3_START) return;
-    if (team) { team.ctl.editLocal(structuredClone(R3_START)); return; }
-    if (confirm('Thay mọi quyết định bằng bộ ĐANG NHẬP ở Round 3 chính thức (= bộ đã nộp Round 2, forecast 0%)?')) setSolo(structuredClone(R3_START));
+  const loadR3 = (src: Inputs | null, what: string) => {
+    if (!src) return;
+    if (team) { team.ctl.editLocal(structuredClone(src)); return; }
+    if (confirm(`Thay mọi quyết định bằng ${what}?`)) setSolo(structuredClone(src));
   };
   const push = async () => {
     if (!team) return;
@@ -192,7 +196,8 @@ export function App() {
           )}
           {!team && <button class="chip" onClick={() => setGateOpen(true)}>Vào nhóm…</button>}
           {changed.length > 0 && <span class="chg">{changed.length} ô khác R0</span>}
-          {R3_START && <button class="btn primary" onClick={loadR3} title="Nạp bộ đang nhập ở Round 3 (= bộ đã nộp Round 2, forecast 0% trên Weekly demand mới, kèm số NCC thật Round 2)">Nạp R3 đang nhập</button>}
+          {R3_SUBMIT && <button class="btn primary" onClick={() => loadR3(R3_SUBMIT, `PHIẾU NỘP Round 3 (${R3_SUBMIT_BOXES} ô CEO chốt 25/12/2026, các ô khác như đang nhập)`)} title={`Nạp phiếu nộp Round 3: bộ đang nhập + ${R3_SUBMIT_BOXES} ô CEO chốt 25/12/2026`}>Nạp phiếu nộp R3</button>}
+          {R3_START && <button class="btn" onClick={() => loadR3(R3_START, 'bộ ĐANG NHẬP ở Round 3 chính thức (= bộ đã nộp Round 2, forecast 0%)')} title="Nạp bộ đang nhập ở Round 3 (= bộ đã nộp Round 2, forecast 0% trên Weekly demand mới, kèm số NCC thật Round 2)">Nạp R3 đang nhập</button>}
           {R2_START && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định đang nhập ở Round 2 chính thức (= bộ đã nộp Round 1, kèm số NCC thật)'}>Nạp R2 đang nhập</button>}
           {R2_SUBMITTED && <button class="btn" onClick={loadR2} title={team ? 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật) vào kịch bản riêng. Muốn đưa lên bản chung: mỗi vai trò bấm "Đẩy lên bản chung" (chỉ đẩy phần phòng mình).' : 'Nạp bộ quyết định Round 2 đã nộp (4 phòng + số NCC thật của game)'}>Nạp R2 đã nộp</button>}
           <button class="btn" disabled={!canReset} onClick={resetAll} title={team && !isLocal ? 'Chỉ đặt lại phần của vai trò bạn' : 'Đặt lại mọi quyết định'}>Reset về R0</button>

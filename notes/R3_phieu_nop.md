@@ -4,6 +4,10 @@
 > ROI [model]: web 36,25% · trung bình 10 tình huống 35,87% · xấu nhất 34,53%. Để nguyên như đang nhập: 29,62% | 28,54%. Round 2 web đoán cao hơn thật 2,9 điểm; lặp lại thì còn khoảng 33%.
 > **Không ai bấm Calculate chung của round: đó là nộp bài, chỉ CEO bấm.** Calculate trong form Negotiate chỉ tính giá; đúng số thì bấm Deal để lưu. **Không bấm Terminate.**
 
+**Xem trên web:** bấm nút **"Nạp phiếu nộp R3"** ở thanh trên, ROI phải hiện 36,25%. Trong chế độ nhóm nút này mở kịch bản riêng trên máy người bấm, không đổi bản chung của nhóm.
+
+**"Đang là" = số Round 2.** Game bê nguyên quyết định Round 2 sang Round 3 (đội đã đối chiếu từng ô ngày 19–22/12), chỉ thêm vài ô mới đang tắt. Vì vậy chỉ sửa 15 ô dưới đây.
+
 | Phòng | Ô trong game | Đang là | Đổi thành |
 |---|---|---|---|
 | Operations | bottling > TopSpeed 1 > Number of shifts | 4 | **3** |

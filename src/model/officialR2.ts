@@ -9,6 +9,7 @@ import type { OfficialR1Results } from '../data/officialR1Types';
 import type { OfficialR3Data } from '../data/officialR3Types';
 import type { Inputs, PM } from './types';
 import { baselineInputs } from './baseline';
+import { editTerms } from './purchasing';
 
 const PM_OF: Record<string, PM> = { none: 'None', 'a little': 'Minimal', minimal: 'Minimal', 'a lot': 'Extensive', extensive: 'Extensive' };
 const hourOf = (s: string) => Number((s.match(/\d{1,2}/) ?? ['NaN'])[0]);
@@ -87,6 +88,31 @@ export function officialR3StartInputs(data: Round0Data, r3: OfficialR3Data, r2Re
   }
   for (const k of r3.sales.contracts) i.sales.customers[k.customer].vmi = k.vmi;
   for (const f of r3.sales.forecasting) i.sales.forecastPct[f.sku] = webForecastPct(data, f.sku, f.pct);
+  return i;
+}
+/**
+ * ROUND 3: phiếu nộp (notes/R3_chot_nop.json, "đường dẫn ô → giá trị") áp lên bộ đang nhập, đúng như người ta bấm đổi từng ô trên web.
+ * Ô không có trong bộ đang nhập → báo lỗi, để gõ sai tên ô không lặng lẽ mất.
+ */
+export function officialR3SubmitInputs(data: Round0Data, start: Inputs, plan: Record<string, unknown>): Inputs {
+  const i = structuredClone(start);
+  for (const [k, v] of Object.entries(plan)) {
+    const s = k.split('.');
+    if (k === 'sales.uuTien') {
+      const rule = data.sales.options.find((o) => o.key === 'shortageRule')?.choices?.find((x) => /priority/i.test(x));
+      if (!rule) throw new Error('Thiếu dữ liệu: ô Shortage rule không có lựa chọn Customer priority');
+      i.sales.shortageRule = rule; i.sales.customerPriority = String(v).split('>'); continue;
+    }
+    if (k.startsWith('purchasing.agreedReliability.')) {
+      const c = s[2] as ComponentKey;
+      i.purchasing.terms[c] = editTerms(data, c, i.purchasing.suppliers[c], i.purchasing.terms[c], { agreedReliability: Number(v) }); continue;
+    }
+    let o = i as unknown as Record<string, unknown>;
+    for (const x of s.slice(0, -1)) o = (o?.[x] ?? {}) as Record<string, unknown>;
+    const last = s[s.length - 1];
+    if (!(last in o)) throw new Error(`Phiếu nộp Round 3: không có ô "${k}"`);
+    o[last] = v;
+  }
   return i;
 }
 const wd = (data: Round0Data, sku: SkuKey) => ({ r2: data.forecasting?.find((f) => f.sku === sku)?.weeklyDemand, r3: data.newOptionsR3?.weeklyDemand[sku] });
