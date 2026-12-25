@@ -38,7 +38,8 @@ Mười hai ô còn lại **y như phiếu 13 ô**.
 
 - Ô pallet locations (1.425) và FTE (3) sẽ biến mất: đúng, vì không còn kho thành phẩm riêng.
 - Biểu phí game: €1,30 mỗi pallet mỗi ngày, nhận €1,25 mỗi pallet, xuất €3,00 mỗi dòng đơn, hủy €2,50 mỗi lô.
-- **Thấy thêm loại phí nào khác thì dừng, chụp màn hình, báo lại trước khi Save.** Thuê chỉ lợi khoảng €25.000 mỗi round, nên thêm một loại phí lạ là có thể hết lời. Cũng xem phí tính theo **ngày làm việc (130)** hay ngày lịch: tính từ 147 ngày trở lên là hết lời, khi đó chọn None.
+- **Trước khi Save, mở Info Center tìm đoạn Outsourcing, chép nguyên văn gửi lại** (chỉ xem, không nộp gì). Sách luật mùa trước có câu "handling costs are incurred for making the pallets available". Nhiều khả năng đó chính là €1,25 mỗi pallet nhận, đã tính. Nếu là phí riêng nữa: thuê kho lợi khoảng €24.000 mỗi round trên 10.600 pallet, nên **phí thêm trên €2,26 mỗi pallet thì chọn None**.
+- Thấy loại phí lạ nào khác thì dừng, chụp màn hình, báo lại. Cũng xem phí tính theo **ngày làm việc (130)** hay ngày lịch: tính từ 147 ngày trở lên là hết lời, khi đó chọn None.
 - Nếu màn hình ghi rõ thuê kho thì đơn chốt muộn **không còn bị trễ**, báo lại: khi đó SAVE giữ 20.00 có lợi hơn. Không thấy ghi thì vẫn đổi SAVE sang 12.00.
 
 ## 2. Sales
@@ -170,9 +171,11 @@ Web khi đó hiện 35,29%.
 - "Products nearing expiry are prioritized for delivery": hàng già đi trước.
 - "Once a product can no longer be delivered it must be destroyed": chỉ hủy khi không giao được nữa.
 
-Vậy hàng quá già với Super vẫn giao được cho SAVE. Tài liệu ngoài nói cùng ý: một bài tình huống dạy bằng chính game này ghi hàng chỉ bị hủy khi rơi dưới mức hứa **thấp nhất**; một tài liệu mẹo chơi khuyên giữ ít nhất một khách nhận hàng ít hạn dùng.
+Vậy hàng quá già với Super vẫn giao được cho SAVE.
 
-**Nhưng cả 6 vòng đội đều hứa ba khách bằng nhau, nên chưa có số thật để kiểm.** Trường hợp xấu là game lấy khách khó nhất cho mọi khách:
+**Sách luật mùa trước (trong tài liệu mentor) viết thẳng ra điều đó:** "Stock that can no longer be delivered to **any of the customers** will constitute a loss and will be destroyed". Tức là chỉ hủy khi **không khách nào** nhận nữa. Mentor, người từng vô địch, gọi cách này là "chiến thuật bãi rác", và dặn **đừng lệch quá mạnh** kẻo khách đòi hàng tươi bị thiếu. Ví dụ của mentor lệch 85 / 75 / 65; mình chỉ lệch 76 / 72 / 68.
+
+**Cả 6 vòng đội đều hứa ba khách bằng nhau, nên vẫn chưa có số thật của mình.** Tôi đặt khả năng đoán sai khoảng **2–3%** [suy luận], trước đó tôi để dưới 10%. Trường hợp xấu là game lấy khách khó nhất cho mọi khách:
 
 | Super / Convi / SAVE | Luật theo từng khách (tin là đúng) | Nếu đoán sai |
 |---|---:|---:|
@@ -182,9 +185,27 @@ Vậy hàng quá già với Super vẫn giao được cho SAVE. Tài liệu ngo�
 | 80 / 72 / 68 | 36,3% | 21,5% |
 
 - **Vì sao dừng ở 76% chứ không lên 80%:** thêm 0,35 điểm nhưng nếu sai thì mất thêm 10 điểm. Không đáng.
-- **Round 4 nặng hơn Round 3** (trọng số 2,0 so với 1,5). Vòng này hứa lệch vừa phải là đủ để thấy luật thật. Nếu đúng, Round 4 nâng Super lên 80–84%.
+- **Round 4 nặng hơn Round 3** (trọng số 2,0 so với 1,5). Vòng này hứa lệch vừa phải là đủ để thấy luật thật. Nếu đúng, Round 4 dùng 80 / 68 / 66 hoặc mạnh hơn.
 - **Cách biết đúng hay sai sau Round 3:** xem tỷ lệ hủy của C-power 1 liter và Mango 1 liter (Round 2 thật: 3,9% và 8,8% [game]). Đúng luật thì khoảng 3% và 8%. Đoán sai thì khoảng 7% và 15% [model].
 
 ## 9. Một ô ChatGPT muốn khác: Convi 98% hay 97%
 
 ChatGPT muốn giữ 97% cho chắc. Tôi đề nghị 98%. Hai mức chỉ chênh 0,17 điểm, dưới ngưỡng hòa 0,2. Convi được giao trên 97,67% là 98% có lời; Round 1, 2 thật giao 99,1% và 98,4% [game].
+
+## 10. Một ô nên đổi thêm, chờ CEO: bật VMI cho SAVE
+
+**Đây là đổi ô, không phải thêm ô:** bật VMI thì game tự khóa SAVE ở 14.00 pm và Pallet, nên thay cho ô "chốt đơn 12.00".
+
+Đường vào: agreements > SAVE > Negotiate > Collaboration projects > VMI (tick). Contract index khi đó phải ra **0,9753** (thay cho 0,9723), các ô khác của SAVE y nguyên phiếu này.
+
+| Nếu bật VMI cho SAVE | ROI trung bình | Xấu nhất |
+|---|---:|---:|
+| Dự báo không tốt lên chút nào | −0,06 | −0,14 |
+| Đơn của SAVE bớt giật 10% | +0,28 | +0,39 |
+| Đơn của SAVE bớt giật 20% | +0,66 | +0,90 |
+
+- **Vì sao nên bật:** thua thì thua €2.500 phí, gần như hòa; được thì được nhiều. Game ghi VMI làm dự báo tốt hơn; mentor ghi "ALWAYS YES".
+- **Cái chưa biết:** game không cho số mức tốt lên, và ghi "The success of VMI depends on … the type of customer and the available space". Các mức 10%, 20% là giả định của tôi, không phải số game.
+- **Chỉ SAVE.** Bật cả ba mà vô dụng thì mất 0,28; SAVE chiếm hơn nửa doanh thu nên cùng một khoản phí được nhiều nhất.
+- Web không tính phần dự báo tốt lên, nên bật ô này trên web ROI **giảm nhẹ** từ 36,34% xuống 36,25%. Đúng như bảng, không phải lỗi.
+- **Kiểm sau Round 3:** mức giao SAVE và độ giật của Weekly demand ba mã 1 liter so với Round 2.

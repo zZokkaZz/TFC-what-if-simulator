@@ -19,7 +19,7 @@
 
 **Mẫu số gần như đứng yên.** Investment €3.707.169, trong đó nhà xưởng €2.500.000 và máy €887.500 là **91,4%** [game]. Cắt 10% tồn kho chỉ thêm khoảng 0,3 điểm ROI. Muốn tăng ROI thì phải tăng lợi nhuận: **1 điểm ROI = khoảng €37.000 mỗi round**.
 
-**Lựa chọn mới của Round 3 phần lớn không dành cho mình** [model]: tự thổi chai PET −1,86 điểm, kho Automated −0,73, MCC −0,86, supplier development −0,81, VMI từ −0,12 đến +0,06. Chỉ hai thứ có lời: kho Conventional +0,69 và horizon Long của Convi +0,24.
+**Lựa chọn mới của Round 3 phần lớn không dành cho mình** [model]: tự thổi chai PET −1,86 điểm, kho Automated −0,73, MCC −0,86, supplier development −0,81, VMI từ −0,12 đến +0,06. Chỉ hai thứ có lời: kho Conventional +0,69 và horizon Long của Convi +0,24. (Soát lại 25/12: tính đủ lợi ích tối đa thì MCC cũng chỉ hòa Conventional. VMI với khách chưa tính phần dự báo tốt lên, nên bật cho SAVE là một cược nhỏ đáng đặt: ASSUMPTIONS 70.6.)
 
 **Chỗ còn tiền là hai chỗ mình đang làm chưa tốt** [game, Round 2]:
 
@@ -244,7 +244,7 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | Dây chuyền Swiss Fill 1 / Swiss Fill 2 / MultiFlex 1 | −3,98 / −1,21 / −62,8 | |
 | Máy trộn MegaChurn / FMM 4000 | −0,26 / −2,04 | |
 | Tự thổi chai PET | −1,86 | Vốn thêm €730.000 nhưng chỉ sinh khoảng 24%, thấp hơn mức đang có nên kéo ROI xuống |
-| Kho TP Automated / MCC / tự làm | −0,73 / −0,86 / −0,69 | |
+| Kho TP Automated / MCC / tự làm | −0,73 / −0,86 / −0,69 | MCC đủ lợi ích tối đa thì hòa Conventional (+0,04), chưa trừ phí chuẩn bị pallet |
 | Đổi nhà cung cấp: cả 17 nhà chưa dùng, mỗi nhà với điều khoản **tốt nhất của chính nhà đó** (quét lại 25/12 sau khi sửa lỗi ChatGPT tìm ra) | cao nhất +0,13 | AA Packs +0,13 (phải hạ cam kết xuống 80%) · Domanga +0,07 · Boxed In 0,00 · 14 nhà còn lại lỗ 0,08 đến 2,65 |
 | Vẫn Squeeze nhưng đổi 5 ô cùng lúc: Middle, VMI, window 1 tuần, lô 0,1, đệm 4,7 | +0,29 | Từng ô riêng −0,18 đến +0,10. Dựa vào một lần đo hàng loại và lô nhỏ hơn một xe bồn: không lấy |
 | SAVE hứa 97 / 98 / 99% | +0,17 (xấu **−0,82**) / −0,50 / −2,22 | 97% chỉ hơn ở 70% số lần bốc ngẫu nhiên. **Riêng khi chạy 4 ca thì nên hứa 97%:** +0,42, xấu +0,08 |
@@ -262,7 +262,7 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | Trả nhà cung cấp 7 tuần thay vì 8 | −0,02 đến −0,24 mỗi nhà | 8 tuần là trần của game |
 | 70 phép đổi điều khoản nhà cung cấp (quality, trade unit, delivery window, thời hạn trả, transport) | cao nhất +0,10 | Cam High → Middle: giá rẻ 2%, hàng loại 0,9 → 2,5%. Mức 2,5% dựa trên đúng một lần đo ở vòng thử |
 | Thêm nhà cung cấp phụ (dual sourcing) | lỗ chắc | Phí €20.000 mỗi vòng cho một nhà [game]. Nếu mọi nguyên liệu luôn đủ 100% cũng chỉ lời €13.394 |
-| VMI với khách / nhà cung cấp | −0,12 đến +0,06 | |
+| VMI với khách / nhà cung cấp | −0,12 đến +0,06 | Chưa tính phần dự báo tốt lên. **VMI cho SAVE** thay ô chốt đơn 12.00: vô dụng thì −0,06, đơn bớt giật 10% thì +0,28 (ASSUMPTIONS 70.6) |
 | Bỏ bán một mã, hoặc một cặp khách × mã | −0,5 trở xuống | Nhẹ nhất là bỏ Mango 1 liter ở Super, vẫn lỗ |
 | **Tắt kiểm hàng Transparant** | +0,12 | **Vẫn không tắt.** Game ghi TopSpeed 1 cần bao bì đúng chuẩn tuyệt đối, sai là "break down irrevocably" |
 | **Frozen period 1 / 2 / 4 / 5 / 6 tuần** (đo riêng ngoài web 25/12, tính cả lợi lẫn hại) | −0,94 / −0,13 / −0,18 / −0,73 / −2,37 | **Giữ 3.** 2, 3, 4 tuần hòa nhau. Chưa vòng nào thử; phần hại là giả định 2,5 điểm đạt kế hoạch mỗi tuần (ASSUMPTIONS 70.4) |

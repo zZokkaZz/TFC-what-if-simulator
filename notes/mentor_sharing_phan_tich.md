@@ -275,3 +275,16 @@ Số ROI dưới đây do model tính, chạy lại hôm nay bằng `OFFICIAL=1 
 - độ dốc SL theo adherence.
 
 Làm như đã làm với trial.
+
+## 5. Soát lại ngày 25/12/2026 (trước Round 3 chính thức)
+
+Bản phân tích trên viết cho Round 1, khi game chưa mở VMI, thuê kho, MCC. Đọc lại thì có bốn thứ dùng được cho Round 3, chi tiết ở `ASSUMPTIONS.md` mục 70.1, 70.3, 70.6:
+
+| Ý trong tài liệu | Dùng vào đâu |
+|---|---|
+| Sách luật mùa trước nằm trong `TFC_Relationship.pdf` (zip gốc `Sharing VSCC Từ A-Z.zip`, một trang khổ lớn, chữ chọn được): "Stock that can no longer be delivered to any of the customers will constitute a loss and will be destroyed" | Xác nhận luật hạn dùng theo từng khách của bộ 15 ô |
+| "Chiến thuật bãi rác": một khách nhận hàng ít hạn dùng; đừng lệch quá mạnh | Giữ 76 / 72 / 68 cho Round 3 |
+| "VMI (Sales): ALWAYS YES" | Đề nghị bật cho SAVE, chờ CEO |
+| Thuê kho: tự làm rẻ hơn một chút vẫn nên thuê, vì hết lo giờ cao điểm | Giữ Conventional; canh câu "handling costs" |
+
+Khớp sẵn với bộ 15 ô: tải máy 75–85%, frozen period dài hơn chu kỳ và ngắn hơn promotion horizon, hàng bán chậm không để chu kỳ dài. Mục "See the results beforehand" trong tài liệu: **không dùng**.

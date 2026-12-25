@@ -89,7 +89,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       out.push({
         id: 'r3-outsource', severity: 'warn', from: 'Ops', to: ['SC', 'Finance'],
         title: `Thuê ngoài kho thành phẩm (${x.type}): €${n0(x.total)} một round`,
-        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Tính ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc như phí tràn kho của cả 6 vòng; nếu riêng dịch vụ này tính 182 ngày lịch thì phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ''}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
+        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Tính ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc như phí tràn kho của cả 6 vòng; nếu riêng dịch vụ này tính 182 ngày lịch thì phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ' Chưa thấy hóa đơn thật: nếu Info Center ghi thêm phí xử lý riêng cho mỗi pallet thì chưa tính.'}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
         roi: [imp('Thuê ngoài kho TP', /^Outsourcing finished goods/), imp('Kho TP tự làm', /^(Pallet locations finished|Overflow finished|Outbound permanent|Outbound flexible)/)],
       });
     }
@@ -97,7 +97,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     if (vc.length) out.push({
       id: 'r3-vmi-cust', severity: 'info', from: 'Sales', to: ['SC', 'Finance'],
       title: `VMI với khách: ${vc.join(', ')}`,
-      detail: `Game tự đặt deadline ${r3.vmiCustomer.orderDeadline} và ${r3.vmiCustomer.tradeUnit}. Khách đang ở deadline sớm hơn thì mức giao giảm; muộn hơn thì tăng. Tự đổi hai ô đó cho cùng CI mà không mất phí. Lợi ích dự báo, hủy hàng: thiếu dữ liệu, chưa tính.`,
+      detail: `Game tự đặt deadline ${r3.vmiCustomer.orderDeadline} và ${r3.vmiCustomer.tradeUnit}. Khách đang ở deadline sớm hơn thì mức giao giảm; muộn hơn thì tăng. Tự đổi hai ô đó cho cùng CI mà không mất phí. Lợi ích dự báo, hủy hàng: game không cho số, chưa tính nên ROI thật có thể cao hơn; game ghi thành công tùy loại khách và chỗ trống ở kho khách.`,
       roi: [imp('Phí VMI khách', /^VMI với khách/), imp('Penalty service level', PEN)],
     });
     const sd = COMPONENTS.filter((c) => cur.purchasing.supplierDevelopment?.[c]);
@@ -383,7 +383,7 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
     out.push({
       id: 'sales-shelf-split', severity: 'warn', from: 'Sales', to: ['SC', 'Finance'],
       title: `Ba khách hứa hạn dùng khác nhau: ROI ${pct(res.finance.roi, 2)}, nếu đoán sai luật thì còn ${pct(roiStrictestShelf(cur, data), 2)}`,
-      detail: `Luật game nói theo từng khách: hàng quá già với khách này vẫn giao được cho khách đòi thấp hơn, chỉ hủy khi không khách nào nhận. Chưa vòng nào đội hứa khác nhau nên chưa có số thật để kiểm. ROI thứ hai là trường hợp xấu: game lấy mức cao nhất (${pct(Math.max(...shelfs), 0)}) cho mọi khách.`,
+      detail: `Luật game nói theo từng khách: hàng quá già với khách này vẫn giao được cho khách đòi thấp hơn, chỉ hủy khi không khách nào nhận (sách luật mùa trước viết thẳng: "any of the customers"). Chưa vòng nào đội hứa khác nhau nên chưa có số thật để kiểm. ROI thứ hai là trường hợp xấu: game lấy mức cao nhất (${pct(Math.max(...shelfs), 0)}) cho mọi khách.`,
       roi: [imp('Contracted sales (3 khách)', /^Contracted sales/), imp('Costs of scrap (ước lượng)', /^Costs of scrap$/), imp('Penalty service level (3 khách)', PEN)],
     });
   }

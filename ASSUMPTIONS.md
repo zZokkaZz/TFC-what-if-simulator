@@ -1479,9 +1479,9 @@ Phí, hệ số đọc từ `TFC_Official_R3.xlsx` → `data.newOptionsR3`. Mọ
 | Lựa chọn | Đã tính | Ước lượng hoặc chưa tính |
 |---|---|---|
 | Thuê ngoài kho thành phẩm | Bỏ phí chỗ, tràn, người, thời vụ; trả theo biểu phí | "Mỗi ngày" = 130 ngày làm việc (`outsourceFgDays`), pallet trung bình. Phí hủy tính như mẻ nào cũng có hủy (cận trên) |
-| MCC | Phí năm + biểu phí Automated | Lợi ích để 0 (`mccBenefitShare`), phí chuẩn bị pallet: thiếu dữ liệu |
+| MCC | Phí năm + biểu phí Automated | Lợi ích để 0 (`mccBenefitShare`), phí chuẩn bị pallet: thiếu dữ liệu (chấm lại khi tính đủ lợi ích: mục 70.6) |
 | Tự thổi chai PET | Phí ½ năm, vốn, giá phôi, chỗ chứa, số chuyến | Điện, người, hỏng máy của module: thiếu dữ liệu |
-| VMI khách | Đặt deadline 14.00 và Pallet như game, CI bảng, phí | Dự báo tốt hơn, hủy ít hơn: thiếu dữ liệu |
+| VMI khách | Đặt deadline 14.00 và Pallet như game, CI bảng, phí | Dự báo tốt hơn, hủy ít hơn: thiếu dữ liệu (điểm hòa vốn: mục 70.6) |
 | VMI NCC | CI đo được, phí | Lower / upper limit: chưa tính. Bật thì NCC giữ tồn thay cho safety stock và lot size của SC, model vẫn tính theo số SC đặt nên **đẹp hơn thật** |
 | Supplier development | Chỉ phí | Mức cải thiện: thiếu dữ liệu |
 | Promotion horizon | CI đo ở R3 | Tác động lên kế hoạch |
@@ -1746,7 +1746,14 @@ Mẻ tối thiểu lớn hơn nhu cầu một chu kỳ thì phải chờ đủ m
 
 Suy ra: hàng quá già với Super vẫn giao được cho SAVE; chỉ hủy khi già hơn mức hứa **thấp nhất**. Web cũ lấy khách khó nhất cho mọi khách, nên nâng riêng Super bị phạt oan và hạ riêng SAVE không được lợi gì.
 
-**Nguồn ngoài cùng ý** (chỉ đọc qua trích đoạn của công cụ tìm kiếm, chưa mở được bản gốc): bài tình huống khóa MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement"); một tài liệu mẹo chơi của sinh viên ĐH Melbourne (giữ ít nhất một khách nhận hàng ít hạn dùng); một bộ slide Level 2 năm 2018 (hạ hạn dùng của một khách để "dump" hàng sắp hết hạn).
+**Chữ rõ nhất nằm ở sách luật mùa trước** (thêm 25/12/2026, chép trong sơ đồ `TFC_Relationship.pdf` của mentor, zip gốc ở thư mục gốc repo). Bản năm nay viết gọn lại từ đây, không có chỗ nào ngược:
+
+- "When delivering to customer, wherever possible product with closest shelf life expiry date - within shelf life agreement with customer - will be delivered to customer. Stock that can no longer be delivered to **any of the customers** will constitute a loss and will be destroyed."
+- "if finished product is stocked for too long, it will not be able to be delivered to **any customers**. In that event, the finished product will have to be destroyed."
+
+**Người từng chơi nói cùng ý:** mentor (vô địch mùa trước) gọi cách để một khách hạn dùng rất thấp là "chiến thuật bãi rác", tức hàng già dồn cho khách đó, và dặn **đừng lệch quá mạnh**: khách đòi hàng tươi sẽ thiếu hàng (ví dụ của mentor lệch 85 / 75 / 65). Bộ 15 ô chỉ lệch 76 / 72 / 68. Tài liệu này có trong repo từ đầu; khi quét ngày 25/12 tôi đã bỏ sót.
+
+**Nguồn ngoài cùng ý** (chỉ đọc qua trích đoạn của công cụ tìm kiếm, chưa mở được bản gốc): bài tình huống khóa MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement"); một tài liệu mẹo chơi của sinh viên ĐH Melbourne (giữ ít nhất một khách nhận hàng ít hạn dùng); một bộ slide Level 2 năm 2018 (hạ hạn dùng của một khách để "dump" hàng sắp hết hạn); sách hướng dẫn game bản VILAS (chép y câu "any of the customers" ở trên).
 
 **Chưa có số game.** Cả 6 vòng đã chơi đều hứa ba khách bằng nhau (thử 75%; chính thức 75, 68, 72%). Bằng nhau thì hai cách tính ra cùng từng số (test khóa).
 
@@ -1779,7 +1786,15 @@ TB 10 tình huống, các ô khác như bộ 15 ô:
 | 78 / 72 / 68 | 36,11 | 27,84 |
 | 80 / 72 / 68 | 36,28 | 21,46 |
 
-- Chọn theo xác suất đoán sai: 3% thì 80/68/66 tốt nhất; 5% thì 77–78/68; 10% thì 75–76/68; 20% thì 74/68–70. **Round 3 chọn 76/72/68.** Đúng luật thì Round 4 (trọng số 2,0) nâng Super lên 80–84%, SAVE 66%, được thêm khoảng 0,4–0,8.
+- **Xác suất đoán sai: khoảng 2–3% [suy luận]**, trước đó tôi để dưới 10%. Hạ vì câu "any of the customers" ở mục 70.1.
+- Dò 84 bộ ba hạn dùng, ROI kỳ vọng theo xác suất đoán sai:
+
+| Đoán sai | 0% | 2% | 3% | 5% | 10% | 20% |
+|---|---:|---:|---:|---:|---:|---:|
+| 76 / 72 / 68 | 35,93 | 35,84 | 35,79 | 35,70 | 35,48 | 35,03 |
+| Tốt nhất ở mức đó | 36,52 (80/68/66) | 36,20 (80/68/66) | 36,05 (80/68/66) | 35,82 (78/68/68) | 35,56 (75/68/68) | 35,33 (72/70/70) |
+
+- **Round 3 giữ 76/72/68.** 80/68/66 chỉ hơn khoảng 0,3 mà đoán sai thì còn 20,8%. Đúng luật thì Round 4 (trọng số 2,0) dùng 80/68/66 hoặc mạnh hơn, được thêm khoảng 0,4–0,8.
 - Bộ 15 ô hơn bộ 13 ô ở cả 10 tình huống (+0,9) và ở mọi lần bốc ngẫu nhiên (rủi ro đoán sai luật không nằm trong hai phép thử này, xem cột phải).
 - **Kiểm sau Round 3** (tỷ lệ hủy): C-power 1 liter và Mango 1 liter, Round 2 thật 3,9 và 8,8% [game]. Đúng luật khoảng 3 và 8%; đoán sai khoảng 7 và 15% [model].
 - Web có cảnh báo `sales-shelf-split`: hứa khác nhau thì ghi ngay ROI còn bao nhiêu nếu đoán sai.
@@ -1815,3 +1830,33 @@ Cả 42 ô mã × vòng của hai game đều để 3 tuần, nên không có s�
 | Kiểu đo mức giao (Units / Order lines / Orders) | game khóa ở Round 3 | Không chọn được |
 
 Quét lại 25/12 quanh bộ 15 ô: ngoài việc nâng tiếp hạn dùng của Super (mục 70.3), không ô đơn lẻ nào thêm được 0,2 điểm mà không làm tình huống xấu tệ đi (SAVE hứa 97%: +0,22 nhưng xấu −0,76).
+
+### 70.6 Soát lại theo sách luật mùa trước: VMI với khách, MCC, phí của kho thuê (25/12/2026), KHÔNG đổi số nào trên web
+
+Nguồn: chữ trong sơ đồ của mentor (mục 70.1). Bản năm nay chỉ có tóm tắt tiếng Việt của đội cho ba mục này (`R3_Sales_vmi`, `R3_Ops_moi`).
+
+**a. VMI với khách: lỗ nhỏ, lời có thể lớn.**
+
+- [game] Bật thì game tự đặt Order deadline 14.00 và Pallet, phí €5.000 một năm. Chữ luật mùa trước: "The Fresh Connection can use this information to improve the quality of forecasts"; "The success of VMI depends on several factors, including the type of customer and the available space that customers have in their distribution centers". Không cho con số nào.
+- Mentor: "VMI (Sales): ALWAYS YES", vì ít hủy hàng hơn, mức giao cao hơn, sản xuất ổn định hơn.
+- Web chỉ tính chỉ số giá, phí và giờ chốt đơn, **không** tính phần dự báo tốt lên. Vì vậy mọi lần quét trước đều ra lỗ nhẹ.
+- Đo phần còn thiếu bằng mô phỏng từng ngày (10 mô hình × 120 lần × 6 mã): cho cỡ đơn của khách đó bớt giật x%, lấy tỷ lệ hụt và hủy đưa vào 10 tình huống. **Mức x là giả định, chưa có số game.**
+
+| Bộ 15 ô, đổi thành (TB \| xấu nhất, so với 35,93 \| 34,68) | Không tốt lên | Bớt giật 5% | 10% | 20% | 30% |
+|---|---:|---:|---:|---:|---:|
+| **VMI cho SAVE** (thay ô chốt đơn 12.00) | −0,06 \| −0,14 | +0,09 \| +0,10 | +0,28 \| +0,39 | +0,66 \| +0,90 | +1,00 \| +1,32 |
+| VMI cho cả ba khách | −0,28 \| −0,39 | | +0,27 \| +0,43 | +0,79 \| +1,13 | |
+| VMI riêng Convi / riêng Super | −0,10 / −0,12 | | | | |
+
+- Hòa vốn của SAVE: bớt giật khoảng 2%. SAVE lấy hơn nửa doanh thu nên được nhiều nhất cho cùng một khoản phí.
+- Phí dòng đơn của kho thuê không đáng kể: SAVE 6,7 dòng mỗi tuần, €519 cả vòng. VMI làm số dòng gấp đôi cũng chỉ mất 0,01 điểm.
+- **Đề nghị: bật cho SAVE.** Chưa nằm trong bộ 15 ô, chờ CEO. Chỉ số giá SAVE khi đó 0,9753.
+
+**b. MCC: đủ lợi ích tối đa cũng chỉ hòa Conventional.** Các lần quét trước để lợi ích bằng 0. Tính đủ (−5% phân phối, +0,5% giá): 35,97 | 34,72. Được nửa: 35,53 | 34,28. Chưa trừ phí chuẩn bị pallet. Không chọn.
+
+**c. Conventional: một câu luật phải để ý.** Bản mùa trước viết: thuê kho thì không còn phí chỗ và phí người, "Instead, handling costs are incurred for making the pallets available for storage in the outsourced warehouse". Hai cách hiểu:
+
+- Chính là phí nhận €1,25 mỗi pallet và phí xuất, đã tính [suy luận, nghiêng về cách này]: bảng lãi lỗ mùa trước có một dòng tên "Outsourcing Handling", và mentor chỉ nêu ba loại phí (lưu, nhận, xuất).
+- Một phí riêng ngoài biểu phí. Lời của Conventional so với tự làm là €23.985, chia 10.597 pallet: **phí thêm trên €2,26 mỗi pallet thì hết lời**. Nếu là 6 phút người cho mỗi pallet: tính lương người cố định thì còn hơn 0,10 điểm, tính giá thời vụ €42 thì thua 0,56.
+
+Cần đội chép nguyên văn đoạn Outsourcing trong Info Center năm nay (chỉ xem, không nộp).
