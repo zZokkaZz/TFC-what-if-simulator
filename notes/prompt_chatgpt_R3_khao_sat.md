@@ -108,6 +108,7 @@ Mỗi quy luật ghi: công thức đơn giản nhất · bao nhiêu điểm d�
 Dò từ **ít nhất 5 điểm xuất phát khác hẳn nhau** (bộ đang nhập, 3 ca, máy khác, đệm rất thấp, đệm rất cao…), cộng những gì tìm được ở lượt 2–4. Ra **3 bộ**: an toàn, cân bằng, tấn công. Mỗi bộ: JSON, bảng 10 tình huống, `xacsuat lan=400`, và **5 cách nó có thể gãy** kèm mức mà nó hết lời. Nói bộ nào bạn sẽ nộp nếu đó là tiền của bạn.
 
 ### Lượt 6. Mở `99_CHI_MO_O_LUOT_6/`, so với Claude
+- **Đọc `00_DOC_TRUOC.md` trong đó trước.** Claude đã sửa bộ chấm sau khi phần `cong_cu/` này khóa; bộ chấm mới, bộ đề nghị mới và năm câu cần bạn trả lời nằm ở đó.
 - Bảng: `Điều | Bạn | Claude | Ai đúng, theo số nào`. Đánh dấu thứ **chỉ bạn thấy** và thứ **chỉ Claude thấy**.
 - Đánh thẳng vào bộ Claude đề nghị: tìm một số [game] làm nó thua.
 - Bộ cuối cùng bạn đề nghị nộp, một khối JSON.
