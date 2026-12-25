@@ -4,7 +4,7 @@
 > ROI [model]: web 36,25% · trung bình 10 tình huống 35,87% · xấu nhất 34,53%. Để nguyên như đang nhập: 29,62% | 28,54%. Round 2 web đoán cao hơn thật 2,9 điểm; lặp lại thì còn khoảng 33%.
 > **Không ai bấm Calculate chung của round: đó là nộp bài, chỉ CEO bấm.** Calculate trong form Negotiate chỉ tính giá; đúng số thì bấm Deal để lưu. **Không bấm Terminate.**
 
-**Tình trạng 25/12/2026, chiều: ĐÃ NHẬP ĐỦ 15/15 Ô**, soát theo ảnh màn hình CEO gửi (lần đầu sai hai ô: Convi promotion horizon và safety stock Orange/C-power PET, đã sửa). Các ô khác giữ đúng số Round 2. Production interval tool ra **96,9 giờ, 81%** (chạy 80,7 · đổi vị 11,2 · đổi cỡ 5,1) [game]. **Chưa biết CEO đã bấm nộp chưa.** Chưa ai gửi nguyên văn mục Outsourcing: phí tính theo ngày làm việc thì thuê kho hơn không thuê 0,69 điểm (35,87 so với 35,18), tính cả cuối tuần thì thua 1,35 điểm (33,83) [model]; bằng chứng nghiêng hẳn về ngày làm việc (11 trên 12 số phí tràn kho khớp 130 ngày, bãi tank thuê ngoài 5 ngày mỗi tuần).
+**Tình trạng 25/12/2026, chiều: ĐÃ NHẬP ĐỦ 15/15 Ô**, soát theo ảnh màn hình CEO gửi (lần đầu sai hai ô: Convi promotion horizon và safety stock Orange/C-power PET, đã sửa). Các ô khác giữ đúng số Round 2. Production interval tool ra **96,9 giờ, 81%** (chạy 80,7 · đổi vị 11,2 · đổi cỡ 5,1) [game]. **Chưa biết CEO đã bấm nộp chưa.** **Mục Outsourcing đã đọc 25/12: Conventional không có phí riêng nào ngoài biểu phí đã tính, giữ Conventional** (chỉ MCC mới có thêm phí chuẩn bị pallet). Game không ghi "mỗi ngày" có tính cuối tuần không: tính ngày làm việc thì thuê kho hơn không thuê 0,69 điểm (35,87 so với 35,18), tính cả cuối tuần thì thua 1,35 điểm (33,83) [model]; bằng chứng nghiêng hẳn về ngày làm việc (11 trên 12 số phí tràn kho khớp 130 ngày, bãi tank thuê ngoài 5 ngày mỗi tuần).
 
 **Xem trên web:** bấm nút **"Nạp phiếu nộp R3"** ở thanh trên, ROI phải hiện 36,25%. Trong chế độ nhóm nút này mở kịch bản riêng trên máy người bấm, không đổi bản chung của nhóm.
 
@@ -13,7 +13,7 @@
 | Phòng | Ô trong game | Đang là | Đổi thành |
 |---|---|---|---|
 | Operations | bottling > TopSpeed 1 > Number of shifts | 4 | **3** |
-| Operations | outbound > Outsource finished goods warehouse | None | **Conventional** (đọc mục Outsourcing trong Info Center trước) |
+| Operations | outbound > Outsource finished goods warehouse | None | **Conventional** (đã đọc mục Outsourcing 25/12: không có phí riêng) |
 | Supply Chain | Orange 1 liter: safety stock | 3.1 | **2.3** |
 | Supply Chain | Orange/Mango 1 liter: safety stock | 1.8 | **3.0** |
 | Supply Chain | Orange/Mango 1 liter: production interval | 14 | **10** |

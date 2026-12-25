@@ -1859,7 +1859,11 @@ Nguồn: chữ trong sơ đồ của mentor (mục 70.1). Bản năm nay chỉ c
 - Chính là phí nhận €1,25 mỗi pallet và phí xuất, đã tính [suy luận, nghiêng về cách này]: bảng lãi lỗ mùa trước có một dòng tên "Outsourcing Handling", và mentor chỉ nêu ba loại phí (lưu, nhận, xuất).
 - Một phí riêng ngoài biểu phí. Lời của Conventional so với tự làm là €23.985, chia 10.597 pallet: **phí thêm trên €2,26 mỗi pallet thì hết lời**. Nếu là 6 phút người cho mỗi pallet: tính lương người cố định thì còn hơn 0,10 điểm, tính giá thời vụ €42 thì thua 0,56.
 
-Cần đội chép nguyên văn đoạn Outsourcing trong Info Center năm nay (chỉ xem, không nộp).
+**Đã đọc bản năm nay (đội chép từ Info Center > Finished goods warehouse, 25/12/2026): không có phí riêng.** Năm nay câu đó viết lại thành trả phí "for storage and shipment at the outsourced location", tức là chính ba khoản trong biểu phí (lưu €1,30 mỗi pallet mỗi ngày, nhận €1,25 mỗi pallet, xuất €3,00 mỗi order line; hủy €2,50 mỗi lô). Câu "handling costs are incurred for preparing production pallets" chỉ còn ở **MCC**. Vậy cách hiểu thứ nhất đúng [game], và MCC còn kém hơn số đã chấm.
+
+Biểu phí trong model khớp từng số. Số lượng cũng khớp kiểu đếm của game: Round 2 kho thành phẩm 20 order line và 405 pallet mỗi tuần, phương án nộp 533 order line và 10.597 pallet mỗi vòng. Bộ nộp: Conventional €202.575 so với tự làm €226.024 (1.250 chỗ, 3 FTE). Automated 35,17 | 33,84 và MCC (lợi ích để 0) 35,04 | 33,70, đều kém Conventional 35,87 | 34,53 [model].
+
+Còn một điều game không ghi: "per day" là ngày làm việc hay ngày lịch. Phí tràn kho nằm ngay cùng mục, cùng cách viết, và 11 trên 12 số cũ khớp 130 ngày làm việc. Kiểm lại bằng lãi lỗ Round 3.
 
 ### 70.7 Kiểm lượt 1 của Gemini (Antigravity, 25/12/2026): KHÔNG đổi ô nào, không đổi model
 
