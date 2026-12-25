@@ -26,7 +26,7 @@ Mười hai ô còn lại **y như phiếu 13 ô**.
 |---|---|---|
 | Number of shifts | 4 | **3** |
 
-- **SMED, Increase speed, Solve breakdowns training phải còn bật**, Preventive maintenance vẫn "A little". Ở 3 ca mà lỡ tắt Increase speed thì mất 1,1 điểm ROI, xấu thì mất 2,6.
+- **SMED, Increase speed, Solve breakdowns training phải còn bật**, Preventive maintenance vẫn "A little". Ở 3 ca mà lỡ tắt Increase speed thì mất 1,0 điểm ROI, xấu thì mất 2,0.
 - Lưu xong mở **Production interval tool**: Utilization rate phải từ 67% lên **80%** [game, đội đã bấm thử]. Khi Supply Chain nhập xong phần của mình thì khoảng 81%.
 - Dây chuyền, máy trộn, kho nguyên liệu (400 chỗ, 2 FTE, intake 3 ngày), bốn ô kiểm hàng đang bật: **giữ nguyên**.
 
@@ -182,7 +182,7 @@ Vậy hàng quá già với Super vẫn giao được cho SAVE. Tài liệu ngo�
 | 80 / 72 / 68 | 36,3% | 21,5% |
 
 - **Vì sao dừng ở 76% chứ không lên 80%:** thêm 0,35 điểm nhưng nếu sai thì mất thêm 10 điểm. Không đáng.
-- **Round 4 đáng gấp rưỡi Round 3.** Vòng này hứa lệch vừa phải là đủ để thấy luật thật. Nếu đúng, Round 4 nâng Super lên 80–84%.
+- **Round 4 nặng hơn Round 3** (trọng số 2,0 so với 1,5). Vòng này hứa lệch vừa phải là đủ để thấy luật thật. Nếu đúng, Round 4 nâng Super lên 80–84%.
 - **Cách biết đúng hay sai sau Round 3:** xem tỷ lệ hủy của C-power 1 liter và Mango 1 liter (Round 2 thật: 3,9% và 8,8% [game]). Đúng luật thì khoảng 3% và 8%. Đoán sai thì khoảng 7% và 15% [model].
 
 ## 9. Một ô ChatGPT muốn khác: Convi 98% hay 97%
