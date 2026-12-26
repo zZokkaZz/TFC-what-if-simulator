@@ -25,6 +25,12 @@ const lechNay = (r: string) => { const x = nay.find((y) => y.round === r); retur
 const { bangDiem } = await import('./cham-r3'), { withC } = await import('./do-phuong-an-r3');
 const pa = (f: string) => JSON.parse(readFileSync(f, 'utf8')), [d0, d9, d13, d4, d15] = [{}, pa('notes/R3_chot_cuoi.json'), pa('notes/R3_chot_moi.json'), { ...pa('notes/R3_chot_moi.json'), 'ops.shifts': 4 }, pa('notes/R3_chot_15_o.json')].map((x) => bangDiem(x));
 let dSai = 0; withC({ shelfLifeByCustomer: 0 }, () => { dSai = bangDiem(pa('notes/R3_chot_15_o.json')).tb; }); // bộ 15 ô nếu game lấy khách khó nhất cho mọi khách
+// Bộ 15 ô ĐÃ NỘP Round 3: số web đoán từng dòng, để chấm khi có file kết quả
+const { cham: chamDu } = await import('./mo-hinh-cho-ai');
+const NOP = pa('notes/R3_chot_nop.json'), dn = chamDu(NOP), L3 = dn.r.ops.line, KHO3 = dn.r.ops.fgOutsource!, giao3 = (k: string) => pc(dn.r.sales.customers.find((x) => x.customer === k)!.slOrderLines, 1);
+const huy3 = (r: typeof dn.r, k: string) => pc(r.sc.products.find((x) => x.sku === k)!.obsoleteEst, 1);
+let sai3 = dn.r; withC({ shelfLifeByCustomer: 0 }, () => { sai3 = chamDu(NOP).r; }); // nếu mình hiểu sai luật hạn dùng
+const kho182 = KHO3.total + KHO3.storage * (182 / 130 - 1); // nếu phí "mỗi ngày" tính theo ngày lịch
 
 const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 102
 
@@ -32,11 +38,15 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 > Dựng bằng \`npx tsx scripts/chat-moi-r3.ts\`. Đừng sửa tay: sửa lời trong script rồi chạy lại.
 > Nhãn số: **[game]** chép từ file kết quả · **[model]** simulator tính · **[suy luận]** phép tính trên số game · **[luật]** luật game.
 
+> **MỚI NHẤT, 26/12/2026: Round 3 đã nộp, đã có kết quả. ROI khoảng 34,67%, hạng 1 [CEO báo, chưa có file].** Lúc nộp, web đoán ${pc(dn.r.finance.roi, 2)}; trung bình 10 tình huống ${nf(dn.tb, 2)}%, xấu nhất ${nf(dn.xau, 2)}%. Round 4 là vòng cuối, trọng số 2,0.
+> Đang chờ hai thứ: file kết quả Round 3 (câu lệnh \`notes/cau_lenh_R4/1_KET_QUA_ROUND_3.txt\`) và màn hình Round 4 của bốn phòng (câu lệnh 2 đến 5 cùng thư mục). **Có file thì làm mục 12b. Chưa có file Round 3 thì chưa chốt ô Round 4 nào.**
+> Các mục dưới viết trước khi có kết quả; chỗ nào nói "chờ nộp" thì hiểu là đã nộp.
+
 ## 0. Tình trạng trong 10 dòng
 
 1. Game The Fresh Connection, vòng chính thức. Đã xong Round 2: **ROI ${pc(roi2, 2)}, hạng ${top.position}**, đội đầu ${pc(top.topRoi, 2)} [game].
 2. ROI có trọng số ${pc(top.weightedRoi, 2)}, hạng ${top.weightedPosition}, đội đầu ${pc(top.topWeightedRoi, 2)} [game]. Trọng số R2 1,0 · **R3 1,5 · R4 2,0**: R3 đáng tiền hơn R2.
-3. **Quyết định Round 3: ĐÃ CHỐT 25/12, phiếu nộp là \`notes/R3_phieu_nop.md\`** (15 ô, SAVE dùng VMI; \`notes/R3_chot_nop.json\`; KPI của 4 phòng ở cuối phiếu). **Chiều 25/12 đã nhập đủ 15/15 ô vào game, soát theo ảnh màn hình; chờ CEO bấm nộp.** Web bản chung có nút "Nạp phiếu nộp R3". Phần sau của mục này là đường đi tới đó. CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, sửa 15 chỗ web tính sai (ASSUMPTIONS 68, 69), ra bản đề nghị 13 ô, gồm chạy 3 ca (\`notes/R3_phieu_nhap_13_o.md\`). ChatGPT phản biện vòng 4 ngày 25/12: đồng ý 3 ca và 12 trên 13 ô, chỉ muốn Convi giữ 97% (chênh 0,17 điểm, hòa; ASSUMPTIONS 69.13). Cùng ngày quét các ô chưa từng động vào, tìm ra hướng mới: **hứa hạn dùng riêng từng khách**. Có **bản đề nghị 15 ô** (\`notes/R3_phieu_nhap_15_o.md\`, \`notes/R3_chot_15_o.json\`) = 13 ô + Super 76%, SAVE 68%, đệm Orange 1 liter 2,3. **Chờ CEO chốt.** ROI trung bình 10 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô giữ 4 ca ${nf(d4.tb, 2)}% · 13 ô ${nf(d13.tb, 2)}% · **15 ô ${nf(d15.tb, 2)}%**; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d4.xau, 2)} / ${nf(d13.xau, 2)} / ${nf(d15.xau, 2)}%. **Rủi ro riêng của bộ 15 ô:** chưa vòng nào hứa ba khách khác nhau; nếu game lấy khách khó nhất cho mọi khách thì còn ${nf(dSai, 2)}% (ASSUMPTIONS 70). **Nói với đội: khoảng 36%, thường nằm 33–38%.** Thứ lật được 3 ca: máy phải chạy thêm từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không theo; về 4 ca thì SAVE hứa 97%.
+3. **Quyết định Round 3: ĐÃ CHỐT 25/12, phiếu nộp là \`notes/R3_phieu_nop.md\`** (15 ô, SAVE dùng VMI; \`notes/R3_chot_nop.json\`; KPI của 4 phòng ở cuối phiếu). **Chiều 25/12 đã nhập đủ 15/15 ô vào game, soát theo ảnh màn hình. Đã nộp; kết quả ở khung trên cùng.** Web bản chung có nút "Nạp phiếu nộp R3". Phần sau của mục này là đường đi tới đó. CEO chốt bộ 9 ô ngày 24/12 (\`notes/R3_phieu_nhap.md\`). Cùng ngày soát lại model từ A đến Z, sửa 15 chỗ web tính sai (ASSUMPTIONS 68, 69), ra bản đề nghị 13 ô, gồm chạy 3 ca (\`notes/R3_phieu_nhap_13_o.md\`). ChatGPT phản biện vòng 4 ngày 25/12: đồng ý 3 ca và 12 trên 13 ô, chỉ muốn Convi giữ 97% (chênh 0,17 điểm, hòa; ASSUMPTIONS 69.13). Cùng ngày quét các ô chưa từng động vào, tìm ra hướng mới: **hứa hạn dùng riêng từng khách**. Có **bản đề nghị 15 ô** (\`notes/R3_phieu_nhap_15_o.md\`, \`notes/R3_chot_15_o.json\`) = 13 ô + Super 76%, SAVE 68%, đệm Orange 1 liter 2,3. **Chờ CEO chốt.** ROI trung bình 10 tình huống [model]: đang nhập ${nf(d0.tb, 2)}% · 9 ô ${nf(d9.tb, 2)}% · 13 ô giữ 4 ca ${nf(d4.tb, 2)}% · 13 ô ${nf(d13.tb, 2)}% · **15 ô ${nf(d15.tb, 2)}%**; xấu nhất ${nf(d0.xau, 2)} / ${nf(d9.xau, 2)} / ${nf(d4.xau, 2)} / ${nf(d13.xau, 2)} / ${nf(d15.xau, 2)}%. **Rủi ro riêng của bộ 15 ô:** chưa vòng nào hứa ba khách khác nhau; nếu game lấy khách khó nhất cho mọi khách thì còn ${nf(dSai, 2)}% (ASSUMPTIONS 70). **Nói với đội: khoảng 36%, thường nằm 33–38%.** Thứ lật được 3 ca: máy phải chạy thêm từ khoảng 9%, hoặc nhu cầu tăng thật từ 5% mà forecast không theo; về 4 ca thì SAVE hứa 97%.
 4. Mục tiêu: ROI R3 cao hơn R2 vài điểm. Mục 11 nói cần bao nhiêu tiền cho mỗi điểm.
 5. Model là web app trong repo này, đã sửa sau R1 và R2. Từ 24/12 mức giao từng khách **neo vào số thật Round 2**. Dùng để **so phương án**, không để đoán con số ROI.
 6. Lúc nộp bài, model lệch −4,09 điểm ở R1 và +2,87 điểm ở R2. Coi sai số dự báo là 3–4 điểm.
@@ -73,6 +83,7 @@ ${tbl(['#', 'File', 'Cỡ', 'Đọc để biết'], [
   ['6', '`OFFICIAL_R1_ANALYSIS.md`', kb('OFFICIAL_R1_ANALYSIS.md'), 'R1: vì sao 22,53%, đội đầu thắng ở đâu, model sửa gì'],
   ['7', '`OFFICIAL_R2_ANALYSIS.md`', kb('OFFICIAL_R2_ANALYSIS.md'), 'R2: từng dòng game so với model, mục 11 là cơ hội R3'],
   ['7b', '`notes/R3_official_doc_file.md`', kb('notes/R3_official_doc_file.md'), '**Round 3: cái mới, cái đổi so với R2, đáng bao nhiêu ROI, thiếu gì**'],
+  ['7a', '`notes/cau_lenh_R4/`', '5 câu lệnh', '**Câu lệnh cho Claude in Chrome: 1 = lấy kết quả Round 3; 2 đến 5 = màn hình Round 4 của Purchasing, Operations, Sales, Supply Chain**'],
   ['7c', '`notes/R3_quy_luat.md`', kb('notes/R3_quy_luat.md'), '**Mỗi vòng mắc gì, điều gì lặp lại, bằng chứng cho từng ô Round 3**'],
   ['8', '`MODEL_GUIDE.md`', kb('MODEL_GUIDE.md'), 'Các phòng nối nhau ở đâu trong code'],
   ['9', '`ASSUMPTIONS.md` mục 42–70', kb('ASSUMPTIONS.md') + ' cả file', 'Bằng chứng của từng hệ số vòng chính thức. Mục 1–41 chỉ tra khi cần'],
@@ -262,6 +273,27 @@ ${tbl(['File', 'Là gì', 'Sinh ra'], [
 9. Sau khi gật: nối lựa chọn mới vào model, sửa mục 10, rồi mới tìm phương án.
 
 **Danh sách đã xin cho file R3** (có đủ, trừ công suất và nhân công module PET; chỗ thiếu mới ở \`notes/R3_official_doc_file.md\` mục 5)**:** CI của Order deadline SAVE ở 17.00; CI mức hứa 92–99% từng khách; shelf life 72–76%; cam kết NCC từng 1 điểm (nhất là Transparant 88–93, Squeeze 85–88); promotion horizon; phí, vốn, công suất, nhân công của module thổi chai PET và giá phôi; phí VMI, MCC, supplier development, thuê ngoài kho; frozen period còn mở không.
+
+## 12b. Khi có file kết quả Round 3 và màn hình Round 4 (việc tiếp theo)
+
+**Kết quả Round 3 trước, Round 4 sau.** Làm như mục 12, thêm các điểm sau:
+
+1. Đưa file vào \`data/official/TFC_Official_R3_KQ.xlsx\` và \`data/official/TFC_Official_R4.xlsx\`. Quét tên người thật trước khi commit: tab Inbox, log và cột User của Ranking hay có tên.
+2. Viết \`scripts/build-data-official-r3-kq.ts\` theo mẫu R2 (\`build-data-official-r2-kq.ts\`), kèm test số = đúng sheet, rồi cho web chấm lại đúng bộ đã nộp và so **từng dòng** với game.
+3. Sáu số phải xem trước. Cột "web đoán" do máy tính lại mỗi lần dựng file này [model]:
+
+${tbl(['Số trong file Round 3', 'Web đoán', 'Nếu ra thế này', 'Thì Round 4'], [
+  ['Đạt kế hoạch sản xuất', pc(L3.planAdherence, 1), 'dưới 88%', 'về 4 ca, SAVE hứa 97%'],
+  ['Làm thêm giờ mỗi tuần', `${nf(L3.overtime, 1)} giờ`, 'trên 8 giờ', 'tính lại số ca trước khi chốt'],
+  ['Mức giao SAVE (hứa 96%)', giao3('SAVE'), 'dưới 97%', 'VMI yếu hơn mình nghĩ, thử chốt đơn 12.00'],
+  ['Hủy C-power 1 liter / Mango 1 liter', `${huy3(dn.r, 'C-power 1L')} / ${huy3(dn.r, 'Mango 1L')}`, `quanh ${huy3(sai3, 'C-power 1L')} / ${huy3(sai3, 'Mango 1L')}`, 'hiểu sai luật hạn dùng, trả ba khách về 72%'],
+  ['Tiền thuê kho thành phẩm', eur(KHO3.total), `quanh ${eur(kho182)}`, 'game tính 182 ngày lịch, quay lại tự làm kho'],
+  ['Nhu cầu ba khách', 'như Round 2', 'tăng quá 5%', 'nâng forecast theo, hoặc về 4 ca'],
+])}
+4. Web lệch dòng nào thì tìm nguyên nhân bằng số của nhiều vòng. **Không chỉnh hệ số cho khớp một vòng.**
+5. Round 4: so màn hình với Round 3 từng ô. Đọc trước tiên: Weekly demand và thị phần (Info Center ghi thị phần mỗi khách có thể đổi tối đa 10% tùy đội làm tốt hay kém hơn trung bình các đội; tới màn hình Round 3 chưa thấy chạy, nhưng lần này mình đứng đầu bảng), rồi lựa chọn mới, bảng contract index, giá nhà cung cấp.
+6. Đừng lặp quy luật 3 (\`notes/R3_quy_luat.md\`): vòng vừa rồi giao tốt thì **không cắt đệm mã nhỏ và không nâng lời hứa cùng lúc**.
+7. Báo CEO cái gì khớp, cái gì lệch, đáng bao nhiêu điểm ROI, rồi dừng chờ lệnh.
 
 ## 13. Cách chọn phương án R3
 
