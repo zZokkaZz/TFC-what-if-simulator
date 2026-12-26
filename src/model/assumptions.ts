@@ -446,10 +446,19 @@ export const COEFFS = {
     value: 1,
     label: 'Ba khách hứa hạn dùng khác nhau: hàng hủy và hàng thiếu tính theo mức TRUNG BÌNH theo lượng bán (1) hay theo khách đòi CAO NHẤT (0) — chỉ vòng chính thức',
     unit: 'tỷ lệ',
-    source: 'Info Center, mục Requested shelf life: hàng 20 tuần mà hợp đồng đòi 70% thì "only products with at least 14 weeks of remaining shelf life will be delivered" (mỗi khách một hợp đồng); mục Calculation model: "products nearing expiry are prioritized for delivery. Stock that exceeds shelf life and cannot be sold is written off". Thư ban tổ chức "Shelf life explanation": quá tuổi thì "this customer will not accept it", "once a product can no longer be delivered it must be destroyed". Tức mỗi khách một giới hạn, hàng già hơn vẫn bán cho khách dễ hơn. Sách luật mùa trước (sơ đồ của mentor) viết thẳng: "Stock that can no longer be delivered to any of the customers will constitute a loss and will be destroyed". Hai nguồn ngoài nói cùng ý (chỉ đọc qua trích đoạn tìm kiếm): bài tình huống MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement") và một tài liệu mẹo chơi (giữ ít nhất một khách nhận hàng ít hạn dùng). Mô phỏng từng ngày theo đúng luật đó, 1.000 ô khách × mã × mức: hủy và hụt đi theo trung bình theo lượng bán, không theo mức cao nhất; lệch dưới 0,2 điểm mỗi khách khi hứa tới 80%, ở 85% khách đó lệch 0,7. Mọi vòng tới nay cả ba khách hứa BẰNG NHAU nên chưa có số game; bằng nhau thì hai cách ra cùng một số. ASSUMPTIONS mục 70.',
-    status: 'chưa xác minh',
+    source: 'Info Center, mục Requested shelf life: hàng 20 tuần mà hợp đồng đòi 70% thì "only products with at least 14 weeks of remaining shelf life will be delivered" (mỗi khách một hợp đồng); mục Calculation model: "products nearing expiry are prioritized for delivery. Stock that exceeds shelf life and cannot be sold is written off". Thư ban tổ chức "Shelf life explanation": quá tuổi thì "this customer will not accept it", "once a product can no longer be delivered it must be destroyed". Tức mỗi khách một giới hạn, hàng già hơn vẫn bán cho khách dễ hơn. Sách luật mùa trước (sơ đồ của mentor) viết thẳng: "Stock that can no longer be delivered to any of the customers will constitute a loss and will be destroyed". Hai nguồn ngoài nói cùng ý (chỉ đọc qua trích đoạn tìm kiếm): bài tình huống MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement") và một tài liệu mẹo chơi (giữ ít nhất một khách nhận hàng ít hạn dùng). Mô phỏng từng ngày theo đúng luật đó, 1.000 ô khách × mã × mức: hủy và hụt đi theo trung bình theo lượng bán, không theo mức cao nhất; lệch dưới 0,2 điểm mỗi khách khi hứa tới 80%, ở 85% khách đó lệch 0,7. Bằng nhau thì hai cách ra cùng một số (mọi vòng tới R2). ROUND 3 CHÍNH THỨC là vòng đầu tiên hứa khác nhau (76 / 72 / 68), game xác nhận bằng hai số độc lập: (1) hủy hàng thật €2.137 mỗi tuần, luật từng khách ra €2.192, luật khách khó nhất ra €5.327; (2) độ tươi hàng PET giao cho Super so với SAVE đổi từ −1,5 / −0,3 / −1,1 điểm (R2, hứa bằng nhau) thành +0,6 / +2,4 / +2,0 (R3). ASSUMPTIONS mục 70, 78.',
+    status: 'đã xác minh',
     usedIn: 'src/model/sales.ts (requiredShelfLife → hủy hàng), src/model/neoR2.ts (mức giao)',
-    verifyWith: 'Vòng đầu tiên hứa khác nhau: hủy từng mã và mức giao từng khách. Đặt 0 = trường hợp xấu (game lấy khách khó nhất cho mọi khách).',
+    verifyWith: 'Vòng sau hứa lệch mạnh hơn: hủy từng mã và mức giao của khách đòi tươi nhất. Đặt 0 = trường hợp xấu (game lấy khách khó nhất cho mọi khách).',
+  },
+  shelfOwnByStock: {
+    value: 1,
+    label: 'Khách đòi hàng tươi hơn các khách khác: phần hụt riêng đo ở đúng độ dày đệm và chu kỳ của kịch bản (1), hay chỉ đo ở đệm Round 2 (0) — chỉ vòng chính thức',
+    unit: 'tỷ lệ',
+    source: 'Mô phỏng từng ngày (scripts/do-nhay-r2.ts, bảng shelfOwnBy: 4 mức đệm × 3 chu kỳ × 4 mức hứa mỗi mã, cho Super). Mã để đệm 3 tuần thì Super hứa 85% hụt gấp 1,4–2,7 lần, đệm 1,4 tuần chỉ 1,1–1,5 lần. Bảng cũ đo ở đệm Round 2 nên khen quá tay khi hứa trên 80%: so với mô phỏng thẳng cả bộ, Super 85% lệch thêm 0,7 điểm mức giao.',
+    status: 'chưa xác minh',
+    usedIn: 'src/model/neoR2.ts',
+    verifyWith: 'Vòng Super hứa từ 80% trở lên: mức giao dòng đơn của Super ở hai mã đệm dày (Mango 1 liter, C-power PET).',
   },
   shelfByStockR2: {
     value: 1,
@@ -782,7 +791,7 @@ export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp:
 /** 24/12/2026: neo mức giao vào Round 2, lít dư của máy trộn vào tồn (ASSUMPTIONS 68). Đặt 0 = chạy lại model trước 24/12. */
 export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0, adherenceOvertimeLaw: 0, shelfLifeByCustomer: 0, shelfByStockR2: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 /** 26/12/2026: hiệu chỉnh theo kết quả thật Round 3 (ASSUMPTIONS 71–77). Đặt về các số này = chạy lại đúng model lúc nộp Round 3. */
-export const BEFORE_R3KQ = { prodByObsolete: 0, batchMadeRate: 0, changeoverSumRule: 0, toleranceQualityOnly: 0, fgOverflowReturnMove: 0, pickLayersFirst: 0, scrapPerPallet: 0, outsourceFgPrepMinutes: 0, promoActualRule: 0, neoVong: 0 } as const satisfies Partial<Record<CoeffId, number>>;
+export const BEFORE_R3KQ = { prodByObsolete: 0, batchMadeRate: 0, changeoverSumRule: 0, toleranceQualityOnly: 0, fgOverflowReturnMove: 0, pickLayersFirst: 0, scrapPerPallet: 0, outsourceFgPrepMinutes: 0, promoActualRule: 0, neoVong: 0, shelfOwnByStock: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 

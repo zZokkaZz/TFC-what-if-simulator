@@ -24,7 +24,7 @@ export interface SlNeo {
 export interface NeoRef { capacity: Partial<Record<SkuKey, number>>; availability: Partial<Record<SkuKey, number>>; products: Inputs['sc']['products'] }
 
 /** Hệ số chỉ đi vào phép neo mức giao ở file này. Bộ hiệu chỉnh Round 1–3 (neoVong.ts) dựng khi phép neo đang tắt nên không phụ thuộc chúng: đổi chúng thì khỏi dựng lại (kiểm trong test). */
-export const SL_ONLY_COEFFS = ['lateLines14', 'lateLines17', 'lateLines20', 'lateLinesOutsourced', 'shelfByStockR2', 'shortagePriorityEffectR2', 'slAdherenceLog', 'slExtraShort', 'slPerAdherence', 'slSimEffect', 'slAnchorR2'] as const;
+export const SL_ONLY_COEFFS = ['lateLines14', 'lateLines17', 'lateLines20', 'lateLinesOutsourced', 'shelfByStockR2', 'shelfOwnByStock', 'shortagePriorityEffectR2', 'slAdherenceLog', 'slExtraShort', 'slPerAdherence', 'slSimEffect', 'slAnchorR2'] as const;
 /** Công tắc bật và dữ liệu có mốc Round 2 (vòng chính thức). */
 export const slNeoOn = (data?: Round0Data): boolean => !!data?.slAnchorR2 && COEFFS.slAnchorR2.value >= 0.5;
 
@@ -68,6 +68,14 @@ function lnShelfBy(t: Sens['sku'][SkuKey]['shelfBy'], ss: number, days: number, 
   return (1 - u) * ((1 - v) * g(i, j) + v * g(i, j + 1)) + u * ((1 - v) * g(i + 1, j) + v * g(i + 1, j + 1));
 }
 
+/** Phần hụt THÊM của khách đòi hàng tươi hơn các khách khác, ở (đệm, chu kỳ) bất kỳ; đơn vị = mức hụt của khách đó ở bộ Round 2, hứa mức Round 2 (`x0`) = 0. null = khách không có trong bảng. */
+function hanThem(t: Sens['sku'][SkuKey]['shelfOwnBy'], c: string, ss: number, days: number, shelf: number, x0: number): number | null {
+  const b = Object.entries(t?.them ?? {}).find(([x]) => x.toLowerCase() === c.trim().toLowerCase())?.[1];
+  if (!t || !b) return null;
+  const [i, u] = at(t.ss, ss), [j, v] = at(t.interval, days), [k, w] = at([x0, ...t.level], shelf), y = (a: number, z: number, n: number) => (n === 0 ? 0 : b[a][z][n - 1]), g = (a: number, z: number) => (1 - w) * y(a, z, k) + w * y(a, z, k + 1);
+  return (1 - u) * ((1 - v) * g(i, j) + v * g(i, j + 1)) + u * ((1 - v) * g(i + 1, j) + v * g(i + 1, j + 1));
+}
+
 /**
  * Mức giao từng khách / SKU theo mốc Round 2. `mi` = bộ quyết định đã đổi forecast thành safety stock hiệu dụng (forecast.ts).
  * `half` = bản thận trọng: chỉ nhận một nửa phần cải thiện so với Round 2.
@@ -103,11 +111,18 @@ export function slNeo(data: Round0Data, inputs: Inputs, mi: Inputs, ops: OpsResu
         const n = inputs.sales.customers[c2]?.promotionHorizon, o = a.inputs.sales.customers[c2]?.promotionHorizon;
         if (n && o && !eq(n, o) && soldTo(inputs, c2, k)) r *= table(h, n) ?? 1;
       }
-      // hạn dùng: hụt theo mức trung bình theo lượng bán của mã, chỉnh theo đệm và chu kỳ mới (hàng quay nhanh thì hạn dùng ít quyết định hơn); khách đòi cao hơn mức
-      // trung bình chịu thêm phần riêng (đo khi khách khác giữ mức Round 2)
+      // hạn dùng: hụt theo mức trung bình theo lượng bán của mã, chỉnh theo đệm và chu kỳ mới (hàng quay nhanh thì hạn dùng ít quyết định hơn)
       const han = requiredShelfLife(data, inputs, k) ?? t.shelfLife, han0 = requiredShelfLife(data, a.inputs, k) ?? t0.shelfLife;
-      r *= ratio1(s.sku[k].shelf, han, han0) * Math.exp(COEFFS.shelfByStockR2.value * (lnShelfBy(s.sku[k].shelfBy, d1.safetyStockWeeks, d1.productionIntervalDays, han) - lnShelfBy(s.sku[k].shelfBy, d0.safetyStockWeeks, d0.productionIntervalDays, han)));
-      if (t.shelfLife > han + 1e-9) r *= Math.max(1, ratio1(table(s.sku[k].shelfOwn, c), t.shelfLife, han0));
+      const theoHan = (x: number) => ratio1(s.sku[k].shelf, x, han0) * Math.exp(COEFFS.shelfByStockR2.value * (lnShelfBy(s.sku[k].shelfBy, d1.safetyStockWeeks, d1.productionIntervalDays, x) - lnShelfBy(s.sku[k].shelfBy, d0.safetyStockWeeks, d0.productionIntervalDays, x)));
+      const them = t.shelfLife > han + 1e-9 && COEFFS.shelfOwnByStock.value ? hanThem(s.sku[k].shelfOwnBy, c, d1.safetyStockWeeks, d1.productionIntervalDays, t.shelfLife, han0) : null;
+      if (them === null) {
+        r *= theoHan(han);
+        if (t.shelfLife > han + 1e-9) r *= Math.max(1, ratio1(table(s.sku[k].shelfOwn, c), t.shelfLife, han0)); // phần riêng đo ở đệm Round 2
+      } else {
+        // khách đòi tươi nhất: kho còn hàng mà quá già với khách này. Phần đó CỘNG THÊM: đổi luật chia hàng, báo khuyến mãi sớm hay khách khác dễ tính hơn đều không cứu được
+        r *= theoHan(requiredShelfLife(data, { ...inputs, sales: { ...inputs.sales, customers: { ...inputs.sales.customers, [c]: { ...t, shelfLife: Math.min(t.shelfLife, t0.shelfLife) } } } }, k) ?? han);
+        r += them;
+      }
       r *= 1 + COEFFS.frozenEffectR2.value * (ratio1(s.sku[k].frozen, mi.sc.frozenPeriodWeeks, a.inputs.sc.frozenPeriodWeeks) - 1);
       let now = base * (1 + COEFFS.slSimEffect.value * (r - 1));
       // nguyên liệu và năng lực dây chuyền: phần model web tính KHÁC so với chính nó ở bộ Round 2

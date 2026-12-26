@@ -26,6 +26,8 @@ export const LUOI_SHELF = [0.62, 0.65, 0.68, 0.7, 0.74, 0.76, 0.8, 0.83, 0.85];
 export const LUOI_RIENG = [0.74, 0.77, 0.8, 0.83, 0.85];
 /** Hạn dùng hại hay lợi nhiều ít là tùy hàng nằm kho bao lâu (đệm + chu kỳ): đo lại bảng hạn dùng ở 4 mức đệm × 3 chu kỳ (25/12). */
 export const HAN_SS = [1.4, 2.1, 3, 4.2], HAN_MUC = [0.62, 0.68, 0.72, 0.76, 0.8, 0.85];
+/** Phần hụt THÊM của khách đòi tươi nhất (26/12), đo ở cùng lưới đệm × chu kỳ, cho khách trả nhiều nhất cho hàng tươi. Đơn vị: số lần mức hụt của chính khách đó ở bộ Round 2. Hai khách kia giữ 72%. */
+export const KHACH_TUOI = ['Super'], RIENG_MUC = [0.76, 0.8, 0.83, 0.85];
 export const hanNgay = (s: SkuKey): number[] => { const v = LUOI_NGAY[s]; return [v[0], v[Math.floor(v.length / 2)], v[v.length - 1]]; };
 /** Frozen period (tuần) khác 3. Đo khi mọi khách đã báo khuyến mãi sớm nhất (Long): chỉ còn phần phản ứng với nhu cầu thường, không đếm trùng với bảng horizon. */
 export const LUOI_FROZEN = [1, 2, 4, 5, 6];
@@ -65,13 +67,16 @@ export function bangSku(s: SkuKey, lan = LAN) {
   const hd = (c: string) => r3.sales.contracts.find((x) => x.customer === c)!, long = Object.fromEntries(mua.map((c) => [c, 'Long'])), bLong = gop(s, hut(s, { horizon: long }, lan));
   const shelf = Object.fromEntries(LUOI_SHELF.map((z) => [String(z), tl({ shelf: z })])), kb0 = kichBan(s), phan = (c: string) => kb0.khach.find((x) => x.ten === c)!.mu, han0 = hd(mua[0]).shelfLife;
   if (mua.some((c) => hd(c).shelfLife !== han0)) throw new Error('bảng shelfOwn cần ba khách hứa bằng nhau ở bộ mốc');
+  const theoHan = HAN_SS.map((ss) => hanNgay(s).map((ngay) => { const h = hut(s, { ss, ngay }, lan), g = gop(s, h); return { h, r: HAN_MUC.map((z) => (z === han0 ? 1 : r4(gop(s, hut(s, { ss, ngay, shelf: z }, lan)) / g))) }; }));
+  const riengTheo = (c: string) => HAN_SS.map((ss, a) => hanNgay(s).map((ngay, b) => RIENG_MUC.map((z) => r4(Math.max(0, hut(s, { ss, ngay, shelfRieng: { [c]: z } }, lan)[c] - theoHan[a][b].h[c]) / g0[c]))));
   const rieng = (c: string, z: number) => r4(hut(s, { shelfRieng: { [c]: z } }, lan)[c] / g0[c] / tyLeHan(shelf, han0 + phan(c) * (z - han0), han0));
   return {
     base: r4(b), interval: LUOI_NGAY[s], grid: LUOI_SS.map((ss) => LUOI_NGAY[s].map((ngay) => tl({ ss, ngay }))),
     priority: Object.fromEntries(hoanVi(CUST).map((v) => { const h = hut(s, { uuTien: v }, lan); return [v.join('>'), Object.fromEntries(mua.map((c) => [c, r4(h[c] / g0[c])]))]; })),
     horizon: theoKhach(['Short', 'Middle', 'Long'], (c) => hd(c).promotionHorizon, (c, z) => ({ horizon: { [c]: z } })),
     shelf, shelfOwn: Object.fromEntries(mua.map((c) => [c, Object.fromEntries(LUOI_RIENG.map((z) => [String(z), rieng(c, z)]))])),
-    shelfBy: { ss: HAN_SS, interval: hanNgay(s), level: HAN_MUC, ratio: HAN_SS.map((ss) => hanNgay(s).map((ngay) => { const g = gop(s, hut(s, { ss, ngay }, lan)); return HAN_MUC.map((z) => (z === han0 ? 1 : r4(gop(s, hut(s, { ss, ngay, shelf: z }, lan)) / g))); })) },
+    shelfBy: { ss: HAN_SS, interval: hanNgay(s), level: HAN_MUC, ratio: theoHan.map((x) => x.map((y) => y.r)) },
+    shelfOwnBy: { ss: HAN_SS, interval: hanNgay(s), level: RIENG_MUC, them: Object.fromEntries(mua.filter((c) => KHACH_TUOI.includes(c)).map((c) => [c, riengTheo(c)])) },
     frozen: Object.fromEntries(LUOI_FROZEN.map((z) => [String(z), r4(gop(s, hut(s, { horizon: long, frozen: z }, lan)) / bLong)])),
   };
 }

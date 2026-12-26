@@ -43,7 +43,7 @@ export const HORIZON_TUAN: Record<string, number> = { Short: 1, Middle: 4, Long:
 
 export interface Khach { ten: string; /** phần nhu cầu SKU (Σ = 1) */ mu: number; /** dòng đơn/tuần */ dong: number; promo: string; horizon: string; /** hạn dùng còn lại đã hứa */ shelf: number; /** thứ tự ưu tiên, nhỏ = trước */ uuTien: number }
 export interface KichBan { khach: Khach[]; ss: number; ngay: number; frozen: number; /** đạt kế hoạch sản xuất */ datKeHoach: number; /** mẻ tối thiểu của máy trộn, tuần nhu cầu */ meToiThieu: number; /** mẻ tối đa của máy trộn, tuần nhu cầu: lô lớn hơn phải chia ≥ 2 mẻ, mỗi mẻ vẫn ≥ tối thiểu */ meToiDa?: number; uuTien: boolean }
-export interface KetQua { hutDong: Record<string, number>; /** hụt theo lượng (thùng) */ hutLuong: Record<string, number>; hutTong: number; tonTuan: number; huy: number; soMe: number }
+export interface KetQua { hutDong: Record<string, number>; /** hụt theo lượng (thùng) */ hutLuong: Record<string, number>; hutTong: number; tonTuan: number; huy: number; soMe: number; /** hàng hủy ÷ nhu cầu (cách game tính Obsoletes %) */ huyNhuCau: number; /** hạn dùng còn lại TB của hàng giao cho từng khách (game: Attained shelf life) */ tuoi: Record<string, number> }
 
 const TUAN = 26, NONG = 14;
 interface Don { ngay: number; k: number; q: number; t: number }
@@ -75,6 +75,7 @@ export function moPhong(kb: KichBan, p: ThamSo, don: boolean, lan = 150, seed = 
   const id = JSON.stringify([khach.map((k) => [k.mu, k.dong, k.promo]), p.cvLine, p.promoWeeks, p.promo, lan, seed]);
   let ms = kho.get(id);
   if (!ms) { ms = Array.from({ length: lan }, (_, i) => mau(khach, p, seed * 100003 + i)); if (kho.size > 60) kho.clear(); kho.set(id, ms); }
+  const tuoiL = new Float64Array(nk), giaoL = new Float64Array(nk); let ghi = false;
   const dong = new Float64Array(nk), hut = new Float64Array(nk), luong = new Float64Array(nk), hutL = new Float64Array(nk), qNgay = kb.ngay / 5;
   let ton = 0, huy = 0, sx = 0, me = 0;
   const lo = new Float64Array(MA + 2), ve = new Float64Array(nd + 90);
@@ -85,11 +86,11 @@ export function moPhong(kb: KichBan, p: ThamSo, don: boolean, lan = 150, seed = 
     while (ke < kb.frozen * 5 + 5) { ve[ke + Math.floor(m.u1[ib++] * p.dmax)] += qNgay; dangLam += qNgay; ke += kb.ngay; }
     const lay = (k: number, can: number) => { // lô cũ nhất còn đủ hạn cho khách k đi trước
       let con = can;
-      for (let a = Math.min(tuoi[k], MA); a >= 0 && con > 1e-12; a--) if (lo[a] > 0) { const x = Math.min(lo[a], con); lo[a] -= x; con -= x; }
+      for (let a = Math.min(tuoi[k], MA); a >= 0 && con > 1e-12; a--) if (lo[a] > 0) { const x = Math.min(lo[a], con); lo[a] -= x; con -= x; if (ghi) { tuoiL[k] += x * a; giaoL[k] += x; } }
       return con;
     };
     for (let d = 0; d < nd; d++) {
-      const w = Math.floor(d / 5), do_ = w >= NONG;
+      const w = Math.floor(d / 5), do_ = w >= NONG; ghi = do_;
       if (ve[d] > 0) { lo[0] += ve[d]; dangLam -= ve[d]; if (do_) { sx += ve[d]; me++; } }
       if (no.length) no = no.map((x) => ({ k: x.k, q: lay(x.k, x.q) })).filter((x) => x.q > 1e-12); // giao bù trước
       const ds = m.don[d];
@@ -131,5 +132,5 @@ export function moPhong(kb: KichBan, p: ThamSo, don: boolean, lan = 150, seed = 
     }
   }
   const n = ms.length * TUAN * 5, s = (a: Float64Array) => a.reduce((x, y) => x + y, 0);
-  return { hutDong: Object.fromEntries(khach.map((k, i) => [k.ten, hut[i] / Math.max(1, dong[i])])), hutLuong: Object.fromEntries(khach.map((k, i) => [k.ten, hutL[i] / Math.max(1e-9, luong[i])])), hutTong: s(hut) / Math.max(1, s(dong)), tonTuan: ton / n, huy: huy / Math.max(1e-9, sx), soMe: me / ms.length };
+  return { hutDong: Object.fromEntries(khach.map((k, i) => [k.ten, hut[i] / Math.max(1, dong[i])])), hutLuong: Object.fromEntries(khach.map((k, i) => [k.ten, hutL[i] / Math.max(1e-9, luong[i])])), hutTong: s(hut) / Math.max(1, s(dong)), tonTuan: ton / n, huy: huy / Math.max(1e-9, sx), soMe: me / ms.length, huyNhuCau: huy / Math.max(1e-9, s(luong)), tuoi: Object.fromEntries(khach.map((k, i) => [k.ten, 1 - tuoiL[i] / Math.max(1e-9, giaoL[i]) / 100])) };
 }

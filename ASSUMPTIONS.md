@@ -1970,3 +1970,54 @@ Luật hạn dùng riêng từng khách (mục 70.1) **được game xác nhận
 - Trộn theo mức đạt kế hoạch của chuỗi A: từ 86% trở lên dùng hẳn B, từ 80% trở xuống dùng hẳn A, ở giữa trộn dần. Bộ nào B đã đạt 91% thì chắc chắn dùng B (kiểm 18.000 bộ ngẫu nhiên, 0 lần sai) nên khỏi chạy A.
 - Vòng mới: thêm kết quả thật vào `roundsPlayed` là bộ hiệu chỉnh tự tính lại.
 - Hệ quả: với bộ gần cách chơi hiện tại, "bản thận trọng" bằng bản chính khi giao kém hơn Round 2.
+
+## 78. Hạn dùng riêng từng khách: game đã xác nhận, và phần hụt CỘNG THÊM của khách đòi tươi nhất (26/12/2026): ĐÃ đổi model trên web
+
+### 78.1 Hai bằng chứng độc lập từ Round 3 thật [game]
+
+Round 3 là vòng đầu tiên ba khách hứa khác nhau (76 / 72 / 68).
+
+1. **Tiền hủy.** Giá trị hàng hủy thật €2.137 mỗi tuần. Luật "mỗi khách một giới hạn" ra €2.192; luật "khách khó nhất" ra €5.327.
+2. **Độ tươi hàng từng khách nhận** (Attained shelf life, bảng khách × mã). Chai PET, lấy Super trừ SAVE:
+
+| Mã | R1 (hứa bằng nhau) | R2 (hứa bằng nhau) | R3 (Super 76, SAVE 68) |
+|---|---:|---:|---:|
+| Orange PET | −1,0 | −1,5 | **+0,6** |
+| C-power PET | −0,9 | −0,3 | **+2,4** |
+| Mango PET | −0,7 | −1,1 | **+2,0** |
+
+Hàng già bị đẩy sang khách dễ tính đúng như luật. Test: `tests/choi-lai-r3.test.ts`.
+
+### 78.2 Web khen quá tay khi hứa trên 80%: đã sửa (`shelfOwnByStock` 1)
+
+- **Lỗi:** phần hụt riêng của khách đòi tươi chỉ đo ở đệm Round 2 rồi **nhân** vào. Đệm dày hơn, hoặc khách khác hạ thấp hơn, thì phép nhân làm phần này nhỏ đi. Mô phỏng thẳng cả bộ thì ngược lại: kho còn hàng nhưng quá già với Super, xưởng thấy còn hàng nên không làm thêm.
+- **Sửa:** đo lại ở 4 mức đệm × 3 chu kỳ × 4 mức hứa mỗi mã (`shelfOwnBy` trong `do_nhay_r2.json`), dạng phần **cộng thêm**, đơn vị là mức hụt của chính khách đó ở Round 2.
+- Đổi 2 dòng của Round 3: giao Super 96,80 → 96,76%; ROI 34,87% không đổi. Round 0, 1, 2 không đổi số nào.
+
+ROI cơ sở của bộ Round 3 giữ kho nhà, web trước sửa, web nay, và mô phỏng thẳng (%):
+
+| Hứa Super / Convi / SAVE | Web trước | Web nay | Mô phỏng thẳng | Lời thêm so 76/72/68: web nay / thẳng |
+|---|---:|---:|---:|---|
+| 76 / 72 / 68 (đã nộp) | 35,43 | 35,42 | 35,00 | |
+| 80 / 68 / 66 | 35,95 | 35,90 | 35,55 | +0,48 / +0,55 |
+| **82 / 68 / 66** | 36,18 | 36,07 | 35,69 | **+0,65 / +0,69** |
+| 85 / 68 / 66 | 36,43 | 36,04 | 35,50 | +0,62 / +0,50 |
+| 85 / 67 / 64 | 36,44 | 36,06 | 35,59 | +0,64 / +0,59 |
+
+**Đọc:** lời lớn dần tới khoảng 82% rồi phẳng. Hứa 85% không thêm gì mà Super chỉ còn giao 94,8–95,2%. Khớp lời mentor "đừng lệch quá mạnh". Đưa Super lên đầu luật chia hàng thì 85% đỡ hơn (35,72–35,78 theo mô phỏng), chênh với 82% dưới 0,1 nên coi như hòa.
+
+### 78.3 Công cụ mới
+
+- `scripts/kiem-thang.ts <pa.json> …`: chấm một bộ bất kỳ bằng mô phỏng từng ngày, in cạnh số web (4 giây). **Bộ nào đổi nhiều ô cùng lúc thì chạy cái này trước khi chốt.** `tuoi` in độ tươi game và mô phỏng 3 vòng: 45 ô, lệch tuyệt đối trung bình 1,17 điểm.
+- `scripts/choi-lai-r3.ts`: bốn bảng "chơi lại Round 3" dùng trong `OFFICIAL_R3_ANALYSIS.md`. Bộ chơi lại: `notes/R3_choi_lai.json`.
+
+### 78.4 Công thức của mentor thử trên số của mình [game]
+
+| Mentor viết | Số của mình | Kết luận |
+|---|---|---|
+| CI hạn dùng: Super 0,009, Convi 0,003, SAVE 0,003 mỗi 1% | Bảng CI năm nay ra đúng 0,009 / 0,003 / 0,003 | Khớp. Vì vậy chỉ Super đáng nâng |
+| SMED chia 1,3 (còn 77% giờ) | Hệ số giờ đổi mã mỗi mẻ: R0 không SMED 0,730; R1–R3 có SMED nếu nhân 0,7 ra 0,721 / 0,729 / 0,722; nếu chia 1,3 ra 0,656 / 0,663 / 0,658 | Năm nay là nhân 0,7. Giữ web |
+| Đệm = Z × √chu kỳ × hằng số từng mã, sai dưới 0,2% | Ba vòng, sáu mã: hằng số dao động 6–23% | Không dùng một mình được: mức giao một vòng là một lần may rủi. Mô phỏng từng ngày tốt hơn |
+| Mã nhỏ làm thưa (kiểu ABC) thì hủy nhiều | R3: Mango 1 liter 13,3%, C-power PET 11,7%, Mango PET 7,2% | Đúng là hủy nhiều. Nhưng làm dày hơn (5–8 ngày) mất giờ đổi mã ở 3 ca, web chấm kém 0,0–0,3 điểm. Giữ 10 ngày |
+| Thổi PET "in basic variant, it doesn't work" | OP +€231.732 nhưng Investment +€728.636: ROI −0,70 | Khớp |
+| "Difference in performance is stack of small improvements" | Bốn việc nhỏ (lô cam, VMI cam, quality, giờ chốt SAVE) cộng +0,53 | Khớp |
