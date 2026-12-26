@@ -22,15 +22,23 @@ export interface O { khach: string; ma: string; /** hụt dòng, hụt thùng (0
 export interface KhachVong { ten: string; chot: number; hua: number; /** mức giao theo dòng đơn */ giao: number; hopDong: number; thuongPhat: number }
 export interface Vong { ten: string; game: 'thử' | 'chính thức'; so: number; roi: number; khach: KhachVong[]; o: O[]; uuTien: string[] | null; taiMay: number; datKeHoach: number; tangCa: number; tonTP: number; tonNL: number; khoTP: number; huy: number; dem: Record<string, [number, number]>; tran: { kho: string; pallet: number; lamTron: number; phi: number }[] }
 const gio = (x: string) => Number(String(x).match(/\d+/)![0]);
-const SO_GIO = [0, 40, 80, 120, 144, 168], BAO_TRI: Record<string, number> = { 'A little': 1, Minimal: 1, Extensive: 3 };
+export const SO_GIO = [0, 40, 80, 120, 144, 168], BAO_TRI: Record<string, number> = { 'A little': 1, Minimal: 1, Extensive: 3 };
 /** P&L của một vòng: nhãn → số. */
-const pl = (rows: any[], k: string) => { const m = new Map<string, number>(); for (const r of rows) { const v = r[k] ?? r.value; if (typeof v === 'number' && !m.has(r.label)) m.set(r.label, v); } return (x: string) => m.get(x) ?? 0; };
+export const pl = (rows: any[], k: string) => { const m = new Map<string, number>(); for (const r of rows) { const v = r[k] ?? r.value; if (typeof v === 'number' && !m.has(r.label)) m.set(r.label, v); } return (x: string) => m.get(x) ?? 0; };
 const khoTP = (p: (x: string) => number) => p('Pallet locations finished goods warehouse') + p('Overflow finished goods warehouse') + p('Outbound permanent employees') + p('Outbound flexible manpower');
 const ten = (x: string) => { const m = x.replace(/^Fressie\s+/i, '').replace(/\s*1 liter$/i, ' 1L').replace(/\s*PET$/i, ' PET'); return m.replace('Orange/C-power', 'C-power').replace('Orange/Mango', 'Mango'); };
 const oThu = (r: number): O[] => h.tables['Customer - Product'].filter((x: any) => x.Round === r).map((x: any) => ({ khach: x.Customer, ma: ten(x.Product), dong: 1 - x['Service level (order lines)'], thung: 1 - x['Service level (pieces)'], cau: x['Demand per week (units)'] }));
-const tran = (rm: any, fg: any, p: (x: string) => number) => [['nguyên liệu', rm, 'Overflow raw materials warehouse'], ['thành phẩm', fg, 'Overflow finished goods warehouse']].map(([kho, w, l]: any) => ({ kho, pallet: w.overflow * w.usage, lamTron: 0.0005 * w.usage, phi: p(l) }));
+const tran = (rm: any, fg: any, p: (x: string) => number) => [['nguyên liệu', rm, 'Overflow raw materials warehouse'], ...(fg ? [['thành phẩm', fg, 'Overflow finished goods warehouse']] : [])].map(([kho, w, l]: any) => ({ kho, pallet: w.overflow * w.usage, lamTron: 0.0005 * w.usage, phi: p(l) }));
 const tai = (l: any, ca: number, bt: string) => (l.run + l.changeover + l.breakdown + (BAO_TRI[bt] ?? 0)) / SO_GIO[ca];
 
+/** Một vòng chính thức đọc từ file kết quả (Round 1 trở đi). `quy-luat-r3.ts` dùng lại cho Round 3. */
+export function vongKq(so: number, d: any): Vong {
+  const p = pl(d.finance, `r${so}`), D = d.decisions.ops, tim = (re: RegExp) => D[Object.keys(D).find((k) => re.test(k))!];
+  return { ten: `chính thức R${so}`, game: 'chính thức', so, roi: d.ranking.roi, uuTien: null, o: d.customerProducts.map((x: any) => ({ khach: x.customer, ma: x.sku, dong: 1 - x.slOrderLines, thung: 1 - x.slPieces, cau: x.demandPerWeek })),
+    khach: Object.keys(d.customers).map((k) => { const c = d.decisions.sales[k] ?? {}; return { ten: k, chot: gio(c['Order deadline']), hua: c['Service level (%)'] / 100, giao: d.customers[k].slOrderLines, hopDong: d.customers[k].contracted, thuongPhat: d.customers[k].bonus }; }),
+    taiMay: tai(d.line, Number(String(tim(/shifts/i)).match(/\d+/)![0]), tim(/Preventive maintenance/i)), datKeHoach: d.line.adherence, tangCa: p('Flexible manpower') + p('Outsourcing'), tonTP: Object.values<any>(d.products).reduce((s, x) => s + x.stockValue, 0), tonNL: Object.values<any>(d.components).reduce((s, x) => s + x.stockValue, 0),
+    khoTP: khoTP(p), huy: p('Costs of scrap'), dem: Object.fromEntries(Object.entries<any>(d.decisions.sc.products).map(([k, x]) => [k, [x.safetyStockWeeks, x.productionIntervalDays]])), tran: tran(d.warehouses.rm, d.warehouses.fg, p) };
+}
 function docVong(): Vong[] {
   const out: Vong[] = [];
   const r0 = (d: any, game: Vong['game'], o: O[]): Vong => {
@@ -47,18 +55,13 @@ function docVong(): Vong[] {
       khoTP: khoTP(p), huy: p('Costs of scrap'), dem: Object.fromEntries(Object.entries<any>(d.decisions.sc.products).map(([k, x]) => [k, [x.safetyStockWeeks, x.productionIntervalDays]])), tran: tran(d.warehouse.rm, d.warehouse.fg, p) });
   }
   out.push(r0(o0, 'chính thức', o0.sales.customerProduct.map((x: any) => ({ khach: x.customer, ma: x.sku, dong: 1 - x.slOrderLines, thung: 1 - x.slPieces, cau: x.demandPerWeek }))));
-  for (const [so, d] of [[1, o1], [2, o2]] as const) {
-    const p = pl(d.finance, `r${so}`), D = d.decisions.ops, tim = (re: RegExp) => D[Object.keys(D).find((k) => re.test(k))!];
-    out.push({ ten: `chính thức R${so}`, game: 'chính thức', so, roi: d.ranking.roi, uuTien: null, o: d.customerProducts.map((x: any) => ({ khach: x.customer, ma: x.sku, dong: 1 - x.slOrderLines, thung: 1 - x.slPieces, cau: x.demandPerWeek })),
-      khach: Object.keys(d.customers).map((k) => { const c = d.decisions.sales[k] ?? {}; return { ten: k, chot: gio(c['Order deadline']), hua: c['Service level (%)'] / 100, giao: d.customers[k].slOrderLines, hopDong: d.customers[k].contracted, thuongPhat: d.customers[k].bonus }; }),
-      taiMay: tai(d.line, Number(String(tim(/shifts/i)).match(/\d+/)![0]), tim(/Preventive maintenance/i)), datKeHoach: d.line.adherence, tangCa: p('Flexible manpower') + p('Outsourcing'), tonTP: Object.values<any>(d.products).reduce((s, x) => s + x.stockValue, 0), tonNL: Object.values<any>(d.components).reduce((s, x) => s + x.stockValue, 0),
-      khoTP: khoTP(p), huy: p('Costs of scrap'), dem: Object.fromEntries(Object.entries<any>(d.decisions.sc.products).map(([k, x]) => [k, [x.safetyStockWeeks, x.productionIntervalDays]])), tran: tran(d.warehouses.rm, d.warehouses.fg, p) });
-  }
+  for (const [so, d] of [[1, o1], [2, o2]] as const) out.push(vongKq(so, d));
   return out;
 }
 export const VONG = docVong();
-const V = (t: string) => VONG.find((v) => v.ten === t)!, tb = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
-const sai = (a: number[]) => { const m = tb(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1) / a.length); };
+const V = (t: string) => VONG.find((v) => v.ten === t)!;
+export const tb = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+export const sai = (a: number[]) => { const m = tb(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1) / a.length); };
 
 /** QL1. Khách chốt đơn 20.00 so với hai khách còn lại, ở vòng chỉ có một khách chốt 20.00. */
 export const khachChotMuon = () => VONG.filter((v) => v.khach.filter((k) => k.chot === 20).length === 1).map((v) => { const m = v.khach.find((k) => k.chot === 20)!, r = v.khach.filter((k) => k !== m); return { vong: v.ten, khach: m.ten, giao: m.giao, kemNhat: r.every((k) => k.giao > m.giao), kem: tb(r.map((k) => k.giao)) - m.giao }; });
@@ -118,16 +121,16 @@ export const catDem = () => { const a = V('chính thức R1'), b = V('chính th�
 /** QL8. Vòng sau một vòng giao tốt: mức giao TB ba khách và tổng thưởng / phạt. */
 export const lapLai = () => (['thử', 'chính thức'] as const).map((g) => ({ game: g, giao: [0, 1, 2].map((n) => tb(V(`${g} R${n}`).khach.map((k) => k.giao))), tien: [0, 1, 2].map((n) => V(`${g} R${n}`).khach.reduce((s, k) => s + k.thuongPhat, 0)) }));
 /** Hàng bị loại có phải trả tiền không: lượng mua ÷ nhu cầu so với 1 ÷ (1 − tỷ lệ loại), và tiền mua ÷ (giá × lượng mua). Vòng chính thức, 5 nguyên liệu × 3 vòng. */
-export const traTienHangLoai = () => [
+export const traTienHangLoai = (them: [string, any][] = []) => [
   ...o0.purchasing.results.map((r: any) => ({ vong: 'chính thức R0', nl: r.component as string, loai: r.rejection as number, mua: r.purchasedInRound / r.demandPerWeek / 26, tien: r.purchaseValue / (r.pricePaid * r.purchasedInRound) })),
-  ...([['chính thức R1', o1], ['chính thức R2', o2]] as const).flatMap(([vong, d]) => Object.entries<any>(d.components).map(([nl, r]) => ({ vong, nl, loai: r.rejection as number, mua: r.amountPurchased / r.demandPerWeek / 26, tien: r.purchaseValue / (r.price * r.amountPurchased) }))),
+  ...([['chính thức R1', o1], ['chính thức R2', o2], ...them] as [string, any][]).flatMap(([vong, d]) => Object.entries<any>(d.components).map(([nl, r]) => ({ vong, nl, loai: r.rejection as number, mua: r.amountPurchased / r.demandPerWeek / 26, tien: r.purchaseValue / (r.price * r.amountPurchased) }))),
 ].map((x) => ({ ...x, mongDoi: 1 / (1 - x.loai) }));
 /** Tỷ lệ hàng loại theo quality, TB mọi vòng đã chơi (bảng web dùng, sinh từ file kết quả). */
 export const loaiTheoQuality = () => Object.entries<any>(o0.rejectionByQuality).map(([nl, q]) => ({ nl, ...Object.fromEntries(['High', 'Middle', 'Poor'].map((x) => [x, q[x] ? { tb: q[x].avg as number, n: q[x].n as number } : null])) })) as { nl: string; High: { tb: number; n: number } | null; Middle: { tb: number; n: number } | null; Poor: { tb: number; n: number } | null }[];
 /** Số mẻ trộn THẬT, rút từ tiền máy trộn (€135/giờ; mỗi mẻ 2 giờ, rửa 2 giờ mỗi lô), so hai cách đếm: chia đều rồi làm tròn lên | cỡ lô dao động như web dùng. */
-export function meTron() {
+export function meTron(them: [string, any, number][] = []) {
   const M = o0.ops.mixers.find((m: any) => m.inUse), pet = (d: any) => Object.fromEntries(d.products.map((p: any) => [p.key, p.litersPerUnit]));
-  const nguon: [string, any, any, any, number][] = [['thử R0', t0, 0, t0.ops.results.mixer.avgLotL, 0], ['thử R1', t1, 1, t1.mixer.avgLotL, 0], ['thử R2', t2, 2, t2.mixer.avgLotL, 0], ['chính thức R0', o0, 0, o0.ops.results.mixer.avgLotL, 1], ['chính thức R1', o1, 1, o1.mixer.avgLot, 1], ['chính thức R2', o2, 2, o2.mixer.avgLot, 1]];
+  const nguon: [string, any, any, any, number][] = [['thử R0', t0, 0, t0.ops.results.mixer.avgLotL, 0], ['thử R1', t1, 1, t1.mixer.avgLotL, 0], ['thử R2', t2, 2, t2.mixer.avgLotL, 0], ['chính thức R0', o0, 0, o0.ops.results.mixer.avgLotL, 1], ['chính thức R1', o1, 1, o1.mixer.avgLot, 1], ['chính thức R2', o2, 2, o2.mixer.avgLot, 1], ...them.map(([v, x, n]) => [v, x, n, x.mixer.avgLot, 1] as [string, any, any, any, number])];
   return nguon.map(([vong, x, n, avgL, ct]) => {
     const sp: { k: string; nhuCau: number; lo: number; huy: number }[] = n === 0 ? x.supplyChain.productStock.map((y: any) => ({ k: y.sku, nhuCau: y.demandPerWeek, lo: y.batches, huy: y.obsolete })) : Object.entries<any>(x.products).map(([k, y]) => ({ k, nhuCau: y.demandPerWeek, lo: y.batches, huy: y.obsolete ?? y.obsoletes }));
     const rows = x.finance.lines ?? x.finance.rows ?? x.finance, tien = pl(rows, `r${n}`)('Mixer variable costs'), lit = pet(ct ? o0 : t0);
@@ -147,11 +150,11 @@ export const duongGia = () => {
  * hồi quy theo nhu cầu của chính tuần đó và 8 tuần trước, 24 chuỗi mã × vòng (4 vòng có số từng ngày), mã nhiễu nhiều thì nhẹ cân.
  * p = tỷ lệ hoán vị tuần (có hạt giống) cho ra phần bù tuần 4–6 lớn bằng hoặc hơn số thật.
  */
-export function treLich(hoanVi = 1500) {
+export function treLich(hoanVi = 1500, them: any[] = []) {
   const K = 9, tuNgay = (x: any) => ({ ton: (k: string) => x.daily.slice(-130).map((y: any) => y.fgWeeks[k]) as number[], cau: (k: string) => x.weekly.weeks.slice(-26).map((y: any) => y.demand[k]) as number[] });
   const tuKq = (o: any) => ({ ton: (k: string) => o.dailyStockWeeks.products[k].slice(-130) as number[], cau: (k: string) => o.weeklyDemand[k].slice(-26) as number[] });
   const tb = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
-  const chuoi = [tuNgay(t0), tuNgay(o0), tuKq(o1), tuKq(o2)].flatMap((v) => o0.products.map((p: any) => {
+  const chuoi = [tuNgay(t0), tuNgay(o0), tuKq(o1), tuKq(o2), ...them.map(tuKq)].flatMap((v) => o0.products.map((p: any) => {
     const cau = v.cau(p.key), m = tb(cau), d = cau.map((x) => x / m), ton = v.ton(p.key), cuoi = d.map((_, w) => ton[5 * w + 4]), sx = d.map((x, w) => (w ? cuoi[w] - cuoi[w - 1] + x : NaN)), m1 = tb(sx.slice(1));
     return { X: d.slice(K).map((_, i) => Array.from({ length: K }, (_, k) => d[i + K - k] - 1)), y: sx.slice(K).map((x) => x - m1) };
   })) as { X: number[][]; y: number[] }[];
@@ -175,7 +178,7 @@ export const lechForecast = () => o0.products.map((p: any) => { const f = o2.for
  * QL14. Đạt kế hoạch sản xuất = trần × (1 − (làm thêm giờ + thuê ngoài) ÷ giờ ca) × sẵn hàng nguyên liệu của mã.
  * 42 ô = 6 mã × 7 vòng: vòng thử R−2, R0, R1, R2 (bảng lịch sử; R−1 trùng y hệt R0 nên bỏ) và chính thức R0–R2. `tran` = trần suy ngược của từng vòng.
  */
-export function luatDatKeHoach(tran = 0.95) {
+export function luatDatKeHoach(tran = 0.95, them: [string, any][] = []) {
   const nl = (x: string) => (/pack/i.test(x) ? 'Pack' : /pet/i.test(x) ? 'PET' : /orange/i.test(x) ? 'Orange' : /mango/i.test(x) ? 'Mango' : 'Vitamin C');
   const v: { vong: string; ca: number; them: number; dat: Record<string, number>; san: Record<string, number> }[] = [];
   for (const r of [-2, 0, 1, 2]) {
@@ -185,7 +188,7 @@ export function luatDatKeHoach(tran = 0.95) {
   }
   const L = o0.ops.results.line, S = o0.supplyChain;
   v.push({ vong: 'chính thức R0', ca: SO_GIO[o0.ops.decisions.shifts], them: L.overtime + (L.outsourcedH ?? 0), dat: Object.fromEntries(S.productStock.map((x: any) => [x.sku, x.planAdherence])), san: Object.fromEntries(S.componentStock.map((x: any) => [x.component, x.availability])) });
-  for (const [n, o] of [['R1', o1], ['R2', o2]] as const) {
+  for (const [n, o] of [['R1', o1], ['R2', o2], ...them] as [string, any][]) {
     const D = o.decisions.ops, ca = Number(String(D[Object.keys(D).find((k) => /shifts/i.test(k))!]).match(/\d+/)![0]);
     v.push({ vong: `chính thức ${n}`, ca: SO_GIO[ca], them: o.line.overtime + o.line.outsourcedHours, dat: Object.fromEntries(Object.entries<any>(o.products).map(([k, x]) => [k, x.adherence])), san: Object.fromEntries(Object.entries<any>(o.components).map(([k, x]) => [k, x.availability])) });
   }
