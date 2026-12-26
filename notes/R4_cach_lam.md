@@ -3,13 +3,22 @@
 > Vòng cuối. Trọng số 2,0 trên tổng 5,0, tức 40% điểm tổng. CEO gửi file Round 4 vào chat đang làm và giao Claude tự so cho chắc.
 > Nhãn: [game] số thật · [model] web tính · [suy luận].
 
-## 1. Đang đứng ở đâu [game]
+## 1. Đang đứng ở đâu, và ai đang đuổi
 
-- Sau ba vòng: mình 30,89%, đội đầu 30,90%, đội thứ ba 30,55%.
-- Round 4 chỉ cần hơn đội đang đầu khoảng **0,02 điểm ROI** là vô địch. Đội thứ ba phải hơn mình **0,51 điểm** mới qua mặt [suy luận].
-- Riêng Round 3, đội đang đầu chỉ được khoảng **32,7%**, kém mình 2 điểm [suy luận từ điểm có trọng số: 29,13 sau Round 2, 30,90 sau Round 3; trong bảng năm đội đầu vòng 3 đúng là có 32,70 và 32,66].
-- Hai đội 34,23% và 33,90% ở Round 3 mới là đội đang lên. Không biết họ đứng thứ mấy tổng: thiếu dữ liệu.
-- Vì vậy ở Round 4 **không cần liều**: chơi như Round 3 mà bỏ ô sai là đã đủ sức. Chọn bộ có tình huống xấu nhất tốt, đừng đổi 0,3 điểm trung bình lấy rủi ro mất 1 điểm.
+Số [game] chép từ tab `R2_Ranking` và `R3_Ranking`; số có dấu * là tính ngược từ điểm có trọng số [suy luận].
+
+| Đội | Round 1 | Round 2 | Round 3 | Tổng sau Round 3 | Round 4 mình cần |
+|---|---:|---:|---:|---:|---|
+| **Team 27** (đầu bảng) | 21,28* | 30,70 | **34,23** | **30,90** | hơn họ 0,02 điểm |
+| **Mình (Team 102)** | 22,53 | 29,38 | **34,68** | **30,89** | |
+| **11 Percent** | 24,70 | 28,47* | **33,90** | **30,55** | không kém họ quá 0,50 điểm |
+| Team 99 | 21,01* | 31,33 | 32,66 | 30,28 | không kém họ quá 0,9 điểm |
+| Team 13 | 28,40 | 29,50* | 31,29* | 30,21 | không kém họ quá 1,0 điểm |
+
+- **Hai đối thủ thật là Team 27 và 11 Percent, và cả hai đang lên nhanh.** Từ Round 2 sang Round 3: Team 27 thêm 3,5 điểm, 11 Percent thêm 5,4, mình thêm 5,3.
+- Round 3 mình chỉ hơn họ 0,45 và 0,78 điểm. Họ mà lên thêm 1 điểm nữa còn mình đứng yên thì mình mất ngôi.
+- **Vì vậy không được đứng yên.** Bỏ kho thuê mới được khoảng 0,5 đến 0,9 điểm; phải lấy cả phần hạn dùng riêng từng khách.
+- Cũng không cần liều kiểu được ăn cả. Chọn bộ có **trung bình cao nhất** trong các bộ mà tình huống xấu nhất vẫn trên mức Round 3 của mình tính bằng web (34,49 | 33,23).
 
 ## 2. Điểm xuất phát: bộ chơi lại (`notes/R3_choi_lai.json`)
 

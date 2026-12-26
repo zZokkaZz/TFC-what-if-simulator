@@ -1,6 +1,6 @@
 # PROGRESS — Dự án đang ở đâu
 
-> **26/12/2026 (14): ĐÃ CÓ KẾT QUẢ THẬT ROUND 3, ĐÃ MỔ XẺ, ĐÃ SỬA MODEL. ĐANG CHỜ FILE ROUND 4.** ROI **34,68%, hạng 1 vòng này**. ROI có trọng số **30,89%, hạng 2 tổng**, đội đầu 30,90% [game]. Round 4 là vòng cuối, trọng số 2,0 trên tổng 5,0.
+> **26/12/2026 (14): ĐÃ CÓ KẾT QUẢ THẬT ROUND 3, ĐÃ MỔ XẺ, ĐÃ SỬA MODEL. ĐANG CHỜ FILE ROUND 4.** ROI **34,68%, hạng 1 vòng này**. ROI có trọng số **30,89%, hạng 2 tổng**; đầu bảng là Team 27, 30,90%, riêng Round 3 họ được 34,23% [game]. Round 4 là vòng cuối, trọng số 2,0 trên tổng 5,0.
 >
 > - **Mất tiền ở đâu:** thuê kho Conventional là ô sai duy nhất trong 15 ô. Hóa đơn €263.394, tự làm hết €230.545 đến €241.913, mất 0,58 đến 0,89 điểm. Không sai ô này thì đã đứng đầu tổng.
 > - **Chưa đi hết đường:** hạn dùng riêng từng khách được game xác nhận, nhưng Super mới hứa 76%, đáng lẽ khoảng 82%.
