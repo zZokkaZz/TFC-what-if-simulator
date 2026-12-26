@@ -1755,9 +1755,9 @@ Suy ra: hàng quá già với Super vẫn giao được cho SAVE; chỉ hủy kh
 
 **Nguồn ngoài cùng ý** (chỉ đọc qua trích đoạn của công cụ tìm kiếm, chưa mở được bản gốc): bài tình huống khóa MITx CTL.SC4x dùng chính game này ("before they fall below the smallest shelf life agreement"); một tài liệu mẹo chơi của sinh viên ĐH Melbourne (giữ ít nhất một khách nhận hàng ít hạn dùng); một bộ slide Level 2 năm 2018 (hạ hạn dùng của một khách để "dump" hàng sắp hết hạn); sách hướng dẫn game bản VILAS (chép y câu "any of the customers" ở trên).
 
-**Chưa có số game.** Cả 6 vòng đã chơi đều hứa ba khách bằng nhau (thử 75%; chính thức 75, 68, 72%). Bằng nhau thì hai cách tính ra cùng từng số (test khóa).
+**Đã có số game (26/12): Round 3 xác nhận, xem mục 78.** Lúc viết đoạn này thì chưa: cả 6 vòng đã chơi đều hứa ba khách bằng nhau (thử 75%; chính thức 75, 68, 72%). Bằng nhau thì hai cách tính ra cùng từng số (test khóa).
 
-**Cách tính.** Mô phỏng từng ngày theo đúng luật (hàng già đi trước, mỗi khách một giới hạn), 1.000 ô khách × mã × mức: hủy và hụt đi theo **trung bình theo lượng bán** của các khách mua mã đó; khách đòi cao hơn trung bình chịu thêm phần hụt riêng (`shelfOwn`). Lệch mô phỏng dưới 0,2 điểm mỗi khách khi hứa tới 80%; ở 85% khách đó lệch 0,7.
+**Cách tính.** Mô phỏng từng ngày theo đúng luật (hàng già đi trước, mỗi khách một giới hạn), 1.000 ô khách × mã × mức: hủy và hụt đi theo **trung bình theo lượng bán** của các khách mua mã đó; khách đòi cao hơn trung bình chịu thêm phần hụt riêng (`shelfOwn`). Lệch mô phỏng dưới 0,2 điểm mỗi khách khi hứa tới 80%; ở 85% khách đó lệch 0,7 (đã sửa 26/12, mục 78.2).
 
 ### 70.2 Phần hụt vì hạn dùng phụ thuộc độ dày đệm (`shelfByStockR2` 1)
 
@@ -1859,11 +1859,13 @@ Nguồn: chữ trong sơ đồ của mentor (mục 70.1). Bản năm nay chỉ c
 - Chính là phí nhận €1,25 mỗi pallet và phí xuất, đã tính [suy luận, nghiêng về cách này]: bảng lãi lỗ mùa trước có một dòng tên "Outsourcing Handling", và mentor chỉ nêu ba loại phí (lưu, nhận, xuất).
 - Một phí riêng ngoài biểu phí. Lời của Conventional so với tự làm là €23.985, chia 10.597 pallet: **phí thêm trên €2,26 mỗi pallet thì hết lời**. Nếu là 6 phút người cho mỗi pallet: tính lương người cố định thì còn hơn 0,10 điểm, tính giá thời vụ €42 thì thua 0,56.
 
+**SAI, RÚT LẠI 26/12/2026.** Hóa đơn thật có dòng Outsourcing handling €61.356, gồm 6 phút người mỗi pallet (mục 74a). Thuê kho làm mất 0,58 đến 0,89 điểm. Đoạn dưới giữ lại để nhớ mình đã đọc sai thế nào.
+
 **Đã đọc bản năm nay (đội chép từ Info Center > Finished goods warehouse, 25/12/2026): không có phí riêng.** Năm nay câu đó viết lại thành trả phí "for storage and shipment at the outsourced location", tức là chính ba khoản trong biểu phí (lưu €1,30 mỗi pallet mỗi ngày, nhận €1,25 mỗi pallet, xuất €3,00 mỗi order line; hủy €2,50 mỗi lô). Câu "handling costs are incurred for preparing production pallets" chỉ còn ở **MCC**. Vậy cách hiểu thứ nhất đúng [game], và MCC còn kém hơn số đã chấm.
 
 Biểu phí trong model khớp từng số. Số lượng cũng khớp kiểu đếm của game: Round 2 kho thành phẩm 20 order line và 405 pallet mỗi tuần, phương án nộp 533 order line và 10.597 pallet mỗi vòng. Bộ nộp: Conventional €202.575 so với tự làm €226.024 (1.250 chỗ, 3 FTE). Automated 35,17 | 33,84 và MCC (lợi ích để 0) 35,04 | 33,70, đều kém Conventional 35,87 | 34,53 [model].
 
-Còn một điều game không ghi: "per day" là ngày làm việc hay ngày lịch. Phí tràn kho nằm ngay cùng mục, cùng cách viết, và 11 trên 12 số cũ khớp 130 ngày làm việc. Kiểm lại bằng lãi lỗ Round 3.
+Còn một điều game không ghi: "per day" là ngày làm việc hay ngày lịch. Phí tràn kho nằm ngay cùng mục, cùng cách viết, và 11 trên 12 số cũ khớp 130 ngày làm việc. Kiểm lại bằng lãi lỗ Round 3. **Đã đóng 26/12: 130 ngày làm việc** (mục 74a).
 
 ### 70.7 Kiểm lượt 1 của Gemini (Antigravity, 25/12/2026): KHÔNG đổi ô nào, không đổi model
 
@@ -1892,7 +1894,7 @@ Chỉ Orange đáng tiền, mà lời và lỗ ngang nhau. **Giữ nguyên cả 
 
 ---
 
-# Hiệu chỉnh theo kết quả thật Round 3 chính thức (26/12/2026): mục 71–77, ĐÃ đổi model trên web
+# Hiệu chỉnh theo kết quả thật Round 3 chính thức (26/12/2026): mục 71–79, ĐÃ đổi model trên web
 
 Nguồn số thật: `data/official/TFC_Official_R3_KQ.xlsx` (chép nguyên file CEO gửi), đọc bằng `scripts/build-data-official-r3-kq.ts`, so từng ô với Excel ở `tests/official-r3kq-data.test.ts`.
 Đội nộp đúng 15 ô. Game trả **ROI 34,68%** (web lúc nộp đoán 36,25%; đưa số nhà cung cấp thật vào thì 36,30%). Lệch **1,6 điểm**, trong đó khoản xử lý hàng của kho thuê chiếm khoảng 1,65 điểm (mục 74).
@@ -1902,7 +1904,7 @@ Nguồn số thật: `data/official/TFC_Official_R3_KQ.xlsx` (chép nguyên file
 | Round 0 | −24,14 | −24,14 | −24,14 | không áp dụng |
 | Round 1 | 22,53 | 21,75 | 21,76 | 21,56 |
 | Round 2 | 29,38 | 29,73 | 29,51 | 29,68 |
-| Round 3 | 34,68 | 36,30 | 34,87 | 35,06 |
+| Round 3 | 34,68 | 36,30 | 34,87 | 35,05 |
 
 Tắt toàn bộ phần này: đặt mọi hệ số trong `BEFORE_R3KQ` (`src/model/assumptions.ts`) → web trở về đúng từng số của bản lúc nộp (đã so 7 vòng, 0 dòng khác). Test: `tests/hieu-chinh-r3kq.test.ts` (18 bài).
 
@@ -2021,3 +2023,36 @@ ROI cơ sở của bộ Round 3 giữ kho nhà, web trước sửa, web nay, và
 | Mã nhỏ làm thưa (kiểu ABC) thì hủy nhiều | R3: Mango 1 liter 13,3%, C-power PET 11,7%, Mango PET 7,2% | Đúng là hủy nhiều. Nhưng làm dày hơn (5–8 ngày) mất giờ đổi mã ở 3 ca, web chấm kém 0,0–0,3 điểm. Giữ 10 ngày |
 | Thổi PET "in basic variant, it doesn't work" | OP +€231.732 nhưng Investment +€728.636: ROI −0,70 | Khớp |
 | "Difference in performance is stack of small improvements" | Bốn việc nhỏ (lô cam, VMI cam, quality, giờ chốt SAVE) cộng +0,53 | Khớp |
+
+## 79. Round 3 chấm quy luật cũ, lật từng ô, nhu cầu lệch (26/12/2026): KHÔNG đổi model
+
+Bản đọc được: `OFFICIAL_R3_ANALYSIS.md`. Công cụ: `scripts/quy-luat-r3.ts` (có test), `scripts/chia-cong-r3.ts` → `notes/R3_so_lieu_phu.json`, `scripts/bao-cao-r3kq.ts` dựng bản phân tích.
+
+### 79.1 Quy luật viết trước khi có số Round 3, nay bị thử [game]
+
+| Quy luật | Round 3 ra | Kết luận |
+|---|---|---|
+| Đạt kế hoạch = 95% × (1 − làm thêm ÷ giờ ca) × sẵn hàng | 6 ô mới lệch TB 0,30 điểm, lớn nhất 0,42 | Đúng |
+| Khách chốt đơn muộn hụt nhiều | SAVE trừ Super: +1,50 / +1,52 / +1,83 (chốt 20.00) → −0,25 (14.00) | Đúng hướng; ba ô đổi cùng lúc nên không tách được công |
+| Phí "mỗi ngày" là 130 ngày | Tràn kho 129,5 ngày; lưu kho thuê €1,3005 mỗi pallet mỗi ngày | Đúng |
+| Xưởng bù hàng chậm | 30 chuỗi: tuần 1–3 +0,08, tuần 4–6 +0,51, p = 0,009 | Đúng |
+| Hàng bị loại vẫn trả tiền | 5/5 nguyên liệu | Đúng |
+| Số mẻ trộn | 646,9 mẻ, lệch +0,57% | Đúng |
+| Cắt đệm là hụt hàng | Orange 1L 3,1 → 2,3 tuần: hụt 3,1 → 2,2%. Orange PET 2,1 → 1,7: 1,1 → 0,7%. Mango 1L 1,8 → 3,0: hụt 6,7 → 1,6% nhưng hủy 8,8 → 13,3%. C-power PET 2 → 3: 4,4 → 2,0%, hủy 7,6 → 11,7% | **Nói lại:** đúng với mã nhỏ làm thưa; mã lớn làm 3–6 ngày một lần thì không |
+| Luật ưu tiên khách | Hụt so với trung bình R0–R2: SAVE ×0,95, Convi ×1,23, Super ×0,93 (khách xếp cuối cũng đỡ) | **Chưa rõ.** Mục 69 viết "có tác dụng thật" là quá chắc |
+
+### 79.2 Lật từng ô của phiếu nộp [model]
+
+- 14 trên 15 ô đáng giữ. Lớn nhất: 3 ca +1,41 · đệm Orange 1 liter 2,3 +1,06 · SAVE VMI +0,68 · Super hạn 76 +0,45. Ô duy nhất âm: thuê kho −0,56.
+- Chạy đủ 512 cách bật tắt chín việc: cao nhất 35,05%, là đủ chín việc trừ thuê kho.
+
+### 79.3 Nhu cầu lệch so với forecast [model]
+
+- Forecast để 0%: trung bình thì 4 ca chỉ hơn 3 ca từ khoảng +6% nhu cầu; lúc xấu nhất thì từ +3%.
+- Nâng forecast theo thì 3 ca vẫn nhỉnh hơn: nhu cầu +10%, forecast +10% ra 38,88% so 38,19%. Câu cũ "hai bên ngang nhau" (38,46 so 38,33) là số của model trước.
+- **Vậy thấy nhu cầu tăng thì nâng forecast trước, đổi số ca sau.**
+
+### 79.4 Cách đọc web ở Round 4
+
+- Bộ do chính web dò ra thì trừ khoảng 1 điểm [suy luận]: Round 2 thật thấp hơn đoán 2,87, Round 3 thấp hơn 1,57, vì máy dò luôn chọn đúng chỗ web lạc quan.
+- Hơn nhau dưới 0,2 điểm là hòa. Khoản nào chưa có hóa đơn thật thì coi như chưa biết giá.

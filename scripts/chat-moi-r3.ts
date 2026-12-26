@@ -38,7 +38,9 @@ const md = `# BẮT ĐẦU Ở ĐÂY: chat mới, Round 3 chính thức, Team 10
 > Dựng bằng \`npx tsx scripts/chat-moi-r3.ts\`. Đừng sửa tay: sửa lời trong script rồi chạy lại.
 > Nhãn số: **[game]** chép từ file kết quả · **[model]** simulator tính · **[suy luận]** phép tính trên số game · **[luật]** luật game.
 
-> **MỚI NHẤT, 26/12/2026: Round 3 đã nộp, đã có kết quả. ROI khoảng 34,67%, hạng 1 [CEO báo, chưa có file].** Lúc nộp, web đoán ${pc(dn.r.finance.roi, 2)}; trung bình 10 tình huống ${nf(dn.tb, 2)}%, xấu nhất ${nf(dn.xau, 2)}%. Round 4 là vòng cuối, trọng số 2,0.
+> **LỊCH SỬ, 26/12/2026: đã có file kết quả Round 3 (ROI 34,68%, hạng 1 vòng, hạng 2 tổng).** Đọc khối trên cùng của \`HANDOFF.md\`, rồi \`OFFICIAL_R3_ANALYSIS.md\` và \`notes/R4_cach_lam.md\` trước. File này còn dùng cho luật game, số R0 đến R2 và cách làm việc. **Đừng dựng lại bằng script:** script tính bằng model mới nên số của bản lịch sử sẽ sai. Ba chỗ dưới đây đã bị kết quả thật bác: "Conventional không có phí riêng", "chưa biết 130 hay 182 ngày" (là 130), "chưa vòng nào hứa ba khách khác nhau".
+>
+> **Bản viết sáng 26/12: Round 3 đã nộp, đã có kết quả. ROI khoảng 34,67%, hạng 1 [CEO báo, chưa có file].** Lúc nộp, web đoán ${pc(dn.r.finance.roi, 2)}; trung bình 10 tình huống ${nf(dn.tb, 2)}%, xấu nhất ${nf(dn.xau, 2)}%. Round 4 là vòng cuối, trọng số 2,0.
 > Đang chờ hai thứ: file kết quả Round 3 (câu lệnh \`notes/cau_lenh_R4/1_KET_QUA_ROUND_3.txt\`) và màn hình Round 4 của bốn phòng (câu lệnh 2 đến 5 cùng thư mục). **Có file thì làm mục 12b. Chưa có file Round 3 thì chưa chốt ô Round 4 nào.**
 > Các mục dưới viết trước khi có kết quả; chỗ nào nói "chờ nộp" thì hiểu là đã nộp.
 

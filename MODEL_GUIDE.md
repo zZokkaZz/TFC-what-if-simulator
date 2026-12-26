@@ -1,5 +1,19 @@
 # MODEL_GUIDE — Simulator chạy thế nào (đọc sau PROGRESS.md)
 
+> **Bổ sung 26/12: vòng CHÍNH THỨC đã hiệu chỉnh theo kết quả thật Round 3.** Giá trị cũ ở `BEFORE_R3KQ` (`src/model/assumptions.ts`): đặt lại hết thì web về đúng từng số của bản lúc nộp. Lý do và số: ASSUMPTIONS 71–78.
+>
+> | Chỗ | Nay tính thế nào | Công tắc, file |
+> |---|---|---|
+> | **Hai chuỗi** | Chuỗi A neo Round 0 (cách chơi xa hiện tại). Chuỗi B dùng bộ hệ số tính từ số thật Round 1–3. Trộn theo đạt kế hoạch của chuỗi A: từ 80% trở xuống dùng A, từ 86% trở lên dùng B | `neoVong`, `src/model/neoVong.ts` |
+> | Hệ số chuỗi B | **Tự tính lúc chạy** từ `data.roundsPlayed`. Có kết quả vòng mới thì chỉ thêm vòng đó vào, không sửa số tay | `scripts/build-data-official-r3-kq.ts` ghép vào `round0.json` |
+> | Sản lượng, số mẻ, giờ đổi mã, giờ hỏng | Theo tỷ lệ hủy của chính mã đó và số mẻ thật làm được; khớp 35/35 ô nguyên liệu, 7/7 vòng giờ chạy | `prodByObsolete`, `batchMadeRate`, `changeoverSumRule`, `toleranceQualityOnly` |
+> | Khuyến mãi | Cùng mức thì lấy thẳng nhu cầu thật của các vòng đã chơi | `promoActualRule` |
+> | Hủy hàng | €48,7 mỗi pallet + phần cố định | `scrapPerPallet` |
+> | Kho thành phẩm | Kho thuê có thêm 6 phút người mỗi pallet; kho nhà tính cả pallet tràn đi và về | `outsourceFgPrepMinutes`, `fgOverflowReturnMove`, `pickLayersFirst` |
+> | Hạn dùng riêng từng khách | Phần hụt của khách đòi tươi nhất là phần **cộng thêm**, tra bảng theo đệm và chu kỳ | `shelfOwnByStock` |
+>
+> **Kiểm trước khi tin một bộ mới:** `scripts/cham-r3.ts cham <bộ>` (10 tình huống) → `scripts/kiem-thang.ts <bộ> lan=100` (mô phỏng từng ngày, cách tính khác hẳn) → `xacSuat` (800 lần bốc). So từng dòng với game: `scripts/backtest-official-r3.ts`; bảy vòng: `scripts/backtest-all.ts`. Mổ kết quả: `scripts/choi-lai-r3.ts`, `scripts/chia-cong-r3.ts`, `scripts/quy-luat-r3.ts`, `scripts/bao-cao-r3kq.ts`.
+
 > **Bổ sung 24/12: vòng CHÍNH THỨC nay chạy khác các dòng cũ bên dưới ở 8 chỗ.** Vòng thử không đổi. Mỗi chỗ có công tắc trong `COEFFS`, giá trị cũ ở `BEFORE_2412`. Lý do và số: ASSUMPTIONS 68, 69.
 >
 > | Chỗ | Nay tính thế nào | Công tắc, file |

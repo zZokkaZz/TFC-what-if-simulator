@@ -1,5 +1,10 @@
 # PHIẾU NHẬP CUỐI ROUND 3 (CEO chốt 25/12/2026)
 
+> **ĐÃ NỘP ĐÚNG 15 Ô. KẾT QUẢ THẬT [game]: ROI 34,68%, hạng 1 vòng này, hạng 2 tổng (30,89%, đội đầu 30,90%).** Mổ xẻ: `OFFICIAL_R3_ANALYSIS.md`.
+> **14 ô đúng, 1 ô sai: Outsource finished goods warehouse.** Câu "không có phí riêng" bên dưới là đọc sai: game tính thêm €61.356 xử lý hàng. Đáng lẽ để None, khoảng 1.300 chỗ, 3 người; ROI khi đó 35,3–35,6% [suy luận].
+> KPI thật: Raw material 29,41% · Rejection 2,85% · Availability 99,89% · Production costs 12,51% · Plan adherence 91,54% · Capacity loss 0,17 · Revenue €4.419.703 · Profit 28,97% · Shelf life 84,88% · Stock components €182.604 · Stock products €216.623 · Stock costs 7,52% (có gồm phí chỗ của kho thuê, không gồm phí xử lý hàng).
+> Phần dưới giữ nguyên như lúc nộp.
+
 > Bộ máy đọc: `notes/R3_chot_nop.json`. Đúng bộ 15 ô ở `R3_phieu_nhap_15_o.md`, chỉ thay ô "SAVE chốt đơn 12.00" bằng "bật VMI cho SAVE" (mục 10 file đó).
 > ROI [model]: web 36,25% · trung bình 10 tình huống 35,87% · xấu nhất 34,53%. Để nguyên như đang nhập: 29,62% | 28,54%. Round 2 web đoán cao hơn thật 2,9 điểm; lặp lại thì còn khoảng 33%.
 > **Không ai bấm Calculate chung của round: đó là nộp bài, chỉ CEO bấm.** Calculate trong form Negotiate chỉ tính giá; đúng số thì bấm Deal để lưu. **Không bấm Terminate.**

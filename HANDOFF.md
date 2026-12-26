@@ -1,4 +1,14 @@
-# HANDOFF — Nhật ký trạng thái (phiên mới: đọc `notes/BAT_DAU_CHAT_MOI_R3.md` trước)
+# HANDOFF — Nhật ký trạng thái (đọc khối trên cùng, rồi `OFFICIAL_R3_ANALYSIS.md` và `notes/R4_cach_lam.md`)
+
+> **26/12/2026 (14): ĐÃ CÓ KẾT QUẢ THẬT ROUND 3, ĐÃ MỔ XẺ, ĐÃ SỬA MODEL. ĐANG CHỜ FILE ROUND 4.** ROI **34,68%, hạng 1 vòng này**. ROI có trọng số **30,89%, hạng 2 tổng**, đội đầu 30,90% [game]. Round 4 là vòng cuối, trọng số 2,0 trên tổng 5,0.
+>
+> - **Mất tiền ở đâu:** thuê kho Conventional là ô sai duy nhất trong 15 ô. Hóa đơn €263.394, tự làm hết €230.545 đến €241.913, mất 0,58 đến 0,89 điểm. Không sai ô này thì đã đứng đầu tổng.
+> - **Chưa đi hết đường:** hạn dùng riêng từng khách được game xác nhận, nhưng Super mới hứa 76%, đáng lẽ khoảng 82%.
+> - **Model:** web lúc nộp đoán 36,25%, cao 1,57 điểm, gần hết vì sót phí xử lý hàng của kho thuê. Đã sửa (ASSUMPTIONS 71 đến 78): nay ra 34,81%; giấu Round 3 đi rồi đoán thì 35,05%.
+> - **Chơi lại Round 3 bằng model mới:** 34,49 → 36,18% (`notes/R3_choi_lai.json`).
+> - **Đọc:** `OFFICIAL_R3_ANALYSIS.md` (toàn bộ phân tích), rồi `notes/R4_cach_lam.md` (có file Round 4 thì làm gì).
+> - **CEO dặn 26/12:** không mở chat mới; file Round 4 gửi vào chính chat đang làm; vòng cuối, tự so cho chắc.
+> - **Chờ CEO:** có gộp nhánh vào `main` không; có chuyển repo sang riêng tư không.
 
 > **26/12/2026 (13): ROUND 3 XONG, KHOẢNG 34,67%, HẠNG 1 [CEO báo, chưa có file kết quả].** Bộ nộp là đúng 15 ô trong `notes/R3_phieu_nop.md`. Web lúc nộp đoán 36,25%, trung bình 10 tình huống 35,87%, xấu nhất 34,53% [model]; Round 2 thật 29,38%, hạng 7 [game]. Đã viết **5 câu lệnh** ở `notes/cau_lenh_R4/`: câu 1 lấy toàn bộ kết quả Round 3, câu 2 đến 5 cho bốn phòng chép màn hình Round 4. Đã gửi CEO bài kể có tương tác giải thích chín nhóm quyết định (file gửi trong chat, **không để trong repo**). Không đổi model, không đổi hệ số. **Việc tiếp theo:** nhận file, làm mục 12b của `notes/BAT_DAU_CHAT_MOI_R3.md`. Chưa có file Round 3 thì chưa chốt ô Round 4 nào. **Chờ CEO:** có chuyển repo sang riêng tư không (đang công khai, vòng cuối nặng nhất).
 

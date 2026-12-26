@@ -6,7 +6,37 @@
 
 > **Thêm ngày 25/12: bộ 15 ô** = bộ 13 ô trong bài này + Super hứa hạn dùng 76%, SAVE 68%, đệm Orange 1 liter 2,3. Kỳ vọng **35,9%**, xấu nhất 34,7% [model]. Phiếu: `notes/R3_phieu_nhap_15_o.md`, bằng chứng: ASSUMPTIONS mục 70. Các số dưới đây vẫn đo quanh bộ 13 ô.
 
-## 1. Kết luận nhanh
+## 0. ROUND 3 ĐÃ CHẤM (26/12/2026). Đọc mục này trước
+
+Các mục dưới viết **trước** khi có kết quả Round 3, số model trong đó là của model cũ. Bản phân tích đủ: `OFFICIAL_R3_ANALYSIS.md`. Chạy lại phép chấm: `npx tsx scripts/quy-luat-r3.ts`.
+
+| # | Quy luật (mục 4) | Round 3 thật [game] | Kết luận |
+|---|---|---|---|
+| 1 | Đạt kế hoạch chỉ mất vì làm thêm giờ và thiếu nguyên liệu | 6 ô mới lệch TB 0,30 điểm | **Đúng** |
+| 2 | Chốt đơn 20.00 bị giao kém | SAVE về 14.00: từ hụt hơn Super 1,83 điểm thành hụt ít hơn 0,25 | **Đúng hướng** |
+| 3 | Vòng sau vòng tốt là vòng tụt | Không tụt: 98,3%, cao nhất từ trước tới nay. Lần này không cắt đệm mã nhỏ, SAVE không nâng hứa | **Để ý ở Round 4** |
+| 4 | Cắt đệm mã nhỏ là hụt ngay | Làm dày mã nhỏ thì bớt hụt (Mango 1L 6,7 → 1,6%, C-power PET 4,4 → 2,0%) nhưng hủy tăng (8,8 → 13,3%, 7,6 → 11,7%). Cắt mã LỚN không hụt thêm | **Nói lại** |
+| 5 | Đếm theo dòng đơn: dồn đệm vào mã nhỏ | Orange 1L cắt 3,1 → 2,3 tuần, hụt 3,1 → 2,2% | **Đúng** |
+| 6 | Thiếu trừ gấp đôi, dư được một nửa | Khớp thưởng phạt cả ba khách trong €450 | **Đúng** |
+| 7 | Xưởng phản ứng chậm 4–6 tuần | +0,08 rồi +0,51, p = 0,009, 30 chuỗi | **Đúng**, chắc hơn trước |
+| 8 | Luật ưu tiên khách có tác dụng | SAVE ×0,95, nhưng Super xếp cuối cũng ×0,93 | **Chưa rõ.** Giữ cũng không hại |
+| 9 | Hàng bị loại vẫn phải trả tiền | 5/5 nguyên liệu | **Đúng** |
+| 10 | Hạ reliability thì rẻ dần | Squeeze 83%: giá đúng 0,9171, đúng hẹn 71,6 → 68,4%, cam vẫn đủ 100% | **Đúng** |
+| 11 | Phí mỗi ngày tính 130 ngày | Khớp tuyệt đối. Nhưng "Conventional lợi €25.000" là **SAI** | Luật đúng, kết luận sai |
+| 12 | Forecast lệch một chiều là thiếu đệm ngầm | Forecast 0% lệch không quá 0,3% | **Đúng** |
+| 13 | Máy trộn tính theo mẻ thật | 646,9 mẻ, lệch 0,57% | **Đúng** |
+
+**Luật mới rút ra từ Round 3**
+
+1. **Kho thuê có phí xử lý hàng €5,45 mỗi pallet** (€1,25 nhận + 6 phút người), ngoài phí chỗ. Round 3 mất €21.481 đến €32.849 so với tự làm 1.300 chỗ, 3 người.
+2. **Mỗi khách một giới hạn hạn dùng.** Hàng già đi về khách dễ tính. Mỗi 1% hứa thêm đáng €7.131 ở Super, €3.066 ở Convi, €7.418 ở SAVE. Mức vừa phải: Super 82 / Convi 68 / SAVE 66.
+3. **Kho nhà rẻ nhất quanh 1.300–1.425 chỗ, 3 người.** Kho nguyên liệu 400 chỗ, 2 người là đúng.
+4. **Ba ca đủ sức** khi tải khoảng 87%: làm thêm 3,4 giờ mỗi tuần, đạt kế hoạch 91,5%, bớt €63.398.
+5. **SAVE giao được 98,1%.** Nhìn lại thì hứa 97% đã thêm €20.387.
+
+**Mục 12 và 13 nay đã có trả lời:** 3 ca chạy được · Conventional có phí ẩn · 130 ngày · SAVE giao 98,1% (đoán 97,7) · Super 98,0% (đoán 96,7) · nhu cầu ba khách không đổi · volume factor vẫn chưa thấy chạy. Còn mở: frozen period khác 3 tuần, bao bì sai chuẩn làm TopSpeed 1 hỏng tới đâu.
+
+## 1. Kết luận nhanh (viết trước khi có kết quả)
 
 1. **Đề nghị bộ 13 ô, kỳ vọng khoảng 35%** [model]. Tình huống xấu nhất đã tính trước là 33,75%. Bộ 9 ô đã chốt: 32,2%, xấu 30,3%. Để nguyên: 29,6%.
 2. **Đòn bẩy lớn nhất mà web từng giấu: chạy 3 ca thay vì 4.** Đáng thêm 1,35 điểm. Web cũ tính sai nên báo nó **lỗ 2,35 điểm**.
@@ -19,7 +49,7 @@
 
 **Mẫu số gần như đứng yên.** Investment €3.707.169, trong đó nhà xưởng €2.500.000 và máy €887.500 là **91,4%** [game]. Cắt 10% tồn kho chỉ thêm khoảng 0,3 điểm ROI. Muốn tăng ROI thì phải tăng lợi nhuận: **1 điểm ROI = khoảng €37.000 mỗi round**.
 
-**Lựa chọn mới của Round 3 phần lớn không dành cho mình** [model]: tự thổi chai PET −1,86 điểm, kho Automated −0,73, MCC −0,86, supplier development −0,81, VMI từ −0,12 đến +0,06. Chỉ hai thứ có lời: kho Conventional +0,69 và horizon Long của Convi +0,24. (Soát lại 25/12: tính đủ lợi ích tối đa thì MCC cũng chỉ hòa Conventional. VMI với khách chưa tính phần dự báo tốt lên, nên bật cho SAVE là một cược nhỏ đáng đặt: ASSUMPTIONS 70.6.)
+**Lựa chọn mới của Round 3 phần lớn không dành cho mình** [model]: tự thổi chai PET −1,86 điểm, kho Automated −0,73, MCC −0,86, supplier development −0,81, VMI từ −0,12 đến +0,06. Chỉ hai thứ có lời: kho Conventional +0,69 **(SAI: thật ra lỗ, mục 0)** và horizon Long của Convi +0,24. (Soát lại 25/12: tính đủ lợi ích tối đa thì MCC cũng chỉ hòa Conventional. VMI với khách chưa tính phần dự báo tốt lên, nên bật cho SAVE là một cược nhỏ đáng đặt: ASSUMPTIONS 70.6.)
 
 **Chỗ còn tiền là hai chỗ mình đang làm chưa tốt** [game, Round 2]:
 
@@ -86,7 +116,7 @@ Thứ tự khách: vòng thử = Food & Groceries / LAND Market / Dominick's; v�
 | 8 | **Luật ưu tiên khách có tác dụng thật** | Trên cùng lượng hàng thiếu, vòng thử R1–R2 (bật luật) khách đứng đầu hụt ít dòng hơn: × 0,87, khách giữa × 0,96, khách cuối × 1,05. Vòng chính thức (chia đều) không có thứ tự đó. Hai khách lớn, bật so với không bật: t = −3,16, hoán vị p = 0,003 | Khá | **Customer priority**, SAVE đứng đầu |
 | 9 | **Hàng bị loại vẫn phải trả tiền** | 15/15 dòng chính thức: mua = nhu cầu ÷ (1 − tỷ lệ loại). Mango Poor loại 8,9%, High 1,0% | Rất chắc | Giữ quality High, trừ Vitamin C đang Middle |
 | 10 | **Hạ reliability cam kết thì rẻ dần, có sàn** | Một đường giá chung cho 22 nhà, đoán đúng 17/17 tổ hợp Round 2 không dùng để dựng nó. Dưới niêm yết 2 điểm −0,003 · 5 điểm −0,015 · 8 điểm −0,036 · từ 10 điểm −0,050 | Rất chắc | Squeeze 85 → **83%** (nguyên liệu đang đủ đệm) |
-| 11 | **Phí "mỗi pallet mỗi ngày" tính 130 ngày**, không phải 182 | 11/12 dòng tràn kho cho 129–132 ngày | Rất chắc | Thuê kho **Conventional** lợi thật, khoảng €25.000 |
+| 11 | **Phí "mỗi pallet mỗi ngày" tính 130 ngày**, không phải 182 | 11/12 dòng tràn kho cho 129–132 ngày | Rất chắc | ~~Thuê kho Conventional lợi thật, khoảng €25.000~~ **SAI, mục 0** |
 | 12 | **Forecast lệch một chiều là thiếu đệm ngầm** | Round 2 nhập +5%, nhu cầu thật +6,6 đến +7,2%: bias −1,5 đến −2,1% ở cả 6 mã. Round 1 bias 0 và giao tốt hơn | Chắc | Để forecast **0%**: Weekly demand Round 3 đã gồm khuyến mãi |
 | 13 | **Máy trộn tính theo mẻ thật**, cỡ lô dao động | Khớp cả 6 vòng, lệch dưới 0,25% | Rất chắc | Giữ Fruitmix MQ, máy to hơn không lợi |
 
@@ -228,7 +258,7 @@ Bảng trên bốc từng giả định riêng rẽ. Ngoài đời vòng xấu t
 | +5% | 36,44 \| 31,84 | 36,59 \| 34,54 | hòa |
 | +10% | 32,42 \| 16,20 | 37,90 \| 31,64 | **4 ca +5,5** |
 
-Nếu biết trước nhu cầu tăng mà nâng forecast theo thì hai bên lại ngang nhau (+10%: 38,46 so 38,33). Cái hại là **forecast thiếu**, không phải số ca.
+Nếu biết trước nhu cầu tăng mà nâng forecast theo thì hai bên lại ngang nhau (+10%: 38,46 so 38,33; model sau Round 3: 3 ca 38,88 so 4 ca 38,19). Cái hại là **forecast thiếu**, không phải số ca.
 
 Vì sao không sợ nhánh +10%: Info Center có ghi "volume factor" làm thị phần khách đổi tới ±10% ở vòng sau, nhưng **chưa thấy nó chạy** [game]. Round 1 mình hạng 6 mà sang Round 2 nhu cầu nền không tăng; thị phần ba khách trên màn hình Round 3 vẫn 5 / 12 / 8% như Round 0; đội tìm báo cáo Market forces sales ở Round 2 và Round 3, không có trong menu. Phải tin tới 20% là nhu cầu sẽ tăng 10% thì 4 ca mới đáng hơn.
 
@@ -244,7 +274,7 @@ ROI thay đổi so với giữ nguyên bộ 13 ô [model, trung bình | xấu nh
 | Dây chuyền Swiss Fill 1 / Swiss Fill 2 / MultiFlex 1 | −3,98 / −1,21 / −62,8 | |
 | Máy trộn MegaChurn / FMM 4000 | −0,26 / −2,04 | |
 | Tự thổi chai PET | −1,86 | Vốn thêm €730.000 nhưng chỉ sinh khoảng 24%, thấp hơn mức đang có nên kéo ROI xuống |
-| Kho TP Automated / MCC / tự làm | −0,73 / −0,86 / −0,69 | MCC đủ lợi ích tối đa thì hòa Conventional (+0,04), chưa trừ phí chuẩn bị pallet |
+| Kho TP Automated / MCC / tự làm (**SAI ở "tự làm"**: hóa đơn thật cho thấy tự làm hơn 0,58–0,89 điểm) | −0,73 / −0,86 / −0,69 | MCC đủ lợi ích tối đa thì hòa Conventional (+0,04), chưa trừ phí chuẩn bị pallet |
 | Đổi nhà cung cấp: cả 17 nhà chưa dùng, mỗi nhà với điều khoản **tốt nhất của chính nhà đó** (quét lại 25/12 sau khi sửa lỗi ChatGPT tìm ra) | cao nhất +0,13 | AA Packs +0,13 (phải hạ cam kết xuống 80%) · Domanga +0,07 · Boxed In 0,00 · 14 nhà còn lại lỗ 0,08 đến 2,65 |
 | Vẫn Squeeze nhưng đổi 5 ô cùng lúc: Middle, VMI, window 1 tuần, lô 0,1, đệm 4,7 | +0,29 | Từng ô riêng −0,18 đến +0,10. Dựa vào một lần đo hàng loại và lô nhỏ hơn một xe bồn: không lấy |
 | SAVE hứa 97 / 98 / 99% | +0,17 (xấu **−0,82**) / −0,50 / −2,22 | 97% chỉ hơn ở 70% số lần bốc ngẫu nhiên. **Riêng khi chạy 4 ca thì nên hứa 97%:** +0,42, xấu +0,08 |

@@ -288,3 +288,32 @@ Bản phân tích trên viết cho Round 1, khi game chưa mở VMI, thuê kho, 
 | Thuê kho: tự làm rẻ hơn một chút vẫn nên thuê, vì hết lo giờ cao điểm | Giữ Conventional; canh câu "handling costs" |
 
 Khớp sẵn với bộ 15 ô: tải máy 75–85%, frozen period dài hơn chu kỳ và ngắn hơn promotion horizon, hàng bán chậm không để chu kỳ dài. Mục "See the results beforehand" trong tài liệu: **không dùng**.
+
+## 6. Đối chiếu sau khi có kết quả Round 3 (26/12/2026)
+
+**Mentor nói đúng, số của mình xác nhận**
+
+| Ý mentor | Số của mình | Làm gì ở Round 4 |
+|---|---|---|
+| CI hạn dùng: Super 0,009, Convi 0,003, SAVE 0,003 mỗi 1% | Đúng y [game] | Nâng Super, hạ Convi và SAVE |
+| "Bãi rác" 85/75/65, kèm cảnh báo đừng lệch quá: kho còn hàng mà không bán được cho khách khó | Game xác nhận luật riêng từng khách. Hai cách tính đều thấy Super từ 80 đến 85% là phẳng | Super khoảng 82, không cần 85 |
+| "Promise lower is safer. But the best option is to predict your service level accurately" | SAVE hứa 96, giao thật 98,1%: hứa 97 đã thêm €20.387 [suy luận] | Cân nhắc SAVE 97% |
+| "You would be surprised by how small the Q should be" (lot size) | Cam lô 0,1 tuần, đệm 4,2 tuần: +0,20 điểm [model] | Đưa vào bộ dò |
+| Inflate PET "in basic variant, it doesn't work" | Lợi nhuận +€231.732 nhưng vốn +€728.636, ROI −0,70 [model] | Không làm |
+| Tải máy 75–85% | Mình 87% vẫn đạt kế hoạch 91,5% và hạng 1 [game] | Giữ 3 ca khi làm thêm dưới 8 giờ một tuần |
+| Nhiều chi tiết nhỏ cộng lại 2–3% | Bốn việc nhỏ cộng +0,53 điểm [model] | Làm sau hai việc lớn |
+
+**Mentor nói khác số của mình**
+
+| Ý mentor | Số của mình | Kết luận |
+|---|---|---|
+| Thuê kho: tự làm rẻ hơn chút vẫn nên thuê | Thuê đắt hơn 8–12% hóa đơn, tức 0,58–0,89 điểm [game + suy luận] | Tự làm |
+| "VMI (Sales): ALWAYS YES" | Convi −0,11, Super −0,09; SAVE chốt 12.00 hơn VMI 0,10 [model] | Không bật thêm. Lợi về dự báo thì chưa đo được |
+| Plan adherence phải trên 93% | 91,5% mà vẫn hạng 1 [game] | Đừng mua thêm ca chỉ để đẹp KPI |
+| "Always choose High quality" | Cam Middle +0,09; Vitamin C High và Mango Middle +0,08 [model] | Nhỏ, làm sau |
+| SMED chia 1,3 | Bốn vòng thật ra nhân 0,70 [game] | Giữ web |
+| Thưởng giao dư bằng 1/3 | Đo được 1/2; phạt gấp đôi thì khớp [game] | Giữ web |
+
+**Chưa thử, chưa kết luận:** frozen period ngắn hơn 3 tuần (chu kỳ dài nhất nay 10 ngày nên 2 tuần đã hợp lệ; muốn thử thì chỉ đổi riêng ô này) · đệm = Z × √chu kỳ × hằng số (hằng số dao động 6–23% qua ba vòng) · ưu tiên khách theo doanh thu bị ảnh hưởng.
+
+Mục "See the results beforehand" trong tài liệu: **không dùng**.
