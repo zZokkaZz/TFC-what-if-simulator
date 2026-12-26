@@ -16,7 +16,7 @@ Số [game] chép từ tab `R2_Ranking` và `R3_Ranking`; số có dấu * là t
 | Team 13 | 28,40 | 29,50* | 31,29* | 30,21 | không kém họ quá 1,0 điểm |
 
 - **Hai đối thủ thật là Team 27 và 11 Percent, và cả hai đang lên nhanh.** Từ Round 2 sang Round 3: Team 27 thêm 3,5 điểm, 11 Percent thêm 5,4, mình thêm 5,3.
-- Round 3 mình chỉ hơn họ 0,45 và 0,78 điểm. Họ mà lên thêm 1 điểm nữa còn mình đứng yên thì mình mất ngôi.
+- Round 3 mình chỉ hơn họ 0,45 và 0,78 điểm. Nếu mình đứng yên ở 34,68% thì Team 27 chỉ cần thêm 0,5 điểm, 11 Percent chỉ cần thêm 1,3 điểm là vô địch thay mình.
 - **Vì vậy không được đứng yên.** Bỏ kho thuê mới được khoảng 0,5 đến 0,9 điểm; phải lấy cả phần hạn dùng riêng từng khách.
 - Cũng không cần liều kiểu được ăn cả. Chọn bộ có **trung bình cao nhất** trong các bộ mà tình huống xấu nhất vẫn trên mức Round 3 của mình tính bằng web (34,49 | 33,23).
 
