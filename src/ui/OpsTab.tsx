@@ -128,7 +128,7 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <legend>Outbound · Kho thành phẩm (DC Netherlands)</legend>
           {data.newOptionsR3 && <SelectField label="Outsource warehouse (Round 3)" value={o.outsourceFg ?? 'None'} disabled={dis} changed={(o.outsourceFg ?? 'None') !== (b.outsourceFg ?? 'None')}
             options={OUTSOURCE_TYPES.map((x) => ({ value: x, label: x === 'None' ? 'None (kho tự làm)' : x }))} onChange={(v) => setOps({ outsourceFg: v })}
-            hint={outOn ? `Hết phí chỗ, tràn và người kho TP; trả theo biểu phí (tính ${COEFFS.outsourceFgDays.value} ngày làm việc, ước lượng)` : 'Thuê ngoài: hai ô bên dưới không còn tính phí'} />}
+            hint={outOn ? `Hết phí chỗ, tràn và người kho TP; trả theo biểu phí (${COEFFS.outsourceFgDays.value} ngày làm việc) + €4,20 công chuẩn bị mỗi pallet` : 'Thuê ngoài: hai ô bên dưới không còn tính phí. Round 3 thật thuê kho đắt hơn tự làm'} />}
           {o.outsourceFg === 'MCC' && data.newOptionsR3 && <SelectField label="Đối tác MCC" value={o.mccPartner ?? ''} disabled={dis} changed={(o.mccPartner ?? '') !== (b.mccPartner ?? '')}
             options={[{ value: '', label: '— Chọn đối tác —' }, ...data.newOptionsR3.outsourceFg.MCC.partners.map((x) => ({ value: x, label: x }))]} onChange={(v) => setOps({ mccPartner: v })}
             hint="Mức giảm phân phối của từng đối tác: thiếu dữ liệu, model chưa tính" />}
@@ -227,13 +227,13 @@ export function OpsTab({ data, inputs, base, res, baseRes, changed, setOps, rese
           <Card title={`Kho thành phẩm thuê ngoài — ${R.fgOutsource.type}${R.fgOutsource.partner ? ` (${R.fgOutsource.partner})` : ''}`} extra={<Badge basis="estimate" />}>
             <Table head={['Khoản', 'Lượng / round', '€ / round']} rows={[
               ['Lưu kho', `${num(R.fgOutsource.avgPallets)} pallet TB × ${COEFFS.outsourceFgDays.value} ngày`, eur(R.fgOutsource.storage)],
-              ['Nhận hàng', `${num(R.fgOutsource.palletsIn)} pallet`, eur(R.fgOutsource.inbound)],
+              ['Nhận hàng', `${num(R.fgOutsource.palletsIn)} pallet${R.fgOutsource.split ? ` × (phí nhận + €${num(R.fgOutsource.prepPerPallet, 2)} công chuẩn bị)` : ''}`, eur(R.fgOutsource.inbound)],
               ['Xuất hàng', `${num(R.fgOutsource.orderLines)} order line`, eur(R.fgOutsource.outbound)],
-              ...(R.fgOutsource.obsolete > 0 ? [['Hủy hàng (tối đa)', `${num(R.fgOutsource.lots)} lô`, eur(R.fgOutsource.obsolete)]] : []),
+              ...(R.fgOutsource.obsolete > 0 ? [[R.fgOutsource.split ? 'Hủy hàng' : 'Hủy hàng (tối đa)', R.fgOutsource.split ? `${num(R.fgOutsource.palletsScrapped)} pallet` : `${num(R.fgOutsource.lots)} lô`, eur(R.fgOutsource.obsolete)]] : []),
               ...(R.fgOutsource.fixedFee > 0 ? [['Phí năm MCC', '½ năm', eur(R.fgOutsource.fixedFee)]] : []),
               [<b>Tổng</b>, '', <b>{eur(R.fgOutsource.total)}</b>],
             ]} />
-            <p class="muted">Biểu phí [game] Round 3. Không còn phí chỗ, tràn, người cố định, thời vụ kho TP. "Mỗi ngày" tính 130 ngày làm việc như phí tràn kho của cả 6 vòng (chưa thấy hóa đơn kho thuê thật); nếu là 182 ngày lịch thì phí lưu = {eur(R.fgOutsource.storage * 182 / COEFFS.outsourceFgDays.value)}.</p>
+            <p class="muted">Biểu phí [game] + hóa đơn thật Round 3: lưu 130 ngày làm việc; mỗi pallet từ xưởng còn mất 6 phút công chuẩn bị trả giá thời vụ €42/giờ, khoản này không ghi trong biểu phí. Không còn phí chỗ, tràn, người cố định, thời vụ kho TP. Round 3 thật tốn €263.394, đắt hơn tự làm kho (xem cảnh báo).</p>
           </Card>
         ) : (<WarehouseCard title="Kho thành phẩm (TP) — DC Netherlands" w={R.fg} wb={B.fg} fte={o.fgFte} r0={{ util: r0.fg.utilization, overflow: r0.fg.overflow, hours: r0.fg.hoursPerWeek, usage: r0.fg.usage, daysAbove: data.dailyStats.fgDaysAboveFixed, peak: Math.max(...data.daily.map((d) => d.fgHours)), flexEur: finR0(data, /^Outbound flexible/), ovfEur: finR0(data, /^Overflow finished/) }} causes={{ stock: c('fgStock'), hours: c('fgHours'), flex: c('fgFlex') }} labels={{ fixed: 'Việc cố định', inbound: 'Nhập từ sản xuất', picking: 'Soạn hàng', scrap: 'Hủy hàng obsolete', overflowMoves: 'Chuyển overflow' }} stockBasis="calibrated">
         </WarehouseCard>)}

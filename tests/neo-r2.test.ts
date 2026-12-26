@@ -22,7 +22,7 @@ import { build, current, DIEU_KHOAN, DOM, giaTri, mien } from '../scripts/bo-con
 import { bocSo, cham, datCau, datDoRong, datHeSo, ganhNang, quetNha, roiKhi, SCEN, tomTat, xacSuat } from '../scripts/cham-r3';
 import { d, START, withC } from '../scripts/do-phuong-an-r3';
 import { hut } from '../scripts/do-nhay-r2';
-import { before2412 } from './truoc2212';
+import { before2412, truocR3KQ } from './truoc2212';
 
 const off = o0 as unknown as Round0Data, trial = t0 as unknown as Round0Data, o1 = o1j as any, o2 = o2j as any;
 const run = (f: (i: Inputs) => void = () => {}) => { const i = structuredClone(START); for (const t of Object.values(i.sales.customers)) t.ciGame = null; f(i); return simulate(i, d); };
@@ -59,7 +59,7 @@ describe('mốc Round 2 = số game', () => {
 describe('đạt kế hoạch sản xuất chỉ mất vì làm thêm giờ và thiếu nguyên liệu (ASSUMPTIONS 69.12)', () => {
   const dat = (i: Inputs) => simulate(i, off).ops.line.planAdherence, i1 = officialR2StartInputs(off, r2j as any, o1), i2 = off.slAnchorR2!.inputs;
   it('web ra đạt kế hoạch Round 1, Round 2 lệch game dưới 1 điểm; công thức cũ lệch hơn 2 điểm', () => {
-    for (const [i, g] of [[i1, o1], [i2, o2]] as const) { expect(Math.abs(dat(i) - g.line.adherence)).toBeLessThan(0.01); expect(withC({ adherenceOvertimeLaw: 0 }, () => Math.abs(dat(i) - g.line.adherence))).toBeGreaterThan(0.018); }
+    for (const [i, g] of [[i1, o1], [i2, o2]] as const) { expect(Math.abs(dat(i) - g.line.adherence)).toBeLessThan(0.01); expect(truocR3KQ(() => withC({ adherenceOvertimeLaw: 0 }, () => Math.abs(dat(i) - g.line.adherence)))).toBeGreaterThan(0.018); }
   });
   it('bớt SMED, training, bảo trì chỉ hại qua giờ làm thêm: còn dư giờ ca thì đạt kế hoạch gần như đứng yên', () => {
     const v = (s: number, f: (i: Inputs) => void) => { const i = structuredClone(i2); i.ops.shifts = s; f(i); return dat(i); }, bo = (i: Inputs) => { i.ops.smed = false; i.ops.breakdownTraining = false; };
@@ -145,8 +145,8 @@ describe('hai lỗi tính oan của web cũ', () => {
   it('nhích đệm Mango PET từng 0,1 tuần (1,5–2,4): ROI đổi đều, bước lớn nhất dưới một nửa bậc nhảy của cách cũ (tròn cỡ đơn nguyên xe)', () => {
     const p = doc('notes/R3_chot_moi.json'), roi = (v: number) => simulate(build({ ...p, 'sc.products.Mango PET.safetyStockWeeks': v }), d).finance.roi * 100;
     const buoc = () => { const x = [1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3, 2.4].map(roi); return Math.max(...x.slice(1).map((y, k) => Math.abs(y - x[k]))); };
-    const moi = buoc(); let cu = 0; withC({ orderSizeSmooth: 0 }, () => { cu = buoc(); });
-    expect(moi).toBeLessThan(0.05); expect(cu).toBeGreaterThan(2 * moi);
+    const moi = buoc(); let cu = 0, moi25 = 0; truocR3KQ(() => { moi25 = buoc(); withC({ orderSizeSmooth: 0 }, () => { cu = buoc(); }); });
+    expect(moi).toBeLessThan(0.05); expect(moi25).toBeLessThan(0.05); expect(cu).toBeGreaterThan(2 * moi25);
   });
 });
 

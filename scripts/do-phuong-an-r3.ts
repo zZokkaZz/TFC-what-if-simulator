@@ -14,7 +14,7 @@ import type { ComponentKey, Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR3Data } from '../src/data/officialR3Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs, Results } from '../src/model/types';
-import { BEFORE_2212, BEFORE_2412, COEFFS } from '../src/model/assumptions';
+import { BEFORE_2212, BEFORE_2412, BEFORE_R3KQ, COEFFS } from '../src/model/assumptions';
 import { officialR3StartInputs } from '../src/model/officialR2';
 import { reliabilityShift } from '../src/model/purchasing';
 import { applyVmi } from '../src/model/round3';
@@ -33,7 +33,7 @@ export const withC = <T>(v: Record<string, number>, f: () => T): T => {
   k.forEach((x) => { cf[x].value = v[x]; });
   try { return f(); } finally { k.forEach((x, n) => { cf[x].value = keep[n]; }); }
 };
-const OLD = BEFORE_2212 as unknown as Record<string, number>, N = BEFORE_2412;
+const OLD = BEFORE_2212 as unknown as Record<string, number>, N = { ...BEFORE_2412, ...BEFORE_R3KQ, outsourceFgPrepMinutes: 6 }; // tiền thuê kho theo hóa đơn thật Round 3 (ASSUMPTIONS 74)
 export const SCEN: { name: string; c: Record<string, number>; slip?: number; ss?: boolean }[] = [
   { name: 'mới', c: { ...N, deadlineShortagePerHour: 0.0015 } },
   { name: 'mới, deadline nhạy', c: { ...N, deadlineShortagePerHour: 0.005 } },

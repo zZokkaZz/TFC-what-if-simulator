@@ -11,6 +11,7 @@ import { officialR3StartInputs, officialR3SubmitInputs } from '../src/model/offi
 import { simulate } from '../src/model/simulate';
 import { build } from '../scripts/bo-cong-cu-r3';
 import { d } from '../scripts/do-phuong-an-r3';
+import { truocR3KQ } from './truoc2212';
 
 const start = officialR3StartInputs(d, r3Raw as unknown as OfficialR3Data, r2q as unknown as OfficialR1Results);
 const nop = officialR3SubmitInputs(d, start, plan);
@@ -27,8 +28,9 @@ describe('Phiếu nộp Round 3 trên web', () => {
   it('ROI bằng đúng bộ đã chấm (scripts/cham-r3.ts dùng build)', () => {
     const a = simulate(nop, d).finance, b = simulate(build(plan), d).finance;
     expect(a.roi).toBeCloseTo(b.roi, 10);
-    expect(a.roi).toBeCloseTo(0.3625, 4);
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.2981, 4);
+    // Số web lúc nộp (25/12); game thật ra 34,68%. Bản hiệu chỉnh 26/12: tests/hieu-chinh-r3kq.test.ts
+    expect(truocR3KQ(() => simulate(nop, d)).finance.roi).toBeCloseTo(0.3625, 4);
+    expect(truocR3KQ(() => simulate(start, d)).finance.roi).toBeCloseTo(0.2981, 4);
   });
   it('bốn chỉ số giá đúng như ghi trên phiếu', () => {
     const r = simulate(nop, d), ci = Object.fromEntries(r.sales.customers.map((c) => [c.customer, c.contractIndex]));

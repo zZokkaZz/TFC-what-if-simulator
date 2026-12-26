@@ -1889,3 +1889,84 @@ Gemini làm việc trên gói khóa, chưa xem kết luận của mình. Chấm 
 | Orange 4.8 → 3.8 | +0,32 | −0,33 | Chính thức R1 để 4.0 thì có hàng 99,7%, R2 để 4.8 thì 100% |
 
 Chỉ Orange đáng tiền, mà lời và lỗ ngang nhau. **Giữ nguyên cả năm.** Lập luận "đáy 1,46 tuần nên Mango còn thừa" của Gemini bỏ sót hai vòng thiếu hàng ở trên.
+
+---
+
+# Hiệu chỉnh theo kết quả thật Round 3 chính thức (26/12/2026): mục 71–77, ĐÃ đổi model trên web
+
+Nguồn số thật: `data/official/TFC_Official_R3_KQ.xlsx` (chép nguyên file CEO gửi), đọc bằng `scripts/build-data-official-r3-kq.ts`, so từng ô với Excel ở `tests/official-r3kq-data.test.ts`.
+Đội nộp đúng 15 ô. Game trả **ROI 34,68%** (web lúc nộp đoán 36,25%; đưa số nhà cung cấp thật vào thì 36,30%). Lệch **1,6 điểm**, trong đó khoản xử lý hàng của kho thuê chiếm khoảng 1,65 điểm (mục 74).
+
+| Vòng chính thức | ROI game | Web lúc nộp Round 3 | Web sau hiệu chỉnh | Giấu vòng đó đi rồi đoán (mục 75) |
+|---|---:|---:|---:|---:|
+| Round 0 | −24,14 | −24,14 | −24,14 | không áp dụng |
+| Round 1 | 22,53 | 21,75 | 21,76 | 21,56 |
+| Round 2 | 29,38 | 29,73 | 29,51 | 29,68 |
+| Round 3 | 34,68 | 36,30 | 34,87 | 35,06 |
+
+Tắt toàn bộ phần này: đặt mọi hệ số trong `BEFORE_R3KQ` (`src/model/assumptions.ts`) → web trở về đúng từng số của bản lúc nộp (đã so 7 vòng, 0 dòng khác). Test: `tests/hieu-chinh-r3kq.test.ts` (18 bài).
+
+## 71. Sản lượng, số mẻ, đổi mã, hỏng máy [game, nhiều vòng]
+
+**a. Sản lượng từng mã** (`prodByObsolete`): lượng nguyên liệu dùng = Σ nhu cầu × BOM × (1 + tỷ lệ hủy của CHÍNH mã đó + phần dùng thêm) + hao khởi động từng mẻ. Khớp 35/35 ô (7 vòng × 5 nguyên liệu). Phần dùng thêm: Round 0 Pack 0,27% / PET 0,97%; Round 1–3 Pack 0,06% / PET 0,54%. Bản cũ nhân một hệ số chung lấy ở Round 0 (1,116) cho mọi mã nên Round 3 thiếu 1,5–3,8% nguyên liệu, tức khoảng €30.000 tiền mua.
+
+**b. Hao khởi động mỗi mẻ** = start-up loss × tốc độ × 1 giờ ÷ lít mỗi cái. Đúng ±3% ở 17/18 ô mã × vòng.
+
+**c. Giờ chạy máy** = (Pack dùng + lít mỗi chai × PET dùng) ÷ tốc độ. Đúng cả 7 vòng, không cộng riêng giờ hao.
+
+**d. Số mẻ làm thật ít hơn lịch** (`batchMadeRate` 2,8, `batchMadeExp` 0,6): phần mẻ làm thật = 1 − e^(−2,8 × (chu kỳ ngày ÷ 5)^0,6).
+
+| Chu kỳ (ngày) | 3 | 4 | 6 | 8 | 10 | 15 |
+|---|---:|---:|---:|---:|---:|---:|
+| Phần mẻ làm thật | 87% | 91% | 96% | 97,5% | 98,6% | 99,6% |
+
+Game bỏ mẻ khi tồn còn trên mức cần. `Production interval tool` trong game đếm đủ mẻ theo lịch, nên số của tool cao hơn thật một chút (test Chia 1/5/7 vì vậy so với tool ở chế độ đủ mẻ).
+
+**e. Giờ đổi mã** (`changeoverSumRule`): mỗi mẻ = 0,725 × (formula changeover + size changeover) × 0,7 nếu bật SMED. Bốn vòng chính thức cho 0,730 / 0,721 / 0,729 / 0,722.
+
+**f. Nước:** €343,3 mỗi mẻ, đúng cả 7 vòng. Bản cũ sai vì đếm 125,7 mẻ, game làm 110,9.
+
+**g. Hỏng máy** (`toleranceQualityOnly`): số giờ hỏng của game **đã gồm** giờ bảo trì. Dây chuyền Narrow (TopSpeed 1) KHÔNG hỏng nhiều hơn khi bao bì High: 0,051 giờ mỗi giờ chạy so với 0,057 của Swiss Fill 1.
+
+**h. Bồn:** số lần giao bồn xấp xỉ (số mẻ + số bồn dùng) ÷ 2. Web dùng một hệ số 1,176 cho cả dòng, tính từ ba vòng.
+
+## 72. Khuyến mãi: cùng mức thì các vòng ra cùng nhu cầu [game] (`promoActualRule`)
+
+Khách × mã × mức đã chơi thì lấy thẳng nhu cầu thật. SAVE Heavy so với Light: ×1,084 đến ×1,095. Convi Heavy: ×1,082 đến ×1,089. Super None thấp hơn Light chút ít. Round 2 và Round 3 cùng mức thì lệch nhau không quá 0,3%. Mức chưa chơi (ví dụ Super Heavy) vẫn theo khoảng trong Info Center [ước lượng].
+
+## 73. Phí hủy hàng đi theo số pallet [game] (`scrapPerPallet` 48,7)
+
+Costs of scrap = €5.404 + €48,7 × số pallet hủy. Bảy vòng, sai số €1.100. Đây là phí **tiêu hủy**; giá trị hàng bị hủy nằm trong tiền mua và tiền sản xuất bù (đúng ý mentor: "cost dùng để hủy hàng, chứ không phải giá trị").
+
+## 74. Kho [game]
+
+**a. Phí xử lý hàng của kho thuê** (`outsourceFgPrepMinutes` 6). Round 3 thật: `Outsourcing pallet locations` €202.038 + `Outsourcing handling` **€61.356** = €263.394. Web lúc nộp tính €202.575.
+
+- Phí chỗ: 1.195,49 pallet × €1,30 × **130 ngày làm việc** = €202.038, khớp tuyệt đối. Nghi vấn "130 hay 182 ngày" đã đóng.
+- Phí xử lý = pallet **từ xưởng** × (€1,25 phí nhận + 6 phút × €42 mỗi giờ = €4,20) + dòng đơn × €3,00 + pallet hủy × €2,50 = 10.877 × 5,45 + 517 × 3 + 231 × 2,5 = €61.409. Lệch 0,09%. [suy luận từ định mức game, một điểm đo]. Automated và MCC cùng cách tính, đắt hơn.
+- **Mình đã có hai dấu hiệu mà không kiểm tới cùng:** mục 70.6c đã tính "phí thêm trên €2,26 mỗi pallet thì hết lời" và sách luật mùa trước có câu "handling costs are incurred for making the pallets available". Kết luận "năm nay không có phí riêng" ở 70.6c là **SAI, rút lại**.
+- Giữ kho nhà với đúng đường tồn thật Round 3: khoảng 1.300 chỗ, 3 người = €230.500–241.900. Thuê mất thêm **€21.500–32.900, tức 0,58–0,89 điểm ROI**.
+
+**b. Giờ công kho thành phẩm** = 20 + 0,1 × pallet nhập + 0,1 × pallet soạn + dòng ÷ 6 + 0,1 × pallet hủy + 0,1 × (pallet tràn đi + pallet tràn về) (`fgOverflowReturnMove`). Đơn đóng Box: phần lẻ soạn theo lớp trước (`pickLayersFirst`). Round 1: 113,5 so với 115 giờ. Round 2: 124,7 so với 124.
+
+**c. Kho nguyên liệu** không tính công chuyển pallet tràn. Bốn vòng: 71,9 / 61,6 / 69,5 / 69,5 so với 72 / 59 / 69 / 70 giờ.
+
+## 75. Kiểm giấu một vòng
+
+Dựng bộ hiệu chỉnh từ hai vòng, đoán vòng thứ ba. Tổng lệch ROI ba vòng: bản cũ 2,75 điểm → **1,64 điểm**. 16 dòng tiền khá lên, 4 dòng tệ đi (vốn đầu tư 31,7 → 35,7 nghìn; tồn kho 35,5 → 40,9; tiền chỗ kho thuê 0,6 → 8,2; thời vụ kho thành phẩm ngang). Sai số nên kỳ vọng cho một vòng mới có cách chơi gần Round 1–3: **khoảng 0,3–1,0 điểm ROI**.
+
+## 76. Đã thử và BỎ: gộp phần hụt giao của ba vòng
+
+Round 3 giao cao hơn web đoán (Super 98,0 so với 96,8; SAVE 98,1 so với 97,6; Convi 98,9 so với 99,0). Thử một hệ số chung cho phần hụt (0,9175) thì khi giấu vòng tổng lệch lãi tăng từ €45 nghìn lên €65 nghìn. Mỗi khách chỉ khoảng 170–180 dòng đơn mỗi vòng nên lệch 1 điểm nằm trong may rủi. **Mức giao vẫn neo Round 2 thật** (`src/model/neoR2.ts`), không đổi.
+
+Cũng thử lại hai hệ số tuổi hàng với ba vòng: bộ cũ (4; 0,5) vẫn tốt nhất, giữ. Hủy từng mã phần lớn ngẫu nhiên (Mango PET cùng đệm 2, chu kỳ 10: Round 2 hủy 3,5%, Round 3 hủy 7,2%). Hai mã nhỏ tăng đệm lên 3 tuần thì hủy thật tăng 1,5 lần, web chỉ tính 1,0–1,1 lần: **để là rủi ro đã biết, một vòng chưa đủ kết luận**.
+
+Luật hạn dùng riêng từng khách (mục 70.1) **được game xác nhận**: giá trị hủy thật €2.137 mỗi tuần, luật từng khách ra €2.192, luật "khách khó nhất" ra €5.327.
+
+## 77. Web chạy hai chuỗi (`src/model/neoVong.ts`, công tắc `neoVong`)
+
+- **Chuỗi A** neo Round 0 như cũ: bộ Round 0 vẫn đúng từng số của sheet.
+- **Chuỗi B** hiệu chỉnh theo số thật Round 1–3. Mọi hệ số **tính lúc chạy** từ `roundsPlayed` trong dữ liệu, không gõ tay: phần dùng thêm, giờ đổi mã, dao động tải (0,220 thay vì 0,269), trần đạt kế hoạch (0,950), giờ hỏng, tuần tồn từng mã, tồn nguyên liệu, số pallet và dao động của hai kho; rồi mới nhân hệ số cho dòng tiền còn lệch.
+- Trộn theo mức đạt kế hoạch của chuỗi A: từ 86% trở lên dùng hẳn B, từ 80% trở xuống dùng hẳn A, ở giữa trộn dần. Bộ nào B đã đạt 91% thì chắc chắn dùng B (kiểm 18.000 bộ ngẫu nhiên, 0 lần sai) nên khỏi chạy A.
+- Vòng mới: thêm kết quả thật vào `roundsPlayed` là bộ hiệu chỉnh tự tính lại.
+- Hệ quả: với bộ gần cách chơi hiện tại, "bản thận trọng" bằng bản chính khi giao kém hơn Round 2.

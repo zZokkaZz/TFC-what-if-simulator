@@ -262,6 +262,23 @@ function baselineTermsRead(data: Round0Data) {
   baseReadMemo.set(data, { key: data.sales.contracts, t });
   return t;
 }
+/**
+ * Nhu cầu/tuần THẬT của một ô khách × mã ở mức khuyến mãi đã chơi (TB các vòng chính thức 1–3 dùng đúng mức đó); null = chưa vòng nào chơi mức này.
+ * Vì sao: Round 2 và Round 3 cùng mức khuyến mãi thì 15 ô khách × mã ra cùng một nhu cầu (lệch ≤ 0,3%), còn điểm giữa khoảng của Info Center lệch tới 1,4%.
+ */
+const playedMemo = new WeakMap<object, Map<string, number | null>>();
+export function playedDemand(data: Round0Data, customer: string, sku: SkuKey, level: string): number | null {
+  const rounds = data.roundsPlayed;
+  if (!rounds?.length) return null;
+  let m = playedMemo.get(rounds);
+  if (!m) { m = new Map(); playedMemo.set(rounds, m); }
+  const key = `${customer}|${sku}|${normTxt(level)}`, hit = m.get(key);
+  if (hit !== undefined) return hit;
+  const xs = rounds.filter((r) => normTxt((r.inputs ?? data.slAnchorR2?.inputs)?.sales.customers[customer]?.promotionalPressure ?? '') === normTxt(level)).map((r) => r.game.demand[customer]?.[sku]).filter((x): x is number => typeof x === 'number');
+  const v = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  m.set(key, v);
+  return v;
+}
 /** Hệ số nhu cầu của cặp khách × SKU so với R0 (1 = không đổi). */
 export function promoFactor(data: Round0Data, inputs: Inputs | undefined, customer: string, sku: SkuKey): number {
   if (!inputs) return 1;
@@ -273,6 +290,9 @@ export function promoFactor(data: Round0Data, inputs: Inputs | undefined, custom
   const k = data.sales.contracts.find((c) => c.customer === customer);
   const mNew = promoMid(data, t.promotionalPressure), m0 = promoMid(data, t0.promotionalPressure);
   if (!row || !k || mNew === null || m0 === null) return 1;
+  // 26/12: mức khuyến mãi đã chơi ở Round 1–3 → lấy đúng nhu cầu thật của game (COEFFS.promoActualRule, ASSUMPTIONS 72)
+  const real = COEFFS.promoActualRule.value >= 0.5 ? playedDemand(data, customer, sku, t.promotionalPressure) : null;
+  if (real !== null && row.demandPerWeek > 0) return real / row.demandPerWeek;
   const u0 = row.promoUplift;
   const vfm = k.valueForMoney ? 2 : 1;
   // 18/12 — vòng CHÍNH THỨC (COEFFS.promoMidpointRuleOfficial = 1): đổi mức → bán thêm = điểm giữa mức mới × 2 (VfM) × 2 (slowmover) theo
@@ -432,7 +452,8 @@ function attainedRatio(ci: number, revenue: number, contracted: number, ci0: num
   return base !== 0 ? now / base : 1;
 }
 
-export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value, neo: SlNeo | null = null): SalesResults {
+/** `distK`: tiền phân phối thật ÷ model từng khách, đo ở Round 1–3 (neoVong.ts); trống = 1. */
+export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, priorityShare: number = COEFFS.shortagePriorityShare.value, neo: SlNeo | null = null, distK?: Record<string, number>): SalesResults {
   const baseTerms = baselineSalesTerms(data);
   const coef = ciCoef();
   const fin = (label: string) => data.finance.lines.find((l) => l.label.normalize('NFC') === label.normalize('NFC'))?.value ?? null;
@@ -561,7 +582,7 @@ export function simulateSales(data: Round0Data, sc: ScResults, inputs?: Inputs, 
     const ar = Math.abs(contracted - contractedR0) < 1e-9 && t.paymentTermWeeks === t0.paymentTermWeeks ? arR0 : (contracted / ROUND.weeks) * t.paymentTermWeeks;
     const distributionR0 = r.distributionCost;
     const pN = pick.find((x) => x.customer === k.customer)?.palletsPerWeek ?? 0, pB = pick0.find((x) => x.customer === k.customer)?.palletsPerWeek ?? 0;
-    const distribution = (pB > 0 && Math.abs(pN - pB) > 1e-9 * pB ? distributionR0 * (pN / pB) : distributionR0) * (1 - mccBenefit(inputs, data).distribution);
+    const distribution = (pB > 0 && Math.abs(pN - pB) > 1e-9 * pB ? distributionR0 * (pN / pB) : distributionR0) * (distK?.[k.customer] ?? 1) * (1 - mccBenefit(inputs, data).distribution);
     return {
       customer: k.customer, contractIndex: ci, contractIndexR0: k.contractIndex, ciBasis, ciStale, ciSteps: steps, terms: t, termsR0: t0,
       tradeUnit: t.tradeUnit, tradeUnitR0: t0.tradeUnit, orderDeadline: t.orderDeadline, orderDeadlineR0: t0.orderDeadline,

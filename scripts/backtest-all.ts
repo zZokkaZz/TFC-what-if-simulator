@@ -1,5 +1,5 @@
 /**
- * BACKTEST 6 ROUND (18/12/2026, hiệu chỉnh theo kết quả official R2): trial R0 / R1 / R2 + official R0 / R1 / R2.
+ * BACKTEST 7 ROUND (18/12/2026, hiệu chỉnh theo kết quả official R2; 26/12 thêm official R3): trial R0 / R1 / R2 + official R0 / R1 / R2 / R3.
  * Mỗi round chạy lại đúng bộ quyết định đã nộp, với số NCC thật của game (CI, reliability, rejection — như đội nhập ô "số game"),
  * rồi so ROI / OP / Investment, các dòng P&L chung, SL từng khách và plan adherence với game.
  * R0 = baseline: model phải bằng đúng sheet (neo số đề bài) — in ra để thấy thay đổi nào phá neo.
@@ -15,8 +15,11 @@
  *   BACKTEST_ON=energyLitersRule,otherContractedRule npx tsx scripts/backtest-all.ts …   → bật từng cái
  *   BACKTEST_ON=customerSlLineWeights …  → công tắc 19/12 (gộp SL khách theo dòng đơn); BACKTEST_ON=all19 → 5 công tắc 18/12 + công tắc này
  */
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { promisify } from 'node:util';
+
+const execFileP = promisify(execFile);
 
 export interface RoundOut {
   round: string;
@@ -47,6 +50,8 @@ const LINES: { key: string; model: RegExp; game: string; parent?: string }[] = [
   { key: 'Outsourcing tank yard', model: /tank yard/i, game: 'Outsourcing tank yard' },
   { key: 'Pallet locations FG', model: /^Pallet locations finished/, game: 'Pallet locations finished goods warehouse' },
   { key: 'Overflow FG', model: /^Overflow finished/, game: 'Overflow finished goods warehouse' },
+  { key: 'Outsourcing pallet locations', model: /^Outsourcing pallet locations/, game: 'Outsourcing pallet locations' },
+  { key: 'Outsourcing handling', model: /^Outsourcing handling/, game: 'Outsourcing handling' },
   { key: 'Costs of scrap', model: /^Costs of scrap$/, game: 'Costs of scrap' },
   { key: 'Inbound permanent', model: /^Inbound permanent/, game: 'Inbound permanent employees' },
   { key: 'Inbound flexible', model: /^Inbound flexible/, game: 'Inbound flexible manpower' },
@@ -164,9 +169,14 @@ async function child(mode: string): Promise<RoundOut[]> {
     const b = simulate(baselineInputs(bt.d), bt.d);
     return [official('official R2', bt.resAct, bt.g, 'r2', (bt.g.benchmark.find((k: any) => k.kpi === 'Obsolete products (%)')?.value ?? NaN), bt.d, b)];
   }
+  if (mode === 'off3') {
+    const bt = await import('./backtest-official-r3');
+    const b = simulate(baselineInputs(bt.d), bt.d);
+    return [official('official R3', bt.chay().act, bt.g, 'r3', (bt.g.kpis.find((k: any) => k.kpi === 'Obsolete products (%)')?.rounds['3'] ?? NaN) / 100, bt.d, b)];
+  }
   throw new Error(`mode? ${mode}`);
 
-  function official(name: string, m: Res, g: any, key: 'r1' | 'r2', obsGame: number, dd: any, base: Res): RoundOut {
+  function official(name: string, m: Res, g: any, key: 'r1' | 'r2' | 'r3', obsGame: number, dd: any, base: Res): RoundOut {
     const row = (l: string, parent?: string) => { const x = (g.finance as any[]).find((y) => y.label === l && (!parent || y.parent === parent)); return x ? x[key] : null; };
     const o = out(name, m, (l) => row(l), row('ROI')!, row('Operating profit')!, row('Investment')!,
       Object.fromEntries(Object.entries(g.customers).map(([c, v]: [string, any]) => [c, v.slOrderLines])), g.line.adherence, obsGame, dd, base);
@@ -180,14 +190,13 @@ async function child(mode: string): Promise<RoundOut[]> {
 // ---------------------------------------------------------------- tiến trình chính
 const fmt = (x: number) => Math.round(x).toLocaleString('vi-VN');
 const pp = (x: number) => (x * 100).toFixed(2).replace('.', ',');
-function runAll(): RoundOut[] {
-  const res: RoundOut[] = [];
-  for (const mode of ['trial', 'off1', 'off2']) {
-    const s = execFileSync('npx', ['tsx', 'scripts/backtest-all.ts', '--child', mode], { encoding: 'utf8', maxBuffer: 64 << 20 });
-    const i = s.indexOf('@@JSON@@');
-    res.push(...JSON.parse(s.slice(i + 8)));
-  }
-  return res;
+async function runAll(): Promise<RoundOut[]> {
+  // bốn tiến trình con chạy song song; ghép theo đúng thứ tự vòng
+  const parts = await Promise.all(['trial', 'off1', 'off2', 'off3'].map(async (mode) => {
+    const { stdout } = await execFileP('npx', ['tsx', 'scripts/backtest-all.ts', '--child', mode], { encoding: 'utf8', maxBuffer: 64 << 20 });
+    return JSON.parse(stdout.slice(stdout.indexOf('@@JSON@@') + 8)) as RoundOut[];
+  }));
+  return parts.flat();
 }
 function table(rs: RoundOut[]) {
   const o: string[] = [];
@@ -236,7 +245,7 @@ if (argv[0] === '--child') {
 } else if (argv[0] === '--diff') {
   console.log(diff(JSON.parse(readFileSync(argv[1], 'utf8')), JSON.parse(readFileSync(argv[2], 'utf8'))));
 } else if (argv[0] === '--json') {
-  process.stdout.write(JSON.stringify(runAll(), null, 1));
+  process.stdout.write(JSON.stringify(await runAll(), null, 1));
 } else {
-  console.log(table(runAll()));
+  console.log(table(await runAll()));
 }

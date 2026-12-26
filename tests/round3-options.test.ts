@@ -17,7 +17,7 @@ import { simulate } from '../src/model/simulate';
 import { crossWarnings } from '../src/model/warnings';
 import { leanR3, validateDept } from '../src/sync/limits';
 import { makeSanitizer } from '../src/sync/sanitize';
-import { before2212, before2412 } from './truoc2212';
+import { before2212, before2412, truocR3KQ } from './truoc2212';
 
 const d = off as unknown as Round0Data, r3 = r3j as unknown as OfficialR3Data, o = d.newOptionsR3!;
 const start = officialR3StartInputs(d, r3, r2q as unknown as OfficialR1Results);
@@ -48,8 +48,9 @@ describe('dữ liệu và mặc định', () => {
 });
 
 describe('thuê ngoài kho thành phẩm', () => {
-  for (const t of ['Conventional', 'Automated', 'MCC'] as const) it(`${t}: hết phí kho tự làm, trả đúng biểu phí`, () => {
-    const r = run((i) => { i.ops.outsourceFg = t; }), x = r.ops.fgOutsource!, f = t === 'MCC' ? o.outsourceFg.Automated : o.outsourceFg[t];
+  // Bản 25/12 (lúc nộp Round 3): chỉ biểu phí. Hóa đơn thật có thêm 6 phút công mỗi pallet và tách hai dòng: tests/hieu-chinh-r3kq.test.ts
+  for (const t of ['Conventional', 'Automated', 'MCC'] as const) it(`${t}: hết phí kho tự làm, trả đúng biểu phí`, () => truocR3KQ(() => {
+    const base = simulate(start, d), r = run((i) => { i.ops.outsourceFg = t; }), x = r.ops.fgOutsource!, f = t === 'MCC' ? o.outsourceFg.Automated : o.outsourceFg[t];
     for (const re of [/^Pallet locations finished/, /^Overflow finished/, /^Outbound permanent/, /^Outbound flexible/]) expect(row(r, re), String(re)).toBe(0);
     expect(x.storage).toBeCloseTo(x.avgPallets * f.perPalletDay * COEFFS.outsourceFgDays.value, 6);
     expect(x.inbound).toBeCloseTo(x.palletsIn * f.perPalletIn, 6);
@@ -60,7 +61,7 @@ describe('thuê ngoài kho thành phẩm', () => {
     // đổi chỗ / FTE kho TP không còn tác dụng
     const r2 = run((i) => { i.ops.outsourceFg = t; i.ops.fgFte = 0; i.ops.fgPalletLocations = 0; });
     expect(r2.finance.operatingProfit).toBeCloseTo(r.finance.operatingProfit, 6);
-  });
+  }));
   it('tồn TP giảm thì phí lưu giảm', () => {
     const a = run((i) => { i.ops.outsourceFg = 'Conventional'; });
     const b = run((i) => { i.ops.outsourceFg = 'Conventional'; for (const p of Object.values(i.sc.products)) p.safetyStockWeeks *= 0.8; });

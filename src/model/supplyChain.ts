@@ -166,7 +166,7 @@ export function componentRisk(inputs: Inputs, data: Round0Data, cal: Calibration
       const bom = data.products.find((x) => x.key === p.sku)!.bom[c];
       // σ co giãn theo nhu cầu (CV giữ R0 — promotion làm nhu cầu biến động hơn: CHƯA mô hình)
       const dR0 = data.products.find((x) => x.key === p.sku)!.demandPerWeek;
-      const sd = (data.weekly.std[p.sku] ?? 0) * cal.prodFactor * bom * (dR0 > 0 ? p.demandUnits / dR0 : 1);
+      const sd = (data.weekly.std[p.sku] ?? 0) * (cal.extraUse && p.demandUnits > 0 ? p.prodUnits / p.demandUnits : cal.prodFactor) * bom * (dR0 > 0 ? p.demandUnits / dR0 : 1);
       return acc + sd * sd;
     }, 0));
     const leadTimeWeeks = s.leadTimeDays / 7 + inputs.ops.intakeDays / ROUND.daysPerWeek;
@@ -427,7 +427,8 @@ export function simulateSupplyChain(inputs: Inputs, data: Round0Data, ops: OpsRe
     const kObs = (st.obsolete ? (obsEst ?? st.obsolete) / st.obsolete : 1) * kVol;
     // Cat.mgmt bỏ SKU với mọi khách → không sản xuất, không tồn (game: dòng SKU biến mất)
     const gone = p.demandUnits <= 0;
-    const batches = gone ? 0 : ROUND.days / p.intervalDays;
+    // Vòng chính thức (26/12): số mẻ game làm thật (batchMadeShare, ops.ts), không phải số mẻ theo lịch → Water và máy trộn đúng theo
+    const batches = gone ? 0 : data.slAnchorR2 && COEFFS.batchMadeRate.value > 0 ? p.batchesPerWeek * ROUND.weeks : ROUND.days / p.intervalDays;
     return {
       sku: p.sku,
       sheet: {
@@ -496,7 +497,7 @@ function baselineFromOps(data: Round0Data): Inputs {
  *     chỉ tính giá vật tư (cách cũ) → model cao hơn game +12,9%, công thức này +2,3% (phản biện Antigravity 11/12, ASSUMPTIONS mục 45).
  * Không đổi NCC / điều kiện, chi phí sản xuất và obsolete như R0 → tỷ lệ = 1 → đúng số sheet.
  */
-export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<ComponentKey, number>, priceBase: Record<ComponentKey, number>, unitCostR0: Record<SkuKey, number>, prodCostRatio = 1): { sc: ScResults; materialRatio: Record<SkuKey, number> } {
+export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<ComponentKey, number>, priceBase: Record<ComponentKey, number>, unitCostR0: Record<SkuKey, number>, prodCostRatio = 1): { sc: ScResults; lossRatio: Record<SkuKey, number> } {
   const k = Object.fromEntries(COMPONENTS.map((c) => [c, priceBase[c] > 0 ? priceNow[c] / priceBase[c] : 1])) as Record<ComponentKey, number>;
   const p0 = Object.fromEntries(COMPONENTS.map((c) => [c, data.purchasing.results.find((r) => r.component === c)?.pricePaid ?? 0])) as Record<ComponentKey, number>;
   const same = COMPONENTS.every((c) => Math.abs(k[c] - 1) < 1e-12);
@@ -518,24 +519,29 @@ export function repriceStock(sc: ScResults, data: Round0Data, priceNow: Record<C
     fgFactor[p.sku] = u0 > 0 ? (u0 - Math.max(0, u0 - m0) + (m1 - m0) + rest) / u0 : 1;
   }
   const fgSame = Object.values(fgFactor).every((f) => Math.abs(f - 1) < 1e-12);
-  if (same && fgSame) return { sc, materialRatio };
+  // 26/12 (vòng chính thức): hao khởi động và hàng hủy là CHAI THÀNH PHẨM nên định giá theo giá vốn mới của cả mã, không chỉ phần nguyên liệu (game R1–R3: hao khởi động
+  // 8.924 / 16.752 / 16.812, định giá theo nguyên liệu cao hơn 20–39%)
+  const full = !!data.slAnchorR2 && COEFFS.prodByObsolete.value >= 0.5, lossRatio = full ? fgFactor : materialRatio;
+  if (same && fgSame) return { sc, lossRatio };
   const components = same ? sc.components : sc.components.map((c) => {
     const f = k[c.key];
     return { ...c, stockValue: c.stockValue * f, sheet: { ...c.sheet, stockValue: { ...c.sheet.stockValue, value: c.sheet.stockValue.value === null ? null : c.sheet.stockValue.value * f, basis: 'model' as const } } };
   });
   const products = sc.products.map((p) => {
     const f = fgFactor[p.sku];
-    const sl = p.sheet.startupLoss;
+    const sl = p.sheet.startupLoss, ob = p.sheet.obsoleteValuePerWeek;
     return {
       ...p, stockValue: p.stockValue * f,
       sheet: {
         ...p.sheet,
         stockValue: { ...p.sheet.stockValue, value: p.sheet.stockValue.value === null ? null : p.sheet.stockValue.value * f, basis: 'model' as const },
-        startupLoss: same ? sl : { ...sl, value: sl.value === null ? null : sl.value * materialRatio[p.sku], basis: 'model' as const },
+        startupLoss: same && !full ? sl : { ...sl, value: sl.value === null ? null : sl.value * lossRatio[p.sku], basis: 'model' as const },
+        ...(full ? { obsoleteValuePerWeek: { ...ob, value: ob.value === null ? null : ob.value * f, basis: 'model' as const } } : {}),
       },
+      ...(full ? { obsoleteValuePerWeek: p.obsoleteValuePerWeek * f } : {}),
     };
   });
   const rmValue = components.reduce((s, c) => s + c.stockValue, 0);
   const fgValue = products.reduce((s, p) => s + p.stockValue, 0);
-  return { sc: { ...sc, components, products, stockValue: { ...sc.stockValue, components: rmValue, products: fgValue, total: rmValue + fgValue } }, materialRatio };
+  return { sc: { ...sc, components, products, stockValue: { ...sc.stockValue, components: rmValue, products: fgValue, total: rmValue + fgValue }, ...(full ? { obsoleteValuePerWeek: products.reduce((s, p) => s + p.obsoleteValuePerWeek, 0) } : {}) }, lossRatio };
 }

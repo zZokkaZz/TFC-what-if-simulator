@@ -25,7 +25,7 @@ import { forecastEffect } from '../src/model/forecast';
 import { slNeo, type SlNeo } from '../src/model/neoR2';
 import { applyVmi } from '../src/model/round3';
 import { salesOption, simulateSales } from '../src/model/sales';
-import { getCalibration, neoRef, simulate } from '../src/model/simulate';
+import { getCalibration, neoRef, playedRef, simulate } from '../src/model/simulate';
 import { validateDept } from '../src/sync/limits';
 
 const START = structuredClone(S0);
@@ -81,24 +81,28 @@ export function chamInputs(i: Inputs, sd = SD): Diem {
 /**
  * Dây chuyền Round 3 phải chạy nhiều giờ hơn dự tính `gio` lần (nhu cầu cao hơn, máy chậm hơn), tải tuần dao động `cv`. Trả hàm hoàn lại.
  * Mốc Round 2 phải tính XONG ở tốc độ thật rồi mới làm chậm máy: tính mốc bằng máy đã chậm thì Round 2 cũng xấu theo, 3 ca trông bền hơn thật.
+ * Từ 26/12 giờ làm thêm tính bằng bộ hiệu chỉnh Round 1–3 (playedRef) nên độ dao động phải đặt vào cả bộ đó, xong thì trả lại.
  */
 export function ganhNang(gio = 1, cv?: number): () => void {
-  const L = d.ops.lines, v0 = L.map((l) => l.speedLph), c = COEFFS.slExtraShort, c0 = c.value;
+  const L = d.ops.lines, v0 = L.map((l) => l.speedLph), c = COEFFS.slExtraShort, c0 = c.value, da = playedRef(d)?.cal, cv0 = da?.loadCv ?? 0;
   c.value = c0 + (gio + (cv ?? 0) * 7) * 1e-12; // đổi chữ ký hệ số để hiệu chỉnh và mốc được dựng riêng, không đè lên bản chuẩn
-  if (cv !== undefined) getCalibration(d).loadCv = cv;
+  if (cv !== undefined) { getCalibration(d).loadCv = cv; if (da) da.loadCv = cv; }
   neoRef(d); L.forEach((l, j) => { l.speedLph = v0[j] / gio; });
-  return () => { L.forEach((l, j) => { l.speedLph = v0[j]; }); c.value = c0; };
+  return () => { L.forEach((l, j) => { l.speedLph = v0[j]; }); c.value = c0; if (da) da.loadCv = cv0; };
 }
 /**
  * Nhu cầu thật gấp `k` lần Weekly demand mà forecast vẫn để như cũ (Info Center có "volume factor" tối đa ±10%; chưa vòng nào thấy nó chạy).
  * Khác `gio`: doanh thu, mua hàng, đệm và giờ máy CÙNG đổi. Đi qua đúng đường khuyến mãi của model, nên mọi khách phải đang ở mức khuyến mãi khác Round 0
- * (đúng với bộ đang nhập và mọi bộ đang xét). Mốc Round 2 tính xong trước nên không đổi. Trả hàm hoàn lại.
+ * (đúng với bộ đang nhập và mọi bộ đang xét). Mức khuyến mãi đã chơi thì model lấy thẳng nhu cầu thật của Round 1–3, nên nhân `k` vào cả bảng đó.
+ * Mốc Round 2 và bộ hiệu chỉnh Round 1–3 tính xong trước nên không đổi. Trả hàm hoàn lại.
  */
 export function datCau(k = 1): () => void {
-  neoRef(d);
+  neoRef(d); playedRef(d);
+  const da = d.roundsPlayed, nhan = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, typeof b === 'number' ? b * k : nhan(b as object)])) as T;
+  if (da) d.roundsPlayed = da.map((r) => ({ ...r, game: { ...r.game, demand: nhan(r.game.demand) } }));
   const rows = d.sales.customerProduct, u0 = rows.map((r) => r.promoUplift), lv = salesOption(d, 'promotionalPressure')!.levels!, light = lv[Object.keys(lv).find((x) => /^light$/i.test(x))!], max0 = light.max;
   light.max = 9; rows.forEach((r, j) => { r.promoUplift = (1 + u0[j]) / k - 1; }); // max: để phép chia này không bị hiểu nhầm là mã bán chậm
-  return () => { light.max = max0; rows.forEach((r, j) => { r.promoUplift = u0[j]; }); };
+  return () => { light.max = max0; rows.forEach((r, j) => { r.promoUplift = u0[j]; }); d.roundsPlayed = da; };
 }
 /** Độ rộng khi bốc ngẫu nhiên: [giữa, độ lệch, thấp nhất, cao nhất]. Giữa và độ lệch lấy theo số đo (ghi bên phải), nới thêm một chút [suy luận]. */
 export const DO_RONG = {

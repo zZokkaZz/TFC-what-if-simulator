@@ -9,6 +9,8 @@ import r1j from '../src/data/official/round1_results.json';
 import r2j from '../src/data/official/round2_results.json';
 import off from '../src/data/official/round0.json';
 import type { SkuKey } from '../src/data/types';
+import { COEFFS } from '../src/model/assumptions';
+import { WAREHOUSE } from '../src/model/rules';
 
 interface Game { weeklyDemand: Record<string, number[]>; dailyStockWeeks: { products: Record<string, number[]> }; products: Record<string, { demandPerWeek: number }>; decisions: { sc: { products: Record<string, { safetyStockWeeks: number; productionIntervalDays: number }> } }; warehouses: { fg: { capacity: number; usage: number; palletsPerWeek: number; orderLinesPerWeek: number } }; finance: { label: string; r1?: number; r2?: number }[] }
 const GAME: Record<1 | 2, Game> = { 1: r1j as unknown as Game, 2: r2j as unknown as Game };
@@ -61,10 +63,13 @@ function doiPallet(n: Vong, dec: DecTP): number {
 const dong = (n: Vong, label: string) => GAME[n].finance.find((x) => x.label === label)![n === 1 ? 'r1' : 'r2']!;
 /** Người kho thành phẩm game ghi (cố định + thời vụ): hết khi thuê ngoài. */
 export const nguoiKhoTP = (n: Vong) => dong(n, 'Outbound permanent employees') + dong(n, 'Outbound flexible manpower');
-/** Tiền kho thuê ngoài của một vòng theo biểu phí R3, trên số pallet thật của vòng đó. 130 ngày: tank yard game tính 5 ngày/tuần (R1 31, R2 40 bồn-ngày/tuần). */
+/**
+ * Tiền kho thuê ngoài của một vòng theo biểu phí R3, trên số pallet thật của vòng đó. 130 ngày và 6 phút công €42/giờ mỗi pallet từ xưởng: hóa đơn thật Round 3
+ * (26/12, ASSUMPTIONS 74); trước đó hàm này thiếu phần công nên thuê kho trông rẻ hơn thật khoảng €46.000 một vòng. Chưa tính phí pallet hủy (vài trăm euro).
+ */
 export function khoThue(n: Vong, dec: DecTP, t: { perPalletDay: number; perPalletIn: number; perOrderLineOut: number }): number {
   const f = GAME[n].warehouses.fg;
-  return (f.usage + doiPallet(n, dec)) * t.perPalletDay * 130 + 26 * (f.palletsPerWeek * t.perPalletIn + f.orderLinesPerWeek * t.perOrderLineOut);
+  return (f.usage + doiPallet(n, dec)) * t.perPalletDay * 130 + 26 * (f.palletsPerWeek * (t.perPalletIn + (COEFFS.outsourceFgPrepMinutes.value / 60) * WAREHOUSE.flexPerHour) + f.orderLinesPerWeek * t.perOrderLineOut);
 }
 /** Tiền chỗ + tràn kho thành phẩm của một vòng (€), nếu chơi lại vòng `n` với quyết định tồn `dec` và `cap` chỗ. */
 export function khoTP(n: Vong, dec: DecTP, cap: number): number {

@@ -23,6 +23,8 @@ export interface SlNeo {
 /** Mốc so sánh: đạt năng lực, sẵn hàng nguyên liệu và đệm hiệu dụng (sau forecast) mà model web tính cho chính bộ Round 2. */
 export interface NeoRef { capacity: Partial<Record<SkuKey, number>>; availability: Partial<Record<SkuKey, number>>; products: Inputs['sc']['products'] }
 
+/** Hệ số chỉ đi vào phép neo mức giao ở file này. Bộ hiệu chỉnh Round 1–3 (neoVong.ts) dựng khi phép neo đang tắt nên không phụ thuộc chúng: đổi chúng thì khỏi dựng lại (kiểm trong test). */
+export const SL_ONLY_COEFFS = ['lateLines14', 'lateLines17', 'lateLines20', 'lateLinesOutsourced', 'shelfByStockR2', 'shortagePriorityEffectR2', 'slAdherenceLog', 'slExtraShort', 'slPerAdherence', 'slSimEffect', 'slAnchorR2'] as const;
 /** Công tắc bật và dữ liệu có mốc Round 2 (vòng chính thức). */
 export const slNeoOn = (data?: Round0Data): boolean => !!data?.slAnchorR2 && COEFFS.slAnchorR2.value >= 0.5;
 

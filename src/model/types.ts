@@ -243,7 +243,9 @@ export interface FgOutsource {
   type: string; partner: string | null;
   /** pallet TB × €/pallet/ngày × số ngày */
   storage: number; inbound: number; outbound: number; obsolete: number; fixedFee: number; total: number;
-  avgPallets: number; palletsIn: number; orderLines: number; lots: number;
+  avgPallets: number; palletsIn: number; orderLines: number; lots: number; palletsScrapped: number;
+  /** true = hai dòng P&L riêng như game Round 3 (chỗ chứa, xử lý); `prepPerPallet` = tiền công chuẩn bị mỗi pallet từ xưởng, đã nằm trong `inbound` */
+  split: boolean; prepPerPallet: number;
 }
 
 export interface OpsResults {

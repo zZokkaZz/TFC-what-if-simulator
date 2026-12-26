@@ -13,7 +13,7 @@ import type { Results } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { buildKpis } from '../src/model/kpi';
 import { salesSlCurve } from '../src/model/ciLookup';
-import { before2212, before2412 } from './truoc2212';
+import { before2212, before2412, truocR3KQ } from './truoc2212';
 import { CALIBRATION_SWITCHES_1812, CALIBRATION_SWITCHES_1912, COEFFS } from '../src/model/assumptions';
 
 process.env.OFFICIAL = '1'; // scripts/eval.ts đọc biến này lúc nạp: gốc = official R0
@@ -75,8 +75,10 @@ describe('Backtest official R1 (số NCC thật)', () => {
     expect(k).toBeLessThan(0.045);
   });
   it('Plan adherence: giới hạn đã biết — model 91,1% THẤP hơn game 94,0%, lệch < 3,5 điểm (trước 90,3%)', () => {
-    expect(r.ops.line.planAdherence).toBeLessThan(g.line.adherence);
-    expect(g.line.adherence - r.ops.line.planAdherence).toBeLessThan(0.035);
+    const truoc = truocR3KQ(() => simulate(apply(actual), d)).ops.line.planAdherence; // bản 25/12: 93,3%
+    expect(truoc).toBeLessThan(g.line.adherence);
+    expect(g.line.adherence - truoc).toBeLessThan(0.035);
+    expect(Math.abs(r.ops.line.planAdherence - g.line.adherence)).toBeLessThan(0.005); // 26/12 (ASSUMPTIONS 71): 94,2% so game 94,0%
   });
   it('Giới hạn đã biết: Stock model cao hơn game 3–8% (Orange tồn 4,6 vs 3,7 tuần do làm tròn cỡ đơn 60.000 L) → Investment cao hơn ≤ 1%; trước 11/12: +10,8% (giá vốn TP chỉ theo giá vật tư)', () => {
     const k = fin(r1912, 'Stock') / gf('Stock') - 1;

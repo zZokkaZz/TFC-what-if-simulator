@@ -56,6 +56,17 @@ export function roiStrictestShelf(cur: Inputs, data: Round0Data): number {
   try { return simulate(cur, data).finance.roi; } finally { c.value = v; }
 }
 
+/** Kho thành phẩm TỰ LÀM rẻ nhất cho đúng bộ quyết định này (số chỗ tối ưu theo model, 2–4 người): thước đo cho lựa chọn thuê kho. Round 3 thật thuê kho mà không đặt cạnh số này. */
+export function bestOwnWarehouse(cur: Inputs, data: Round0Data): { places: number; fte: number; roi: number; operatingProfit: number } {
+  const own = (places: number, fte: number) => {
+    const r = simulate({ ...cur, ops: { ...cur.ops, outsourceFg: 'None', fgPalletLocations: places, fgFte: fte } }, data);
+    return { places, fte, roi: r.finance.roi, operatingProfit: r.finance.operatingProfit, best: r.ops.fg.costOptimalCapacity };
+  };
+  const places = own(Math.max(10, cur.ops.fgPalletLocations), 3).best;
+  const { best: _, ...x } = [2, 3, 4].map((f) => own(places, f)).reduce((a, b) => (b.roi > a.roi ? b : a));
+  return x;
+}
+
 function changed(base: Inputs, cur: Inputs, pick: (i: Inputs) => unknown) {
   return JSON.stringify(pick(base)) !== JSON.stringify(pick(cur));
 }
@@ -85,12 +96,12 @@ export function crossWarnings(data: Round0Data, base: Inputs, cur: Inputs, res: 
       });
     }
     if (x) {
-      const own = co.fgFte > 0 || co.fgPalletLocations > 0;
+      const own = co.fgFte > 0 || co.fgPalletLocations > 0, nha = bestOwnWarehouse(cur, data), hon = nha.operatingProfit - res.finance.operatingProfit;
       out.push({
         id: 'r3-outsource', severity: 'warn', from: 'Ops', to: ['SC', 'Finance'],
-        title: `Thuê ngoài kho thành phẩm (${x.type}): €${n0(x.total)} một round`,
-        detail: `Phí lưu tính theo tồn thành phẩm: SC giảm 100 pallet thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}. Tính ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc như phí tràn kho của cả 6 vòng; nếu riêng dịch vụ này tính 182 ngày lịch thì phí lưu tăng €${n0(x.storage * (182 / COEFFS.outsourceFgDays.value - 1))}.${x.type === 'MCC' ? ' MCC: chưa có phí chuẩn bị pallet và mức giảm của từng đối tác.' : ' Chưa thấy hóa đơn thật: nếu Info Center ghi thêm phí xử lý riêng cho mỗi pallet thì chưa tính.'}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
-        roi: [imp('Thuê ngoài kho TP', /^Outsourcing finished goods/), imp('Kho TP tự làm', /^(Pallet locations finished|Overflow finished|Outbound permanent|Outbound flexible)/)],
+        title: `Thuê ngoài kho thành phẩm (${x.type}): €${n0(x.total)} một round, ${hon > 0 ? 'đắt' : 'rẻ'} hơn tự làm kho €${n0(Math.abs(hon))}`,
+        detail: `Tự làm kho rẻ nhất cho đúng bộ này: ${n0(nha.places)} chỗ + ${nha.fte} người, ROI ${pct(nha.roi, 2)}. Phí theo hóa đơn thật Round 3: lưu ${n0(COEFFS.outsourceFgDays.value)} ngày làm việc, và ${n0(COEFFS.outsourceFgPrepMinutes.value)} phút công €42/giờ cho mỗi pallet từ xưởng (không ghi trong biểu phí). SC giảm 100 pallet tồn thì bớt €${n0((x.storage / Math.max(1, x.avgPallets)) * 100)}.${x.type === 'MCC' ? ' MCC: chưa có mức giảm của từng đối tác.' : ''}${own ? ' Ô chỗ và FTE kho TP không còn tính phí; trong game nên đưa về 0 nếu game vẫn cho nhập.' : ''}`,
+        roi: [imp('Thuê ngoài kho TP', /^(Outsourcing (finished goods|pallet locations|handling)|MCC \(phí năm\))/), imp('Kho TP tự làm', /^(Pallet locations finished|Overflow finished|Outbound permanent|Outbound flexible)/)],
       });
     }
     const vc = Object.entries(cur.sales.customers).filter(([, t]) => t.vmi).map(([c]) => c);

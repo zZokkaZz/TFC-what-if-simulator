@@ -18,6 +18,7 @@ import { COEFFS } from '../src/model/assumptions';
 import { COMPONENTS, activeSupplier, defaultTerms, transportModel } from '../src/model/purchasing';
 import { roleScores } from '../src/model/kpi';
 import { ROUND, TANK_YARD, TRANSPORT, WAREHOUSE } from '../src/model/rules';
+import { truocR3KQ } from './truoc2212';
 
 const o = off as unknown as Round0Data;
 const t = trial as unknown as Round0Data;
@@ -52,13 +53,16 @@ describe('C1 — phí vận chuyển: Pallet > 1 xe = xe đầy giá FTL + phầ
   it('mô hình THÔ ở baseline khớp phí vận chuyển sheet R0 ±2% cả 10 NCC (official + trial) — trước khi sửa PET +18,6% / +19,3%, Pack +13%', () => {
     for (const data of [o, t]) {
       const bi = baselineInputs(data);
-      const r = simulate(bi, data);
+      const phi = (r: ReturnType<typeof simulate>, c: ComponentKey) => transportModel(data, activeSupplier(bi, data, c), r.opsRaw.components.find((x) => x.key === c)!);
+      const gia = (c: ComponentKey) => data.purchasing.results.find((x) => x.component === c)!.transportCost;
+      const r = truocR3KQ(() => simulate(bi, data));
       for (const c of COMPONENTS) {
-        const f = r.opsRaw.components.find((x) => x.key === c)!;
-        const model = transportModel(data, activeSupplier(bi, data, c), f);
-        const sheet = data.purchasing.results.find((x) => x.component === c)!.transportCost;
+        const model = phi(r, c), sheet = gia(c);
         expect(Math.abs(model / sheet - 1), `${data.meta.dataset} ${c}: ${model.toFixed(0)} vs sheet ${sheet}`).toBeLessThan(0.02);
       }
+      // 26/12 (ASSUMPTIONS 71): lượng Pack, PET dùng ở Round 0 nay đúng bằng sheet nên tổng phí thô sát hơn (lệch 0,02% thay vì 0,22%); riêng Pack lên 2,18% (€176)
+      const m = simulate(bi, data), tong = COMPONENTS.reduce((s, c) => s + phi(m, c), 0) / COMPONENTS.reduce((s, c) => s + gia(c), 0);
+      expect(Math.abs(tong - 1), data.meta.dataset).toBeLessThan(0.01);
     }
   });
 
@@ -155,8 +159,9 @@ describe('T1 — chặn các đột biến từng sống sót (M10, M11, M14, M1
 
   it('[M10] fgDailyAmplitudeWeight có tác động: giữ dao động R0 (0) làm thời vụ kho TP phương án chốt cao hơn', () => {
     const i = planInputs();
-    const w1 = simulate(i, o).ops.fg.flexCost;
-    const w0 = withCoeff('fgDailyAmplitudeWeight', 0, () => simulate(i, o).ops.fg.flexCost);
+    // Bản 26/12 dò lại độ dao động theo tiền thời vụ thật của Round 1, 2 nên hệ số này bị bù mất: đo trên bản 25/12
+    const w1 = truocR3KQ(() => simulate(i, o).ops.fg.flexCost);
+    const w0 = truocR3KQ(() => withCoeff('fgDailyAmplitudeWeight', 0, () => simulate(i, o).ops.fg.flexCost));
     expect(w0 - w1).toBeGreaterThan(5_000);
   });
 

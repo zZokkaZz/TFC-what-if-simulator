@@ -308,6 +308,8 @@ export interface Round0Data {
   rejectionByQuality?: Record<ComponentKey, Partial<Record<'High' | 'Middle' | 'Poor', { avg: number; n: number; rounds: string[] }>>>;
   /** Vòng chính thức: mức giao THẬT Round 2 + bộ đã nộp + bảng độ nhạy [ước lượng] → src/model/neoR2.ts */
   slAnchorR2?: SlAnchorR2;
+  /** Vòng chính thức đã chơi (Round 1–3): bộ đã nộp + số THẬT của game, để tính hệ số hiệu chỉnh (src/model/neoVong.ts). Do scripts/build-data-official-r3-kq.ts ghi. */
+  roundsPlayed?: RoundPlayed[];
   /** Dashboard Sales / Ops / SC (official, Highcharts) */
   dashboards?: Record<string, { kpi: string; rMinus2: number | null; rMinus1: number | null; r0: number | null; comment: string | null }[]>;
   issues: { no: number; issue: string; evidence: string; owner: string; opsLink: string | null }[];
@@ -378,6 +380,36 @@ export interface SlAnchorR2 {
   inputs: Inputs;
   /** [ước lượng] tỷ lệ hụt dòng so với bộ Round 2: mô phỏng từng ngày (scripts/do-nhay-r2.ts) */
   sens: { note: string; runs: number; ss: number[]; sku: Record<SkuKey, { base: number; interval: number[]; grid: number[][]; priority: Record<string, Record<string, number>>; horizon: Record<string, Record<string, number>>; shelf: Record<string, number>; /** khách → mức hứa → phần hụt RIÊNG khi chỉ khách đó đòi tươi hơn mức trung bình */ shelfOwn?: Record<string, Record<string, number>>; /** bảng hạn dùng đo lại ở từng (đệm, chu kỳ); mức Round 2 = 1 */ shelfBy?: { ss: number[]; interval: number[]; level: number[]; ratio: number[][][] }; /** frozen period (tuần) khác mức Round 2 */ frozen?: Record<string, number> }> };
+}
+
+/** Một vòng chính thức đã chơi. Mọi số trong `game` chép từ file kết quả của vòng đó (roundN_results.json, có test so từng ô với Excel). */
+export interface RoundPlayed {
+  round: number;
+  source: string;
+  /** Bộ đã nộp + CI / reliability / rejection thật; null = dùng slAnchorR2.inputs (Round 2) */
+  inputs: Inputs | null;
+  game: {
+    /** Giờ/tuần dây chuyền; breakdown gồm cả giờ bảo trì (run + changeover + breakdown + unused = giờ ca + overtime) */
+    line: { run: number; changeover: number; breakdown: number; unused: number; overtime: number; adherence: number; outsourcedHours: number; startupLoss: number };
+    mixer: { cleaningShare: number; avgLotL: number; variableCost: number };
+    /** Flexible manpower + Outsourcing của dây chuyền (€/vòng) */
+    bottlingFlexCost: number;
+    rm: { usage: number; hoursPerWeek: number; overflowCost: number; flexCost: number };
+    /** Pallet TB trong kho thành phẩm, tự làm hay thuê đều có */
+    fgUsage: number;
+    /** null = vòng thuê ngoài kho thành phẩm */
+    fg: { hoursPerWeek: number; overflowCost: number; flexCost: number } | null;
+    /** Tiền thuê kho thành phẩm theo hai dòng của game; null = vòng tự làm */
+    fgOutsourced: { locations: number; handling: number } | null;
+    tankYardCost: number;
+    scrapCost: number;
+    /** cái / lít mỗi tuần dùng cho sản xuất, tồn TB (cái / lít), sẵn hàng */
+    components: Record<ComponentKey, { usage: number; stockUnits: number; stockValue: number; availability: number }>;
+    products: Record<SkuKey, { demandPerWeek: number; obsolete: number; obsoleteValuePerWeek: number; stockWeeks: number; batches: number }>;
+    /** khách → mã → cái/tuần */
+    demand: Record<string, Partial<Record<SkuKey, number>>>;
+    customers: Record<string, { orderLinesPerWeek: number; slOrderLines: number; distributionCost: number }>;
+  };
 }
 
 /** Biểu phí thuê ngoài kho thành phẩm (€): lưu / pallet / ngày, nhận / pallet, xuất / order line, hủy / lô (chỉ Conventional). */

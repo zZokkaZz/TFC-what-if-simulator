@@ -7,7 +7,7 @@
 import type { OutsourceTariff, Round0Data, Round3Options } from '../data/types';
 import type { FgOutsource, Inputs, SalesCustomerTerms } from './types';
 import { COEFFS } from './assumptions';
-import { ROUND } from './rules';
+import { ROUND, WAREHOUSE } from './rules';
 
 export const OUTSOURCE_TYPES = ['None', 'Conventional', 'Automated', 'MCC'] as const;
 
@@ -47,11 +47,15 @@ export function outsourceTariff(inputs: Inputs, data: Round0Data): { type: strin
   return null;
 }
 
-/** Phí thuê ngoài cả round. `lots` = số mẻ sản xuất: phí hủy Conventional tính như MỌI mẻ đều có hủy (cận trên, vài trăm €). */
-export function outsourceFgCost(x: NonNullable<ReturnType<typeof outsourceTariff>>, q: { avgPallets: number; palletsIn: number; orderLines: number; lots: number }): FgOutsource {
+/**
+ * Phí thuê ngoài cả round. Từ 26/12 (kết quả thật Round 3, COEFFS.outsourceFgPrepMinutes): mỗi pallet từ xưởng còn mất 6 phút công chuẩn bị trả giá thời vụ €42/giờ
+ * (= €4,20, gấp 3,4 lần phí nhận €1,25 trong biểu phí), và phí hủy tính theo PALLET hủy. Đặt 0 = cách cũ: chỉ biểu phí, hủy tính như mọi mẻ (`lots`) đều có hủy.
+ */
+export function outsourceFgCost(x: NonNullable<ReturnType<typeof outsourceTariff>>, q: { avgPallets: number; palletsIn: number; orderLines: number; lots: number; palletsScrapped: number }): FgOutsource {
+  const min = COEFFS.outsourceFgPrepMinutes.value, split = min > 0, prep = (min / 60) * WAREHOUSE.flexPerHour;
   const storage = q.avgPallets * x.tariff.perPalletDay * COEFFS.outsourceFgDays.value;
-  const inbound = q.palletsIn * x.tariff.perPalletIn, outbound = q.orderLines * x.tariff.perOrderLineOut, obsolete = q.lots * (x.tariff.perObsoleteLot ?? 0);
-  return { type: x.type, partner: x.partner, storage, inbound, outbound, obsolete, fixedFee: x.fixedFee, total: storage + inbound + outbound + obsolete + x.fixedFee, ...q };
+  const inbound = q.palletsIn * (x.tariff.perPalletIn + prep), outbound = q.orderLines * x.tariff.perOrderLineOut, obsolete = (split ? q.palletsScrapped : q.lots) * (x.tariff.perObsoleteLot ?? 0);
+  return { type: x.type, partner: x.partner, split, prepPerPallet: prep, storage, inbound, outbound, obsolete, fixedFee: x.fixedFee, total: storage + inbound + outbound + obsolete + x.fixedFee, ...q };
 }
 
 /** MCC: phần giảm phân phối và tăng giá bán tính vào model (COEFFS.mccBenefitShare, mặc định 0 vì thiếu dữ liệu). */

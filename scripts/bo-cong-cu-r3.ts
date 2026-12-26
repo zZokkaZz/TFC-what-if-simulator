@@ -10,13 +10,15 @@ import { d, roiAdj, SKUS, START as S0, withC } from './do-phuong-an-r3';
 import { khoThue, khoTP, lost, nguoiKhoTP, tronTP, type Vong } from './so-that-r3';
 import type { ComponentKey, SkuKey } from '../src/data/types';
 import type { Inputs, PurchasingTerms, Results } from '../src/model/types';
-import { BEFORE_2212, BEFORE_2412 } from '../src/model/assumptions';
+import { BEFORE_2212, BEFORE_2412 as B2412, BEFORE_R3KQ } from '../src/model/assumptions';
 import { purCiR3 } from '../src/model/ciLookup';
 import { webForecastPct } from '../src/model/officialR2';
 import { defaultTerms, editTerms, listingTerms, reliabilityShift } from '../src/model/purchasing';
 import { simulate } from '../src/model/simulate';
 import { validateDept } from '../src/sync/limits';
 
+/** Model trước 24/12 (bản mà bộ chấm cũ này dùng), trừ một chỗ đã biết là sai: tiền thuê kho lấy theo hóa đơn thật Round 3 (6 phút công mỗi pallet, ASSUMPTIONS 74). */
+const BEFORE_2412 = { ...B2412, ...BEFORE_R3KQ, outsourceFgPrepMinutes: 6 };
 export type V = string | number | boolean;
 export type Plan = Record<string, V>;
 type Dom = { v: V[]; ord: boolean };
@@ -166,7 +168,7 @@ function ownEffect(sig: string, k: string, v: number, f: (r: Results) => number,
   return x;
 }
 const mixModel = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && x.label === 'Mixer variable costs').reduce((a, x) => a + x.value, 0);
-const khoAll = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /(finished goods warehouse|Outbound (permanent|flexible))/i.test(x.label)).reduce((a, x) => a + x.value, 0);
+const khoAll = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /(finished goods warehouse|Outsourcing (pallet locations|handling)|Outbound (permanent|flexible))/i.test(x.label)).reduce((a, x) => a + x.value, 0);
 const khoModel = (r: Results) => r.finance.rows.filter((x) => !x.isTotal && /(Pallet locations|Overflow) finished goods/.test(x.label)).reduce((a, x) => a + x.value, 0);
 function roiCase(s: Case, i: Inputs, r: Results, r0: () => Results): number {
   if (!s.that) return s.slip || s.c[DL] !== 0.0015 ? roiAdj(i, r, () => s.slip ?? 0) : r.finance.roi;

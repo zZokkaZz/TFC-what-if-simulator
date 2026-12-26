@@ -36,7 +36,34 @@ export interface Calibration {
   flexProductivity: number;
   /** Availability sản phẩm (tích availability NL) — số R0 */
   skuAvailability: Record<SkuKey, number>;
+  /** Vòng chính thức (26/12, COEFFS.prodByObsolete): phần dùng thêm theo bao bì NGOÀI hủy hàng và hao khởi động (hàng lỗi, chênh tồn); null = cách cũ, một prodFactor chung */
+  extraUse: Record<'Pack' | 'PET', number> | null;
+  /** Giờ đổi mã mỗi mẻ ÷ (formula + size changeover) (26/12, COEFFS.changeoverSumRule); null = cách cũ (sizeShare) */
+  changeoverShare: number | null;
+  /** Chỉ có ở bản hiệu chỉnh theo số thật Round 1–3 (src/model/neoVong.ts); `r0` = bản hiệu chỉnh Round 0 dùng làm mốc so sánh */
+  played?: PlayedRoot & { r0: Calibration };
   notes: CalibrationNote[];
+}
+
+/** Phần gốc hiệu chỉnh theo số thật Round 1–3 (ngoài các hệ số trùng tên của Calibration). */
+export interface PlayedRoot {
+  /** Giờ hỏng máy thật ÷ model */
+  breakdownK: number;
+  /** Tuần tồn thành phẩm = safety stock + ½ chu kỳ + phần này */
+  fgWeeksAdd: Record<SkuKey, number>;
+  /** Tồn nguyên liệu thật ÷ model */
+  rmStockK: Record<ComponentKey, number>;
+  /** Pallet TB thật ÷ model, hai kho */
+  rmPalletK: number;
+  fgPalletK: number;
+  /** Độ dao động ngày so với đường Round 0 phát lại: số pallet (khớp tổng phí tràn) và giờ công (khớp tổng tiền thời vụ) */
+  rmPalletAmp: number;
+  fgPalletAmp: number;
+  rmHoursAmp: number;
+  fgHoursAmp: number;
+  /** Số lượt chuyển pallet tràn thật ÷ model (khớp tổng giờ công) */
+  rmMovesK: number;
+  fgMovesK: number;
 }
 
 export interface CalibrationNote {
@@ -46,6 +73,9 @@ export interface CalibrationNote {
   derivation: string;
   matchesByConstruction: string[];
 }
+
+/** Số cái mất ở giờ đầu sau mỗi lần đổi mã: start-up loss × tốc độ × 1 giờ ÷ lít mỗi cái (game: đúng ±3% ở 17 / 18 ô mã × vòng chính thức). */
+export const startupUnits = (line: { startupLoss: number }, speedLph: number, litersPerUnit: number) => (line.startupLoss * speedLph * BOTTLING.startupLossHours) / litersPerUnit;
 
 const fmt = (x: number, d = 3) => x.toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 
@@ -57,6 +87,17 @@ export function calibrate(data: Round0Data): Calibration {
   const packUse = data.supplyChain.componentStock.filter((c) => c.component === 'Pack' || c.component === 'PET').reduce((s, c) => s + c.demandPerWeek, 0);
   const unitDemand = data.products.reduce((s, p) => s + p.demandPerWeek, 0);
   const prodFactor = packUse / unitDemand;
+  // 26/12 (vòng chính thức, ASSUMPTIONS 71): dùng = nhu cầu × (1 + hủy của chính mã + phần dùng thêm của bao bì) + hao khởi động của từng mẻ.
+  // Phần dùng thêm R0 = số còn lại sau khi trừ hủy và hao khởi động → tổng Pack, PET vẫn đúng bằng số game R0.
+  const dec0 = Object.fromEntries(data.supplyChain.products.map((p) => [p.sku, p])) as Record<SkuKey, (typeof data.supplyChain.products)[number]>;
+  const obs0 = Object.fromEntries(data.supplyChain.productStock.map((p) => [p.sku, p.obsolete ?? 0])) as Record<SkuKey, number>;
+  const startup0 = (p: (typeof data.products)[number]) => ((ROUND.daysPerWeek / dec0[p.key].productionIntervalDays) * startupUnits(line, line.speedLph * (data.ops.decisions.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1), p.litersPerUnit)) / p.demandPerWeek;
+  const extraUse = data.slAnchorR2 && COEFFS.prodByObsolete.value >= 0.5 ? Object.fromEntries((['Pack', 'PET'] as const).map((c) => {
+    const ps = data.products.filter((p) => p.packaging === c), d = ps.reduce((n, p) => n + p.demandPerWeek, 0);
+    const use = data.supplyChain.componentStock.find((x) => x.component === c)!.demandPerWeek;
+    return [c, use / d - 1 - ps.reduce((n, p) => n + p.demandPerWeek * (obs0[p.key] + startup0(p)), 0) / d];
+  })) as Record<'Pack' | 'PET', number> : null;
+  const useFactor = (p: (typeof data.products)[number]) => (extraUse ? 1 + obs0[p.key] + extraUse[p.packaging] + startup0(p) : prodFactor);
 
   // 2. Tỷ lệ cỡ đơn hàng
   const orderRatio = {} as Record<ComponentKey, number>;
@@ -82,7 +123,7 @@ export function calibrate(data: Round0Data): Calibration {
   };
   const rmUnits = {} as Record<ComponentKey, number[]>;
   for (const c of COMPONENTS) {
-    rmUnits[c] = days.map((r) => r.rmWeeks[c] * data.products.reduce((s, p) => s + p.bom[c] * fcst(p.key, r.day), 0) * prodFactor);
+    rmUnits[c] = days.map((r) => r.rmWeeks[c] * data.products.reduce((s, p) => s + p.bom[c] * fcst(p.key, r.day) * useFactor(p), 0));
   }
   const fgUnits = {} as Record<SkuKey, number[]>;
   for (const s of SKUS) fgUnits[s] = days.map((r) => r.fgWeeks[s] * fcst(s, r.day));
@@ -93,6 +134,8 @@ export function calibrate(data: Round0Data): Calibration {
   const avgCo = r.line.changeover / coPerWeek;
   const sizeShareRaw = (avgCo - line.formulaChangeoverH) / (line.sizeChangeoverH - line.formulaChangeoverH);
   const sizeShare = Math.min(1, Math.max(0, sizeShareRaw));
+  // 26/12 (vòng chính thức, ASSUMPTIONS 71): giờ đổi mã mỗi mẻ = 0,72–0,73 × (formula + size) ở cả bốn vòng, hai loại dây chuyền
+  const changeoverShare = data.slAnchorR2 && COEFFS.changeoverSumRule.value >= 0.5 ? avgCo / (line.formulaChangeoverH + line.sizeChangeoverH) : null;
 
   // 5. Hỏng máy
   const breakdownPerRunHour = r.line.breakdown / r.line.run;
@@ -149,5 +192,5 @@ export function calibrate(data: Round0Data): Calibration {
     matchesByConstruction: ['Production plan adherence'],
   };
 
-  return { prodFactor, orderRatio, orderOffsetWeeks, replay, sizeShare, breakdownPerRunHour, loadCv, adherenceK, adherenceCap, flexProductivity, skuAvailability, notes };
+  return { prodFactor, orderRatio, orderOffsetWeeks, replay, sizeShare, breakdownPerRunHour, loadCv, adherenceK, adherenceCap, flexProductivity, skuAvailability, extraUse, changeoverShare, notes };
 }

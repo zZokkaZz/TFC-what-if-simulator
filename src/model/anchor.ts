@@ -4,7 +4,7 @@
 //   mô hình chỉ quyết định PHẦN THAY ĐỔI. Số mô hình thô vẫn giữ trong `opsRaw` để đo độ chính xác.
 import type { Round0Data } from '../data/types';
 import type { OpsResults, WarehouseResult } from './types';
-import { outsourcedWarehouse } from './ops';
+import { fgOutsourceCosts, outsourcedWarehouse } from './ops';
 import { BOTTLING, OUTSOURCED_ALERT_H, ROUND, WAREHOUSE } from './rules';
 
 const cl = (x: number, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, x));
@@ -126,7 +126,7 @@ export function anchorOps(raw: OpsResults, base: OpsResults, data: Round0Data, f
     cost: a(raw.tankYard.cost, base.tankYard.cost, fin(COST_R0.tankYard) ?? raw.tankYard.cost),
     avgTanks: a(raw.tankYard.avgTanks, base.tankYard.avgTanks, r0.tankYard.usage ?? base.tankYard.avgTanks),
   };
-  const anchored: Record<string, number> = { rmOverflow: rm.overflowCost, fgOverflow: fg.overflowCost, inFlex: rm.flexCost, outFlex: fg.flexCost, tankYard: tankYard.cost, ...(fgOutsource ? { fgOutsource: fgOutsource.total } : {}) };
+  const anchored: Record<string, number> = { rmOverflow: rm.overflowCost, fgOverflow: fg.overflowCost, inFlex: rm.flexCost, outFlex: fg.flexCost, tankYard: tankYard.cost, ...Object.fromEntries(fgOutsourceCosts(fgOutsource).map((c) => [c.id, c.value])) };
   const costs = raw.costs.map((c) => {
     if (anchored[c.id] !== undefined) return { ...c, value: anchored[c.id] };
     // Thuê ngoài: trial R0 = 0 giờ → chỉ tính phần tăng thêm so với baseline mô hình.

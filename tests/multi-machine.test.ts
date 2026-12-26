@@ -11,7 +11,7 @@ import type { Round0Data, SkuKey } from '../src/data/types';
 import type { OfficialR2Data } from '../src/data/officialR2Types';
 import type { OfficialR1Results } from '../src/data/officialR1Types';
 import type { Inputs } from '../src/model/types';
-import { before2212, before2412, mocCu, truocDemMe, truocHanDung, truocLuat } from './truoc2212';
+import { before2212, before2412, duMeTheoLich, mocCu, truocDemMe, truocHanDung, truocLuat, truocR3KQ } from './truoc2212';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { lineSettings, mixerNames, primaryLinePatch, primaryMixerPatch } from '../src/model/machines';
@@ -52,7 +52,8 @@ describe('Không thêm máy → giữ đúng số cũ', () => {
       expect(r.production.every((p) => p.line === inp.ops.bottlingLine && p.mixer === inp.ops.mixer)).toBe(true);
     }
     // 22,39% → 22,40% (13/12: Energy theo giờ run, Water theo số lô — game R1 22,53%)
-    expect(simulate(start, d).finance.roi).toBeCloseTo(0.21751, 4); // 25/12: hạn dùng đo theo độ dày đệm (ASSUMPTIONS 70; game R1 22,53%); bản trước vẫn:
+    expect(Math.abs(simulate(start, d).finance.roi - 0.2253)).toBeLessThan(0.01); // 26/12: hiệu chỉnh theo Round 1–3 (ASSUMPTIONS 71–77; game R1 22,53%); bản trước vẫn:
+    expect(truocR3KQ(() => simulate(start, d)).finance.roi).toBeCloseTo(0.21751, 4); // 25/12: hạn dùng đo theo độ dày đệm (ASSUMPTIONS 70); bản trước vẫn:
     expect(truocHanDung(() => simulate(start, d)).finance.roi).toBeCloseTo(0.21649, 4); // 24/12 tối: đạt kế hoạch chỉ theo giờ làm thêm, mốc Round 2 = forecast đã nộp (ASSUMPTIONS 69.12; game R1 22,53%); bản trước vẫn:
     expect(truocLuat(() => simulate(start, mocCu(d))).finance.roi).toBeCloseTo(0.22012, 4); // 24/12 chiều: đếm mẻ trộn theo cỡ lô dao động (ASSUMPTIONS 69); trước nữa vẫn:
     expect(truocDemMe(() => simulate(start, mocCu(d))).finance.roi).toBeCloseTo(0.22006, 4); // 24/12 sáng (ASSUMPTIONS 68); trước nữa vẫn:
@@ -75,7 +76,7 @@ describe('Giờ từng dây chuyền ≈ Production interval tool (R2_Ops_day_ch
     [/^Chia 7/, 'Swiss Fill 1', 'Swiss Fill 2'],
     [/^Chia 1:/, 'Swiss Fill 1', 'TopSpeed 1'],
   ])('%s: 1L trên %s, PET trên %s', (sc, a, b) => {
-    const r = simulate(split(start, a, b, PET), d).opsRaw;
+    const r = duMeTheoLich(() => simulate(split(start, a, b, PET), d)).opsRaw; // tool đếm đủ mẻ theo lịch
     for (const [name, skus] of [[a, L1], [b, PET]] as const) {
       const t = tool(sc, name), l = r.lines.find((x) => x.name === name)!;
       expect(l.skus.sort()).toEqual([...skus].sort());

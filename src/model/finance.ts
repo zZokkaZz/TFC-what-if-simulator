@@ -28,7 +28,7 @@ export const LINE_BASIS: { re: RegExp; basis: FinanceBasis; why: string }[] = [
   { re: /^Stock$/i, basis: 'model', why: 'Giá trị tồn R0 (tab 7) × (tồn mô hình ÷ baseline)' },
   { re: /^Machines$/i, basis: 'rule', why: 'Giá máy trộn + dây chuyền đang chọn (tab 5)' },
   { re: /^Payment terms$/i, basis: 'model', why: 'R0 (tab 2) + Δ phải thu khách (contracted/tuần × payment term) − Δ phải trả NCC (purchase value/tuần × (payment term − lead time ÷ 5 nếu "When ordering", được âm)) — khớp KPI DSO/DPO của game R1, R2' },
-  { re: /^Costs of scrap$/i, basis: 'estimate', why: 'R0 × (giá trị obsolete/tuần mới ÷ R0) — obsolete theo tuổi tồn (C2)' },
+  { re: /^Costs of scrap$/i, basis: 'estimate', why: 'Vòng chính thức: R0 + €48,7 × (số pallet hủy − R0), hồi quy 7 vòng, sai số €1.100; bộ trial: R0 × (giá trị obsolete/tuần mới ÷ R0)^mũ. % hủy theo tuổi tồn (C2)' },
   { re: /^Inbound order(s| lines)$/i, basis: 'estimate', why: 'R0 × (số chuyến giao NL mới ÷ baseline)' },
   { re: /^Distribution costs$/i, basis: 'estimate', why: 'R0 (tab 2) × (Σ phí phân phối khách tab 6 × pallet giao mới ÷ baseline) — theo €/pallet thực tế R0 (≈ €22,09), KHÔNG theo luật €31' },
   { re: /^Water$/i, basis: 'model', why: 'R0 × (số lô sản xuất/round mới ÷ R0) — game ≈ €343–349 mỗi lô ở cả 5 round đã có (trial R0, R1, R2; official R0, R1), không hệ số hiệu chỉnh (13/12)' },
@@ -86,7 +86,7 @@ const OPS_LINE_MAP: { re: RegExp; ids: string[] }[] = [
 ];
 
 /** Dòng chi phí kho trong P&L (cùng định nghĩa cho điểm phòng Ops ở finance và kpi). */
-export const OPS_WAREHOUSE_ROW = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible|Outsourcing finished goods warehouse)/i;
+export const OPS_WAREHOUSE_ROW = /^(Pallet locations|Overflow|Outsourcing tank yard|Inbound permanent|Inbound flexible|Outbound permanent|Outbound flexible|Outsourcing finished goods warehouse|Outsourcing pallet locations|Outsourcing handling|MCC \(phí năm\))/i;
 
 export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResults, pur?: PurchasingResults, sales?: SalesResults): FinanceResults {
   const cost = (id: string) => ops.costs.find((c) => c.id === id)?.value ?? 0;
@@ -131,8 +131,17 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
     if ((pur || sales) && /^Interest$/i.test(l.label) && Math.abs(ptR0) > 1e-9) { value = Math.abs(ptNew - ptR0) < 1e-9 ? l.value : l.value * (ptNew / ptR0); modeled = true; }
     // C2: Costs of scrap = R0 × (giá trị obsolete/tuần mới ÷ R0)^mũ (COEFFS) — ước lượng
     if (sc && /^Costs of scrap$/i.test(l.label) && sc.obsoleteValuePerWeekR0 > 0) {
-      const k = sc.obsoleteValuePerWeek / sc.obsoleteValuePerWeekR0;
-      value = Math.abs(k - 1) < 1e-12 ? l.value : l.value * Math.pow(k, COEFFS.scrapObsoleteElasticity.value);
+      const per = data.slAnchorR2 ? COEFFS.scrapPerPallet.value : 0;
+      if (per > 0) {
+        // 26/12 (vòng chính thức, ASSUMPTIONS 73): đi theo số pallet hủy, 7 vòng: €5.404 + €48,7 × pallet. Neo Round 0 nên bộ Round 0 vẫn đúng số sheet
+        const upp = (sku: string) => data.products.find((p) => p.key === sku)!.unitsPerPallet;
+        const pal = sc.products.reduce((n, p) => n + ((ops.production.find((x) => x.sku === p.sku)?.demandUnits ?? 0) * p.obsoleteEst) / upp(p.sku), 0) * ROUND.weeks;
+        const pal0 = sc.products.reduce((n, p) => n + (data.products.find((x) => x.key === p.sku)!.demandPerWeek * p.obsoleteR0) / upp(p.sku), 0) * ROUND.weeks;
+        value = Math.abs(pal - pal0) < 1e-9 ? l.value : Math.max(0, l.value + per * (pal - pal0));
+      } else {
+        const k = sc.obsoleteValuePerWeek / sc.obsoleteValuePerWeekR0;
+        value = Math.abs(k - 1) < 1e-12 ? l.value : l.value * Math.pow(k, COEFFS.scrapObsoleteElasticity.value);
+      }
       modeled = true;
     }
     // 13/12: Water = R0 × (số lô sản xuất/round ÷ R0) — game ≈ €344/lô ở trial R0–R2 và official R0–R1 (lệch ≤ 1,7%)
@@ -187,10 +196,17 @@ export function simulateFinance(data: Round0Data, ops: OpsResults, sc?: ScResult
       }
       // R3: kho TP thuê ngoài + phí dự án hợp tác — dòng mới; game chưa cho thấy xếp vào nhóm nào
       const r3 = (id: string, label: string, value: number, basis: FinanceBasis, why: string) => { if (value > 0) rows.push({ id, group: l.group, label: `${label} (dòng mới)`, r0: 0, value, modeled: true, isNew: true, basis, why }); };
-      if (ops.fgOutsource) {
+      if (ops.fgOutsource && !ops.fgOutsource.split) {
         r3('fgOutsource', `Outsourcing finished goods warehouse (${ops.fgOutsource.type})`, cost('fgOutsource'), 'estimate',
           `Biểu phí game R3 × pallet TB × ${COEFFS.outsourceFgDays.value} ngày + nhận + xuất${ops.fgOutsource.type === 'MCC' ? ' + phí năm MCC; CHƯA gồm phí chuẩn bị pallet (thiếu dữ liệu)' : ''}. "Mỗi ngày" là 130 ngày làm việc hay 182 ngày lịch: chưa xác nhận`);
         used.add('fgOutsource');
+      } else if (ops.fgOutsource) {
+        // 26/12: hai dòng đúng như P&L Round 3 của game
+        const x = ops.fgOutsource, eu = (v: number) => v.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+        r3('fgOutPallets', 'Outsourcing pallet locations', cost('fgOutPallets'), 'rule', `Biểu phí ${x.type} × pallet TB × ${COEFFS.outsourceFgDays.value} ngày làm việc. Round 3 thật: 1.195 pallet × €1,30 × 130 = €202.038, khớp`);
+        r3('fgOutHandling', 'Outsourcing handling', cost('fgOutHandling'), 'model', `Pallet từ xưởng × (phí nhận + €${eu(x.prepPerPallet)} công chuẩn bị) + dòng đơn × phí xuất + pallet hủy × phí hủy. Round 3 thật €61.356: công thức ra lệch 0,1%`);
+        r3('fgOutFee', 'MCC (phí năm)', cost('fgOutFee'), 'rule', 'Phí hợp tác MCC / năm × ½ round');
+        for (const id of ['fgOutPallets', 'fgOutHandling', 'fgOutFee']) used.add(id);
       }
       r3('vmiCustomer', 'VMI với khách', sales?.vmiFee ?? 0, 'rule', 'Phí game R3 mỗi khách / năm × ½ round');
       r3('vmiSupplier', 'VMI với NCC', pur?.vmiFee ?? 0, 'rule', 'Phí game R3 mỗi NCC / năm × ½ round');

@@ -161,10 +161,10 @@ export const COEFFS = {
     value: 130,
     label: 'Thuê ngoài kho thành phẩm (R3): số ngày tính phí lưu / pallet / ngày trong 1 round',
     unit: 'ngày',
-    source: 'Game chỉ ghi "mỗi pallet mỗi ngày". Kiểm 24/12/2026 bằng phí tràn kho cùng kiểu "€3/pallet/ngày" của 6 vòng × 2 kho: 11 / 12 số cho 129–132 ngày, số còn lại tràn 0,1% nên làm tròn quá rộng (127–381); không số nào chỉ khớp 182 ngày lịch. Bãi tank THUÊ NGOÀI vòng thử R0 cũng vậy: 29 tank-ngày / tuần ÷ 5,85 tank = 5 ngày / tuần. Chưa thấy hóa đơn kho thuê thật.',
-    status: 'chưa xác minh',
+    source: 'Game chỉ ghi "mỗi pallet mỗi ngày". Kiểm 24/12/2026 bằng phí tràn kho cùng kiểu "€3/pallet/ngày" của 6 vòng × 2 kho: 11 / 12 số cho 129–132 ngày, số còn lại tràn 0,1% nên làm tròn quá rộng (127–381); không số nào chỉ khớp 182 ngày lịch. Bãi tank THUÊ NGOÀI vòng thử R0 cũng vậy: 29 tank-ngày / tuần ÷ 5,85 tank = 5 ngày / tuần. HÓA ĐƠN THẬT Round 3 (26/12/2026): 1.195,49 pallet × €1,30 × 130 ngày = €202.038, đúng dòng Outsourcing pallet locations. (R1, R2 tự làm kho.)',
+    status: 'đã xác minh',
     usedIn: 'src/model/round3.ts (outsourceFgCost)',
-    verifyWith: 'Đội xin game / mentor, hoặc P&L official R3 nếu thuê ngoài: phí lưu ÷ (pallet TB × €/pallet/ngày). 182 ngày thì Conventional đắt hơn kho tự làm.',
+    verifyWith: 'Đã xong bằng P&L official R3. Vòng khác có thuê kho thì kiểm lại: phí lưu ÷ (pallet TB × €/pallet/ngày).',
   },
   mccBenefitShare: {
     value: 0,
@@ -653,6 +653,106 @@ export const COEFFS = {
     usedIn: 'src/model/sales.ts (contract index ước lượng khi chưa nhập CI game)',
     verifyWith: 'Ô này BỊ KHÓA trong màn Negotiate R2 (không đo được CI). Chờ round mở khóa ô, hoặc CI game sau khi đổi',
   },
+  // ======================= Hiệu chỉnh theo kết quả thật Round 3 (26/12/2026, ASSUMPTIONS 71–77) — chỉ vòng chính thức =======================
+  prodByObsolete: {
+    value: 1,
+    label: 'Sản lượng từng mã = nhu cầu × (1 + hủy của chính mã đó + phần dùng thêm) + hao khởi động của số mẻ thật; 0 = một hệ số chung cho mọi mã',
+    unit: 'công tắc',
+    source: 'R0, R1, R2, R3 chính thức + 3 vòng thử, 2 loại bao bì: lượng Pack / PET dùng trừ hủy hàng, trừ hao khởi động, trừ hàng lỗi còn dư −0,15% đến +0,32% nhu cầu. Hao khởi động mỗi mẻ = start-up loss × tốc độ × 1 giờ, đúng ±3% ở 17 / 18 ô mã × vòng chính thức. Cách cũ nhân một hệ số 1,116 cho mọi mã → Round 3 thiếu 1,5–3,8% nguyên liệu, tức €31.000 tiền mua.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts, src/model/calibration.ts (extraUse)',
+    verifyWith: 'Lượng 5 nguyên liệu dùng mỗi tuần ở Round 4.',
+  },
+  batchMadeRate: {
+    value: 2.8,
+    label: 'Số mẻ làm thật ÷ số mẻ theo lịch = 1 − e^(−a × (chu kỳ tuần)^b): a (0 = đủ mẻ theo lịch)',
+    unit: 'a',
+    source: '42 ô mã × vòng (vòng thử + R0–R3 chính thức, tức cả R1, R2): chu kỳ 3 ngày làm 86–87% số mẻ, 4 ngày 94%, 6 ngày 92–97%, từ 7 ngày gần đủ. Game bỏ mẻ khi tồn còn trên mức cần. Sai số 0,6 mẻ. Ba mã 10 ngày của Round 3 chỉ làm 80–86% (thấp hơn luật, có thể do nhu cầu thật vòng đó).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (batchMadeShare)',
+    verifyWith: 'Cột số mẻ từng mã ở Round 4.',
+  },
+  batchMadeExp: {
+    value: 0.6,
+    label: 'Số mẻ làm thật ÷ số mẻ theo lịch: mũ b của chu kỳ',
+    unit: 'b',
+    source: 'Khớp cùng lúc với batchMadeRate trên 42 ô mã × vòng (có R1, R2, R3 chính thức).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (batchMadeShare)',
+    verifyWith: 'Như batchMadeRate.',
+  },
+  changeoverSumRule: {
+    value: 1,
+    label: 'Giờ đổi mã mỗi mẻ = hệ số × (formula changeover + size changeover) của dây chuyền; 0 = luôn tính như size changeover, neo R0',
+    unit: 'công tắc',
+    source: 'Bốn vòng chính thức R0, R1, R2, R3, hai loại dây chuyền: giờ đổi mã ÷ số mẻ thật ÷ (formula + size), bỏ phần SMED = 0,730 / 0,721 / 0,729 / 0,722. Tính như size changeover thì 1,217 / 1,201 / 1,275 / 1,264.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/calibration.ts (changeoverShare), src/model/ops.ts',
+    verifyWith: 'Giờ đổi mã Round 4.',
+  },
+  toleranceQualityOnly: {
+    value: 1,
+    label: 'Tolerance của dây chuyền chỉ làm hỏng máy nhiều hơn khi bao bì KÉM; bao bì High thì không; 0 = luôn nhân (Narrow × 1,25)',
+    unit: 'công tắc',
+    source: 'R1, R2, R3: TopSpeed 1 (Narrow) với Pack và PET chất lượng High hỏng 0,051 giờ mỗi giờ chạy, thấp hơn Swiss Fill 1 (Middle) ở Round 1 là 0,057. Info Center: dây chuyền Narrow kén bao bì kém.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (breakdown)',
+    verifyWith: 'Giờ hỏng máy khi chạy TopSpeed 1 với bao bì Middle hoặc Poor.',
+  },
+  fgOverflowReturnMove: {
+    value: 1,
+    label: 'Pallet thành phẩm tràn tốn 6 phút lúc chuyển đi VÀ 6 phút lúc chuyển về; 0 = chỉ tính lượt đi',
+    unit: 'công tắc',
+    source: 'R1, R2: đếm lượt tràn trên đường tồn thật từng ngày thì giờ kho thành phẩm ra 113,5 (Round 1) và 124,7 (Round 2) so với game 115 và 124; chỉ tính lượt đi thì 107 và 116.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (giờ công kho thành phẩm)',
+    verifyWith: 'Hours per week của kho thành phẩm Round 4 nếu tự làm kho.',
+  },
+  pickLayersFirst: {
+    value: 1,
+    label: 'Đơn đóng theo Box: phần lẻ soạn theo lớp trước, chỉ phần dưới một lớp mới soạn từng thùng; 0 = cả nửa pallet lẻ soạn từng thùng',
+    unit: 'công tắc',
+    source: 'Info Center: 6 phút mỗi pallet hoặc lớp, 3 phút mỗi thùng. Kiểm bằng R1, R2: Round 1 (Super Box, Convi Layer) game 115 giờ/tuần, thấp hơn Round 2 (cả ba khách Pallet) 124 giờ; soạn cả nửa pallet từng thùng thì Round 1 lại cao hơn Round 2.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/ops.ts (giờ soạn hàng)',
+    verifyWith: 'Giờ kho thành phẩm ở vòng có khách đặt Box.',
+  },
+  scrapPerPallet: {
+    value: 48.7,
+    label: 'Costs of scrap đổi theo số pallet hủy; 0 = cách cũ (mũ co giãn theo giá trị hủy)',
+    unit: '€ / pallet hủy',
+    source: 'Hồi quy 7 vòng (thử R0–R2, chính thức R0, R1, R2, R3): scrap = €5.404 + €48,7 × pallet hủy, sai số €1.100. Cách cũ theo giá trị hủy, với giá trị hủy THẬT, vẫn cao hơn game €3.341 (Round 1) và €4.356 (Round 3).',
+    status: 'đã xác minh',
+    usedIn: 'src/model/finance.ts (Costs of scrap)',
+    verifyWith: 'Costs of scrap và % hủy từng mã Round 4.',
+  },
+  outsourceFgPrepMinutes: {
+    value: 6,
+    label: 'Thuê ngoài kho thành phẩm: phút công chuẩn bị mỗi pallet từ xưởng, trả giá thời vụ',
+    unit: 'phút / pallet',
+    source: 'Round 3 thật: Outsourcing handling €61.356. Pallet sản xuất 10.877 × (€1,25 + 6 phút × €42/giờ) + 517 dòng đơn × €3 + 231 pallet hủy × €2,50 = €61.409 (lệch 0,1%); suy ngược ra 5,99 phút. R1, R2 tự làm kho nên không có số để kiểm. 6 phút là định mức cất pallet từ xưởng của Info Center, €42 là giá thời vụ của Info Center; biểu phí Conventional không hề nhắc khoản này. Một điểm đo.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/round3.ts (outsourceFgCost)',
+    verifyWith: 'Một vòng khác có thuê kho (Conventional, Automated hoặc MCC).',
+  },
+  promoActualRule: {
+    value: 1,
+    label: 'Nhu cầu theo mức khuyến mãi: mức đã chơi ở Round 1–3 lấy đúng số game từng khách × mã; mức chưa chơi dùng điểm giữa khoảng của Info Center',
+    unit: 'công tắc',
+    source: 'R1, R2, R3. Super None, Convi Heavy, SAVE Heavy: nhu cầu 15 ô khách × mã của Round 2 và Round 3 bằng nhau (lệch ≤ 0,3%). Điểm giữa khoảng cho SAVE thấp hơn game 0,2–1,4%, tức hụt €10.000–13.000 doanh thu hợp đồng mỗi vòng.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/sales.ts (promoFactor)',
+    verifyWith: 'Nhu cầu Round 4 nếu đổi mức khuyến mãi.',
+  },
+  neoVong: {
+    value: 1,
+    label: 'Neo phần lệch còn lại theo số thật Round 1–3 (tồn, hỏng máy, tràn và thời vụ kho nguyên liệu, bồn, phân phối, hủy hàng); 0 = chỉ neo Round 0',
+    unit: 'công tắc',
+    source: 'Các dòng này web lệch CÙNG DẤU ở cả ba vòng chính thức R1, R2, R3 (thời vụ kho nguyên liệu thấp 38–46%, bồn thấp 7–13%, hỏng máy cao 11–54%), tức sai có hệ thống chứ không phải may rủi. Hệ số = Σ game ÷ Σ web của ba vòng, tính lúc chạy từ dữ liệu, không gõ tay. Kiểm giấu một vòng: ASSUMPTIONS 75.',
+    status: 'đã xác minh',
+    usedIn: 'src/model/neoVong.ts',
+    verifyWith: 'Từng dòng P&L Round 4.',
+  },
 } satisfies Record<string, Coeff>;
 
 /**
@@ -660,8 +760,8 @@ export const COEFFS = {
  * script biến thể (robustness, kiểm định) đổi tạm .value trên cùng bộ dữ liệu: thiếu khóa này thì cache trả số của hệ số cũ
  * (phản biện Antigravity B1: overtimeDisruptionWeight 0 trên cùng data ra 18,47% thay vì 17,56%).
  */
-export function coeffsSignature(): string {
-  return JSON.stringify(Object.values(COEFFS).map((c) => (c as { value: unknown }).value));
+export function coeffsSignature(skip?: readonly string[]): string {
+  return JSON.stringify(skip ? Object.entries(COEFFS).filter(([k]) => !skip.includes(k)).map(([, c]) => (c as { value: unknown }).value) : Object.values(COEFFS).map((c) => (c as { value: unknown }).value));
 }
 
 export type CoeffId = keyof typeof COEFFS;
@@ -681,6 +781,8 @@ export const CALIBRATION_SWITCHES_1812 = ['energyLitersRule', 'otherContractedRu
 export const BEFORE_2212 = { fgBatchDispersionExp: 1, obsoleteSpreadIntervalExp: 0.35, rmStockLateShortfall: 0, changeoverDisruptionWeight: 1 } as const satisfies Partial<Record<CoeffId, number>>;
 /** 24/12/2026: neo mức giao vào Round 2, lít dư của máy trộn vào tồn (ASSUMPTIONS 68). Đặt 0 = chạy lại model trước 24/12. */
 export const BEFORE_2412 = { slAnchorR2: 0, mixerSurplusToStock: 0, orderSizeSmooth: 0, mixerLotsVary: 0, rejectByQuality: 0, adherenceOvertimeLaw: 0, shelfLifeByCustomer: 0, shelfByStockR2: 0 } as const satisfies Partial<Record<CoeffId, number>>;
+/** 26/12/2026: hiệu chỉnh theo kết quả thật Round 3 (ASSUMPTIONS 71–77). Đặt về các số này = chạy lại đúng model lúc nộp Round 3. */
+export const BEFORE_R3KQ = { prodByObsolete: 0, batchMadeRate: 0, changeoverSumRule: 0, toleranceQualityOnly: 0, fgOverflowReturnMove: 0, pickLayersFirst: 0, scrapPerPallet: 0, outsourceFgPrepMinutes: 0, promoActualRule: 0, neoVong: 0 } as const satisfies Partial<Record<CoeffId, number>>;
 export const CALIBRATION_SWITCHES_1912 = ['customerSlLineWeights'] as const satisfies readonly CoeffId[];
 
 
@@ -778,7 +880,7 @@ export const ASSUMPTIONS: Assumption[] = [
   { id: 'shortageRule', label: 'Shortage rule + thứ tự ưu tiên khách (ord.mgmt)', value: 'Đã mô hình (Customer priority dồn phần thiếu sang khách xếp sau theo COEFFS.shortagePriorityShare) nhưng hệ số hiệu chỉnh trial = 0 → đổi rule KHÔNG đổi số; cảnh báo hiện trường hợp xấu nhất (dồn hết). Vòng chính thức gần Round 2 (từ 24/12): theo mô phỏng × COEFFS.shortagePriorityEffectR2', why: 'Trial R1 + R2: hệ số 0% khớp nhất, nhưng khách ưu tiên 1 lại chốt đơn muộn nhất nên phần trễ che mất tác dụng (ASSUMPTIONS mục 32, 68). Kiểm lại khi round chính thức đổi rule.' },
   { id: 'neoR2', label: 'Mức giao neo Round 2 (từ 24/12, chỉ vòng chính thức)', value: 'Hụt dòng thật Round 2 từng khách × mã × tỷ lệ mô phỏng từng ngày (đệm, chu kỳ, thứ tự ưu tiên, horizon, hạn dùng) + phần nguyên liệu và năng lực đổi so với Round 2 + dòng trễ theo order deadline. Đạt kế hoạch dưới 80% → chuỗi cũ neo R0', why: 'Đúng bộ Round 2 thì ra đúng số game; đoán ngược Round 1 lệch dưới 0,4 điểm mỗi khách. Độ mạnh của đệm và luật ưu tiên là mô phỏng, chưa có vòng nào xác nhận (ASSUMPTIONS.md mục 68).' },
   { id: 'salesHorizon', label: 'Promotion horizon', value: 'Bộ trial: CHƯA MÔ HÌNH vào số, chỉ cảnh báo. Bộ chính thức: CI theo số đo Round 3 (chỉ khi mức khuyến mãi đúng lúc đo); gần Round 2 thì mức giao đổi theo mô phỏng (Short 1, Middle 4, Long 7 tuần báo trước)', why: 'Info Center chỉ nói "khách thích Short", dài hơn dễ lên kế hoạch — không có độ lớn.' },
-  { id: 'round3', label: 'Lựa chọn mới Round 3', value: 'Tự thổi chai PET, thuê ngoài kho TP, VMI khách / NCC, supplier development: phí và hệ số [game]; mọi ô mặc định tắt. Phí lưu kho tính theo ngày làm việc và pallet trung bình; MCC chưa tính lợi ích; VMI khách chưa tính phần dự báo tốt lên; supplier development chỉ trừ phí', why: 'Game không ghi rõ cách tính ngày, mức lợi của từng đối tác MCC, người / điện của module thổi chai. Sách luật mùa trước có câu "handling costs are incurred for making the pallets available" khi thuê kho: coi như đó là phí nhận mỗi pallet đã tính, chưa có hóa đơn thật (ASSUMPTIONS.md mục 66, 70.6).' },
+  { id: 'round3', label: 'Lựa chọn mới Round 3', value: 'Tự thổi chai PET, thuê ngoài kho TP, VMI khách / NCC, supplier development: phí và hệ số [game]; mọi ô mặc định tắt. Thuê kho: phí lưu theo 130 ngày làm việc và pallet trung bình, cộng 6 phút công thời vụ (€4,20) mỗi pallet từ xưởng, đúng hóa đơn thật Round 3; MCC chưa tính lợi ích; VMI khách chưa tính phần dự báo tốt lên; supplier development chỉ trừ phí', why: 'Game không ghi rõ mức lợi của từng đối tác MCC, người / điện của module thổi chai. Khoản €4,20 mỗi pallet không có trong biểu phí; Round 3 đã nộp mà chưa tính nó nên lỗ thêm €46.000 so với dự tính (ASSUMPTIONS.md mục 74).' },
   { id: 'obsolete', label: 'Obsolete & Costs of scrap (C2)', value: 'Theo tuổi tồn: tuổi lúc xuất ≈ Đều[SS, SS + chu kỳ] + phân tán σ (hiệu chỉnh R0 × 2); vượt hạn dùng × (1 − shelf life khách đòi) thì hủy; scrap = €40.203 × tỷ lệ giá trị obsolete', why: 'Game không công bố công thức (ASSUMPTIONS.md mục 18).' },
   { id: 'obsoleteRework', label: 'Sản xuất bù hàng hủy', value: 'ĐÃ MÔ HÌNH: obsolete tăng so với R0 → sản xuất thêm đúng phần đó (thêm giờ dây chuyền, máy trộn, nguyên liệu; simulate.ts). CHƯA MÔ HÌNH: hàng hủy làm giảm hàng bán / service level; giờ hủy hàng kho TP vẫn theo obsolete R0', why: 'Luật: "hàng hết hạn → hủy + sản xuất lại". Tài liệu mentor VSCC: obsolete không nằm trong Costs of scrap mà là chi phí ẩn (sản xuất lại, chiếm slot dây chuyền) — đúng cách model đang làm. Hệ quả còn lại: khi obsolete tăng, SL có thể còn lạc quan.' },
   { id: 'daily', label: 'Dao động theo ngày', value: 'Replay 130 ngày tab 11 (tồn tuần × nhu cầu dự báo ≈ TB tuần này + tuần sau), co giãn biên độ theo cỡ lô mới', why: 'Nhịp dao động giữ theo lịch R0 khi đổi interval/lot size; proxy dự báo là ước lượng.' },

@@ -15,11 +15,11 @@ import type { Inputs } from '../src/model/types';
 import { baselineInputs, simulate } from '../src/model/simulate';
 import { officialR2StartInputs } from '../src/model/officialR2';
 import { forecastEffect } from '../src/model/forecast';
-import { SKUS } from '../src/model/sales';
+import { demandBySku, SKUS } from '../src/model/sales';
 import { COEFFS } from '../src/model/assumptions';
 import { ROUND } from '../src/model/rules';
 import { SALES_FORECAST, SALES_FORECAST_SKUS, validateDept } from '../src/sync/limits';
-import { before2412 } from './truoc2212';
+import { before2412, truocR3KQ } from './truoc2212';
 import { makeSanitizer } from '../src/sync/sanitize';
 
 const XLSX: typeof import('xlsx') = createRequire(import.meta.url)('xlsx');
@@ -117,18 +117,29 @@ describe('Hướng tác động (bộ R2 đang nhập)', () => {
 describe('Promotion + forecast (game không tự chỉnh forecast)', () => {
   const h0 = simulate(heavy(start), d);
   it('Heavy, forecast 0% → forecast thấp hơn nhu cầu ở cả 6 SKU; mặc định 19/12 (promotion theo luật sheet, COEFFS.promoMidpointRuleOfficial): nhu cầu model +7,3…+8,1%, gợi ý +5%, SKU nào ≥ +7,5% thì +10% (game R2 thật: +6,7% với Super không khuyến mãi)', () => {
-    for (const p of h0.forecast.products) {
+    for (const p of truocR3KQ(() => simulate(heavy(start), d)).forecast.products) {
       const up = p.demand / p.demandBase - 1;
       expect(p.ratio, p.sku).toBeLessThan(0.94);
       expect(up, p.sku).toBeGreaterThan(0.07); expect(up, p.sku).toBeLessThan(0.085);
       expect(p.suggestPct, p.sku).toBeCloseTo(up >= 0.075 ? 0.10 : 0.05, 12);
     }
   });
+  it('26/12 (ASSUMPTIONS 72): Convi, SAVE Heavy đã chơi ở Round 2, 3 → lấy đúng nhu cầu thật; Super Heavy chưa chơi → vẫn theo luật Info Center', () => {
+    const that = (r: number, c: string, s: SkuKey) => d.roundsPlayed!.find((x) => x.round === r)!.game.demand[c]?.[s] ?? 0;
+    const sup = (s: SkuKey) => truocR3KQ(() => demandBySku({ ...d, sales: { ...d.sales, customerProduct: d.sales.customerProduct.filter((x) => x.customer === 'Super') } }, heavy(start)))[s];
+    for (const p of h0.forecast.products) {
+      const thuc = (['Convi', 'SAVE'] as const).reduce((a, c) => a + (that(2, c, p.sku) + that(3, c, p.sku)) / 2, 0);
+      const sup0 = d.sales.customerProduct.find((x) => x.customer === 'Super' && x.sku === p.sku)!.demandPerWeek;
+      const superHeavy = sup0 * sup(p.sku) / d.products.find((x) => x.key === p.sku)!.demandPerWeek;
+      expect(p.demand / (thuc + superHeavy), p.sku).toBeCloseTo(1, 3);
+      expect(p.ratio, p.sku).toBeLessThan(0.94);
+    }
+  });
   it('Heavy, cách cũ (promoMidpointRuleOfficial = 0): gợi ý +5% cả 6 SKU (nhu cầu model +5,6…+6,6%)', () => {
     const keep = COEFFS.promoMidpointRuleOfficial.value;
     COEFFS.promoMidpointRuleOfficial.value = 0;
     try {
-      for (const p of simulate(heavy(start), d).forecast.products) { expect(p.ratio, p.sku).toBeLessThan(0.97); expect(p.suggestPct, p.sku).toBeCloseTo(0.05, 12); }
+      for (const p of truocR3KQ(() => simulate(heavy(start), d)).forecast.products) { expect(p.ratio, p.sku).toBeLessThan(0.97); expect(p.suggestPct, p.sku).toBeCloseTo(0.05, 12); }
     } finally { COEFFS.promoMidpointRuleOfficial.value = keep; }
   });
   it('Heavy, forecast theo gợi ý → lệch còn < 2,5% và SL pieces cao hơn khi để 0%', () => {
@@ -138,7 +149,8 @@ describe('Promotion + forecast (game không tự chỉnh forecast)', () => {
     for (const p of r.sc.products) expect(p.slPiecesEst, p.sku).toBeGreaterThan(h0.sc.products.find((x) => x.sku === p.sku)!.slPiecesEst);
   });
   it('forecast = nhu cầu đúng tuyệt đối → kết quả = cách cũ (forecast theo nhu cầu)', () => {
-    const i = withFc(heavy(start), (s) => { const p = h0.forecast.products.find((x) => x.sku === s)!; return p.demand / p.demandBase - 1; });
+    const h = before2412(() => simulate(heavy(start), d)); // nhu cầu của chính chuỗi cũ
+    const i = withFc(heavy(start), (s) => { const p = h.forecast.products.find((x) => x.sku === s)!; return p.demand / p.demandBase - 1; });
     // Đo trên chuỗi cũ: bỏ `forecasting` khỏi dữ liệu cũng làm mốc neo Round 2 (24/12) mất phần forecast của chính nó; phần neo kiểm ở tests/neo-r2.test.ts
     before2412(() => {
       const r = simulate(i, d);

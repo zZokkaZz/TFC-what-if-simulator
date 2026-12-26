@@ -9,7 +9,7 @@
 import type { ComponentKey, Round0Data, SkuKey } from '../data/types';
 import { inflateOn, outsourceFgCost, outsourceTariff, storageData } from './round3';
 import type { CostLine, Inputs, LineResult, LineSetting, MixerResult, OpsResults, SkuProduction, WarehouseResult, ComponentFlow } from './types';
-import type { Calibration } from './calibration';
+import { startupUnits, type Calibration } from './calibration';
 import type { Est } from './assumptions';
 import { BOTTLING, FG_NORMS, OUTSOURCED_ALERT_H, RM_NORMS, ROUND, TANK_YARD, WAREHOUSE } from './rules';
 import { expectedAbove, expectedBelow, Phi } from './stats';
@@ -57,6 +57,15 @@ export function expectedLots(batchL: number, maxL: number, cv: number): number {
   return n;
 }
 
+/**
+ * Phần số mẻ theo lịch mà game làm thật (26/12, vòng chính thức, ASSUMPTIONS 71): 1 − e^(−a × (chu kỳ tuần)^b). Chu kỳ 3 ngày làm 87%, 6 ngày 96%, từ 10 ngày
+ * gần đủ. Game bỏ mẻ khi tồn còn trên mức cần. Chia cho phần của chu kỳ Round 0 để bộ Round 0 giữ đúng số mẻ của sheet.
+ */
+export function batchMadeShare(days: number, daysR0: number): number {
+  const a = COEFFS.batchMadeRate.value, f = (d: number) => 1 - Math.exp(-a * (d / ROUND.daysPerWeek) ** COEFFS.batchMadeExp.value);
+  return a > 0 ? f(days) / f(daysR0) : 1;
+}
+
 interface Core {
   lines: LineResult[];
   mixers: MixerResult[];
@@ -82,6 +91,8 @@ interface Core {
   /** Nhận hàng từng NL: chuyến NCC chính / tuần (sau phần NCC phụ), đơn NCC phụ / tuần, đv và pallet mỗi đơn NCC phụ */
   rmIn: { f: ComponentFlow; perWeek: number; secPerWeek: number; secUnits: number; secPallets: number }[];
   fgPalletsInPerWeek: number;
+  /** pallet hủy / tuần = nhu cầu × tỷ lệ hủy ÷ số cái mỗi pallet */
+  fgScrapPalletsPerWeek: number;
   fgLinesPerWeek: number;
 }
 
@@ -144,7 +155,9 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
   const mixerSpec = (name: string) => data.ops.mixers.find((m) => m.name === name) ?? data.ops.mixers[0];
   const speedOf = (ls: LineSetting) => lineSpec(ls.name).speedLph * (ls.increaseSpeed ? 1 + BOTTLING.speedIncrease : 1);
   const settingOf = (sku: SkuKey) => settings.find((x) => x.name === lineOfSku(o, sku, data)) ?? settings[0];
-  const prodUnitsOf = (sku: SkuKey) => demand[sku] * cal.prodFactor * (prodMult?.[sku] ?? 1);
+  // Vòng chính thức (26/12, ASSUMPTIONS 71): sản lượng từng mã = nhu cầu × (1 + hủy của chính mã + phần dùng thêm) + hao khởi động; hủy đã nằm trong công thức nên không dùng prodMult
+  const law = cal.extraUse;
+  const prodUnitsOf = (sku: SkuKey) => (law ? demand[sku] * (1 + obsolete[sku] + law[prodOf(sku).packaging]) : demand[sku] * cal.prodFactor * (prodMult?.[sku] ?? 1));
   // SKU chạy một mình trên dây chuyền → không changeover, không start-up loss [ước lượng: luật game tính start-up loss "sau mỗi changeover"]
   const activeOn = (name: string) => SKUS.filter((s) => settingOf(s).name === name && prodUnitsOf(s) > 0).length;
 
@@ -156,11 +169,13 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     const mixer = mixerSpec(mixerOfSku(o, sku, data));
     const P = Math.max(1, Math.round(inputs.sc.products[sku].productionIntervalDays));
     // prodMult: sản xuất bù hàng hủy (obsolete khác R0) — tính ở simulate.ts sau vòng SC đầu
-    const prodUnits = prodUnitsOf(sku);
-    const prodLiters = prodUnits * p.litersPerUnit;
+    let prodUnits = prodUnitsOf(sku);
     // Category management bỏ SKU với mọi khách → nhu cầu 0 → không sản xuất (game: "dòng SKU biến mất")
     const active = prodUnits > 0;
-    let batchesPerWeek = active ? ROUND.daysPerWeek / P : 0;
+    let batchesPerWeek = active ? (ROUND.daysPerWeek / P) * (data.slAnchorR2 ? batchMadeShare(P, data.supplyChain.products.find((x) => x.sku === sku)!.productionIntervalDays) : 1) : 0;
+    const goodUnits = prodUnits, lostUnitsPerChangeover = activeOn(ls.name) > 1 ? startupUnits(line, speed, p.litersPerUnit) : 0;
+    if (law) prodUnits += batchesPerWeek * lostUnitsPerChangeover;
+    let prodLiters = prodUnits * p.litersPerUnit;
     let batchLiters = active ? prodLiters / batchesPerWeek : 0;
     const lots = active ? Math.max(1, Math.ceil(batchLiters / mixer.maxBatchL - 1e-9)) : 0;
     const lotL = active ? Math.max(mixer.minBatchL, batchLiters / lots) : 0;
@@ -168,14 +183,19 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     // Vòng chính thức (24/12, ASSUMPTIONS 68): lít dư vì mẻ tối thiểu nằm lại trong tồn và lần sau làm ít đi (mentor: "interval thực tế ≥ chọn"),
     // không phải tiêu thụ thêm nguyên liệu mỗi mẻ → chu kỳ thật dài ra, sản lượng không đổi
     const stretched = !!data.slAnchorR2 && COEFFS.mixerSurplusToStock.value >= 0.5 && excess > 1e-6;
-    if (stretched) { batchLiters = lots * lotL; batchesPerWeek = prodLiters / batchLiters; excess = 0; }
-    const lostUnitsPerChangeover = activeOn(ls.name) > 1 ? (line.startupLoss * speed * BOTTLING.startupLossHours) / p.litersPerUnit : 0;
+    if (stretched) {
+      batchLiters = lots * lotL; excess = 0;
+      if (law) { // ít mẻ hơn thì hao khởi động cũng ít hơn: giải thẳng số mẻ
+        batchesPerWeek = (goodUnits * p.litersPerUnit) / Math.max(1e-9, batchLiters - lostUnitsPerChangeover * p.litersPerUnit);
+        prodUnits = goodUnits + batchesPerWeek * lostUnitsPerChangeover; prodLiters = prodUnits * p.litersPerUnit;
+      } else batchesPerWeek = prodLiters / batchLiters;
+    }
     return {
       sku, demandUnits: demand[sku], prodUnits, prodLiters, intervalDays: P, batchesPerWeek, batchLiters,
       mixerLotsPerBatch: lots, mixerLotL: lotL, excessLitersPerBatch: excess,
       mixerLotsAvg: active && lotsVary ? expectedLots(batchLiters, mixer.maxBatchL, COEFFS.mixerLotsVary.value) : lots,
       availability: cal.skuAvailability[sku], adherence: 0,
-      startupLossEur: active ? (stretched ? batchesPerWeek * ROUND.weeks : ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
+      startupLossEur: active ? (stretched || law || batchesPerWeek !== ROUND.daysPerWeek / P ? batchesPerWeek * ROUND.weeks : ROUND.days / P) * lostUnitsPerChangeover * unitCost[sku] : 0,
       line: ls.name, mixer: mixer.name, capacityAdherence: 0,
     };
   });
@@ -192,14 +212,17 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     const act = prods.filter((p) => p.batchesPerWeek > 0);
     const changeoversPerWeek = act.length > 1 ? act.reduce((s, p) => s + p.batchesPerWeek, 0) : 0;
     // Size changeover chỉ có khi dây chuyền chạy cả 1L và PET (tool game: chia 1L / PET ra 2 dây chuyền → size changeover = 0)
-    const sizeShare = new Set(act.map((p) => prodOf(p.sku).packaging)).size > 1 ? cal.sizeShare : 0;
-    const avgChangeoverH = (sizeShare * line.sizeChangeoverH + (1 - sizeShare) * line.formulaChangeoverH) * (ls.smed ? 1 - BOTTLING.smedChangeoverReduction : 1);
+    const twoSizes = new Set(act.map((p) => prodOf(p.sku).packaging)).size > 1, sizeShare = twoSizes ? cal.sizeShare : 0;
+    const avgChangeoverH = (twoSizes && cal.changeoverShare !== null ? cal.changeoverShare * (line.formulaChangeoverH + line.sizeChangeoverH) : sizeShare * line.sizeChangeoverH + (1 - sizeShare) * line.formulaChangeoverH) * (ls.smed ? 1 - BOTTLING.smedChangeoverReduction : 1);
     const litersPerWeek = prods.reduce((s, p) => s + p.prodLiters + p.excessLitersPerBatch * p.batchesPerWeek, 0);
-    const run = litersPerWeek / speed + changeoversPerWeek * line.startupLoss * BOTTLING.startupLossHours;
+    // Theo luật sản lượng mới, hao khởi động đã nằm trong lít sản xuất nên không cộng giờ lần nữa (đúng giờ chạy của game ở cả 7 vòng)
+    const run = litersPerWeek / speed + (law ? 0 : changeoversPerWeek * line.startupLoss * BOTTLING.startupLossHours);
     const changeover = changeoversPerWeek * avgChangeoverH;
     const qNow = qualityFactor(data, prods, { Pack: sup.Pack.quality, PET: sup.PET.quality }, { Pack: o.rmInspection.Pack, PET: o.rmInspection.PET }, est);
-    const tolRel = (est.toleranceMult[line.tolerance] ?? 1) / (est.toleranceMult[lineR0.tolerance] ?? 1);
-    const breakdown = run * cal.breakdownPerRunHour * (qR0 > 0 ? qNow / qR0 : 1) * tolRel * (1 - pm.breakdownReduction) * (o.breakdownTraining ? 1 - BOTTLING.trainingRepairReduction : 1);
+    const tol = est.toleranceMult[line.tolerance] ?? 1, tol0 = est.toleranceMult[lineR0.tolerance] ?? 1;
+    // 26/12 (vòng chính thức, ASSUMPTIONS 71): dây chuyền Narrow chỉ kén bao bì KÉM; bao bì High (hệ số 1) thì không hỏng thêm
+    const qTol = data.slAnchorR2 && COEFFS.toleranceQualityOnly.value >= 0.5 ? (1 + Math.max(0, qNow - 1) * tol) / (1 + Math.max(0, qR0 - 1) * tol0) : (qR0 > 0 ? qNow / qR0 : 1) * (tol / tol0);
+    const breakdown = run * cal.breakdownPerRunHour * qTol * (1 - pm.breakdownReduction) * (o.breakdownTraining ? 1 - BOTTLING.trainingRepairReduction : 1) * (cal.played?.breakdownK ?? 1);
     const maintenance = pm.hoursPerWeek; // luật: giờ PM / tuần / dây chuyền
     const needHours = run + changeover + breakdown + maintenance;
     const C = BOTTLING.shiftHours[ls.shifts] ?? BOTTLING.shiftHours[2];
@@ -211,8 +234,8 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     const pmDisruption = COEFFS.maintenanceDisruptionWeight.value * maintenance;
     const otDisruption = COEFFS.overtimeDisruptionWeight.value * (overtime + outsourced);
     // Vòng chính thức (24/12, ASSUMPTIONS 69.12): chỉ overtime + thuê ngoài làm lỡ kế hoạch, đúng lời Info Center; hỏng máy và đổi mã chỉ hại khi làm thiếu giờ
-    const law = !!data.slAnchorR2 && COEFFS.adherenceOvertimeLaw.value >= 0.5;
-    const capacityAdherence = Math.min(1, Math.max(0, law ? cal.adherenceCap * (1 - (overtime + outsourced) / C) : 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
+    const otLaw = !!data.slAnchorR2 && COEFFS.adherenceOvertimeLaw.value >= 0.5;
+    const capacityAdherence = Math.min(1, Math.max(0, otLaw ? cal.adherenceCap * (1 - (overtime + outsourced) / C) : 1 - cal.adherenceK * (breakdown + COEFFS.changeoverDisruptionWeight.value * changeover + pmDisruption + otDisruption) / (C + overtime)));
     lineExtra.push({ sigmaHours, avgChangeoverH });
     return {
       name: ls.name, skus: prods.map((p) => p.sku), shifts: ls.shifts, smed: ls.smed, increaseSpeed: ls.increaseSpeed, workersPerShift: line.workersPerShift,
@@ -297,7 +320,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
       + secPerWeek * (RM_NORMS.receiveHoursPerLine + secPallets * RM_NORMS.receiveHoursPerPallet);
     rmMeanHours.inspection += o.rmInspection[f.key] ? (perWeek + secPerWeek) * RM_NORMS.inspectionHoursPerLine : 0;
     // 22/12: NCC giao trễ → tồn TB thấp hơn SS + ½ lô: × (1 − k × (1 − reliability thực)). 20 điểm (4 round × 5 NL): sai số 0,58 → 0,29 tuần (ASSUMPTIONS 63)
-    rmTheory[f.key] = f.avgStockUnits * Math.max(0, 1 - COEFFS.rmStockLateShortfall.value * (1 - risk[f.key].reliability));
+    rmTheory[f.key] = f.avgStockUnits * Math.max(0, 1 - COEFFS.rmStockLateShortfall.value * (1 - risk[f.key].reliability)) * (cal.played?.rmStockK[f.key] ?? 1);
     rmLot[f.key] = f.orderUnits;
   }
   let tankIssuesPerRound = 0;
@@ -335,7 +358,10 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
       h += Math.max(0, cu.palletsPerWeek - est.pickRemainderPallet * L) * FG_NORMS.pickHoursPerPalletOrLayer;
       h += cu.pickUnit === 'layer'
         ? L * est.pickRemainderPallet * cu.layersPerPallet * FG_NORMS.pickHoursPerPalletOrLayer
-        : L * est.pickRemainderPallet * cu.casesPerPallet * FG_NORMS.pickHoursPerCase;
+        // 26/12 (vòng chính thức): nửa pallet lẻ soạn theo LỚP trước, chỉ phần lẻ dưới một lớp (TB nửa lớp) mới soạn từng thùng
+        : data.slAnchorR2 && COEFFS.pickLayersFirst.value >= 0.5 && cu.layersPerPallet > 0
+          ? L * (Math.max(0, est.pickRemainderPallet * cu.layersPerPallet - 0.5) * FG_NORMS.pickHoursPerPalletOrLayer + (0.5 * cu.casesPerPallet / cu.layersPerPallet) * FG_NORMS.pickHoursPerCase)
+          : L * est.pickRemainderPallet * cu.casesPerPallet * FG_NORMS.pickHoursPerCase;
     }
     fgMeanHours.picking += h;
   }
@@ -364,6 +390,7 @@ function opsCore(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, b
     rmPalletsInPerWeek: rmIn.reduce((s, x) => s + x.f.palletsPerDelivery * x.perWeek + x.secPallets * x.secPerWeek, 0),
     rmIn,
     fgPalletsInPerWeek: production.reduce((s, p) => s + p.prodUnits / prodOf(p.sku).unitsPerPallet, 0),
+    fgScrapPalletsPerWeek: production.reduce((s, p) => s + (p.demandUnits * obsolete[p.sku]) / prodOf(p.sku).unitsPerPallet, 0),
     fgLinesPerWeek: picking.reduce((s, c) => s + c.orderLinesPerWeek, 0),
   };
 }
@@ -383,38 +410,42 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
   const rmPallets = new Array<number>(D).fill(0);
   const tanks = new Array<number>(D).fill(0);
   const fgPallets = new Array<number>(D).fill(0);
+  const kRm = cal.played?.rmPalletK ?? 1, kFg = cal.played?.fgPalletK ?? 1;
   for (const c of COMPONENTS) {
     const series = cal.replay.rmUnits[c];
     const m0 = mean(series);
     const M = base ? (base.rmTheory[c] > 0 ? core.rmTheory[c] * (m0 / base.rmTheory[c]) : 0) : m0;
-    const s = base && base.rmLot[c] > 0 ? Math.pow(core.rmLot[c] / base.rmLot[c], COEFFS.rmLotDispersionExp.value) : 1;
+    const s = (base && base.rmLot[c] > 0 ? Math.pow(core.rmLot[c] / base.rmLot[c], COEFFS.rmLotDispersionExp.value) : 1) * (cal.played?.rmPalletAmp ?? 1);
     const comp = data.components.find((x) => x.key === c)!;
     const tu = core.sup[c].tradeUnit.toLowerCase();
     for (let d = 0; d < D; d++) {
       const level = Math.max(0, M + (series[d] - m0) * s);
-      if (comp.unitsPerPallet) rmPallets[d] += level / comp.unitsPerPallet;
+      if (comp.unitsPerPallet) rmPallets[d] += (level / comp.unitsPerPallet) * kRm;
       else if (tu.includes('tank')) tanks[d] += Math.ceil(level / comp.liquidUnits!.tank - 1e-9);
-      else if (tu.includes('ibc')) rmPallets[d] += Math.ceil(level / comp.liquidUnits!.ibc - 1e-9) / est.ibcPerPallet;
-      else rmPallets[d] += Math.ceil(level / comp.liquidUnits!.drum - 1e-9) / drumsPerPalletOf(data, est);
+      else if (tu.includes('ibc')) rmPallets[d] += (Math.ceil(level / comp.liquidUnits!.ibc - 1e-9) / est.ibcPerPallet) * kRm;
+      else rmPallets[d] += (Math.ceil(level / comp.liquidUnits!.drum - 1e-9) / drumsPerPalletOf(data, est)) * kRm;
     }
   }
   for (const sku of SKUS) {
     const series = cal.replay.fgUnits[sku];
     const m0 = mean(series);
     const M = base ? core.fgTheory[sku] * (m0 / base.fgTheory[sku]) : m0;
-    const s = base ? Math.pow(core.fgBatch[sku] / base.fgBatch[sku], COEFFS.fgBatchDispersionExp.value) : 1;
+    const s = (base ? Math.pow(core.fgBatch[sku] / base.fgBatch[sku], COEFFS.fgBatchDispersionExp.value) : 1) * (cal.played?.fgPalletAmp ?? 1);
     const upp = data.products.find((p) => p.key === sku)!.unitsPerPallet;
-    for (let d = 0; d < D; d++) fgPallets[d] += Math.max(0, M + (series[d] - m0) * s) / upp;
+    for (let d = 0; d < D; d++) fgPallets[d] += (Math.max(0, M + (series[d] - m0) * s) / upp) * kFg;
   }
-  const moves = (pallets: number[], cap: number) => {
+  const moves = (pallets: number[], cap: number, back = false) => {
     let h = 0;
-    for (let d = 1; d < D; d++) h += Math.max(0, Math.max(0, pallets[d] - cap) - Math.max(0, pallets[d - 1] - cap));
+    for (let d = 1; d < D; d++) { const x = Math.max(0, pallets[d] - cap) - Math.max(0, pallets[d - 1] - cap); h += back ? Math.abs(x) : Math.max(0, x); }
     return (h * est.overflowMovesPerPallet * RM_NORMS.overflowMoveHoursPerPallet / D) * ROUND.daysPerWeek;
   };
+  // 26/12 (vòng chính thức, ASSUMPTIONS 74): pallet thành phẩm tràn phải chuyển ra chỗ thuê RỒI chuyển về, mỗi lượt 6 phút. Đếm trên đường tồn thật từng ngày thì
+  // giờ kho đúng cả ba vòng tự làm: 133,9 / 113,5 / 124,7 so với game 144 / 115 / 124 (chưa kể soạn lẻ Box, Layer ở Round 0 và Round 1)
+  const back = !!data.slAnchorR2 && COEFFS.fgOverflowReturnMove.value >= 0.5;
   return {
     rmPallets, tanks, fgPallets,
-    rmOverflowMoves: moves(rmPallets, inputs.ops.rmPalletLocations),
-    fgOverflowMoves: moves(fgPallets, inputs.ops.fgPalletLocations),
+    rmOverflowMoves: moves(rmPallets, inputs.ops.rmPalletLocations) * (cal.played?.rmMovesK ?? 1),
+    fgOverflowMoves: moves(fgPallets, inputs.ops.fgPalletLocations, back) * (cal.played?.fgMovesK ?? 1),
   };
 }
 
@@ -428,13 +459,13 @@ function stockDaily(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est
  * giả định dao động R0 chia cho các phần theo tỷ lệ giờ TB. `amplitudeWeight` w: a_dùng = 1 − w × (1 − a) — w = 1 cách hiện tại,
  * w = 0 dao động giữ nguyên R0 (biến thể kiểm "giờ kho TP", phản biện Antigravity B2; COEFFS.fgDailyAmplitudeWeight).
  */
-function hoursDaily(r0Hours: number[], fixedPerDay: number, parts: { now: number; base: number; shape: number }[], amplitudeWeight = 1): number[] {
+function hoursDaily(r0Hours: number[], fixedPerDay: number, parts: { now: number; base: number; shape: number }[], amplitudeWeight = 1, amp = 1): number[] {
   const v0 = r0Hours.map((h) => h - fixedPerDay);
   const m0 = mean(v0);
   const vNow = parts.reduce((s, p) => s + p.now, 0) / ROUND.daysPerWeek;
   const baseSum = parts.reduce((s, p) => s + p.base, 0);
   const aModel = baseSum > 0 ? parts.reduce((s, p) => s + p.now * p.shape, 0) / baseSum : 1;
-  const a = 1 - amplitudeWeight * (1 - aModel);
+  const a = (1 - amplitudeWeight * (1 - aModel)) * amp;
   return v0.map((v) => fixedPerDay + Math.max(0, vNow + (v - m0) * a));
 }
 
@@ -481,6 +512,17 @@ function warehouse(capacity: number, fte: number, pallets: number[], hours: numb
   };
 }
 
+/** Dòng chi phí thuê ngoài kho TP: hai dòng đúng như P&L Round 3 (chỗ chứa, xử lý) + phí năm MCC; cách cũ (outsourceFgPrepMinutes = 0) gộp một dòng. */
+export function fgOutsourceCosts(x: OpsResults['fgOutsource']): CostLine[] {
+  if (!x) return [];
+  if (!x.split) return [{ id: 'fgOutsource', label: `Outsourcing finished goods warehouse (${x.type})`, group: 'warehouse', value: x.total, basis: 'estimate' }];
+  return [
+    { id: 'fgOutPallets', label: 'Outsourcing pallet locations', group: 'warehouse', value: x.storage, basis: 'rule' },
+    { id: 'fgOutHandling', label: 'Outsourcing handling', group: 'warehouse', value: x.inbound + x.outbound + x.obsolete, basis: 'calibrated' },
+    ...(x.fixedFee > 0 ? [{ id: 'fgOutFee', label: 'MCC (phí năm)', group: 'warehouse' as const, value: x.fixedFee, basis: 'rule' as const }] : []),
+  ];
+}
+
 /** R3: kho TP thuê ngoài — giữ số pallet (để trả phí lưu), bỏ chỗ, tràn, giờ công của mình. */
 export function outsourcedWarehouse(w: WarehouseResult): WarehouseResult {
   const D0 = w.daily.pallets.map(() => 0);
@@ -510,11 +552,17 @@ function baselineCore(data: Round0Data, cal: Calibration, est: Est) {
 /** fcRatio: forecast NL ÷ nhu cầu thật từng NL (results.forecast.components) — cỡ đơn NCC phụ = 1 tuần nhu cầu kế hoạch. Trống = 1. */
 export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, est: Est, prodMult?: Partial<Record<SkuKey, number>>, obsoleteRatio?: Partial<Record<SkuKey, number>>, fcRatio?: Partial<Record<ComponentKey, number>>): OpsResults {
   const o = inputs.ops;
-  const base = baselineCore(data, cal, est);
+  const base = baselineCore(data, cal.played?.r0 ?? cal, est);
   const baseShort = Object.fromEntries(COMPONENTS.map((c) => [c, base.core.risk[c].shortRate])) as Record<ComponentKey, number>;
   // R3 tự thổi chai PET: 1 pallet / FTL chở nhiều preform hơn → kho NL, trade unit, chuyến hàng dùng dataW (tắt → = data)
   const dataW = storageData(inputs, data), inflate = inflateOn(inputs, data);
   const core = opsCore(inputs, dataW, cal, est, baseShort, prodMult, obsoleteRatio, fcRatio);
+  // Bản hiệu chỉnh Round 1–3: tuần tồn = safety stock + ½ chu kỳ + phần cộng thêm của mã; quy về thang của bộ Round 0 (tuần tồn sheet) để mọi tỷ lệ phía sau dùng như cũ
+  if (cal.played) for (const p of core.production) {
+    const st = data.supplyChain.productStock.find((x) => x.sku === p.sku)!, d0 = base.core.production.find((x) => x.sku === p.sku)!.demandUnits;
+    const weeks = Math.max(0, fgTheoryUnits(inputs, p.sku, 1) + cal.played.fgWeeksAdd[p.sku]);
+    core.fgTheory[p.sku] = (base.core.fgTheory[p.sku] * weeks * p.demandUnits) / (st.stockWeeks * d0);
+  }
   const daily = stockDaily(inputs, dataW, cal, est, core, base.core);
 
   const intakeShape = Math.pow(data.ops.decisions.intakeDays / Math.max(1, o.intakeDays), est.intakeSmoothingExp);
@@ -525,14 +573,14 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     { now: rmH.receiving + rmH.inspection, base: rmB.receiving + rmB.inspection, shape: lotShape * intakeShape },
     { now: rmH.issuing, base: rmB.issuing, shape: batchShape },
     { now: daily.rmOverflowMoves, base: base.daily.rmOverflowMoves, shape: 1 },
-  ]);
+  ], 1, cal.played?.rmHoursAmp);
   const fgH = core.fgMeanHours, fgB = base.core.fgMeanHours;
   const fgHours = hoursDaily(cal.replay.fgHours, FG_NORMS.fixedHoursPerDay, [
     { now: fgH.inbound, base: fgB.inbound, shape: batchShape },
     { now: fgH.picking, base: fgB.picking, shape: 1 },
     { now: fgH.scrap, base: fgB.scrap, shape: 1 },
     { now: daily.fgOverflowMoves, base: base.daily.fgOverflowMoves, shape: 1 },
-  ], COEFFS.fgDailyAmplitudeWeight.value);
+  ], COEFFS.fgDailyAmplitudeWeight.value, cal.played?.fgHoursAmp);
 
   const rm = warehouse(o.rmPalletLocations, o.rmFte, daily.rmPallets, rmHours,
     { fixed: RM_NORMS.fixedHoursPerDay * ROUND.daysPerWeek, receiving: rmH.receiving, inspection: rmH.inspection, issuing: rmH.issuing, overflowMoves: daily.rmOverflowMoves },
@@ -545,7 +593,7 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
   const fg = out ? outsourcedWarehouse(fgOwn) : fgOwn;
   const fgOutsource = out ? outsourceFgCost(out, {
     avgPallets: fg.avgPallets, palletsIn: core.fgPalletsInPerWeek * ROUND.weeks, orderLines: core.fgLinesPerWeek * ROUND.weeks,
-    lots: core.production.reduce((s, p) => s + p.batchesPerWeek, 0) * ROUND.weeks,
+    lots: core.production.reduce((s, p) => s + p.batchesPerWeek, 0) * ROUND.weeks, palletsScrapped: core.fgScrapPalletsPerWeek * ROUND.weeks,
   }) : null;
 
   const tankDays = daily.tanks.reduce((s, x) => s + x, 0);
@@ -598,7 +646,7 @@ export function simulateOps(inputs: Inputs, data: Round0Data, cal: Calibration, 
     ...(COEFFS.rmInspectionCostLine.value >= 0.5 ? [{ id: 'rmInspect', label: 'Raw materials inspection', group: 'warehouse' as const, value: rmH.inspection * ROUND.weeks * WAREHOUSE.flexPerHour, basis: 'rule' as const }] : []),
     { id: 'outPerm', label: 'Outbound permanent employees', group: 'warehouse', value: out ? 0 : o.fgFte * WAREHOUSE.ftePerYear * half, basis: 'rule' },
     { id: 'outFlex', label: 'Outbound flexible manpower', group: 'warehouse', value: fg.flexCost, basis: 'calibrated' },
-    ...(fgOutsource ? [{ id: 'fgOutsource', label: `Outsourcing finished goods warehouse (${fgOutsource.type})`, group: 'warehouse' as const, value: fgOutsource.total, basis: 'estimate' as const }] : []),
+    ...fgOutsourceCosts(fgOutsource),
   ];
   const productionCost = costs.filter((c) => c.group === 'production').reduce((s, c) => s + c.value, 0);
   const warehouseCost = costs.filter((c) => c.group === 'warehouse').reduce((s, c) => s + c.value, 0);
